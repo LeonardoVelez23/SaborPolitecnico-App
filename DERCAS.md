@@ -95,6 +95,20 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 - Aplicación móvil nativa.
 - Notificaciones push o por correo sobre el estado del pedido.
 
+### 2.7 Identidad visual
+
+El logo oficial del aplicativo es `assets/logo/SP_logo.jpg`. Muestra un birrete con un libro abierto, un tenedor y una cuchara, y vapor naranja, junto al texto "Sabor Politécnico".
+
+| Elemento | Valor |
+| --- | --- |
+| Archivo | assets/logo/SP_logo.jpg (JPG, 2752×1536, fondo blanco) |
+| Azul oscuro | #1A365D (color principal de marca) |
+| Azul claro | #4A6FA5 (acento secundario) |
+| Naranja | #F6AD55 (vapor) |
+| Tipografía de la interfaz | Inter |
+
+El logo se usará en la pantalla de inicio (splash), en el inicio de sesión y en las cabeceras de la app. El ícono del launcher requiere una versión cuadrada de 1024×1024 solo con el símbolo.
+
 ## 3. Requerimientos funcionales
 
 Los 34 requerimientos están implementados en el código actual. Prioridad: Alta (imprescindible), Media (importante), Baja (deseable).

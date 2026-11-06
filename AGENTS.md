@@ -111,6 +111,26 @@ Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` 
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
 - Solo tema claro (la web no define tema oscuro).
 
+## Assets
+
+```
+assets/
+├── logo/    # Logo oficial de la app (SP_logo.jpg)
+├── icons/   # Íconos propios (SVG/PNG)
+└── images/  # Imágenes, ilustraciones, placeholders
+```
+
+### Logo del aplicativo
+
+- **Logo oficial:** `assets/logo/SP_logo.jpg` (JPG, 2752×1536, fondo blanco). Es el logo de la app móvil y debe usarse en splash, login y cabeceras.
+- Composición: birrete con libro abierto, tenedor y cuchara, vapor naranja y el texto "Sabor Politécnico" a la derecha.
+- Sus colores coinciden con la paleta: azul oscuro `accent` (#1A365D), azul claro `accentLight` (#4A6FA5) y naranja `warning` (#F6AD55).
+- Es horizontal: para el ícono del launcher (Android/iOS) hace falta una versión cuadrada solo con el símbolo, de 1024×1024 (pendiente: `logo_icon.png`).
+
+- Ya registradas en `pubspec.yaml`; un archivo nuevo dentro de estas carpetas no requiere cambios en `pubspec.yaml`.
+- Nombres en `snake_case` (ej. `logo_icon.png`, `ic_cart.svg`, `empty_orders.png`).
+- Referenciar las rutas desde constantes en `lib/core/constants/app_assets.dart`, no con strings sueltos en las vistas.
+
 ## Convenciones de nombres
 
 | Tipo | Archivo | Clase |

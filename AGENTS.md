@@ -8,6 +8,17 @@ Guía para asistentes de IA y desarrolladores que trabajan en este proyecto.
 - Plataformas objetivo: **solo Android e iOS**. No agregar web ni escritorio.
 - Gestor de estado: **por definir** (recomendado: Riverpod). Actualizar esta sección al decidirlo.
 
+## Flujo de Git
+
+Al terminar cada tarea, registrar los cambios:
+
+```bash
+git add .
+git commit -m "descripción de la tarea"
+```
+
+- El mensaje del commit describe brevemente la tarea realizada.
+
 ## Repositorios del ecosistema
 
 | Componente | Repositorio |
@@ -66,6 +77,39 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 
 - Las Views no contienen lógica de negocio; solo renderizan el estado del ViewModel y le delegan eventos.
 - Los errores de `data` se convierten en `Failure` (definidos en `core/errors/`) antes de llegar a `presentation`.
+
+## Colores de marca y tema
+
+Tomados de las variables `:root` de `logrod_frontend/src/styles.css` (frontend web). La app debe verse igual que la web.
+
+- Definidos en `lib/app/theme/app_colors.dart` (`AppColors`) y aplicados en `lib/app/theme/app_theme.dart` (`AppTheme.light`).
+- **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) en vistas o widgets: usar `AppColors` o `Theme.of(context).colorScheme`.
+- Si cambia un color en el frontend web, actualizar `app_colors.dart` y esta tabla.
+
+| Token | Hex | Uso | `AppColors` |
+|---|---|---|---|
+| `--accent` | `#1A365D` | Color principal de marca (botones, enlaces, foco) | `accent` |
+| `--accent-hover` | `#0F233F` | Acento presionado | `accentHover` |
+| `--accent-light` | `#4A6FA5` | Acento secundario | `accentLight` |
+| `--accent-muted` | `#1A365D` al 8% | Fondos suaves de acento | `accentMuted` |
+| `--bg-primary` | `#F9F9FF` | Fondo de pantallas (Scaffold) | `bgPrimary` |
+| `--bg-secondary` | `#FFFFFF` | Tarjetas, AppBar, inputs | `bgSecondary` |
+| `--bg-tertiary` | `#EDF2F7` | Fondos alternos, botón secundario | `bgTertiary` |
+| `--text-primary` | `#111C2C` | Texto principal | `textPrimary` |
+| `--text-secondary` | `#4A5568` | Texto secundario | `textSecondary` |
+| `--text-muted` | `#718096` | Placeholders, texto tenue | `textMuted` |
+| `--border-color` | `#E2E8F0` | Bordes y divisores | `border` |
+| `--success` | `#10B981` | Éxito | `success` |
+| `--warning` | `#F6AD55` | Advertencia | `warning` |
+| `--danger` | `#EF4444` | Error / eliminar | `danger` |
+| `--info` | `#3182CE` | Información | `info` |
+| — | `#CBD5E1` / `#64748B` | Botón deshabilitado (fondo / texto) | `disabledBg` / `disabledText` |
+
+Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` al 10% de opacidad para fondos.
+
+- **Tipografía:** Inter (paquete `google_fonts`).
+- **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
+- Solo tema claro (la web no define tema oscuro).
 
 ## Convenciones de nombres
 

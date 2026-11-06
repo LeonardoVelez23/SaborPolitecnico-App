@@ -6,6 +6,8 @@ Guía para asistentes de IA y desarrolladores que trabajan en este proyecto.
 
 - App móvil en **Flutter** (paquete Dart: `sabor_politecnico`).
 - Plataformas objetivo: **solo Android e iOS**. No agregar web ni escritorio.
+- Identificador de la app: **`com.saborpolitecnico.app`** (Android `applicationId` e iOS bundle ID). Registrado en Google Play Console: **no cambiarlo nunca**.
+- Nombre visible: "Sabor Politécnico".
 - Gestor de estado: **por definir** (recomendado: Riverpod). Actualizar esta sección al decidirlo.
 
 ## Flujo de Git

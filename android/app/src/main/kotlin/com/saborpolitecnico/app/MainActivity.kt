@@ -1,4 +1,4 @@
-package com.saborpolitecnico.sabor_politecnico
+package com.saborpolitecnico.app
 
 import io.flutter.embedding.android.FlutterActivity
 

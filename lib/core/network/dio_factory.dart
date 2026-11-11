@@ -7,12 +7,13 @@ import 'package:sabor_politecnico/core/session/token_storage.dart';
 Dio createDio({
   required TokenStorage tokenStorage,
   required void Function() onUnauthorized,
-  String baseUrl = ApiConstants.baseUrl,
+  String? baseUrl,
 }) {
+  final url = baseUrl ?? ApiConstants.baseUrl;
   final dio = Dio(
     BaseOptions(
       // Dio concatena baseUrl + ruta: sin la barra final quedaría `v1productos`.
-      baseUrl: baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
+      baseUrl: url.endsWith('/') ? url : '$url/',
       connectTimeout: ApiConstants.connectTimeout,
       receiveTimeout: ApiConstants.receiveTimeout,
       contentType: Headers.jsonContentType,

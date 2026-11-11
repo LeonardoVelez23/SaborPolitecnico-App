@@ -34,6 +34,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Al iniciar sesión guarda el JWT y el router lleva al menú (temporal, con botón de cerrar sesión).
   - Backend (`logrod_backend`, commit `4785738`): `Cliente` y `Empleado` ya no exponen `contrasenia` ni el OTP (`reset_password_token`) en ninguna respuesta.
   - 46 tests en verde.
+- [x] **Desarrollo 100 % local** — la app apunta a `logrod_backend` en el PC (`10.0.2.2:3000` en emulador Android, `localhost:3000` en iOS; celular físico con `--dart-define=API_BASE_URL`). HTTP permitido solo en debug/profile; permiso `INTERNET` agregado al manifiesto principal.
+  - Backend con PostgreSQL local en podman (`compose.yaml`, commit `913daa7`) + migración que faltaba para el OTP. Login verificado de punta a punta con `cliente@logrod.com` / `cliente123`.
 
 ## Pendiente
 
@@ -41,5 +43,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
 - [ ] Backend: `GET /pedidos/mios` y corregir las observaciones 1 a 5 de la sección 11 del DERCAS antes del feature `orders`.
 - [ ] Backend: exigir `JWT_SECRET` (hoy tiene un valor por defecto en el código, obs. 6 del DERCAS) y configurarlo en Railway antes.
+- [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

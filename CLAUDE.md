@@ -36,13 +36,17 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - 46 tests en verde.
 - [x] **Desarrollo 100 % local** — la app apunta a `logrod_backend` en el PC (`10.0.2.2:3000` en emulador Android, `localhost:3000` en iOS; celular físico con `--dart-define=API_BASE_URL`). HTTP permitido solo en debug/profile; permiso `INTERNET` agregado al manifiesto principal.
   - Backend con PostgreSQL local en podman (`compose.yaml`, commit `913daa7`) + migración que faltaba para el OTP. Login verificado de punta a punta con `cliente@logrod.com` / `cliente123`.
+- [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `982a17c`):
+  - Corregido: escalada de privilegios por `cargo`, acceso a perfiles/pedidos/pagos ajenos, cliente que aprobaba su pago, OTP (HMAC, 5 intentos, `crypto`), límite de peticiones en `/auth`, `JWT_SECRET` obligatorio.
+  - 28 tests con Vitest + Supertest (`npm test`, base `logrod_test`). Hallazgos pendientes: DERCAS sección 11, puntos 13–18.
 
 ## Pendiente
 
 - [ ] Implementar features: `auth` (registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
 - [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
-- [ ] Backend: `GET /pedidos/mios` y corregir las observaciones 1 a 5 de la sección 11 del DERCAS antes del feature `orders`.
-- [ ] Backend: exigir `JWT_SECRET` (hoy tiene un valor por defecto en el código, obs. 6 del DERCAS) y configurarlo en Railway antes.
+- [ ] Backend bloque 2 (pedidos y stock): DERCAS sección 11, puntos 13–15, más `GET /pedidos/mios` y cancelación por el cliente (obs. 1 y 2).
+- [ ] Backend bloque 3 (calidad): puntos 16–18 y más tests.
+- [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

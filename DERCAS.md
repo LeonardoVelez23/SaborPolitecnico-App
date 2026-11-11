@@ -189,7 +189,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Seguridad | RNF-04 | La API enviará cabeceras de seguridad HTTP (Helmet) y limitará los orígenes con CORS. | Parcial: CORS abierto (\*) por defecto |
 | Seguridad | RNF-05 | Una nueva contraseña tendrá al menos 8 caracteres, una mayúscula, un número y un carácter especial. | Cumple |
 | Seguridad | RNF-06 | La recuperación no revelará si un correo está registrado. | Cumple |
-| Seguridad | RNF-07 | El secreto JWT y las credenciales vendrán solo de variables de entorno. | Parcial: hay un secreto JWT por defecto en el código |
+| Seguridad | RNF-07 | El secreto JWT y las credenciales vendrán solo de variables de entorno. | Cumple: el servidor no arranca sin JWT_SECRET |
 | Integridad | RNF-08 | Crear, actualizar, cancelar y eliminar pedidos se hará en transacciones de base de datos. | Cumple |
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
 | Rendimiento | RNF-10 | El 95 % de las peticiones responderá en menos de 2 segundos con 50 usuarios concurrentes. | Por medir |
@@ -201,7 +201,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios. | Cumple |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | El frontend tendrá pruebas unitarias con Vitest y reporte de cobertura; el backend tendrá pruebas automatizadas. | Parcial: el backend no tiene pruebas |
+| Mantenibilidad | RNF-19 | El frontend tendrá pruebas unitarias con Vitest y reporte de cobertura; el backend tendrá pruebas automatizadas. | Parcial: el backend tiene pruebas de seguridad (Vitest + Supertest); faltan las de pedidos y catálogo |
 | Portabilidad | RNF-20 | El frontend funcionará en las últimas versiones de Chrome, Edge y Firefox. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Por validar |
 
@@ -249,7 +249,7 @@ Un pedido nace solicitado y termina entregado o cancelado. Desde solicitado pued
 | RN-12 | No se puede aprobar el pago de un pedido cancelado. |
 | RN-13 | Los ingresos del dashboard suman solo pagos aprobados. |
 | RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia. |
-| RN-15 | El OTP tiene 6 dígitos y vence a los 15 minutos; si hay uno vigente se reutiliza, y se borra al usarse. |
+| RN-15 | El OTP tiene 6 dígitos y vence a los 15 minutos. Cada solicitud genera uno nuevo e invalida el anterior; se guarda como HMAC, se invalida tras 5 intentos fallidos y se borra al usarse. |
 | RN-16 | Un perfil solo lo modifica el administrador o el propio usuario. |
 | RN-17 | El código de producto y el nombre de categoría son únicos; el precio es mayor que 0 y el stock no es negativo. |
 | RN-18 | La identificación y el correo son únicos entre clientes y, por separado, entre empleados. |
@@ -452,20 +452,28 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 
 ## 11. Aspectos pendientes y observaciones del código
 
-La revisión del código encontró 10 puntos que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
+La revisión del código encontró 18 puntos (los 11 a 18 en la revisión del 11-11-2026) que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
 | 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | Permitir al cliente cancelar solo sus pedidos en estado solicitado. |
 | 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. |
-| 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. |
+| 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. **Resuelto (11-11-2026).** |
 | 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. |
-| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. |
-| 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. |
+| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Falta que la web muestre el error real.** |
+| 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. **Resuelto (11-11-2026).** |
 | 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. |
-| 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. |
-| 9 | El backend no tiene pruebas automatizadas (el script test solo imprime un error). | RNF-19 | Media | Agregar pruebas de controladores con Jest o Vitest y Supertest. |
+| 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. **Resuelto (11-11-2026): HMAC, 5 intentos y límite de peticiones en /auth.** |
+| 9 | El backend no tiene pruebas automatizadas (el script test solo imprime un error). | RNF-19 | Media | Agregar pruebas de controladores con Jest o Vitest y Supertest. **En curso: 28 pruebas de seguridad.** |
 | 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. |
+| 11 | Un empleado podía cambiar su propio cargo a admin y obtener ese rol en el siguiente login; además las respuestas exponían el OTP vigente. | RNF-02 | Alta | **Resuelto (11-11-2026).** |
+| 12 | Faltaban migraciones de `reset_password_*` y `Pedidos.empleado_preparacion_id`: en una base nueva fallaban el login y la creación de pedidos. | RNF-17 | Alta | **Resuelto (11-11-2026).** |
+| 13 | Si un producto se repite en un pedido, el stock se descuenta mal y al cancelar se devuelve de más; tampoco se bloquea la fila (sobreventa con pedidos simultáneos). | RF-14, RN-04 | Alta | Agrupar detalles por producto y descontar con bloqueo (`SELECT ... FOR UPDATE`). |
+| 14 | `cliente_id`, `fecha` y `hora` del pedido vienen del cuerpo de la petición. | RF-14 | Alta | Tomarlos del token y del reloj del servidor. |
+| 15 | Al cancelar un pedido con pago aprobado, el pago sigue aprobado y suma en los ingresos. | RN-04, RN-13 | Media | Marcarlo como rechazado/reembolsado al cancelar. |
+| 16 | El manejador de errores responde HTTP 200 a errores como un JSON mal formado y expone mensajes internos de la base de datos. | RNF-13 | Media | Corregir el cálculo del código y ocultar mensajes internos en producción. |
+| 17 | El sanitizador guarda los textos con HTML escapado (`O'Brien` → `O&#x27;Brien`); la app móvil los mostraría así. | RNF-03 | Media | Escapar al mostrar, no al guardar. |
+| 18 | El registro de clientes no exige la política de contraseñas (RNF-05). | RF-01 | Media | Aplicar la misma validación que en el restablecimiento. |
 
 Puntos que deben validarse con el responsable del restaurante:
 

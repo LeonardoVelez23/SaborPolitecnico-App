@@ -1,0 +1,39 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sabor_politecnico/core/constants/api_constants.dart';
+import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
+import 'package:sabor_politecnico/core/session/token_storage.dart';
+
+Dio createDio({
+  required TokenStorage tokenStorage,
+  required void Function() onUnauthorized,
+  String baseUrl = ApiConstants.baseUrl,
+}) {
+  final dio = Dio(
+    BaseOptions(
+      // Dio concatena baseUrl + ruta: sin la barra final quedaría `v1productos`.
+      baseUrl: baseUrl.endsWith('/') ? baseUrl : '$baseUrl/',
+      connectTimeout: ApiConstants.connectTimeout,
+      receiveTimeout: ApiConstants.receiveTimeout,
+      contentType: Headers.jsonContentType,
+      headers: {'Accept': 'application/json'},
+    ),
+  );
+
+  dio.interceptors.add(
+    AuthInterceptor(tokenStorage: tokenStorage, onUnauthorized: onUnauthorized),
+  );
+
+  if (kDebugMode) {
+    // Sin cabeceras ni cuerpos: evita imprimir tokens y contraseñas.
+    dio.interceptors.add(
+      LogInterceptor(
+        requestHeader: false,
+        responseHeader: false,
+        logPrint: (line) => debugPrint(line.toString()),
+      ),
+    );
+  }
+
+  return dio;
+}

@@ -8,7 +8,18 @@ Guía para asistentes de IA y desarrolladores que trabajan en este proyecto.
 - Plataformas objetivo: **solo Android e iOS**. No agregar web ni escritorio.
 - Identificador de la app: **`com.saborpolitecnico.app`** (Android `applicationId` e iOS bundle ID). Registrado en Google Play Console: **no cambiarlo nunca**.
 - Nombre visible: "Sabor Politécnico".
-- Gestor de estado: **por definir** (recomendado: Riverpod). Actualizar esta sección al decidirlo.
+- Gestor de estado: **flutter_bloc (Cubit)**. Mismo stack que `hvq_app_citas_movil`.
+
+### Stack base
+
+| Necesidad | Paquete | Dónde |
+|---|---|---|
+| Estado (ViewModels) | `flutter_bloc` + `equatable` | `features/*/presentation/viewmodels/` |
+| Inyección de dependencias | `get_it` (`sl`) | `app/di/injection.dart` |
+| Navegación | `go_router` | `app/router/` |
+| HTTP | `dio` | `core/network/` |
+| Token JWT | `flutter_secure_storage` | `core/session/token_storage.dart` |
+| Tests | `flutter_test`, `bloc_test`, `mocktail` | `test/` |
 
 ## Flujo de Git
 
@@ -80,6 +91,15 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 - Las Views no contienen lógica de negocio; solo renderizan el estado del ViewModel y le delegan eventos.
 - Los errores de `data` se convierten en `Failure` (definidos en `core/errors/`) antes de llegar a `presentation`.
 
+### Base técnica (ya implementada)
+
+- **API:** `ApiClient` (`core/network/api_client.dart`) sobre Dio. Devuelve solo el campo `data` de `{success, message, data}` y lanza `ServerException`, `NetworkException` o `UnauthorizedException`. Las rutas van sin barra inicial y relativas a `/api/v1` (ej. `productos`, `auth/login`). Las rutas públicas se llaman con `requiresAuth: false`.
+- **URL base:** `ApiConstants.baseUrl` (Railway por defecto). Para el backend local: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1`.
+- **Errores:** el repositorio captura `AppException` y devuelve `Failed(e.toFailure())`; en éxito devuelve `Success(valor)` (`core/utils/result.dart`).
+- **Sesión:** `SessionCubit` (`unknown` / `authenticated` / `unauthenticated`). `start(token)` tras el login, `end()` al cerrar sesión. Un 401 en una ruta protegida llama a `end()` automáticamente (RF-04).
+- **Navegación:** `redirectFor` en `app/router/app_router.dart` manda al splash, al login o al menú según la sesión. Las rutas sin sesión se agregan a `AppRoutes.public`.
+- **ViewModels:** son `Cubit<XState>` llamados `XViewModel`, con su estado en `x_state.dart` (inmutable, con `Equatable` incluyendo **todos** los campos). Las Views los leen con `BlocBuilder`/`BlocListener`.
+
 ## Colores de marca y tema
 
 Tomados de las variables `:root` de `logrod_frontend/src/styles.css` (frontend web). La app debe verse igual que la web.
@@ -143,7 +163,8 @@ assets/
 | Implementación repo | `menu_repository_impl.dart` | `MenuRepositoryImpl` |
 | DataSource | `menu_remote_datasource.dart` | `MenuRemoteDataSource` |
 | UseCase | `get_products_usecase.dart` | `GetProductsUseCase` |
-| ViewModel | `menu_viewmodel.dart` | `MenuViewModel` |
+| ViewModel (Cubit) | `menu_viewmodel.dart` | `MenuViewModel` |
+| Estado del ViewModel | `menu_state.dart` | `MenuState` |
 | View | `menu_view.dart` | `MenuView` |
 
 - Archivos en `snake_case`, clases en `PascalCase`.
@@ -177,6 +198,8 @@ Antes de dar una tarea por terminada: `flutter analyze` sin errores y `flutter t
 
 @DERCAS.md
 @CLAUDE.md
+ 
+ Se contempla realizar un apartado en el backend con los colores de la plataforma para constatar los termino sy condiciones del servicio o uso de la plataforma, adicional las politicas de proteccion de datos
 
 
 

@@ -1,0 +1,36 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/di/injection.dart';
+import 'package:sabor_politecnico/app/router/app_router.dart';
+import 'package:sabor_politecnico/app/theme/app_theme.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+
+class SaborPolitecnicoApp extends StatefulWidget {
+  const SaborPolitecnicoApp({super.key});
+
+  @override
+  State<SaborPolitecnicoApp> createState() => _SaborPolitecnicoAppState();
+}
+
+class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
+  late final SessionCubit _session = sl<SessionCubit>();
+  late final GoRouter _router = createRouter(_session);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => BlocProvider.value(
+    value: _session,
+    child: MaterialApp.router(
+      title: 'Sabor Politécnico',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      routerConfig: _router,
+    ),
+  );
+}

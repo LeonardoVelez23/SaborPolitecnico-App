@@ -22,12 +22,18 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Logo oficial** — `assets/logo/SP_logo.jpg`, documentado en AGENTS.md (Assets) y DERCAS.md (2.7 Identidad visual).
 - [x] **Identificador de la app** — `com.saborpolitecnico.app` en Android e iOS (Google Play Console); nombre visible "Sabor Politécnico". Build debug de Android verificado.
 
+- [x] **Base técnica** (stack de `hvq_app_citas_movil`):
+  - Estado con `flutter_bloc` (Cubit), DI con `get_it` (`app/di/injection.dart`), navegación con `go_router` (`app/router/`).
+  - `ApiClient` sobre Dio con interceptor de JWT y cierre de sesión ante 401 (`core/network/`).
+  - Errores: `AppException` → `Failure` y `Result` (`core/errors/`, `core/utils/result.dart`).
+  - Sesión con `SessionCubit` y token en `flutter_secure_storage` (`core/session/`).
+  - Splash con el logo (`app/splash/`); login y menú son pantallas temporales (`PlaceholderView`).
+  - Eliminado el contador; 23 tests (cliente HTTP, interceptor, sesión, redirección y app).
+
 ## Pendiente
 
-- [ ] Elegir gestor de estado (recomendado: Riverpod) y actualizar AGENTS.md.
-- [ ] Configurar inyección de dependencias (`app/di/`).
-- [ ] Configurar navegación (`app/router/`, ej. go_router).
-- [ ] Cliente HTTP y manejo de errores (`core/network/`, `core/errors/`) apuntando a `logrod_backend`.
-- [ ] Reemplazar la pantalla de contador de `main.dart` por la primera vista real.
-- [ ] Implementar features: `auth` → `menu` → `cart` → `orders` → `profile`.
-- [ ] Reemplazar `test/widget_test.dart` (test del contador) por tests reales.
+- [ ] Implementar features: `auth` (login, registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
+- [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
+- [ ] Backend: `GET /pedidos/mios` y corregir las observaciones 1 a 5 de la sección 11 del DERCAS antes del feature `orders`.
+- [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
+- [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

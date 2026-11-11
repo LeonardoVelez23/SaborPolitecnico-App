@@ -53,6 +53,16 @@ void main() {
     );
   });
 
+  test('sin campo data devuelve el cuerpo completo (auth/login)', () async {
+    final client = clientWith(
+      StubAdapter(body: {'success': true, 'token': 'jwt', 'user': {}}),
+    );
+
+    final body = await client.post('auth/login', requiresAuth: false);
+
+    expect(body, {'success': true, 'token': 'jwt', 'user': {}});
+  });
+
   test('lanza ServerException si success es false', () {
     final client = clientWith(
       StubAdapter(body: {'success': false, 'message': 'No disponible'}),

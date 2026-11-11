@@ -1,8 +1,12 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
 import 'package:sabor_politecnico/app/splash/splash_view.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 import 'package:sabor_politecnico/shared/widgets/placeholder_view.dart';
 
 GoRouter createRouter(SessionCubit session) => GoRouter(
@@ -15,16 +19,18 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       path: AppRoutes.splash,
       builder: (context, state) => const SplashView(),
     ),
-    // TODO(auth): reemplazar por LoginView.
     GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) =>
-          const PlaceholderView(title: 'Iniciar sesión'),
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<LoginViewModel>(),
+        child: const LoginView(),
+      ),
     ),
     // TODO(menu): reemplazar por MenuView.
     GoRoute(
       path: AppRoutes.menu,
-      builder: (context, state) => const PlaceholderView(title: 'Menú'),
+      builder: (context, state) =>
+          const PlaceholderView(title: 'Menú', showLogout: true),
     ),
   ],
 );

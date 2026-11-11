@@ -5,6 +5,11 @@ import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/core/network/dio_factory.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:sabor_politecnico/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 
 /// Localizador de servicios de la app.
 final GetIt sl = GetIt.instance;
@@ -15,6 +20,18 @@ final GetIt sl = GetIt.instance;
 /// [tokenStorage] permite inyectar un doble en los tests.
 void configureDependencies({TokenStorage? tokenStorage}) {
   _registerCore(tokenStorage: tokenStorage);
+  _registerAuth();
+}
+
+void _registerAuth() {
+  sl
+    ..registerLazySingleton<AuthRemoteDataSource>(
+      () => AuthRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
+    ..registerLazySingleton(() => LoginUseCase(sl()))
+    // Factory: cada pantalla de login tiene su propio ViewModel.
+    ..registerFactory(() => LoginViewModel(sl(), sl()));
 }
 
 void _registerCore({TokenStorage? tokenStorage}) {

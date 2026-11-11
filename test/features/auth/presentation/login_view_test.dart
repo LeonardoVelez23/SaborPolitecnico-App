@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
+
+import '../../../helpers/fake_token_storage.dart';
+
+class _MockLoginUseCase extends Mock implements LoginUseCase {}
+
+void main() {
+  late _MockLoginUseCase login;
+
+  setUp(() => login = _MockLoginUseCase());
+
+  Future<void> pumpLogin(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: BlocProvider(
+        create: (_) => LoginViewModel(login, SessionCubit(FakeTokenStorage())),
+        child: const LoginView(),
+      ),
+    ),
+  );
+
+  testWidgets('envía lo escrito y muestra el error del servidor', (
+    tester,
+  ) async {
+    when(
+      () => login(
+        identifier: any(named: 'identifier'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer(
+      (_) async => const Failed<AuthSession>(
+        UnauthorizedFailure('Credenciales inválidas'),
+      ),
+    );
+    await pumpLogin(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('login_identifier')),
+      'ana@espam.edu.ec',
+    );
+    await tester.enterText(find.byKey(const Key('login_password')), 'mala');
+    await tester.tap(find.byKey(const Key('login_submit')));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => login(identifier: 'ana@espam.edu.ec', password: 'mala'),
+    ).called(1);
+    expect(find.text('Credenciales inválidas'), findsOneWidget);
+  });
+
+  testWidgets('el ojo muestra y oculta la contraseña', (tester) async {
+    await pumpLogin(tester);
+    TextField passwordField() =>
+        tester.widget<TextField>(find.byKey(const Key('login_password')));
+
+    expect(passwordField().obscureText, isTrue);
+    await tester.tap(find.byTooltip('Mostrar contraseña'));
+    await tester.pump();
+    expect(passwordField().obscureText, isFalse);
+  });
+}

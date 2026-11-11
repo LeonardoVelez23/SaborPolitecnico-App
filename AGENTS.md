@@ -93,7 +93,7 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 
 ### Base técnica (ya implementada)
 
-- **API:** `ApiClient` (`core/network/api_client.dart`) sobre Dio. Devuelve solo el campo `data` de `{success, message, data}` y lanza `ServerException`, `NetworkException` o `UnauthorizedException`. Las rutas van sin barra inicial y relativas a `/api/v1` (ej. `productos`, `auth/login`). Las rutas públicas se llaman con `requiresAuth: false`.
+- **API:** `ApiClient` (`core/network/api_client.dart`) sobre Dio. Devuelve solo el campo `data` de `{success, message, data}` (o el cuerpo completo si no trae `data`, como `auth/login` que responde `{success, message, token, user}`) y lanza `ServerException`, `NetworkException` o `UnauthorizedException`. Las rutas van sin barra inicial y relativas a `/api/v1` (ej. `productos`, `auth/login`). Las rutas públicas se llaman con `requiresAuth: false`.
 - **URL base:** `ApiConstants.baseUrl` (Railway por defecto). Para el backend local: `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1`.
 - **Errores:** el repositorio captura `AppException` y devuelve `Failed(e.toFailure())`; en éxito devuelve `Success(valor)` (`core/utils/result.dart`).
 - **Sesión:** `SessionCubit` (`unknown` / `authenticated` / `unauthenticated`). `start(token)` tras el login, `end()` al cerrar sesión. Un 401 en una ruta protegida llama a `end()` automáticamente (RF-04).

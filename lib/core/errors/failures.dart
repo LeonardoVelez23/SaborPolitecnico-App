@@ -27,3 +27,13 @@ final class NetworkFailure extends Failure {
 final class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure(super.message);
 }
+
+/// Datos de entrada inválidos detectados antes de llamar al servidor.
+final class ValidationFailure extends Failure {
+  const ValidationFailure(super.message);
+}
+
+/// El usuario no tiene permiso para esta acción o esta app.
+final class ForbiddenFailure extends Failure {
+  const ForbiddenFailure(super.message);
+}

@@ -7,7 +7,7 @@ import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
 /// Cliente HTTP de `logrod_backend`.
 ///
 /// El backend responde `{success, message, data}`. Este cliente devuelve
-/// solo `data` y convierte cualquier error en una [AppException].
+/// solo `data` (o el cuerpo completo si no trae `data`) y convierte cualquier error en una [AppException].
 /// Las rutas van relativas a `/api/v1` (p. ej. `productos`, `auth/login`).
 class ApiClient {
   ApiClient(this._dio);
@@ -65,7 +65,9 @@ class ApiClient {
       if (body['success'] == false) {
         throw ServerException(_messageOf(body) ?? _defaultMessage);
       }
-      return body['data'];
+      // Algunos endpoints (p. ej. auth/login) responden sin `data`:
+      // `{success, message, token, user}`. En ese caso se devuelve todo.
+      return body.containsKey('data') ? body['data'] : body;
     }
     return body;
   }

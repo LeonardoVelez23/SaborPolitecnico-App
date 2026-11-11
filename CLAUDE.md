@@ -29,11 +29,17 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Sesión con `SessionCubit` y token en `flutter_secure_storage` (`core/session/`).
   - Splash con el logo (`app/splash/`); login y menú son pantallas temporales (`PlaceholderView`).
   - Eliminado el contador; 23 tests (cliente HTTP, interceptor, sesión, redirección y app).
+- [x] **Login (RF-02)** — feature `auth` completo contra `POST /auth/login` (correo o identificación + contraseña):
+  - Solo entra el rol `cliente`; el personal recibe un mensaje para usar el panel web.
+  - Al iniciar sesión guarda el JWT y el router lleva al menú (temporal, con botón de cerrar sesión).
+  - Backend (`logrod_backend`, commit `4785738`): `Cliente` y `Empleado` ya no exponen `contrasenia` ni el OTP (`reset_password_token`) en ninguna respuesta.
+  - 46 tests en verde.
 
 ## Pendiente
 
-- [ ] Implementar features: `auth` (login, registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
+- [ ] Implementar features: `auth` (registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
 - [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
 - [ ] Backend: `GET /pedidos/mios` y corregir las observaciones 1 a 5 de la sección 11 del DERCAS antes del feature `orders`.
+- [ ] Backend: exigir `JWT_SECRET` (hoy tiene un valor por defecto en el código, obs. 6 del DERCAS) y configurarlo en Railway antes.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

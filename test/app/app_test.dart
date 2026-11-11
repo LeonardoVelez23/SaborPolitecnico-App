@@ -19,7 +19,7 @@ void main() {
   testWidgets('sin sesión abre el login', (tester) async {
     await startApp(tester);
 
-    expect(find.widgetWithText(AppBar, 'Iniciar sesión'), findsOneWidget);
+    expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
   testWidgets('con sesión abre el menú', (tester) async {
@@ -34,6 +34,6 @@ void main() {
     await sl<SessionCubit>().end();
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Iniciar sesión'), findsOneWidget);
+    expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 }

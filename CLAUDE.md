@@ -45,6 +45,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago). El cliente no puede cancelar un pedido una vez hecho (`logrod_backend` commit `c25bf19`); solo el personal cancela.
   - Cancelar: stock devuelto una sola vez y pago aprobado → `reembolsado` (no suma ingresos). Índices en claves foráneas.
   - 60 tests en el backend. DERCAS sección 11, puntos 1, 2, 4, 13, 14 y 15 resueltos; nueva RN-19.
+- [x] **Releases automáticos** (app y `logrod_backend` commit `40b9797`): al fusionar `develop` → `main`, el CI corre tests y crea la etiqueta `vX.Y.Z` y el GitHub Release (labels `release:minor`/`release:major`/`release:skip`). Ver AGENTS.md → Versiones y releases.
 - [x] **Backend bloque 3: calidad** (`logrod_backend` commits `5b08d15` y `0051553`, aplicado en Supabase y local):
   - Errores: JSON mal formado y datos inválidos → 400; en producción los 500 no exponen mensajes internos.
   - Textos guardados sin HTML escapado (migración que restauró los existentes); los importes llegan como número.
@@ -68,5 +69,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).
 - [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
+- [ ] GitHub (app y backend): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

@@ -31,6 +31,14 @@ git commit -m "descripción de la tarea"
 ```
 
 - El mensaje del commit describe brevemente la tarea realizada.
+- Sin líneas de coautoría (`Co-Authored-By`) en los mensajes.
+
+### Versiones y releases
+
+- Se trabaja en `develop`; un PR de `develop` a `main` publica una versión.
+- Al fusionarlo, `.github/workflows/release.yml` corre `flutter analyze` y `flutter test` y, si pasan, crea la etiqueta `vX.Y.Z` y un GitHub Release con las notas de los PRs. Lo mismo en `logrod_backend`.
+- Salto por defecto: patch (`v1.2.3` → `v1.2.4`). Labels del PR: `release:minor`, `release:major` o `release:skip` (no publica). También se lanza a mano en Actions → Release.
+- La versión vigente es la última etiqueta de git; el workflow no modifica `pubspec.yaml`. Para la tienda se compila con `flutter build appbundle --build-name=X.Y.Z --build-number=N`, con los valores que indica el release.
 
 ## Repositorios del ecosistema
 

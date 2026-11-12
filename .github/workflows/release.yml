@@ -1,0 +1,135 @@
+name: Release
+
+# Crea la etiqueta vX.Y.Z y el GitHub Release cuando se fusiona un PR de
+# develop en main (o a mano desde la pestaña Actions, sobre main).
+#
+# La versión sale de la última etiqueta v*.*.*; la primera vez, de la parte
+# X.Y.Z de `version:` en pubspec.yaml. Nivel del salto según las etiquetas
+# (labels) del PR:
+#   release:major → X+1.0.0   release:minor → X.Y+1.0
+#   release:skip  → no publica   (sin etiqueta) → X.Y.Z+1
+# No se escribe nada en main: la etiqueta de git es la fuente de la versión.
+# Al compilar para la tienda: --build-name=X.Y.Z --build-number=<el del release>.
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Nivel del salto de versión
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Análisis y tests
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.ref == 'develop' &&
+       !contains(github.event.pull_request.labels.*.name, 'release:skip'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.9
+          cache: true
+
+      - name: Instalar dependencias
+        run: flutter pub get
+
+      - name: Análisis estático
+        run: flutter analyze
+
+      - name: Tests
+        run: flutter test
+
+  release:
+    name: Etiqueta y release
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Calcular versión
+        id: version
+        env:
+          BUMP_MANUAL: ${{ inputs.bump }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [ -n "$BUMP_MANUAL" ]; then
+            BUMP="$BUMP_MANUAL"
+          elif echo "$LABELS" | grep -q '"release:major"'; then
+            BUMP=major
+          elif echo "$LABELS" | grep -q '"release:minor"'; then
+            BUMP=minor
+          else
+            BUMP=patch
+          fi
+
+          ULTIMA=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n 1)
+          if [ -z "$ULTIMA" ]; then
+            # Primera release: la versión de pubspec.yaml sin el build number.
+            NUEVA=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d'+' -f1)
+          else
+            IFS=. read -r MAJOR MINOR PATCH <<< "${ULTIMA#v}"
+            case "$BUMP" in
+              major) NUEVA="$((MAJOR + 1)).0.0" ;;
+              minor) NUEVA="${MAJOR}.$((MINOR + 1)).0" ;;
+              *)     NUEVA="${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+            esac
+          fi
+
+          if git rev-parse -q --verify "refs/tags/v$NUEVA" > /dev/null; then
+            echo "::error::La etiqueta v$NUEVA ya existe"
+            exit 1
+          fi
+
+          # Build number creciente para Google Play: número de commits de main.
+          BUILD=$(git rev-list --count HEAD)
+
+          echo "Última etiqueta: ${ULTIMA:-ninguna} · salto: $BUMP · nueva: v$NUEVA · build: $BUILD"
+          echo "tag=v$NUEVA" >> "$GITHUB_OUTPUT"
+          echo "name=$NUEVA" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+
+      - name: Crear y subir la etiqueta
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          BUILD: ${{ steps.version.outputs.build }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "Release $TAG (build $BUILD)"
+          git push origin "$TAG"
+
+      - name: Crear GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            Compilar esta versión para la tienda:
+
+            ```bash
+            flutter build appbundle --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.build }}
+            ```

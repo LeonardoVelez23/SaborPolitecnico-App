@@ -39,8 +39,10 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `982a17c`):
   - Corregido: escalada de privilegios por `cargo`, acceso a perfiles/pedidos/pagos ajenos, cliente que aprobaba su pago, OTP (HMAC, 5 intentos, `crypto`), límite de peticiones en `/auth`, `JWT_SECRET` obligatorio.
   - 28 tests con Vitest + Supertest (`npm test`, base `logrod_test`). Hallazgos pendientes: DERCAS sección 11, puntos 13–18.
+- [x] **Imágenes de producto locales** (`logrod_backend` commit `fbcba25`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
-  - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `65d48e4` y `3855925`): la API REST de Supabase ya no expone los datos. Base con 15 migraciones.
+  - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
+  - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `65d48e4` y `3855925`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
 
 ## Pendiente
 
@@ -50,6 +52,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Backend bloque 3 (calidad): puntos 16–18 y más tests.
 - [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
-- [ ] Supabase: cargar datos iniciales (seed) con contraseñas propias, configurar Storage (S3) del proyecto nuevo y rotar la contraseña de la base.
+- [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
+- [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).
+- [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

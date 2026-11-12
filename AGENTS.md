@@ -154,6 +154,14 @@ assets/
 - Nombres en `snake_case` (ej. `logo_icon.png`, `ic_cart.svg`, `empty_orders.png`).
 - Referenciar las rutas desde constantes en `lib/core/constants/app_assets.dart`, no con strings sueltos en las vistas.
 
+### Imágenes de productos
+
+- Van **dentro de la app**, no en un servidor: `assets/images/productos/<imagen_codigo>.webp` (carpeta ya registrada en `pubspec.yaml`).
+- El backend no envía URLs: cada producto trae `imagen_codigo` (minúsculas, números y `_`, máx. 60), p. ej. `bandeja_paisa`. Puede ser `null`.
+- La ruta se arma con `AppAssets.producto(imagenCodigo)`, que devuelve `null` si no hay código o es inválido. Mostrar con `Image.asset(..., errorBuilder: ...)` y un placeholder si falta el archivo.
+- Formato **WebP**, cuadrado (recomendado 600×600) y liviano (< 100 KB). El nombre del archivo debe ser exactamente el `imagen_codigo`.
+- Un producto nuevo con imagen nueva requiere publicar una versión nueva de la app.
+
 ## Convenciones de nombres
 
 | Tipo | Archivo | Clase |

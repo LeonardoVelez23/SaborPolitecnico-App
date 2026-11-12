@@ -69,7 +69,7 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 | Módulo | Función |
 | --- | --- |
 | M1 Seguridad y usuarios | Inicio de sesión, recuperación de contraseña con OTP, roles, gestión de empleados y clientes |
-| M2 Catálogo | Categorías y productos con precio, stock, estado e imagen |
+| M2 Catálogo | Categorías y productos con precio, stock, estado y código de imagen |
 | M3 Pedidos | Carrito, creación de pedidos, control de stock y ciclo de estados |
 | M4 Pagos | Registro de pago por pedido y pasarela de pago simulada |
 | M5 Seguimiento | Vista del cliente con estado de sus pedidos actualizado cada 3 segundos |
@@ -79,9 +79,9 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 
 - Backend en Node.js 18 o superior, Express 5 y Sequelize 6 sobre PostgreSQL.
 - Frontend en Angular 22 con componentes standalone y SSR, desplegado en Netlify.
-- API publicada en Railway; base de datos e imágenes en Supabase (Storage vía protocolo S3).
+- API publicada en Railway; base de datos en Supabase (PostgreSQL).
 - Correo transaccional por SMTP (Brevo por defecto).
-- Imágenes de producto: JPG, PNG, WEBP o GIF de hasta 5 MB.
+- Imágenes de producto: van empaquetadas en la app móvil (`assets/images/productos/<imagen_codigo>.webp`); la API solo guarda y envía `imagen_codigo`. Una imagen nueva requiere publicar una versión nueva de la app.
 
 ### 2.5 Supuestos y dependencias
 
@@ -132,7 +132,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | --- | --- | --- | --- | --- |
 | RF-09 | Gestión de categorías | El personal podrá crear y editar categorías de nombre único; solo el administrador podrá eliminarlas. | admin, cajero, empleado | Alta |
 | RF-10 | Gestión de productos | El personal podrá crear y editar productos con código único, nombre, descripción, precio, stock, estado y categoría; solo el administrador podrá eliminarlos. | admin, cajero, empleado | Alta |
-| RF-11 | Imagen de producto | El personal podrá subir una imagen por producto, guardada en Supabase Storage. | admin, cajero, empleado | Media |
+| RF-11 | Imagen de producto | El personal podrá asignar a cada producto un código de imagen (`imagen_codigo`: minúsculas, números y guion bajo, máx. 60) que corresponde a un archivo de los assets de la app; sin imagen, la app muestra un placeholder. | admin, cajero, empleado | Media |
 | RF-12 | Consulta del catálogo | Cualquier usuario podrá ver productos y categorías, y filtrar por categoría. | Todos | Alta |
 
 ### M3 — Pedidos
@@ -193,7 +193,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Integridad | RNF-08 | Crear, actualizar, cancelar y eliminar pedidos se hará en transacciones de base de datos. | Cumple |
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
 | Rendimiento | RNF-10 | El 95 % de las peticiones responderá en menos de 2 segundos con 50 usuarios concurrentes. | Por medir |
-| Rendimiento | RNF-11 | Las imágenes de producto no superarán 5 MB. | Cumple |
+| Rendimiento | RNF-11 | Las imágenes de producto se empaquetan en la app en formato WebP, optimizadas para móvil. | Por cumplir: faltan los archivos |
 | Usabilidad | RNF-12 | La interfaz estará en español y se adaptará a celular y escritorio con Bootstrap 5. | Cumple |
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |
@@ -271,7 +271,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-07 | RF-06, RN-16 | **Dado** un cliente autenticado, **cuando** intenta editar el perfil de otro cliente, **entonces** la API responde 403. |
 | CA-08 | RF-07 | **Dado** un usuario cajero, **cuando** intenta abrir Control de Usuarios, **entonces** el guard lo impide y la API responde 403 a GET /empleados. |
 | CA-09 | RF-10, RN-17 | **Dado** un producto con precio 0 o un código repetido, **cuando** se guarda, **entonces** la API responde 400 con el motivo. |
-| CA-10 | RF-11 | **Dado** un archivo PDF o una imagen de más de 5 MB, **cuando** se sube como imagen de producto, **entonces** se rechaza. |
+| CA-10 | RF-11 | **Dado** un `imagen_codigo` con mayúsculas, espacios, puntos o barras, **cuando** se guarda el producto, **entonces** la API responde 400 y no lo guarda. |
 | CA-11 | RF-14, RN-07 | **Dados** 2 unidades de un producto de $2.50 y 1 de $1.00, **cuando** se crea el pedido, **entonces** el total es $6.00 y el stock de cada producto baja en la cantidad pedida. |
 | CA-12 | RF-14, RN-06 | **Dado** un producto con 3 unidades en stock, **cuando** se piden 4, **entonces** la API responde 400 "Stock insuficiente" y no se crea el pedido. |
 | CA-13 | RF-14, RN-06 | **Dada** una cantidad de 51 unidades de un producto, **cuando** se crea el pedido, **entonces** se rechaza con "Cantidad máxima por producto: 50". |
@@ -325,7 +325,6 @@ flowchart TB
     U --> FE
     I -- HTTPS · JSON · /api/v1 --> M
     MO --> PG[(PostgreSQL<br/>Supabase, SSL)]
-    C --> ST[Supabase Storage<br/>imágenes de producto]
     C --> BR[Brevo SMTP<br/>correo con el OTP]
 ```
 
@@ -336,7 +335,7 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 | Entidad | Campos principales | Relaciones |
 | --- | --- | --- |
 | Categoria | nombre (único) | Tiene muchos Productos |
-| Producto | codigo (único), nombre, descripcion, precio, cantidad_disponible, estado, imagen_url | Pertenece a Categoria |
+| Producto | codigo (único), nombre, descripcion, precio, cantidad_disponible, estado, imagen_codigo | Pertenece a Categoria |
 | Cliente | identificacion, nombres, apellidos, correo, telefono, tipo_cliente, contrasenia | Tiene muchos Pedidos |
 | Empleado | identificacion, nombres, apellidos, correo, telefono, cargo, turno_trabajo, contrasenia | Responsable y preparador de Pedidos |
 | Pedido | fecha, hora, modalidad, estado, valor_total | Pertenece a Cliente y a dos Empleados; tiene Detalles y un Pago |
@@ -387,7 +386,6 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | DELETE | /categorias/:id | admin |
 | GET | /productos, /productos/:id | Público |
 | POST, PUT | /productos, /productos/:id | admin, empleado, cajero |
-| POST | /productos/:id/imagen (multipart, campo imagen) | admin, empleado, cajero |
 | DELETE | /productos/:id | admin |
 | POST | /clientes | Público (registro) |
 | GET | /clientes | admin, empleado, cajero, mesero |
@@ -414,7 +412,6 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | Servicio | Uso | Protocolo |
 | --- | --- | --- |
 | PostgreSQL en Supabase | Base de datos | TCP con SSL en producción |
-| Supabase Storage | Imágenes de producto | API compatible con S3 |
 | Brevo | Correo con el OTP | SMTP, puerto 587 |
 | Railway | Hosting de la API | HTTPS |
 | Netlify | Hosting del frontend con SSR | HTTPS |

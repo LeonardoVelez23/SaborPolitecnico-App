@@ -45,6 +45,12 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago). El cliente no puede cancelar un pedido una vez hecho (`logrod_backend` commit `6e6bb49`); solo el personal cancela.
   - Cancelar: stock devuelto una sola vez y pago aprobado → `reembolsado` (no suma ingresos). Índices en claves foráneas.
   - 60 tests en el backend. DERCAS sección 11, puntos 1, 2, 4, 13, 14 y 15 resueltos; nueva RN-19.
+- [x] **Backend bloque 3: calidad** (`logrod_backend` commits `596f668` y `a8fa03a`, aplicado en Supabase y local):
+  - Errores: JSON mal formado y datos inválidos → 400; en producción los 500 no exponen mensajes internos.
+  - Textos guardados sin HTML escapado (migración que restauró los existentes); los importes llegan como número.
+  - Política de contraseñas en registro, alta de empleados y cambio de contraseña; rol vigente leído de la base en cada petición.
+  - `forgot-password` no revela cuentas aunque falle el correo; CORS por lista de dominios; correo del OTP con colores de marca.
+  - 79 tests en el backend. DERCAS sección 11, puntos 7, 16, 17, 18 y 20 resueltos.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `fbcba25`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -55,7 +61,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Implementar features: `auth` (registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
 - [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.
-- [ ] Backend bloque 3 (calidad): puntos 16–18 y más tests.
+- [ ] Backend: documentación OpenAPI/Swagger (DERCAS sección 11, punto 10).
+- [ ] Al publicar el backend: `CORS_ORIGIN` con el dominio de la web (sin él, en producción no acepta navegadores).
 - [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.

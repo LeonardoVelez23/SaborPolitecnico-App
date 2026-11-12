@@ -185,10 +185,10 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | --- | --- | --- | --- |
 | Seguridad | RNF-01 | Las contraseñas se guardarán con bcrypt (factor 10), nunca en texto plano. | Cumple |
 | Seguridad | RNF-02 | Cada endpoint protegido exigirá un JWT válido y verificará el rol antes de ejecutar la acción. | Cumple en rutas; ver sección 11 |
-| Seguridad | RNF-03 | La API escapará HTML en cuerpo, consulta y parámetros para prevenir XSS. | Cumple |
-| Seguridad | RNF-04 | La API enviará cabeceras de seguridad HTTP (Helmet) y limitará los orígenes con CORS. | Parcial: CORS abierto (\*) por defecto |
-| Seguridad | RNF-05 | Una nueva contraseña tendrá al menos 8 caracteres, una mayúscula, un número y un carácter especial. | Cumple |
-| Seguridad | RNF-06 | La recuperación no revelará si un correo está registrado. | Cumple |
+| Seguridad | RNF-03 | Los textos se guardan tal cual y cada cliente (web, app, correo) los escapa al mostrarlos para prevenir XSS. | Cumple |
+| Seguridad | RNF-04 | La API enviará cabeceras de seguridad HTTP (Helmet) y limitará los orígenes con CORS. | Cumple: en producción solo los dominios de CORS_ORIGIN |
+| Seguridad | RNF-05 | Toda contraseña (registro, alta de empleado, cambio y restablecimiento) tendrá al menos 8 caracteres, una mayúscula, un número y un carácter especial. | Cumple |
+| Seguridad | RNF-06 | La recuperación no revelará si un correo está registrado, ni siquiera cuando falla el envío del correo. | Cumple |
 | Seguridad | RNF-07 | El secreto JWT y las credenciales vendrán solo de variables de entorno. | Cumple: el servidor no arranca sin JWT_SECRET |
 | Integridad | RNF-08 | Crear, actualizar, cancelar y eliminar pedidos se hará en transacciones de base de datos. | Cumple |
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
@@ -296,7 +296,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | --- | --- | --- |
 | CA-27 | RNF-01 | Ninguna fila de Clientes ni Empleados guarda la contraseña en texto plano. |
 | CA-28 | RNF-02 | Todas las rutas protegidas responden 401 sin token y 403 con un rol no permitido. |
-| CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda escapado y no se ejecuta en el catálogo. |
+| CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda tal cual, la API lo devuelve igual y ni la web ni la app lo ejecutan al mostrarlo. |
 | CA-30 | RNF-10 | Una prueba de carga con 50 usuarios concurrentes da un percentil 95 menor a 2 segundos. |
 | CA-31 | RNF-12 | Las pantallas de catálogo, seguimiento y pedidos se usan sin desplazamiento horizontal a 360 px de ancho. |
 
@@ -451,7 +451,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 
 ## 11. Aspectos pendientes y observaciones del código
 
-La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11-11-2026 y el 19 el 12-11-2026) que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
+La revisión del código encontró 20 puntos (los 11 a 18 en la revisión del 11-11-2026 y los 19 y 20 el 12-11-2026) que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
@@ -461,7 +461,7 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 | 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. **Resuelto (12-11-2026).** |
 | 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Falta que la web muestre el error real.** |
 | 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. **Resuelto (11-11-2026).** |
-| 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. |
+| 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. **Resuelto (12-11-2026).** CORS_ORIGIN admite varios dominios; sin configurar, en producción no acepta orígenes web. |
 | 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. **Resuelto (11-11-2026): HMAC, 5 intentos y límite de peticiones en /auth.** |
 | 9 | El backend no tiene pruebas automatizadas (el script test solo imprime un error). | RNF-19 | Media | Agregar pruebas de controladores con Jest o Vitest y Supertest. **En curso: 28 pruebas de seguridad.** |
 | 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. |
@@ -470,9 +470,10 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 | 13 | Si un producto se repite en un pedido, el stock se descuenta mal y al cancelar se devuelve de más; tampoco se bloquea la fila (sobreventa con pedidos simultáneos). | RF-14, RN-04 | Alta | Agrupar detalles por producto y descontar con bloqueo (`SELECT ... FOR UPDATE`). **Resuelto (12-11-2026).** |
 | 14 | `cliente_id`, `fecha` y `hora` del pedido vienen del cuerpo de la petición. | RF-14 | Alta | Tomarlos del token y del reloj del servidor. **Resuelto (12-11-2026).** |
 | 15 | Al cancelar un pedido con pago aprobado, el pago sigue aprobado y suma en los ingresos. | RN-04, RN-13 | Media | Marcarlo como rechazado/reembolsado al cancelar. **Resuelto (12-11-2026).** Nuevo estado de pago `reembolsado`. |
-| 16 | El manejador de errores responde HTTP 200 a errores como un JSON mal formado y expone mensajes internos de la base de datos. | RNF-13 | Media | Corregir el cálculo del código y ocultar mensajes internos en producción. |
-| 17 | El sanitizador guarda los textos con HTML escapado (`O'Brien` → `O&#x27;Brien`); la app móvil los mostraría así. | RNF-03 | Media | Escapar al mostrar, no al guardar. |
-| 18 | El registro de clientes no exige la política de contraseñas (RNF-05). | RF-01 | Media | Aplicar la misma validación que en el restablecimiento. |
+| 16 | El manejador de errores responde HTTP 200 a errores como un JSON mal formado y expone mensajes internos de la base de datos. | RNF-13 | Media | Corregir el cálculo del código y ocultar mensajes internos en producción. **Resuelto (12-11-2026).** |
+| 17 | El sanitizador guarda los textos con HTML escapado (`O'Brien` → `O&#x27;Brien`); la app móvil los mostraría así. | RNF-03 | Media | Escapar al mostrar, no al guardar. **Resuelto (12-11-2026).** Migración que restaura los textos ya guardados. |
+| 18 | El registro de clientes no exige la política de contraseñas (RNF-05). | RF-01 | Media | Aplicar la misma validación que en el restablecimiento. **Resuelto (12-11-2026).** También en el alta de empleados y el cambio de contraseña del perfil. |
+| 20 | El rol del JWT se fijaba al iniciar sesión: un cambio de cargo o la eliminación del usuario no afectaban a las sesiones abiertas (hasta 8 horas). | RNF-02 | Media | Cargar el rol vigente desde la base en cada petición. **Resuelto (12-11-2026).** |
 | 19 | Las tablas en Supabase no tenían Row Level Security: la API REST de Supabase, con la clave pública `anon`, permitía leer y modificar clientes, empleados, pedidos y pagos sin pasar por el backend. | RNF-02, RNF-21 | Alta | Activar RLS sin políticas y revocar los permisos de `anon` y `authenticated`; el backend entra como dueño de las tablas. **Resuelto (12-11-2026).** |
 
 Puntos que deben validarse con el responsable del restaurante:

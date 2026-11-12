@@ -42,9 +42,9 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Backend bloque 2: pedidos y stock** (`logrod_backend` commit `99e03b2`, aplicado en Supabase y local):
   - Stock con bloqueo de fila (sin sobreventa), líneas del mismo producto agrupadas, cantidades enteras y máximo 50 por producto.
   - `cliente_id` del token, fecha y hora del servidor (America/Guayaquil); el cliente no asigna empleados.
-  - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago) y cancelación por el cliente solo en estado solicitado.
+  - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago). El cliente no puede cancelar un pedido una vez hecho (`logrod_backend` commit `6e6bb49`); solo el personal cancela.
   - Cancelar: stock devuelto una sola vez y pago aprobado → `reembolsado` (no suma ingresos). Índices en claves foráneas.
-  - 61 tests en el backend. DERCAS sección 11, puntos 1, 2, 4, 13, 14 y 15 resueltos; nueva RN-19.
+  - 60 tests en el backend. DERCAS sección 11, puntos 1, 2, 4, 13, 14 y 15 resueltos; nueva RN-19.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `fbcba25`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -54,7 +54,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 - [ ] Implementar features: `auth` (registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
 - [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
-- [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, mostrar Cancelar solo en pedidos solicitados y contemplar el estado de pago `reembolsado`.
+- [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.
 - [ ] Backend bloque 3 (calidad): puntos 16–18 y más tests.
 - [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.

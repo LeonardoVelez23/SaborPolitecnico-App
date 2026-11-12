@@ -57,7 +57,7 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 
 | Rol | Quién es | Qué puede hacer |
 | --- | --- | --- |
-| cliente | Estudiante, Docente, Personal Administrativo o Persona externa | Registrarse, ver catálogo, crear pedidos, seguirlos, pagarlos en línea, cancelarlos y editar su perfil |
+| cliente | Estudiante, Docente, Personal Administrativo o Persona externa | Registrarse, ver catálogo, crear pedidos, seguirlos, pagarlos en línea y editar su perfil (no puede cancelarlos una vez hechos) |
 | admin | Empleado con cargo admin o administrador | Todo: productos, categorías, usuarios, pedidos, pagos, estadísticas y eliminaciones |
 | cajero | Empleado con cargo cajero | Pedidos, pagos, productos, categorías, dashboard e historial de ventas |
 | empleado | Empleado con otro cargo | Igual que cajero |
@@ -145,7 +145,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | RF-16 | Tablero de pedidos | El personal verá los pedidos del día o de todos los días, con el tiempo transcurrido desde su creación. | Personal | Alta |
 | RF-17 | Avanzar estado | El personal podrá iniciar la preparación, marcar listo y entregar un pedido. | admin, cajero, empleado, cocinero | Alta |
 | RF-18 | Asignar responsables | El personal podrá asignar el empleado responsable y el de preparación. | admin, cajero, empleado, cocinero | Media |
-| RF-19 | Cancelar pedido | El sistema permitirá cancelar un pedido no finalizado, devolverá el stock, rechazará su pago pendiente y marcará como reembolsado su pago aprobado. El cliente solo puede cancelar sus pedidos en estado solicitado. | Personal excepto cocinero; cliente (solo los suyos, en solicitado) | Alta |
+| RF-19 | Cancelar pedido | El personal podrá cancelar un pedido no finalizado; el sistema devolverá el stock, rechazará su pago pendiente y marcará como reembolsado su pago aprobado. Una vez hecho el pedido, el cliente no puede cancelarlo. | Personal excepto cocinero | Alta |
 | RF-20 | Eliminar pedido | El administrador podrá eliminar pedidos solicitados o cancelados, devolviendo el stock. | admin | Baja |
 
 ### M4 — Pagos
@@ -401,7 +401,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | GET | /pedidos/mios | cliente |
 | GET | /pedidos/:id | Usuario autenticado |
 | POST | /pedidos | cliente, admin, empleado, cajero, mesero |
-| PUT | /pedidos/:id | admin, empleado, cajero, cocinero; cliente solo para cancelar su pedido solicitado |
+| PUT | /pedidos/:id | admin, empleado, cajero, cocinero |
 | DELETE | /pedidos/:id | admin |
 | GET | /pagos | admin, empleado, cajero |
 | GET | /pagos/:id, /pagos/pedido/:pedidoId | Usuario autenticado |
@@ -455,7 +455,7 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
-| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | Permitir al cliente cancelar solo sus pedidos en estado solicitado. **Resuelto (12-11-2026).** Solo en estado solicitado; falta que la web oculte el botón en los demás estados. |
+| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | **Decidido (12-11-2026): el cliente no cancela un pedido una vez hecho.** La API ya lo impide; falta quitar el botón Cancelar de la web. |
 | 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. **Resuelto (12-11-2026).** Falta que la web use la nueva ruta. |
 | 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. **Resuelto (11-11-2026).** |
 | 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. **Resuelto (12-11-2026).** |
@@ -477,7 +477,6 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 
 Puntos que deben validarse con el responsable del restaurante:
 
-- Si el cliente puede cancelar un pedido ya confirmado o solo uno solicitado (implementado: solo solicitado).
 - Si se integrará una pasarela de pago real o el cobro seguirá en caja.
 - Si el límite de 50 unidades por producto se mantiene.
 - El horario de atención que define la disponibilidad exigida (RNF-15).

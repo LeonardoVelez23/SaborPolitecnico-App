@@ -52,6 +52,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Política de contraseñas en registro, alta de empleados y cambio de contraseña; rol vigente leído de la base en cada petición.
   - `forgot-password` no revela cuentas aunque falle el correo; CORS por lista de dominios; correo del OTP con colores de marca.
   - 79 tests en el backend. DERCAS sección 11, puntos 7, 16, 17, 18 y 20 resueltos.
+- [x] **Backend en GitHub** (`logrod_backend` commit `ffcff56`): `develop` subido e integrado con la suite de tests de un compañero (con mocks); 148 tests en verde. `forgot-password` sigue con respuesta genérica (RNF-06). `origin` de ambos repos por SSH.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).

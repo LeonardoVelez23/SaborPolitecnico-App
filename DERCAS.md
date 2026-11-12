@@ -145,7 +145,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | RF-16 | Tablero de pedidos | El personal verá los pedidos del día o de todos los días, con el tiempo transcurrido desde su creación. | Personal | Alta |
 | RF-17 | Avanzar estado | El personal podrá iniciar la preparación, marcar listo y entregar un pedido. | admin, cajero, empleado, cocinero | Alta |
 | RF-18 | Asignar responsables | El personal podrá asignar el empleado responsable y el de preparación. | admin, cajero, empleado, cocinero | Media |
-| RF-19 | Cancelar pedido | El sistema permitirá cancelar un pedido no finalizado, devolverá el stock y rechazará su pago pendiente. | Personal excepto cocinero (cliente: ver sección 11) | Alta |
+| RF-19 | Cancelar pedido | El sistema permitirá cancelar un pedido no finalizado, devolverá el stock, rechazará su pago pendiente y marcará como reembolsado su pago aprobado. El cliente solo puede cancelar sus pedidos en estado solicitado. | Personal excepto cocinero; cliente (solo los suyos, en solicitado) | Alta |
 | RF-20 | Eliminar pedido | El administrador podrá eliminar pedidos solicitados o cancelados, devolviendo el stock. | admin | Baja |
 
 ### M4 — Pagos
@@ -162,7 +162,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
-| RF-26 | Mis pedidos | El cliente verá sus pedidos con el paso actual del flujo de estados; la lista se guarda en el navegador y se refresca pedido por pedido. | cliente | Alta |
+| RF-26 | Mis pedidos | El cliente verá sus pedidos (GET /pedidos/mios) con el paso actual del flujo de estados, sus productos y su pago, desde cualquier dispositivo. | cliente | Alta |
 | RF-27 | Actualización en vivo | La vista de seguimiento consultará el servidor cada 3 segundos sin recargar la página. | cliente | Media |
 | RF-28 | Detalle del pedido | El cliente podrá abrir el detalle de productos, cantidades y totales de un pedido. | cliente | Media |
 
@@ -238,21 +238,22 @@ Un pedido nace solicitado y termina entregado o cancelado. Desde solicitado pued
 | RN-01 | Solo se aceptan las transiciones del diagrama 5.1; cualquier otra se rechaza indicando las válidas. |
 | RN-02 | Desde confirmado en adelante, el pedido debe tener un empleado responsable asignado. |
 | RN-03 | El cocinero no puede cancelar pedidos. |
-| RN-04 | Al cancelar, se devuelve al stock la cantidad de cada producto y el pago pendiente pasa a rechazado. |
+| RN-04 | Al cancelar, se devuelve al stock la cantidad de cada producto una sola vez; el pago pendiente pasa a rechazado y el aprobado a reembolsado. |
 | RN-05 | Solo se eliminan pedidos solicitados o cancelados; al eliminar se devuelve el stock. |
-| RN-06 | Un pedido lleva al menos 1 producto; cada producto entre 1 y 50 unidades, existente, disponible y con stock suficiente. |
+| RN-06 | Un pedido lleva al menos 1 producto; las líneas de un mismo producto se suman, y cada producto va entre 1 y 50 unidades enteras, existente, disponible y con stock suficiente. El stock se descuenta con la fila bloqueada para evitar la sobreventa. |
 | RN-07 | El servidor calcula precio unitario (precio vigente), subtotal (precio × cantidad) y total (suma de subtotales). |
 | RN-08 | La modalidad es presencial o en línea. |
 | RN-09 | Un pedido tiene como máximo un pago. |
 | RN-10 | Solo se registra pago si el pedido está confirmado o en un estado posterior, y nunca si está cancelado. |
 | RN-11 | El valor del pago debe ser exactamente el total del pedido. |
 | RN-12 | No se puede aprobar el pago de un pedido cancelado. |
-| RN-13 | Los ingresos del dashboard suman solo pagos aprobados. |
+| RN-13 | Los ingresos del dashboard suman solo pagos aprobados (no los reembolsados), y los productos populares no cuentan pedidos cancelados. |
 | RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia. |
 | RN-15 | El OTP tiene 6 dígitos y vence a los 15 minutos. Cada solicitud genera uno nuevo e invalida el anterior; se guarda como HMAC, se invalida tras 5 intentos fallidos y se borra al usarse. |
 | RN-16 | Un perfil solo lo modifica el administrador o el propio usuario. |
 | RN-17 | El código de producto y el nombre de categoría son únicos; el precio es mayor que 0 y el stock no es negativo. |
 | RN-18 | La identificación y el correo son únicos entre clientes y, por separado, entre empleados. |
+| RN-19 | El cliente de un pedido es el del token cuando lo crea un cliente; la fecha y la hora las pone el servidor (zona America/Guayaquil). Un cliente no asigna empleados a su pedido. |
 
 ## 6. Criterios de aceptación
 
@@ -397,9 +398,10 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | DELETE | /empleados/:id | admin |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |
 | GET | /pedidos | Todo el personal |
+| GET | /pedidos/mios | cliente |
 | GET | /pedidos/:id | Usuario autenticado |
 | POST | /pedidos | cliente, admin, empleado, cajero, mesero |
-| PUT | /pedidos/:id | admin, empleado, cajero, cocinero |
+| PUT | /pedidos/:id | admin, empleado, cajero, cocinero; cliente solo para cancelar su pedido solicitado |
 | DELETE | /pedidos/:id | admin |
 | GET | /pagos | admin, empleado, cajero |
 | GET | /pagos/:id, /pagos/pedido/:pedidoId | Usuario autenticado |
@@ -442,7 +444,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | --- | --- | --- | --- | --- |
 | M1 Seguridad y usuarios | RF-01 a RF-08 | RN-15, RN-16, RN-18 | CA-01 a CA-08 | /login, /forgot-password, /reset-password, /admin/usuarios |
 | M2 Catálogo | RF-09 a RF-12 | RN-17 | CA-09, CA-10 | /catalog, /admin/products |
-| M3 Pedidos | RF-13 a RF-20 | RN-01 a RN-08 | CA-11 a CA-18 | /catalog, /admin/orders |
+| M3 Pedidos | RF-13 a RF-20 | RN-01 a RN-08, RN-19 | CA-11 a CA-18 | /catalog, /admin/orders |
 | M4 Pagos | RF-21 a RF-25 | RN-09 a RN-12, RN-14 | CA-19 a CA-22 | /tracking, /admin/orders |
 | M5 Seguimiento | RF-26 a RF-28 | RN-01 | CA-23 | /tracking |
 | M6 Reportes | RF-29 a RF-34 | RN-13 | CA-24 a CA-26 | /admin/dashboard, /admin/historial |
@@ -453,10 +455,10 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
-| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | Permitir al cliente cancelar solo sus pedidos en estado solicitado. |
-| 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. |
+| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | Permitir al cliente cancelar solo sus pedidos en estado solicitado. **Resuelto (12-11-2026).** Solo en estado solicitado; falta que la web oculte el botón en los demás estados. |
+| 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. **Resuelto (12-11-2026).** Falta que la web use la nueva ruta. |
 | 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. **Resuelto (11-11-2026).** |
-| 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. |
+| 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. **Resuelto (12-11-2026).** |
 | 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Falta que la web muestre el error real.** |
 | 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. **Resuelto (11-11-2026).** |
 | 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. |
@@ -465,9 +467,9 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 | 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. |
 | 11 | Un empleado podía cambiar su propio cargo a admin y obtener ese rol en el siguiente login; además las respuestas exponían el OTP vigente. | RNF-02 | Alta | **Resuelto (11-11-2026).** |
 | 12 | Faltaban migraciones de `reset_password_*` y `Pedidos.empleado_preparacion_id`: en una base nueva fallaban el login y la creación de pedidos. | RNF-17 | Alta | **Resuelto (11-11-2026).** |
-| 13 | Si un producto se repite en un pedido, el stock se descuenta mal y al cancelar se devuelve de más; tampoco se bloquea la fila (sobreventa con pedidos simultáneos). | RF-14, RN-04 | Alta | Agrupar detalles por producto y descontar con bloqueo (`SELECT ... FOR UPDATE`). |
-| 14 | `cliente_id`, `fecha` y `hora` del pedido vienen del cuerpo de la petición. | RF-14 | Alta | Tomarlos del token y del reloj del servidor. |
-| 15 | Al cancelar un pedido con pago aprobado, el pago sigue aprobado y suma en los ingresos. | RN-04, RN-13 | Media | Marcarlo como rechazado/reembolsado al cancelar. |
+| 13 | Si un producto se repite en un pedido, el stock se descuenta mal y al cancelar se devuelve de más; tampoco se bloquea la fila (sobreventa con pedidos simultáneos). | RF-14, RN-04 | Alta | Agrupar detalles por producto y descontar con bloqueo (`SELECT ... FOR UPDATE`). **Resuelto (12-11-2026).** |
+| 14 | `cliente_id`, `fecha` y `hora` del pedido vienen del cuerpo de la petición. | RF-14 | Alta | Tomarlos del token y del reloj del servidor. **Resuelto (12-11-2026).** |
+| 15 | Al cancelar un pedido con pago aprobado, el pago sigue aprobado y suma en los ingresos. | RN-04, RN-13 | Media | Marcarlo como rechazado/reembolsado al cancelar. **Resuelto (12-11-2026).** Nuevo estado de pago `reembolsado`. |
 | 16 | El manejador de errores responde HTTP 200 a errores como un JSON mal formado y expone mensajes internos de la base de datos. | RNF-13 | Media | Corregir el cálculo del código y ocultar mensajes internos en producción. |
 | 17 | El sanitizador guarda los textos con HTML escapado (`O'Brien` → `O&#x27;Brien`); la app móvil los mostraría así. | RNF-03 | Media | Escapar al mostrar, no al guardar. |
 | 18 | El registro de clientes no exige la política de contraseñas (RNF-05). | RF-01 | Media | Aplicar la misma validación que en el restablecimiento. |
@@ -475,7 +477,7 @@ La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11
 
 Puntos que deben validarse con el responsable del restaurante:
 
-- Si el cliente puede cancelar un pedido ya confirmado o solo uno solicitado.
+- Si el cliente puede cancelar un pedido ya confirmado o solo uno solicitado (implementado: solo solicitado).
 - Si se integrará una pasarela de pago real o el cobro seguirá en caja.
 - Si el límite de 50 unidades por producto se mantiene.
 - El horario de atención que define la disponibilidad exigida (RNF-15).

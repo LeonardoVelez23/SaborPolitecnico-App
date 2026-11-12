@@ -32,29 +32,29 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Login (RF-02)** — feature `auth` completo contra `POST /auth/login` (correo o identificación + contraseña):
   - Solo entra el rol `cliente`; el personal recibe un mensaje para usar el panel web.
   - Al iniciar sesión guarda el JWT y el router lleva al menú (temporal, con botón de cerrar sesión).
-  - Backend (`logrod_backend`, commit `4785738`): `Cliente` y `Empleado` ya no exponen `contrasenia` ni el OTP (`reset_password_token`) en ninguna respuesta.
+  - Backend (`logrod_backend`, commit `d5922f8`): `Cliente` y `Empleado` ya no exponen `contrasenia` ni el OTP (`reset_password_token`) en ninguna respuesta.
   - 46 tests en verde.
 - [x] **Desarrollo 100 % local** — la app apunta a `logrod_backend` en el PC (`10.0.2.2:3000` en emulador Android, `localhost:3000` en iOS; celular físico con `--dart-define=API_BASE_URL`). HTTP permitido solo en debug/profile; permiso `INTERNET` agregado al manifiesto principal.
-  - Backend con PostgreSQL local en podman (`compose.yaml`, commit `913daa7`) + migración que faltaba para el OTP. Login verificado de punta a punta con `cliente@logrod.com` / `cliente123`.
-- [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `982a17c`):
+  - Backend con PostgreSQL local en podman (`compose.yaml`, commit `7fe23bc`) + migración que faltaba para el OTP. Login verificado de punta a punta con `cliente@logrod.com` / `cliente123`.
+- [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `a49e36e`):
   - Corregido: escalada de privilegios por `cargo`, acceso a perfiles/pedidos/pagos ajenos, cliente que aprobaba su pago, OTP (HMAC, 5 intentos, `crypto`), límite de peticiones en `/auth`, `JWT_SECRET` obligatorio.
   - 28 tests con Vitest + Supertest (`npm test`, base `logrod_test`). Hallazgos pendientes: DERCAS sección 11, puntos 13–18.
-- [x] **Backend bloque 2: pedidos y stock** (`logrod_backend` commit `99e03b2`, aplicado en Supabase y local):
+- [x] **Backend bloque 2: pedidos y stock** (`logrod_backend` commit `8534aeb`, aplicado en Supabase y local):
   - Stock con bloqueo de fila (sin sobreventa), líneas del mismo producto agrupadas, cantidades enteras y máximo 50 por producto.
   - `cliente_id` del token, fecha y hora del servidor (America/Guayaquil); el cliente no asigna empleados.
-  - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago). El cliente no puede cancelar un pedido una vez hecho (`logrod_backend` commit `6e6bb49`); solo el personal cancela.
+  - `GET /pedidos/mios` (detalles con `imagen_codigo` y pago). El cliente no puede cancelar un pedido una vez hecho (`logrod_backend` commit `c25bf19`); solo el personal cancela.
   - Cancelar: stock devuelto una sola vez y pago aprobado → `reembolsado` (no suma ingresos). Índices en claves foráneas.
   - 60 tests en el backend. DERCAS sección 11, puntos 1, 2, 4, 13, 14 y 15 resueltos; nueva RN-19.
-- [x] **Backend bloque 3: calidad** (`logrod_backend` commits `596f668` y `a8fa03a`, aplicado en Supabase y local):
+- [x] **Backend bloque 3: calidad** (`logrod_backend` commits `5b08d15` y `0051553`, aplicado en Supabase y local):
   - Errores: JSON mal formado y datos inválidos → 400; en producción los 500 no exponen mensajes internos.
   - Textos guardados sin HTML escapado (migración que restauró los existentes); los importes llegan como número.
   - Política de contraseñas en registro, alta de empleados y cambio de contraseña; rol vigente leído de la base en cada petición.
   - `forgot-password` no revela cuentas aunque falle el correo; CORS por lista de dominios; correo del OTP con colores de marca.
   - 79 tests en el backend. DERCAS sección 11, puntos 7, 16, 17, 18 y 20 resueltos.
-- [x] **Imágenes de producto locales** (`logrod_backend` commit `fbcba25`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
+- [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
-  - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `65d48e4` y `3855925`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
+  - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `c817712` y `0f7485a`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
 
 ## Pendiente
 

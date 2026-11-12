@@ -39,6 +39,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `982a17c`):
   - Corregido: escalada de privilegios por `cargo`, acceso a perfiles/pedidos/pagos ajenos, cliente que aprobaba su pago, OTP (HMAC, 5 intentos, `crypto`), límite de peticiones en `/auth`, `JWT_SECRET` obligatorio.
   - 28 tests con Vitest + Supertest (`npm test`, base `logrod_test`). Hallazgos pendientes: DERCAS sección 11, puntos 13–18.
+- [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada con las 14 migraciones.
+  - RLS activado en todas las tablas (`logrod_backend` commit `65d48e4`): la API REST de Supabase ya no expone los datos.
 
 ## Pendiente
 
@@ -48,5 +50,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Backend bloque 3 (calidad): puntos 16–18 y más tests.
 - [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
+- [ ] Supabase: cargar datos iniciales (seed) con contraseñas propias, configurar Storage (S3) del proyecto nuevo y rotar la contraseña de la base.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

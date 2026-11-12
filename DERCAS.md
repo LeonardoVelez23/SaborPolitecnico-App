@@ -452,7 +452,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 
 ## 11. Aspectos pendientes y observaciones del código
 
-La revisión del código encontró 18 puntos (los 11 a 18 en la revisión del 11-11-2026) que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
+La revisión del código encontró 19 puntos (los 11 a 18 en la revisión del 11-11-2026 y el 19 el 12-11-2026) que impiden cumplir algunos requerimientos o debilitan la seguridad. Los de severidad Alta deben resolverse antes de aceptar el sistema.
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
@@ -474,6 +474,7 @@ La revisión del código encontró 18 puntos (los 11 a 18 en la revisión del 11
 | 16 | El manejador de errores responde HTTP 200 a errores como un JSON mal formado y expone mensajes internos de la base de datos. | RNF-13 | Media | Corregir el cálculo del código y ocultar mensajes internos en producción. |
 | 17 | El sanitizador guarda los textos con HTML escapado (`O'Brien` → `O&#x27;Brien`); la app móvil los mostraría así. | RNF-03 | Media | Escapar al mostrar, no al guardar. |
 | 18 | El registro de clientes no exige la política de contraseñas (RNF-05). | RF-01 | Media | Aplicar la misma validación que en el restablecimiento. |
+| 19 | Las tablas en Supabase no tenían Row Level Security: la API REST de Supabase, con la clave pública `anon`, permitía leer y modificar clientes, empleados, pedidos y pagos sin pasar por el backend. | RNF-02, RNF-21 | Alta | Activar RLS sin políticas; el backend entra como dueño de las tablas. **Resuelto (12-11-2026).** |
 
 Puntos que deben validarse con el responsable del restaurante:
 

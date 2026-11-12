@@ -39,8 +39,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Backend: análisis completo y bloque 1 de seguridad** (`logrod_backend` commit `982a17c`):
   - Corregido: escalada de privilegios por `cargo`, acceso a perfiles/pedidos/pagos ajenos, cliente que aprobaba su pago, OTP (HMAC, 5 intentos, `crypto`), límite de peticiones en `/auth`, `JWT_SECRET` obligatorio.
   - 28 tests con Vitest + Supertest (`npm test`, base `logrod_test`). Hallazgos pendientes: DERCAS sección 11, puntos 13–18.
-- [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada con las 14 migraciones.
-  - RLS activado en todas las tablas (`logrod_backend` commit `65d48e4`): la API REST de Supabase ya no expone los datos.
+- [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
+  - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `65d48e4` y `3855925`): la API REST de Supabase ya no expone los datos. Base con 15 migraciones.
 
 ## Pendiente
 

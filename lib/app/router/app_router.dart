@@ -20,6 +20,8 @@ import 'package:sabor_politecnico/features/legal/presentation/views/legal_view.d
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
@@ -100,6 +102,15 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
             GoRoute(
               path: AppRoutes.profile,
               builder: (context, state) => const ProfileView(),
+              routes: [
+                GoRoute(
+                  path: 'privacidad',
+                  builder: (context, state) => BlocProvider(
+                    create: (_) => sl<PrivacyViewModel>()..load(),
+                    child: const PrivacyView(),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

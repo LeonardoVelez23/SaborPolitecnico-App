@@ -1,0 +1,64 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/delete_account_usecase.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/get_my_data_usecase.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_state.dart';
+
+/// Privacidad y datos: ver/descargar mis datos y eliminar la cuenta.
+class PrivacyViewModel extends Cubit<PrivacyState> {
+  PrivacyViewModel(this._getMyData, this._deleteAccount, this._session)
+    : super(const PrivacyState());
+
+  final GetMyDataUseCase _getMyData;
+  final DeleteAccountUseCase _deleteAccount;
+  final SessionCubit _session;
+
+  Future<void> load() async {
+    emit(
+      state.copyWith(status: PrivacyStatus.loading, errorMessage: () => null),
+    );
+    final result = await _getMyData();
+    if (isClosed) return;
+    emit(switch (result) {
+      Success(:final value) => state.copyWith(
+        status: PrivacyStatus.ready,
+        data: () => value,
+      ),
+      Failed(:final failure) => state.copyWith(
+        status: PrivacyStatus.failure,
+        errorMessage: () => failure.message,
+      ),
+    });
+  }
+
+  /// Limpia el error del diálogo de eliminar al volver a abrirlo.
+  void resetDelete() => emit(
+    state.copyWith(deleteStatus: DeleteStatus.idle, deleteError: () => null),
+  );
+
+  Future<void> deleteAccount(String password) async {
+    if (state.isDeleting) return;
+    emit(
+      state.copyWith(
+        deleteStatus: DeleteStatus.deleting,
+        deleteError: () => null,
+      ),
+    );
+    final result = await _deleteAccount(password);
+    if (isClosed) return;
+    switch (result) {
+      case Success():
+        emit(state.copyWith(deleteStatus: DeleteStatus.deleted));
+        // Sin cuenta no hay sesión: el router vuelve al login.
+        await _session.end();
+      case Failed(:final failure):
+        emit(
+          state.copyWith(
+            deleteStatus: DeleteStatus.failure,
+            deleteError: () => failure.message,
+          ),
+        );
+    }
+  }
+}

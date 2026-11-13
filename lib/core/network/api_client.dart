@@ -44,8 +44,14 @@ class ApiClient {
         ),
       );
 
-  Future<dynamic> delete(String path, {bool requiresAuth = true}) =>
-      _send(() => _dio.delete<dynamic>(path, options: _options(requiresAuth)));
+  Future<dynamic> delete(
+    String path, {
+    Object? data,
+    bool requiresAuth = true,
+  }) => _send(
+    () =>
+        _dio.delete<dynamic>(path, data: data, options: _options(requiresAuth)),
+  );
 
   Options _options(bool requiresAuth) =>
       Options(extra: {requiresAuthKey: requiresAuth});

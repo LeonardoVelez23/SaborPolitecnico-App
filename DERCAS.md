@@ -203,7 +203,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
 | Mantenibilidad | RNF-19 | El frontend tendrá pruebas unitarias con Vitest y reporte de cobertura; el backend tendrá pruebas automatizadas. | Parcial: el backend tiene pruebas de seguridad (Vitest + Supertest); faltan las de pedidos y catálogo |
 | Portabilidad | RNF-20 | El frontend funcionará en las últimas versiones de Chrome, Edge y Firefox. | Por validar |
-| Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; falta completar los datos del responsable y la revisión legal |
+| Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`. Falta completar los datos del responsable y la revisión legal |
 
 ## 5. Reglas de negocio
 
@@ -397,6 +397,8 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | PUT | /empleados/:id | Todo el personal |
 | DELETE | /empleados/:id | admin |
 | GET | /legal, /legal/terminos, /legal/privacidad | Público |
+| GET | /privacidad/mis-datos | cliente |
+| DELETE | /privacidad/mi-cuenta | cliente |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |
 | GET | /pedidos | Todo el personal |
 | GET | /pedidos/mios | cliente |

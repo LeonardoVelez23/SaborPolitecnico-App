@@ -91,6 +91,11 @@ Features actuales: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`.
 - El backend los sirve en JSON (`GET /legal`, `/legal/terminos`, `/legal/privacidad`); la app los muestra con su tema (feature `legal`). No hay textos legales dentro de la app.
 - El registro envía `acepta_terminos: true` y `version_legal` (de `GET /legal`); si el backend responde que se actualizaron, la app quita la aceptación y recarga la versión.
 
+### Privacidad (requisitos de Google Play y App Store)
+
+- **Perfil → Privacidad y datos** (`/perfil/privacidad`, feature `profile`): ver los datos guardados, descargarlos en JSON (`share_plus`) y **eliminar la cuenta** con la contraseña (`DELETE /privacidad/mi-cuenta`). Ambas tiendas exigen poder eliminar la cuenta desde la app.
+- URLs públicas para las fichas de las tiendas (las sirve el backend, fuera de `/api/v1`): `<servidor>/legal/privacidad` (política), `<servidor>/legal/eliminar-cuenta` (enlace web de eliminación que pide Google Play) y `<servidor>/legal/terminos`.
+
 ### Regla de dependencias
 
 ```

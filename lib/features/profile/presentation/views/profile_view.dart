@@ -5,7 +5,8 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_colors.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 
-/// Perfil (RF-06). Por ahora: textos legales y cerrar sesión.
+/// Perfil (RF-06). Por ahora: privacidad y datos, textos legales y cerrar
+/// sesión.
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
 
@@ -38,6 +39,15 @@ class ProfileView extends StatelessWidget {
     appBar: AppBar(title: const Text('Perfil')),
     body: ListView(
       children: [
+        const _SectionTitle('Tu cuenta'),
+        ListTile(
+          key: const Key('profile_privacy'),
+          leading: const Icon(Icons.shield_outlined),
+          title: const Text('Privacidad y datos'),
+          subtitle: const Text('Descargar mis datos o eliminar la cuenta'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(AppRoutes.privacy),
+        ),
         const _SectionTitle('Información legal'),
         ListTile(
           leading: const Icon(Icons.description_outlined),

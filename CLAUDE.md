@@ -57,6 +57,10 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Registro, recuperación y pantallas principales** (app; `logrod_backend` commit `34e2ffc`):
   - Backend: `GET /legal`, `/legal/terminos`, `/legal/privacidad` (JSON versionado) y el registro exige aceptarlos (`legal_version`, `legal_aceptado_en`; migración aplicada en Supabase y local). El personal crea clientes sin aceptar por ellos. 169 tests.
   - App: registro (RF-01) con casilla de términos y login automático; recuperar contraseña con OTP (RF-05); feature `legal`; barra inferior (Menú, Carrito, Mis pedidos, Perfil); menú funcional (RF-12) con filtro por categoría, precio, stock y placeholder de imagen. Carrito y Mis pedidos con estado vacío; Perfil con textos legales y cerrar sesión. 104 tests.
+- [x] **Privacidad para las tiendas** (app; `logrod_backend` commit `0fde016`):
+  - Eliminar cuenta desde Perfil → Privacidad y datos, con contraseña: el backend anonimiza los datos personales, marca `eliminado_en`, conserva pedidos y pagos anónimos, corta la sesión y no lo permite con pedidos en curso.
+  - Descargar mis datos (JSON con `share_plus`): `GET /privacidad/mis-datos` (acceso y portabilidad, LOPDP).
+  - Páginas públicas HTML con colores de marca: `/legal/privacidad`, `/legal/terminos`, `/legal/eliminar-cuenta` (URLs para las fichas de Google Play y App Store). Migración aplicada en Supabase y local. 181 tests backend, 112 app.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -77,5 +81,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).
 - [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
 - [ ] GitHub (app; backend ya funciona): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
+- [ ] Al publicar en las tiendas: poner `<servidor>/legal/privacidad` como URL de la política, `<servidor>/legal/eliminar-cuenta` como enlace de eliminación (Google Play), y llenar "Seguridad de los datos" (Google) y "Privacidad de la app" (Apple).
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

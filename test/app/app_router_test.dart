@@ -47,6 +47,7 @@ void main() {
         AppRoutes.cart,
         AppRoutes.orders,
         AppRoutes.profile,
+        AppRoutes.privacy,
       ]) {
         expect(
           redirectFor(SessionStatus.unauthenticated, ruta),

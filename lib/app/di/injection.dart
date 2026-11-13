@@ -27,6 +27,12 @@ import 'package:sabor_politecnico/features/menu/data/repositories/menu_repositor
 import 'package:sabor_politecnico/features/menu/domain/repositories/menu_repository.dart';
 import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/data/datasources/privacy_remote_datasource.dart';
+import 'package:sabor_politecnico/features/profile/data/repositories/privacy_repository_impl.dart';
+import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/delete_account_usecase.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/get_my_data_usecase.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
 
 /// Localizador de servicios de la app.
 final GetIt sl = GetIt.instance;
@@ -40,6 +46,7 @@ void configureDependencies({TokenStorage? tokenStorage}) {
   _registerAuth();
   _registerLegal();
   _registerMenu();
+  _registerProfile();
 }
 
 void _registerAuth() {
@@ -94,4 +101,17 @@ void _registerCore({TokenStorage? tokenStorage}) {
       ),
     )
     ..registerLazySingleton<ApiClient>(() => ApiClient(sl()));
+}
+
+void _registerProfile() {
+  sl
+    ..registerLazySingleton<PrivacyRemoteDataSource>(
+      () => PrivacyRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<PrivacyRepository>(
+      () => PrivacyRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetMyDataUseCase(sl()))
+    ..registerLazySingleton(() => DeleteAccountUseCase(sl()))
+    ..registerFactory(() => PrivacyViewModel(sl(), sl(), sl()));
 }

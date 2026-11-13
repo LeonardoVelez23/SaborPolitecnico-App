@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const String orders = '/pedidos';
   static const String profile = '/perfil';
 
+  /// Dentro de Perfil: ver y descargar mis datos, eliminar la cuenta.
+  static const String privacy = '/perfil/privacidad';
+
   /// Términos (`terminos`) o política de datos (`privacidad`).
   static const String legal = '/legal/:tipo';
   static String legalDocument(String tipo) => '/legal/$tipo';

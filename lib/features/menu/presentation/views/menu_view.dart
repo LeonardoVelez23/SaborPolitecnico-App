@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+
+/// Menú del restaurante (RF-12): categorías y productos.
+class MenuView extends StatelessWidget {
+  const MenuView({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Menú')),
+    body: BlocConsumer<MenuViewModel, MenuState>(
+      listenWhen: (previous, current) =>
+          current.status == MenuStatus.ready &&
+          current.errorMessage != null &&
+          previous.errorMessage != current.errorMessage,
+      listener: (context, state) => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(state.errorMessage!))),
+      builder: (context, state) {
+        final viewModel = context.read<MenuViewModel>();
+        return switch (state.status) {
+          MenuStatus.loading => const LoadingView(),
+          MenuStatus.failure => MessageView.error(
+            message: state.errorMessage ?? '',
+            onRetry: viewModel.load,
+          ),
+          MenuStatus.ready when state.products.isEmpty => RefreshIndicator(
+            onRefresh: viewModel.load,
+            child: ListView(
+              children: const [
+                SizedBox(height: 120),
+                MessageView(
+                  icon: Icons.no_food_outlined,
+                  title: 'El menú está vacío',
+                  message: 'Vuelve más tarde para ver los productos del día.',
+                ),
+              ],
+            ),
+          ),
+          MenuStatus.ready => Column(
+            children: [
+              _CategoryChips(state: state),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: viewModel.load,
+                  child: ListView.separated(
+                    key: const Key('menu_products'),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: state.visibleProducts.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, i) =>
+                        ProductCard(product: state.visibleProducts[i]),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        };
+      },
+    ),
+  );
+}
+
+class _CategoryChips extends StatelessWidget {
+  const _CategoryChips({required this.state});
+
+  final MenuState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.read<MenuViewModel>();
+    return SizedBox(
+      height: 56,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        children: [
+          _chip(
+            label: 'Todos',
+            selected: state.selectedCategoryId == null,
+            onSelected: () => viewModel.selectCategory(null),
+          ),
+          for (final category in state.categories)
+            _chip(
+              label: category.nombre,
+              selected: state.selectedCategoryId == category.id,
+              onSelected: () => viewModel.selectCategory(category.id),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chip({
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) => Padding(
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+    ),
+  );
+}

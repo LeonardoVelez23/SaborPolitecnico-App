@@ -28,6 +28,34 @@ void main() {
       );
     });
 
+    test('registro y recuperación son públicos', () {
+      for (final ruta in [AppRoutes.register, AppRoutes.recoverPassword]) {
+        expect(redirectFor(SessionStatus.unauthenticated, ruta), isNull);
+        expect(redirectFor(SessionStatus.authenticated, ruta), AppRoutes.menu);
+      }
+    });
+
+    test('los textos legales se abren con o sin sesión', () {
+      final ruta = AppRoutes.legalDocument('terminos');
+      expect(redirectFor(SessionStatus.unauthenticated, ruta), isNull);
+      expect(redirectFor(SessionStatus.authenticated, ruta), isNull);
+    });
+
+    test('las pestañas exigen sesión', () {
+      for (final ruta in [
+        AppRoutes.menu,
+        AppRoutes.cart,
+        AppRoutes.orders,
+        AppRoutes.profile,
+      ]) {
+        expect(
+          redirectFor(SessionStatus.unauthenticated, ruta),
+          AppRoutes.login,
+        );
+        expect(redirectFor(SessionStatus.authenticated, ruta), isNull);
+      }
+    });
+
     test('con sesión saca al usuario del splash y del login', () {
       expect(
         redirectFor(SessionStatus.authenticated, AppRoutes.login),

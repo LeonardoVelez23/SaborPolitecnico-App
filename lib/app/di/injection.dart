@@ -8,8 +8,25 @@ import 'package:sabor_politecnico/core/session/token_storage.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:sabor_politecnico/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/get_legal_version_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/register_usecase.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/request_password_reset_usecase.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/reset_password_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
+import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_datasource.dart';
+import 'package:sabor_politecnico/features/legal/data/repositories/legal_repository_impl.dart';
+import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
+import 'package:sabor_politecnico/features/legal/domain/repositories/legal_repository.dart';
+import 'package:sabor_politecnico/features/legal/domain/usecases/get_legal_document_usecase.dart';
+import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
+import 'package:sabor_politecnico/features/menu/data/datasources/menu_remote_datasource.dart';
+import 'package:sabor_politecnico/features/menu/data/repositories/menu_repository_impl.dart';
+import 'package:sabor_politecnico/features/menu/domain/repositories/menu_repository.dart';
+import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 
 /// Localizador de servicios de la app.
 final GetIt sl = GetIt.instance;
@@ -21,6 +38,8 @@ final GetIt sl = GetIt.instance;
 void configureDependencies({TokenStorage? tokenStorage}) {
   _registerCore(tokenStorage: tokenStorage);
   _registerAuth();
+  _registerLegal();
+  _registerMenu();
 }
 
 void _registerAuth() {
@@ -30,8 +49,36 @@ void _registerAuth() {
     )
     ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
     ..registerLazySingleton(() => LoginUseCase(sl()))
-    // Factory: cada pantalla de login tiene su propio ViewModel.
-    ..registerFactory(() => LoginViewModel(sl(), sl()));
+    ..registerLazySingleton(() => RegisterUseCase(sl()))
+    ..registerLazySingleton(() => GetLegalVersionUseCase(sl()))
+    ..registerLazySingleton(() => RequestPasswordResetUseCase(sl()))
+    ..registerLazySingleton(() => ResetPasswordUseCase(sl()))
+    // Factory: cada pantalla tiene su propio ViewModel.
+    ..registerFactory(() => LoginViewModel(sl(), sl()))
+    ..registerFactory(() => RegisterViewModel(sl(), sl(), sl(), sl()))
+    ..registerFactory(() => RecoverPasswordViewModel(sl(), sl()));
+}
+
+void _registerLegal() {
+  sl
+    ..registerLazySingleton<LegalRemoteDataSource>(
+      () => LegalRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<LegalRepository>(() => LegalRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetLegalDocumentUseCase(sl()))
+    ..registerFactoryParam<LegalViewModel, LegalDocumentType, void>(
+      (type, _) => LegalViewModel(sl(), type),
+    );
+}
+
+void _registerMenu() {
+  sl
+    ..registerLazySingleton<MenuRemoteDataSource>(
+      () => MenuRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<MenuRepository>(() => MenuRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetMenuUseCase(sl()))
+    ..registerFactory(() => MenuViewModel(sl()));
 }
 
 void _registerCore({TokenStorage? tokenStorage}) {

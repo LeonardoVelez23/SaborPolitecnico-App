@@ -76,7 +76,20 @@ lib/
         └── widgets/       # Widgets propios del feature
 ```
 
-Features actuales: `auth`, `menu`, `cart`, `orders`, `profile`.
+Features actuales: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`.
+
+### Navegación y pantallas
+
+- Sin sesión: `/login`, `/registro`, `/recuperar-contrasenia` (`AppRoutes.public`).
+- Con sesión: barra inferior (`app/shell/main_shell.dart`, `StatefulShellRoute`) con `/menu`, `/carrito`, `/pedidos`, `/perfil`. Cada pestaña conserva su estado.
+- Con o sin sesión: `/legal/terminos` y `/legal/privacidad` (`AppRoutes.isOpen`).
+- Validaciones de formularios en `core/utils/validators.dart` (las usan use cases y vistas; misma política de contraseñas que el backend).
+- Widgets comunes en `shared/widgets/`: `ErrorBanner`, `InfoBanner`, `PasswordField`, `BusyButton`, `LoadingView`, `MessageView`.
+
+### Términos y política de datos (LOPDP)
+
+- El backend los sirve en JSON (`GET /legal`, `/legal/terminos`, `/legal/privacidad`); la app los muestra con su tema (feature `legal`). No hay textos legales dentro de la app.
+- El registro envía `acepta_terminos: true` y `version_legal` (de `GET /legal`); si el backend responde que se actualizaron, la app quita la aceptación y recarga la versión.
 
 ### Regla de dependencias
 

@@ -1,0 +1,50 @@
+import 'package:equatable/equatable.dart';
+
+class Product extends Equatable {
+  const Product({
+    required this.id,
+    required this.codigo,
+    required this.nombre,
+    required this.precio,
+    required this.stock,
+    required this.disponible,
+    required this.categoriaId,
+    this.descripcion,
+    this.categoriaNombre,
+    this.imagenCodigo,
+  });
+
+  final int id;
+  final String codigo;
+  final String nombre;
+  final String? descripcion;
+  final double precio;
+
+  /// Unidades disponibles (`cantidad_disponible`).
+  final int stock;
+
+  /// `estado == 'disponible'` en el backend.
+  final bool disponible;
+  final int categoriaId;
+  final String? categoriaNombre;
+
+  /// Nombre del asset de la foto (ver `AppAssets.producto`).
+  final String? imagenCodigo;
+
+  /// Se puede pedir ahora: disponible y con stock.
+  bool get canOrder => disponible && stock > 0;
+
+  @override
+  List<Object?> get props => [
+    id,
+    codigo,
+    nombre,
+    descripcion,
+    precio,
+    stock,
+    disponible,
+    categoriaId,
+    categoriaNombre,
+    imagenCodigo,
+  ];
+}

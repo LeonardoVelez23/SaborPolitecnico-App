@@ -1,0 +1,45 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sabor_politecnico/core/utils/validators.dart';
+
+void main() {
+  group('password (misma política que el backend)', () {
+    test('acepta una contraseña que cumple todo', () {
+      expect(Validators.password('Segura#2026'), isNull);
+      expect(Validators.password('Ñandú_123'), isNull);
+    });
+
+    test('rechaza las que no cumplen', () {
+      expect(Validators.password(''), 'Ingresa una contraseña.');
+      for (final p in ['Ab#1', 'sinmayus#1', 'SinNumero#', 'SinEspecial1']) {
+        expect(Validators.password(p), Validators.passwordPolicy, reason: p);
+      }
+    });
+  });
+
+  test('email', () {
+    expect(Validators.email('ana@espam.edu.ec'), isNull);
+    expect(Validators.email(' ana@espam.edu.ec '), isNull);
+    expect(Validators.email(''), isNotNull);
+    expect(Validators.email('ana@espam'), isNotNull);
+    expect(Validators.email('ana espam@x.ec'), isNotNull);
+  });
+
+  test('teléfono es opcional', () {
+    expect(Validators.optionalPhone(null), isNull);
+    expect(Validators.optionalPhone(''), isNull);
+    expect(Validators.optionalPhone('098 765-4321'), isNull);
+    expect(Validators.optionalPhone('+593987654321'), isNull);
+    expect(Validators.optionalPhone('12ab'), isNotNull);
+  });
+
+  test('otp de 6 dígitos', () {
+    expect(Validators.otp('123456'), isNull);
+    expect(Validators.otp('12345'), isNotNull);
+    expect(Validators.otp('12345a'), isNotNull);
+  });
+
+  test('confirmar contraseña', () {
+    expect(Validators.confirmPassword('Abc#1234', 'Abc#1234'), isNull);
+    expect(Validators.confirmPassword('Abc#1235', 'Abc#1234'), isNotNull);
+  });
+}

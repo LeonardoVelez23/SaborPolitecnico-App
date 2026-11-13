@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_colors.dart';
-import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 
 class LoginView extends StatefulWidget {
   const LoginView({super.key});
@@ -69,7 +71,7 @@ class _LoginViewState extends State<LoginView> {
                       ),
                       const SizedBox(height: 24),
                       if (state.errorMessage case final message?) ...[
-                        _ErrorBanner(message: message),
+                        ErrorBanner(message: message),
                         const SizedBox(height: 16),
                       ],
                       TextField(
@@ -116,7 +118,17 @@ class _LoginViewState extends State<LoginView> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          key: const Key('login_forgot'),
+                          onPressed: state.isLoading
+                              ? null
+                              : () => context.push(AppRoutes.recoverPassword),
+                          child: const Text('¿Olvidaste tu contraseña?'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       FilledButton(
                         key: const Key('login_submit'),
                         onPressed: state.isLoading ? null : _submit,
@@ -129,6 +141,24 @@ class _LoginViewState extends State<LoginView> {
                               )
                             : const Text('Iniciar sesión'),
                       ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            '¿No tienes cuenta?',
+                            style: textTheme.bodyMedium,
+                          ),
+                          TextButton(
+                            key: const Key('login_register'),
+                            onPressed: state.isLoading
+                                ? null
+                                : () => context.push(AppRoutes.register),
+                            child: const Text('Crear cuenta'),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -139,36 +169,4 @@ class _LoginViewState extends State<LoginView> {
       ),
     );
   }
-}
-
-class _ErrorBanner extends StatelessWidget {
-  const _ErrorBanner({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.dangerMuted,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.danger),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: AppColors.danger),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }

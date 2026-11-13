@@ -117,7 +117,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
-| RF-01 | Registro de cliente | El sistema permitirá a un visitante registrarse con identificación, nombres, apellidos, correo, teléfono, tipo de cliente y contraseña. | Visitante | Alta |
+| RF-01 | Registro de cliente | El sistema permitirá a un visitante registrarse con identificación, nombres, apellidos, correo, teléfono, tipo de cliente y contraseña, aceptando la versión vigente de los términos y la política de datos (se guarda versión y fecha). | Visitante | Alta |
 | RF-02 | Inicio de sesión | El sistema autenticará con correo o identificación y contraseña, buscando primero en clientes y luego en empleados, y emitirá un JWT de 8 horas. | Todos | Alta |
 | RF-03 | Asignación de rol | El sistema asignará el rol cliente a los clientes y derivará el rol del personal a partir de su cargo. | Sistema | Alta |
 | RF-04 | Cierre de sesión | El sistema eliminará el token del navegador y cerrará la sesión automáticamente ante una respuesta 401. | Todos | Alta |
@@ -203,7 +203,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
 | Mantenibilidad | RNF-19 | El frontend tendrá pruebas unitarias con Vitest y reporte de cobertura; el backend tendrá pruebas automatizadas. | Parcial: el backend tiene pruebas de seguridad (Vitest + Supertest); faltan las de pedidos y catálogo |
 | Portabilidad | RNF-20 | El frontend funcionará en las últimas versiones de Chrome, Edge y Firefox. | Por validar |
-| Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Por validar |
+| Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; falta completar los datos del responsable y la revisión legal |
 
 ## 5. Reglas de negocio
 
@@ -396,6 +396,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | GET | /empleados/:id | admin, empleado, cajero, mesero |
 | PUT | /empleados/:id | Todo el personal |
 | DELETE | /empleados/:id | admin |
+| GET | /legal, /legal/terminos, /legal/privacidad | Público |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |
 | GET | /pedidos | Todo el personal |
 | GET | /pedidos/mios | cliente |

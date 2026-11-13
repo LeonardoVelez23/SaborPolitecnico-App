@@ -1,0 +1,40 @@
+import 'package:flutter/material.dart';
+import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_theme.dart';
+import 'package:sabor_politecnico/core/constants/app_assets.dart';
+
+/// Foto del producto desde los assets, o un ícono si no hay archivo.
+class ProductImage extends StatelessWidget {
+  const ProductImage({required this.imagenCodigo, this.size = 80, super.key});
+
+  final String? imagenCodigo;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final path = AppAssets.producto(imagenCodigo);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: SizedBox.square(
+        dimension: size,
+        child: path == null
+            ? _placeholder()
+            : Image.asset(
+                path,
+                fit: BoxFit.cover,
+                cacheWidth: (size * 3).round(),
+                errorBuilder: (_, _, _) => _placeholder(),
+              ),
+      ),
+    );
+  }
+
+  Widget _placeholder() => ColoredBox(
+    color: AppColors.bgTertiary,
+    child: Icon(
+      Icons.restaurant_menu,
+      color: AppColors.accentLight,
+      size: size * 0.4,
+    ),
+  );
+}

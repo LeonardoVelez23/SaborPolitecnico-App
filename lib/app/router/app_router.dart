@@ -1,13 +1,27 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
+import 'package:sabor_politecnico/app/shell/main_shell.dart';
 import 'package:sabor_politecnico/app/splash/splash_view.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
-import 'package:sabor_politecnico/shared/widgets/placeholder_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
+import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
+import 'package:sabor_politecnico/features/legal/presentation/views/legal_view.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
+import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
+import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
 GoRouter createRouter(SessionCubit session) => GoRouter(
   initialLocation: AppRoutes.splash,
@@ -26,11 +40,70 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
         child: const LoginView(),
       ),
     ),
-    // TODO(menu): reemplazar por MenuView.
     GoRoute(
-      path: AppRoutes.menu,
-      builder: (context, state) =>
-          const PlaceholderView(title: 'Menú', showLogout: true),
+      path: AppRoutes.register,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<RegisterViewModel>()..loadLegalVersion(),
+        child: const RegisterView(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.recoverPassword,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<RecoverPasswordViewModel>(),
+        child: const RecoverPasswordView(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.legal,
+      builder: (context, state) {
+        final type = LegalDocumentType.tryParse(state.pathParameters['tipo']);
+        if (type == null) return const _NotFoundView();
+        return BlocProvider(
+          create: (_) => sl<LegalViewModel>(param1: type)..load(),
+          child: const LegalView(),
+        );
+      },
+    ),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => MainShell(navigationShell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.menu,
+              builder: (context, state) => BlocProvider(
+                create: (_) => sl<MenuViewModel>()..load(),
+                child: const MenuView(),
+              ),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.cart,
+              builder: (context, state) => const CartView(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.orders,
+              builder: (context, state) => const OrdersView(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.profile,
+              builder: (context, state) => const ProfileView(),
+            ),
+          ],
+        ),
+      ],
     ),
   ],
 );
@@ -41,10 +114,22 @@ String? redirectFor(SessionStatus status, String location) {
     case SessionStatus.unknown:
       return location == AppRoutes.splash ? null : AppRoutes.splash;
     case SessionStatus.unauthenticated:
-      return AppRoutes.public.contains(location) ? null : AppRoutes.login;
+      final allowed =
+          AppRoutes.public.contains(location) || AppRoutes.isOpen(location);
+      return allowed ? null : AppRoutes.login;
     case SessionStatus.authenticated:
       final isEntry =
           location == AppRoutes.splash || AppRoutes.public.contains(location);
       return isEntry ? AppRoutes.menu : null;
   }
+}
+
+class _NotFoundView extends StatelessWidget {
+  const _NotFoundView();
+
+  @override
+  Widget build(BuildContext context) => const MessageView(
+    icon: Icons.help_outline,
+    title: 'Página no encontrada',
+  );
 }

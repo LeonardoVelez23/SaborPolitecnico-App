@@ -28,6 +28,38 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Menú'), findsOneWidget);
   });
 
+  testWidgets('la barra inferior cambia de pestaña', (tester) async {
+    await startApp(tester, token: 'jwt');
+
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Perfil'), findsOneWidget);
+    expect(find.text('Términos y condiciones'), findsOneWidget);
+  });
+
+  testWidgets('desde el login se abre el registro', (tester) async {
+    await startApp(tester);
+
+    await tester.tap(find.byKey(const Key('login_register')));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Crear cuenta'), findsOneWidget);
+  });
+
+  testWidgets('cerrar sesión desde el perfil vuelve al login', (tester) async {
+    await startApp(tester, token: 'jwt');
+    await tester.tap(find.text('Perfil'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile_logout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('profile_logout_confirm')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
+  });
+
   testWidgets('cerrar sesión vuelve al login', (tester) async {
     await startApp(tester, token: 'jwt');
 

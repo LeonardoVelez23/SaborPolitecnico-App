@@ -54,6 +54,9 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - 79 tests en el backend. DERCAS sección 11, puntos 7, 16, 17, 18 y 20 resueltos.
 - [x] **Backend en GitHub** (`logrod_backend` commit `ffcff56`): `develop` subido e integrado con la suite de tests de un compañero (con mocks); 148 tests en verde. `forgot-password` sigue con respuesta genérica (RNF-06). `origin` de ambos repos por SSH.
 - [x] **Primer release del backend** — `v1.0.0` creado por el CI al fusionar el PR #15 (`develop` → `main`, commit `23d95e7`). Antes se integró `main` en `develop` (commit `e5a0c6b`): el admin cambia contraseñas ajenas sin OTP y `GET /pedidos` admite `?cliente_id`; 156 tests.
+- [x] **Registro, recuperación y pantallas principales** (app; `logrod_backend` commit `34e2ffc`):
+  - Backend: `GET /legal`, `/legal/terminos`, `/legal/privacidad` (JSON versionado) y el registro exige aceptarlos (`legal_version`, `legal_aceptado_en`; migración aplicada en Supabase y local). El personal crea clientes sin aceptar por ellos. 169 tests.
+  - App: registro (RF-01) con casilla de términos y login automático; recuperar contraseña con OTP (RF-05); feature `legal`; barra inferior (Menú, Carrito, Mis pedidos, Perfil); menú funcional (RF-12) con filtro por categoría, precio, stock y placeholder de imagen. Carrito y Mis pedidos con estado vacío; Perfil con textos legales y cerrar sesión. 104 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -61,8 +64,10 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 ## Pendiente
 
-- [ ] Implementar features: `auth` (registro, recuperar contraseña) → `menu` → `cart` → `orders` → `profile`.
-- [ ] Términos y condiciones y política de protección de datos (LOPDP, RNF-21): textos servidos desde el backend con los colores de la plataforma, aceptación obligatoria en el registro guardando versión y fecha.
+- [ ] Implementar features: `cart` (RF-13/14) → `orders` (RF-26 a 28) → `profile` (RF-06, datos del usuario).
+- [ ] Idiomas según el dispositivo (español por defecto + inglés, `flutter_localizations`/ARB) y tema claro/oscuro según el sistema (definir paleta oscura y cambiar la regla "solo tema claro" de AGENTS.md). Los mensajes del backend y los textos legales siguen en español.
+- [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
+- [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.
 - [ ] Backend: documentación OpenAPI/Swagger (DERCAS sección 11, punto 10).
 - [ ] Al publicar el backend: `CORS_ORIGIN` con el dominio de la web (sin él, en producción no acepta navegadores).

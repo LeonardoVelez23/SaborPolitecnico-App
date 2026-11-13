@@ -2,8 +2,22 @@
 abstract final class AppRoutes {
   static const String splash = '/splash';
   static const String login = '/login';
-  static const String menu = '/menu';
+  static const String register = '/registro';
+  static const String recoverPassword = '/recuperar-contrasenia';
 
-  /// Rutas accesibles sin sesión (aquí irán registro y recuperación).
-  static const Set<String> public = {login};
+  // Pestañas de la barra inferior.
+  static const String menu = '/menu';
+  static const String cart = '/carrito';
+  static const String orders = '/pedidos';
+  static const String profile = '/perfil';
+
+  /// Términos (`terminos`) o política de datos (`privacidad`).
+  static const String legal = '/legal/:tipo';
+  static String legalDocument(String tipo) => '/legal/$tipo';
+
+  /// Rutas solo para quien no tiene sesión.
+  static const Set<String> public = {login, register, recoverPassword};
+
+  /// Rutas que se abren con o sin sesión (textos legales).
+  static bool isOpen(String location) => location.startsWith('/legal/');
 }

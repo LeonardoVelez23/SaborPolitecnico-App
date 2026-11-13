@@ -1,0 +1,148 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/core/utils/validators.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_state.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
+import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/password_field.dart';
+
+/// Cambiar la contraseña con el código enviado al correo (RF-06).
+class ChangePasswordView extends StatefulWidget {
+  const ChangePasswordView({required this.correo, super.key});
+
+  /// Correo de la cuenta (a donde llega el código).
+  final String correo;
+
+  @override
+  State<ChangePasswordView> createState() => _ChangePasswordViewState();
+}
+
+class _ChangePasswordViewState extends State<ChangePasswordView> {
+  final _formKey = GlobalKey<FormState>();
+  final _otp = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+
+  @override
+  void dispose() {
+    _otp.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  void _change() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<ChangePasswordViewModel>().change(
+      otp: _otp.text,
+      newPassword: _password.text,
+      confirmPassword: _confirm.text,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.profileChangePassword)),
+      body: BlocConsumer<ChangePasswordViewModel, ChangePasswordState>(
+        listenWhen: (a, b) => b.status == ChangePasswordStatus.done,
+        listener: (context, _) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.profilePasswordChanged)));
+          Navigator.of(context).maybePop();
+        },
+        builder: (context, state) {
+          final viewModel = context.read<ChangePasswordViewModel>();
+          final enabled = !state.isBusy;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              if (state.error case final failure?) ...[
+                ErrorBanner(message: l10n.failure(failure)),
+                const SizedBox(height: 16),
+              ],
+              if (!state.codeSent) ...[
+                Text(l10n.profilePasswordIntro(widget.correo)),
+                const SizedBox(height: 24),
+                BusyButton(
+                  key: const Key('password_send_code'),
+                  label: l10n.recoverSendCode,
+                  busy: state.status == ChangePasswordStatus.sendingCode,
+                  onPressed: () => viewModel.sendCode(widget.correo),
+                ),
+              ] else ...[
+                InfoBanner(message: l10n.recoverCodeSentTo(widget.correo)),
+                const SizedBox(height: 16),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        key: const Key('password_otp'),
+                        controller: _otp,
+                        enabled: enabled,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        validator: (v) => l10n.validation(Validators.otp(v)),
+                        decoration: InputDecoration(
+                          labelText: l10n.recoverCodeLabel,
+                          prefixIcon: const Icon(Icons.pin_outlined),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      PasswordField(
+                        key: const Key('password_new'),
+                        controller: _password,
+                        label: l10n.recoverNewPassword,
+                        enabled: enabled,
+                        helperText: l10n.msgPasswordPolicy,
+                        validator: (v) =>
+                            l10n.validation(Validators.password(v)),
+                      ),
+                      const SizedBox(height: 16),
+                      PasswordField(
+                        key: const Key('password_confirm'),
+                        controller: _confirm,
+                        label: l10n.confirmPassword,
+                        enabled: enabled,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _change(),
+                        validator: (v) => l10n.validation(
+                          Validators.confirmPassword(v, _password.text),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                BusyButton(
+                  key: const Key('password_change'),
+                  label: l10n.recoverChangePassword,
+                  busy: state.status == ChangePasswordStatus.changing,
+                  onPressed: _change,
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: enabled
+                      ? () => viewModel.sendCode(widget.correo)
+                      : null,
+                  child: Text(l10n.recoverResend),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

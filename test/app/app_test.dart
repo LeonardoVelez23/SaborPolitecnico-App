@@ -61,6 +61,10 @@ void main() {
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('profile_logout')),
+      200,
+    );
     await tester.tap(find.byKey(const Key('profile_logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile_logout_confirm')));

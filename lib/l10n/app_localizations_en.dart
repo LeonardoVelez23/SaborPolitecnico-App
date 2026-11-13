@@ -510,4 +510,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderNotFound => 'We couldn\'t find this order.';
+
+  @override
+  String get profileEditData => 'Edit my details';
+
+  @override
+  String get profileEditSubtitle => 'Names, phone and customer type';
+
+  @override
+  String get profileChangePassword => 'Change password';
+
+  @override
+  String get profileChangePasswordSubtitle => 'With a code sent to your email';
+
+  @override
+  String get profileChangePhoto => 'Change profile photo';
+
+  @override
+  String get profilePhotoTake => 'Take photo';
+
+  @override
+  String get profilePhotoChoose => 'Choose from gallery';
+
+  @override
+  String get profilePhotoRemove => 'Remove photo';
+
+  @override
+  String get profilePhotoUpdated => 'Profile photo updated';
+
+  @override
+  String get profilePhotoRemoved => 'Profile photo removed';
+
+  @override
+  String get profilePhotoHint =>
+      'Only you see your photo in the app. You can remove it at any time.';
+
+  @override
+  String get profileSave => 'Save changes';
+
+  @override
+  String get profileSaved => 'Details saved';
+
+  @override
+  String get profileFixedFields =>
+      'Your ID number and email identify your account and can\'t be changed.';
+
+  @override
+  String profilePasswordIntro(String email) {
+    return 'We\'ll send a 6-digit code to $email to confirm it\'s you.';
+  }
+
+  @override
+  String get profilePasswordChanged => 'Password updated';
+
+  @override
+  String get profileLoadError => 'Couldn\'t load your profile';
 }

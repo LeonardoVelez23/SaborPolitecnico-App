@@ -6,7 +6,7 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
-import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/get_legal_version_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/register_usecase.dart';

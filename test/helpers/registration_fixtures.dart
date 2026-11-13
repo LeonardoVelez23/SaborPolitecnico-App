@@ -1,5 +1,5 @@
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
-import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 
 Registration registration({
   String identificacion = '1312345678',

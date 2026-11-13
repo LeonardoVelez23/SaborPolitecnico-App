@@ -153,5 +153,22 @@
   "orderCancelledInfo": "The restaurant cancelled this order. If it was already paid, the payment is marked as refunded.",
   "orderChangesHint": "To change or cancel your order, please go to the restaurant's cashier.",
   "orderLiveHint": "Updates automatically.",
-  "orderNotFound": "We couldn't find this order."
+  "orderNotFound": "We couldn't find this order.",
+  "profileEditData": "Edit my details",
+  "profileEditSubtitle": "Names, phone and customer type",
+  "profileChangePassword": "Change password",
+  "profileChangePasswordSubtitle": "With a code sent to your email",
+  "profileChangePhoto": "Change profile photo",
+  "profilePhotoTake": "Take photo",
+  "profilePhotoChoose": "Choose from gallery",
+  "profilePhotoRemove": "Remove photo",
+  "profilePhotoUpdated": "Profile photo updated",
+  "profilePhotoRemoved": "Profile photo removed",
+  "profilePhotoHint": "Only you see your photo in the app. You can remove it at any time.",
+  "profileSave": "Save changes",
+  "profileSaved": "Details saved",
+  "profileFixedFields": "Your ID number and email identify your account and can't be changed.",
+  "profilePasswordIntro": "We'll send a 6-digit code to {email} to confirm it's you.",
+  "profilePasswordChanged": "Password updated",
+  "profileLoadError": "Couldn't load your profile"
 }

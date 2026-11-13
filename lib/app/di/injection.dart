@@ -37,6 +37,15 @@ import 'package:sabor_politecnico/features/orders/data/repositories/orders_repos
 import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
+import 'package:sabor_politecnico/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:sabor_politecnico/features/profile/domain/repositories/profile_repository.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/change_password_usecases.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/get_profile_usecase.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/profile_photo_usecases.dart';
+import 'package:sabor_politecnico/features/profile/domain/usecases/update_profile_usecase.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/privacy_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/privacy_repository_impl.dart';
 import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
@@ -125,7 +134,22 @@ void _registerProfile() {
     )
     ..registerLazySingleton(() => GetMyDataUseCase(sl()))
     ..registerLazySingleton(() => DeleteAccountUseCase(sl()))
-    ..registerFactory(() => PrivacyViewModel(sl(), sl(), sl()));
+    ..registerFactory(() => PrivacyViewModel(sl(), sl(), sl()))
+    ..registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetProfileUseCase(sl()))
+    ..registerLazySingleton(() => GetProfilePhotoUseCase(sl()))
+    ..registerLazySingleton(() => UpdateProfileUseCase(sl()))
+    ..registerLazySingleton(() => UploadProfilePhotoUseCase(sl()))
+    ..registerLazySingleton(() => DeleteProfilePhotoUseCase(sl()))
+    ..registerLazySingleton(() => RequestPasswordCodeUseCase(sl()))
+    ..registerLazySingleton(() => ChangePasswordUseCase(sl()))
+    ..registerFactory(() => ProfileViewModel(sl(), sl(), sl(), sl(), sl()))
+    ..registerFactory(() => ChangePasswordViewModel(sl(), sl()));
 }
 
 void _registerCart() {

@@ -6,7 +6,7 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
-import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
@@ -158,7 +158,7 @@ class _RegisterViewState extends State<RegisterView> {
                         for (final tipo in TipoCliente.values)
                           DropdownMenuItem(
                             value: tipo,
-                            child: Text(_tipoLabel(context, tipo)),
+                            child: Text(context.l10n.clientType(tipo)),
                           ),
                       ],
                     ),
@@ -309,12 +309,3 @@ class _LegalConsent extends StatelessWidget {
     );
   }
 }
-
-/// Nombre del tipo de cliente en el idioma de la app (`TipoCliente.label` es
-/// el valor que espera la API, en español).
-String _tipoLabel(BuildContext context, TipoCliente tipo) => switch (tipo) {
-  TipoCliente.estudiante => context.l10n.clientTypeStudent,
-  TipoCliente.docente => context.l10n.clientTypeTeacher,
-  TipoCliente.administrativo => context.l10n.clientTypeStaff,
-  TipoCliente.externo => context.l10n.clientTypeExternal,
-};

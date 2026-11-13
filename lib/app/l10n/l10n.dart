@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/l10n/app_localizations.dart';
@@ -19,6 +20,14 @@ extension AppLocalizationsMessages on AppLocalizations {
   /// Texto de un error: traducido si lo generó la app, o el del backend.
   String failure(Failure failure) =>
       failure.code == null ? failure.message : message(failure.code!);
+
+  /// Tipo de cliente en el idioma de la app (`label` es el valor de la API).
+  String clientType(TipoCliente tipo) => switch (tipo) {
+    TipoCliente.estudiante => clientTypeStudent,
+    TipoCliente.docente => clientTypeTeacher,
+    TipoCliente.administrativo => clientTypeStaff,
+    TipoCliente.externo => clientTypeExternal,
+  };
 
   /// Para los `validator` de los formularios.
   String? validation(MessageCode? code) => code == null ? null : message(code);

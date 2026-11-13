@@ -8,4 +8,8 @@ enum TipoCliente {
   const TipoCliente(this.label);
 
   final String label;
+
+  /// Desde el valor de la API (`'Estudiante'`, ...).
+  static TipoCliente? tryParse(Object? value) =>
+      values.where((t) => t.label == value).firstOrNull;
 }

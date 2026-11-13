@@ -1021,6 +1021,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No encontramos este pedido.'**
   String get orderNotFound;
+
+  /// No description provided for @profileEditData.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mis datos'**
+  String get profileEditData;
+
+  /// No description provided for @profileEditSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres, teléfono y tipo de cliente'**
+  String get profileEditSubtitle;
+
+  /// No description provided for @profileChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get profileChangePassword;
+
+  /// No description provided for @profileChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con un código enviado a tu correo'**
+  String get profileChangePasswordSubtitle;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto de perfil'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profilePhotoTake.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get profilePhotoTake;
+
+  /// No description provided for @profilePhotoChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get profilePhotoChoose;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil actualizada'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil eliminada'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo tú ves tu foto en la app. Puedes quitarla cuando quieras.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos guardados'**
+  String get profileSaved;
+
+  /// No description provided for @profileFixedFields.
+  ///
+  /// In es, this message translates to:
+  /// **'La identificación y el correo identifican tu cuenta y no se pueden cambiar.'**
+  String get profileFixedFields;
+
+  /// No description provided for @profilePasswordIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código de 6 dígitos a {email} para confirmar que eres tú.'**
+  String profilePasswordIntro(String email);
+
+  /// No description provided for @profilePasswordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada'**
+  String get profilePasswordChanged;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar tu perfil'**
+  String get profileLoadError;
 }
 
 class _AppLocalizationsDelegate

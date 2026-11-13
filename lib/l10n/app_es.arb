@@ -219,5 +219,29 @@
   "orderCancelledInfo": "El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.",
   "orderChangesHint": "Para cambiar o cancelar el pedido, acércate a la caja del restaurante.",
   "orderLiveHint": "Se actualiza automáticamente.",
-  "orderNotFound": "No encontramos este pedido."
+  "orderNotFound": "No encontramos este pedido.",
+  "profileEditData": "Editar mis datos",
+  "profileEditSubtitle": "Nombres, teléfono y tipo de cliente",
+  "profileChangePassword": "Cambiar contraseña",
+  "profileChangePasswordSubtitle": "Con un código enviado a tu correo",
+  "profileChangePhoto": "Cambiar foto de perfil",
+  "profilePhotoTake": "Tomar foto",
+  "profilePhotoChoose": "Elegir de la galería",
+  "profilePhotoRemove": "Quitar foto",
+  "profilePhotoUpdated": "Foto de perfil actualizada",
+  "profilePhotoRemoved": "Foto de perfil eliminada",
+  "profilePhotoHint": "Solo tú ves tu foto en la app. Puedes quitarla cuando quieras.",
+  "profileSave": "Guardar cambios",
+  "profileSaved": "Datos guardados",
+  "profileFixedFields": "La identificación y el correo identifican tu cuenta y no se pueden cambiar.",
+  "profilePasswordIntro": "Te enviaremos un código de 6 dígitos a {email} para confirmar que eres tú.",
+  "@profilePasswordIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePasswordChanged": "Contraseña actualizada",
+  "profileLoadError": "No se pudo cargar tu perfil"
 }

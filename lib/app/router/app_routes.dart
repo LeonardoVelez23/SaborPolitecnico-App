@@ -17,6 +17,10 @@ abstract final class AppRoutes {
   /// Dentro de Perfil: ver y descargar mis datos, eliminar la cuenta.
   static const String privacy = '/perfil/privacidad';
 
+  /// Dentro de Perfil: editar datos y cambiar la contraseña (RF-06).
+  static const String editProfile = '/perfil/editar';
+  static const String changePassword = '/perfil/contrasenia';
+
   /// Términos (`terminos`) o política de datos (`privacidad`).
   static const String legal = '/legal/:tipo';
   static String legalDocument(String tipo) => '/legal/$tipo';

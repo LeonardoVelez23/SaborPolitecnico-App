@@ -122,7 +122,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | RF-03 | Asignación de rol | El sistema asignará el rol cliente a los clientes y derivará el rol del personal a partir de su cargo. | Sistema | Alta |
 | RF-04 | Cierre de sesión | El sistema eliminará el token del navegador y cerrará la sesión automáticamente ante una respuesta 401. | Todos | Alta |
 | RF-05 | Recuperación de contraseña | El sistema enviará por correo un OTP de 6 dígitos y permitirá fijar una nueva contraseña con él. | Todos | Media |
-| RF-06 | Edición de perfil | Cada usuario podrá editar sus datos; cambiar la contraseña exigirá un OTP. | Todos | Media |
+| RF-06 | Edición de perfil | Cada usuario podrá editar sus datos; cambiar la contraseña exigirá un OTP. En la app, el cliente podrá además poner, cambiar o quitar una foto de perfil opcional (JPEG, PNG o WebP, máx. 600 KB). | Todos | Media |
 | RF-07 | Gestión de empleados | El administrador podrá crear, listar, editar y eliminar empleados con su cargo y turno. | admin | Alta |
 | RF-08 | Gestión de clientes | El administrador podrá crear, listar, editar y eliminar clientes. | admin | Media |
 
@@ -342,6 +342,7 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 | Pedido | fecha, hora, modalidad, estado, valor_total | Pertenece a Cliente y a dos Empleados; tiene Detalles y un Pago |
 | DetallePedido | cantidad, precio_unitario, subtotal | Une Pedido con Producto |
 | Pago | fecha, valor, metodo_pago, numero_referencia, estado | Uno por Pedido |
+| FotoPerfil | datos (bytes), tipo | Una por Cliente (opcional); se borra con la cuenta |
 
 ### 7.3 Tecnologías y herramientas
 
@@ -397,6 +398,8 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | PUT | /empleados/:id | Todo el personal |
 | DELETE | /empleados/:id | admin |
 | GET | /legal, /legal/terminos, /legal/privacidad | Público |
+| GET, PUT | /perfil | cliente |
+| GET, PUT, DELETE | /perfil/foto | cliente |
 | GET | /privacidad/mis-datos | cliente |
 | DELETE | /privacidad/mi-cuenta | cliente |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |

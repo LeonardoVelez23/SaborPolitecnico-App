@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
-import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 
 enum RegisterStatus { initial, submitting, success, failure }
 

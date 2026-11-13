@@ -30,6 +30,10 @@ import 'package:sabor_politecnico/features/orders/presentation/views/order_detai
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/change_password_view.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/edit_profile_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
@@ -83,6 +87,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
         providers: [
           BlocProvider(create: (_) => sl<CartViewModel>()),
           BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
+          BlocProvider(create: (_) => sl<ProfileViewModel>()..load()),
         ],
         child: BlocListener<CartViewModel, CartState>(
           listenWhen: (a, b) =>
@@ -138,6 +143,25 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
               path: AppRoutes.profile,
               builder: (context, state) => const ProfileView(),
               routes: [
+                GoRoute(
+                  path: 'editar',
+                  builder: (context, state) => const EditProfileView(),
+                ),
+                GoRoute(
+                  path: 'contrasenia',
+                  builder: (context, state) => BlocProvider(
+                    create: (_) => sl<ChangePasswordViewModel>(),
+                    child: ChangePasswordView(
+                      correo:
+                          context
+                              .read<ProfileViewModel>()
+                              .state
+                              .profile
+                              ?.correo ??
+                          '',
+                    ),
+                  ),
+                ),
                 GoRoute(
                   path: 'privacidad',
                   builder: (context, state) => BlocProvider(

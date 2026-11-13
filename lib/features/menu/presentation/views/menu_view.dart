@@ -1,6 +1,7 @@
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
@@ -8,7 +9,11 @@ import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
 /// Menú del restaurante (RF-12): categorías y productos.
 class MenuView extends StatelessWidget {
-  const MenuView({super.key});
+  const MenuView({this.productAction, super.key});
+
+  /// Control de cada producto para pedirlo. Lo arma `app/router`, que une el
+  /// menú con el carrito (los features no se importan entre sí).
+  final Widget Function(Product product)? productAction;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -53,8 +58,13 @@ class MenuView extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     itemCount: state.visibleProducts.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) =>
-                        ProductCard(product: state.visibleProducts[i]),
+                    itemBuilder: (context, i) {
+                      final product = state.visibleProducts[i];
+                      return ProductCard(
+                        product: product,
+                        action: productAction?.call(product),
+                      );
+                    },
                   ),
                 ),
               ),

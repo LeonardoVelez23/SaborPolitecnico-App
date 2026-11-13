@@ -152,5 +152,34 @@
   "msgNetwork": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
   "msgSessionExpired": "Tu sesión expiró. Inicia sesión nuevamente.",
   "msgUnexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
-  "msgUnexpectedResponse": "Respuesta inesperada del servidor."
+  "msgUnexpectedResponse": "Respuesta inesperada del servidor.",
+  "cartAdd": "Agregar",
+  "cartIncrease": "Agregar uno",
+  "cartDecrease": "Quitar uno",
+  "cartRemove": "Quitar del carrito",
+  "cartModeTitle": "Modalidad",
+  "cartModeOnline": "Para retirar",
+  "cartModeInPerson": "Consumir aquí",
+  "cartTotal": "Total",
+  "cartTotalNote": "El total final lo calcula el restaurante con los precios vigentes. El pago se registra cuando confirmen tu pedido.",
+  "cartPlaceOrder": "Hacer pedido",
+  "cartOrderPlaced": "Pedido #{id} enviado. Síguelo en Mis pedidos.",
+  "@cartOrderPlaced": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "cartMaxReached": "Máximo {max} unidades",
+  "@cartMaxReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cartClear": "Vaciar carrito",
+  "cartClearConfirm": "¿Quitar todos los productos del carrito?",
+  "msgCartEmpty": "Tu carrito está vacío."
 }

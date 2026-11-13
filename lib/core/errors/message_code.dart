@@ -17,6 +17,7 @@ enum MessageCode {
   enterLoginCredentials,
   mustAcceptTerms,
   confirmWithPassword,
+  cartEmpty,
 
   // Reglas de la app
   staffNotAllowed,

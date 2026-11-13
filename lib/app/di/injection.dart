@@ -16,6 +16,11 @@ import 'package:sabor_politecnico/features/auth/domain/usecases/reset_password_u
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
+import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
+import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
+import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_datasource.dart';
 import 'package:sabor_politecnico/features/legal/data/repositories/legal_repository_impl.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
@@ -47,6 +52,7 @@ void configureDependencies({TokenStorage? tokenStorage}) {
   _registerLegal();
   _registerMenu();
   _registerProfile();
+  _registerCart();
 }
 
 void _registerAuth() {
@@ -114,4 +120,14 @@ void _registerProfile() {
     ..registerLazySingleton(() => GetMyDataUseCase(sl()))
     ..registerLazySingleton(() => DeleteAccountUseCase(sl()))
     ..registerFactory(() => PrivacyViewModel(sl(), sl(), sl()));
+}
+
+void _registerCart() {
+  sl
+    ..registerLazySingleton<CartRemoteDataSource>(
+      () => CartRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
+    ..registerLazySingleton(() => PlaceOrderUseCase(sl()))
+    ..registerFactory(() => CartViewModel(sl()));
 }

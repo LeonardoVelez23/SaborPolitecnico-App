@@ -2,15 +2,18 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
+import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
-import 'package:sabor_politecnico/features/menu/presentation/widgets/product_image.dart';
+import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({required this.product, super.key});
+  const ProductCard({required this.product, this.action, super.key});
 
   final Product product;
 
-  static String formatPrice(double value) => '\$${value.toStringAsFixed(2)}';
+  /// Control para pedirlo (p. ej. "Agregar" al carrito); solo se muestra si
+  /// el producto se puede pedir.
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class ProductCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          formatPrice(product.precio),
+                          formatMoney(product.precio),
                           style: textTheme.titleMedium?.copyWith(
                             color: context.colors.accent,
                             fontWeight: FontWeight.w700,
@@ -61,6 +64,10 @@ class ProductCard extends StatelessWidget {
                         _StockBadge(product: product),
                       ],
                     ),
+                    if (action case final action? when canOrder) ...[
+                      const SizedBox(height: 8),
+                      Align(alignment: Alignment.centerRight, child: action),
+                    ],
                   ],
                 ),
               ),

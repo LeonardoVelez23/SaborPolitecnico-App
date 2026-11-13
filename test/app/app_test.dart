@@ -2,9 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
+import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 
 import '../helpers/fake_token_storage.dart';
+import '../helpers/menu_fixtures.dart';
+
+class _MockGetMenu extends Mock implements GetMenuUseCase {}
 
 void main() {
   tearDown(sl.reset);
@@ -69,5 +76,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
+  });
+
+  testWidgets('agregar desde el menú suma en el carrito', (tester) async {
+    configureDependencies(tokenStorage: FakeTokenStorage('jwt'));
+    final getMenu = _MockGetMenu();
+    when(getMenu.call).thenAnswer(
+      (_) async => Success(
+        Menu(
+          categories: const [almuerzos],
+          products: [product(id: 7, nombre: 'Seco de pollo')],
+        ),
+      ),
+    );
+    sl
+      ..unregister<GetMenuUseCase>()
+      ..registerSingleton<GetMenuUseCase>(getMenu);
+    await tester.pumpWidget(const SaborPolitecnicoApp());
+    await sl<SessionCubit>().restore();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('add_to_cart_7')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cart_badge')), findsWidgets);
+    expect(find.text('1'), findsWidgets);
+
+    await tester.tap(find.text('Carrito'));
+    await tester.pumpAndSettle();
+    expect(find.text('Seco de pollo'), findsOneWidget);
+    expect(find.byKey(const Key('cart_place_order')), findsOneWidget);
   });
 }

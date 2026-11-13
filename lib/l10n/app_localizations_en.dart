@@ -376,4 +376,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgUnexpectedResponse => 'Unexpected server response.';
+
+  @override
+  String get cartAdd => 'Add';
+
+  @override
+  String get cartIncrease => 'Add one';
+
+  @override
+  String get cartDecrease => 'Remove one';
+
+  @override
+  String get cartRemove => 'Remove from cart';
+
+  @override
+  String get cartModeTitle => 'Order type';
+
+  @override
+  String get cartModeOnline => 'Pick up';
+
+  @override
+  String get cartModeInPerson => 'Dine in';
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get cartTotalNote =>
+      'The final total is calculated by the restaurant with current prices. Payment is recorded once your order is confirmed.';
+
+  @override
+  String get cartPlaceOrder => 'Place order';
+
+  @override
+  String cartOrderPlaced(int id) {
+    return 'Order #$id sent. Track it in My orders.';
+  }
+
+  @override
+  String cartMaxReached(int max) {
+    return 'Maximum $max units';
+  }
+
+  @override
+  String get cartClear => 'Empty cart';
+
+  @override
+  String get cartClearConfirm => 'Remove all items from the cart?';
+
+  @override
+  String get msgCartEmpty => 'Your cart is empty.';
 }

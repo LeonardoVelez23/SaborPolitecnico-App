@@ -38,6 +38,7 @@ extension AppLocalizationsMessages on AppLocalizations {
     MessageCode.enterLoginCredentials => msgEnterLoginCredentials,
     MessageCode.mustAcceptTerms => msgMustAcceptTerms,
     MessageCode.confirmWithPassword => msgConfirmWithPassword,
+    MessageCode.cartEmpty => msgCartEmpty,
     MessageCode.staffNotAllowed => msgStaffNotAllowed,
     MessageCode.accountCreatedLoginManually => msgAccountCreatedLoginManually,
     MessageCode.network => msgNetwork,

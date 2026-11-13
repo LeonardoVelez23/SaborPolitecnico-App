@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/quantity_stepper.dart';
+
+/// "Agregar" en la tarjeta del menú; si ya está en el carrito, muestra la
+/// cantidad con − y +. Necesita un [CartViewModel] arriba en el árbol.
+class AddToCartButton extends StatelessWidget {
+  const AddToCartButton({required this.product, super.key});
+
+  final CartProduct product;
+
+  @override
+  Widget build(BuildContext context) {
+    final quantity = context.select<CartViewModel, int>(
+      (vm) => vm.state.cart.quantityOf(product.id),
+    );
+    final busy = context.select<CartViewModel, bool>(
+      (vm) => vm.state.isSubmitting,
+    );
+    final viewModel = context.read<CartViewModel>();
+    if (quantity == 0) {
+      return FilledButton.tonalIcon(
+        key: Key('add_to_cart_${product.id}'),
+        onPressed: busy ? null : () => viewModel.add(product),
+        icon: const Icon(Icons.add_shopping_cart, size: 18),
+        label: Text(context.l10n.cartAdd),
+      );
+    }
+    return QuantityStepper(
+      quantity: quantity,
+      onDecrease: busy
+          ? null
+          : () => viewModel.setQuantity(product, quantity - 1),
+      onIncrease: busy || quantity >= Cart.topeDe(product)
+          ? null
+          : () => viewModel.add(product),
+    );
+  }
+}

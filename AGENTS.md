@@ -83,8 +83,9 @@ Features actuales: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`.
 - Sin sesión: `/login`, `/registro`, `/recuperar-contrasenia` (`AppRoutes.public`).
 - Con sesión: barra inferior (`app/shell/main_shell.dart`, `StatefulShellRoute`) con `/menu`, `/carrito`, `/pedidos`, `/perfil`. Cada pestaña conserva su estado.
 - Con o sin sesión: `/legal/terminos` y `/legal/privacidad` (`AppRoutes.isOpen`).
+- **Carrito** (feature `cart`): `CartViewModel` se crea en el builder del `StatefulShellRoute` (vive mientras hay sesión; al cerrarla se vacía) y la pestaña muestra el contador. El menú no importa el carrito: `MenuView(productAction:)` recibe el botón y `app/router` lo arma con `AddToCartButton` y `_toCartProduct` (único lugar que conoce ambos features). Tope por producto: el stock y 50 unidades (RN-06); el total definitivo lo calcula el servidor.
 - Validaciones de formularios en `core/utils/validators.dart` (las usan use cases y vistas; misma política de contraseñas que el backend).
-- Widgets comunes en `shared/widgets/`: `ErrorBanner`, `InfoBanner`, `PasswordField`, `BusyButton`, `LoadingView`, `MessageView`.
+- Widgets comunes en `shared/widgets/`: `ErrorBanner`, `InfoBanner`, `PasswordField`, `BusyButton`, `LoadingView`, `MessageView`, `ProductImage`. Importes con `formatMoney` (`core/utils/money.dart`).
 
 ### Idiomas
 

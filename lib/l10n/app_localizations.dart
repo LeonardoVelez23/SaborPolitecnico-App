@@ -787,6 +787,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Respuesta inesperada del servidor.'**
   String get msgUnexpectedResponse;
+
+  /// No description provided for @cartAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get cartAdd;
+
+  /// No description provided for @cartIncrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar uno'**
+  String get cartIncrease;
+
+  /// No description provided for @cartDecrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar uno'**
+  String get cartDecrease;
+
+  /// No description provided for @cartRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar del carrito'**
+  String get cartRemove;
+
+  /// No description provided for @cartModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modalidad'**
+  String get cartModeTitle;
+
+  /// No description provided for @cartModeOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Para retirar'**
+  String get cartModeOnline;
+
+  /// No description provided for @cartModeInPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumir aquí'**
+  String get cartModeInPerson;
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get cartTotal;
+
+  /// No description provided for @cartTotalNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El total final lo calcula el restaurante con los precios vigentes. El pago se registra cuando confirmen tu pedido.'**
+  String get cartTotalNote;
+
+  /// No description provided for @cartPlaceOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer pedido'**
+  String get cartPlaceOrder;
+
+  /// No description provided for @cartOrderPlaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id} enviado. Síguelo en Mis pedidos.'**
+  String cartOrderPlaced(int id);
+
+  /// No description provided for @cartMaxReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} unidades'**
+  String cartMaxReached(int max);
+
+  /// No description provided for @cartClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar carrito'**
+  String get cartClear;
+
+  /// No description provided for @cartClearConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar todos los productos del carrito?'**
+  String get cartClearConfirm;
+
+  /// No description provided for @msgCartEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito está vacío.'**
+  String get msgCartEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -14,10 +14,14 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/add_to_cart_button.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
 import 'package:sabor_politecnico/features/legal/presentation/views/legal_view.dart';
+import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
@@ -69,7 +73,11 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       },
     ),
     StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => MainShell(navigationShell: shell),
+      // El carrito vive mientras dura la sesión (se vacía al cerrarla).
+      builder: (context, state, shell) => BlocProvider(
+        create: (_) => sl<CartViewModel>(),
+        child: MainShell(navigationShell: shell),
+      ),
       branches: [
         StatefulShellBranch(
           routes: [
@@ -77,7 +85,10 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
               path: AppRoutes.menu,
               builder: (context, state) => BlocProvider(
                 create: (_) => sl<MenuViewModel>()..load(),
-                child: const MenuView(),
+                child: MenuView(
+                  productAction: (product) =>
+                      AddToCartButton(product: _toCartProduct(product)),
+                ),
               ),
             ),
           ],
@@ -118,6 +129,15 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       ],
     ),
   ],
+);
+
+/// Une el menú con el carrito: copia del producto con lo que el carrito usa.
+CartProduct _toCartProduct(Product product) => CartProduct(
+  id: product.id,
+  nombre: product.nombre,
+  precio: product.precio,
+  stock: product.stock,
+  imagenCodigo: product.imagenCodigo,
 );
 
 /// Decide a dónde redirigir según la sesión. Devuelve `null` si no hay cambio.

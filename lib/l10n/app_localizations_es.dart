@@ -382,4 +382,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgUnexpectedResponse => 'Respuesta inesperada del servidor.';
+
+  @override
+  String get cartAdd => 'Agregar';
+
+  @override
+  String get cartIncrease => 'Agregar uno';
+
+  @override
+  String get cartDecrease => 'Quitar uno';
+
+  @override
+  String get cartRemove => 'Quitar del carrito';
+
+  @override
+  String get cartModeTitle => 'Modalidad';
+
+  @override
+  String get cartModeOnline => 'Para retirar';
+
+  @override
+  String get cartModeInPerson => 'Consumir aquí';
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get cartTotalNote =>
+      'El total final lo calcula el restaurante con los precios vigentes. El pago se registra cuando confirmen tu pedido.';
+
+  @override
+  String get cartPlaceOrder => 'Hacer pedido';
+
+  @override
+  String cartOrderPlaced(int id) {
+    return 'Pedido #$id enviado. Síguelo en Mis pedidos.';
+  }
+
+  @override
+  String cartMaxReached(int max) {
+    return 'Máximo $max unidades';
+  }
+
+  @override
+  String get cartClear => 'Vaciar carrito';
+
+  @override
+  String get cartClearConfirm => '¿Quitar todos los productos del carrito?';
+
+  @override
+  String get msgCartEmpty => 'Tu carrito está vacío.';
 }

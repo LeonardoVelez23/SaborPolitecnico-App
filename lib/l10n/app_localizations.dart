@@ -956,6 +956,24 @@ abstract class AppLocalizations {
   /// **'Aún no hay un pago registrado.'**
   String get orderNoPayment;
 
+  /// No description provided for @orderPayCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar {amount} con tarjeta'**
+  String orderPayCard(String amount);
+
+  /// No description provided for @orderPayCardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas en la página segura de Payphone: la app no ve los datos de tu tarjeta.'**
+  String get orderPayCardHint;
+
+  /// No description provided for @orderPayOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la página de pago.'**
+  String get orderPayOpenError;
+
   /// No description provided for @paymentPendiente.
   ///
   /// In es, this message translates to:

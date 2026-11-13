@@ -119,6 +119,12 @@ class Order extends Equatable {
 
   bool get isActive => !estado.isFinal;
 
+  /// Se puede pagar con tarjeta (RF-22) desde que se hace el pedido, si no
+  /// está cancelado y no tiene un pago cerrado.
+  bool get canPayByCard =>
+      estado != OrderStatus.cancelado &&
+      (payment == null || payment!.estado == PaymentStatus.pendiente);
+
   int get unidades => lines.fold(0, (sum, l) => sum + l.cantidad);
 
   @override

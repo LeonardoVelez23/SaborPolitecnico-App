@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
+import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
@@ -14,9 +19,19 @@ import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 /// Detalle de un pedido (RF-28): avance del estado, productos, total y
 /// pago. Usa los datos de Mis pedidos, así que también se actualiza solo.
 class OrderDetailView extends StatelessWidget {
-  const OrderDetailView({required this.orderId, super.key});
+  const OrderDetailView({
+    required this.orderId,
+    this.openPage = openPaymentPage,
+    super.key,
+  });
 
   final int orderId;
+
+  /// Abre la página de pago de Payphone (en los tests, una función falsa).
+  final OpenPaymentPage openPage;
+
+  void _pay(BuildContext context, int id) =>
+      unawaited(_payImpl(context, id, openPage));
 
   @override
   Widget build(BuildContext context) =>
@@ -26,7 +41,11 @@ class OrderDetailView extends StatelessWidget {
           return Scaffold(
             appBar: AppBar(title: Text(context.l10n.orderNumber(orderId))),
             body: switch ((state.status, order)) {
-              (_, final Order order) => _Detail(order: order),
+              (_, final Order order) => _Detail(
+                order: order,
+                paying: state.payingOrderId == order.id,
+                onPay: () => _pay(context, order.id),
+              ),
               (OrdersStatus.loading, _) => const LoadingView(),
               _ => MessageView(
                 icon: Icons.search_off,
@@ -38,10 +57,37 @@ class OrderDetailView extends StatelessWidget {
       );
 }
 
+Future<void> _payImpl(
+  BuildContext context,
+  int orderId,
+  OpenPaymentPage openPage,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final result = await context.read<OrdersViewModel>().startCardPayment(
+    orderId,
+  );
+  final message = switch (result) {
+    Success(:final value) =>
+      await openPage(value) ? null : l10n.orderPayOpenError,
+    Failed(:final failure) => l10n.failure(failure),
+  };
+  if (message == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
 class _Detail extends StatelessWidget {
-  const _Detail({required this.order});
+  const _Detail({
+    required this.order,
+    required this.paying,
+    required this.onPay,
+  });
 
   final Order order;
+  final bool paying;
+  final VoidCallback onPay;
 
   @override
   Widget build(BuildContext context) {
@@ -127,21 +173,48 @@ class _Detail extends StatelessWidget {
         Text(l10n.orderPayment, style: sectionStyle),
         const SizedBox(height: 8),
         Card(
-          child: switch (order.payment) {
-            final Payment payment => ListTile(
-              leading: const Icon(Icons.payments_outlined),
-              title: Text(context.paymentStatusLabel(payment.estado)),
-              subtitle: Text(context.paymentMethodLabel(payment.metodo)),
-              trailing: Text(
-                formatMoney(payment.valor),
-                style: textTheme.titleSmall,
-              ),
-            ),
-            null => ListTile(
-              leading: const Icon(Icons.payments_outlined),
-              title: Text(l10n.orderNoPayment),
-            ),
-          },
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              switch (order.payment) {
+                final Payment payment => ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(context.paymentStatusLabel(payment.estado)),
+                  subtitle: Text(context.paymentMethodLabel(payment.metodo)),
+                  trailing: Text(
+                    formatMoney(payment.valor),
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+                null => ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(l10n.orderNoPayment),
+                ),
+              },
+              if (order.canPayByCard)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.orderPayCardHint,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.colors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      BusyButton(
+                        key: const Key('order_pay_card'),
+                        label: l10n.orderPayCard(formatMoney(order.total)),
+                        busy: paying,
+                        onPressed: onPay,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

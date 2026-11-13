@@ -18,4 +18,13 @@ class OrdersRepositoryImpl implements OrdersRepository {
       return Failed(e.toFailure());
     }
   }
+
+  @override
+  Future<Result<Uri>> startCardPayment(int orderId) async {
+    try {
+      return Success(await _remote.startCardPayment(orderId));
+    } on AppException catch (e) {
+      return Failed(e.toFailure());
+    }
+  }
 }

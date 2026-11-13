@@ -477,6 +477,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderNoPayment => 'No payment recorded yet.';
 
   @override
+  String orderPayCard(String amount) {
+    return 'Pay $amount by card';
+  }
+
+  @override
+  String get orderPayCardHint =>
+      'You pay on Payphone\'s secure page: the app never sees your card details.';
+
+  @override
+  String get orderPayOpenError => 'The payment page couldn\'t be opened.';
+
+  @override
   String get paymentPendiente => 'Pending';
 
   @override

@@ -90,9 +90,8 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 
 ### 2.6 Fuera del alcance
 
-- Cobro real con tarjeta: la pasarela del cliente es una simulación.
+- Cobro real con tarjeta: el pago con tarjeta usa Payphone en su ambiente de pruebas, sin cobros reales. Pasar a producción requiere la cuenta del restaurante y una nueva aprobación.
 - Facturación electrónica ante el SRI.
-- Aplicación móvil nativa.
 - Notificaciones push o por correo sobre el estado del pedido.
 
 ### 2.7 Identidad visual
@@ -153,7 +152,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
 | RF-21 | Registrar pago | El sistema registrará un pago por pedido con fecha, valor, método (efectivo, tarjeta o transferencia), referencia y estado. | cliente, cajero, empleado, admin | Alta |
-| RF-22 | Pago en línea simulado | El cliente podrá pagar con tarjeta en una pasarela simulada que registra el pago como aprobado. | cliente | Media |
+| RF-22 | Pago en línea con tarjeta | El cliente podrá pagar con tarjeta desde que hace el pedido en la página de Payphone (ambiente de pruebas); el backend confirma el resultado con Payphone y registra el pago como aprobado. En la app se abre en una pestaña del navegador, nunca en un webview. | cliente | Media |
 | RF-23 | Actualizar pago | El personal podrá cambiar método, referencia y estado del pago. | admin, cajero, empleado | Media |
 | RF-24 | Consultar pagos | El personal podrá listar pagos y consultar el pago de un pedido. | admin, cajero, empleado | Media |
 | RF-25 | Eliminar pago | El administrador podrá eliminar un pago. | admin | Baja |
@@ -244,7 +243,7 @@ Un pedido nace solicitado y termina entregado o cancelado. Desde solicitado pued
 | RN-07 | El servidor calcula precio unitario (precio vigente), subtotal (precio × cantidad) y total (suma de subtotales). |
 | RN-08 | La modalidad es presencial o en línea. |
 | RN-09 | Un pedido tiene como máximo un pago. |
-| RN-10 | Solo se registra pago si el pedido está confirmado o en un estado posterior, y nunca si está cancelado. |
+| RN-10 | En caja y en el panel, solo se registra pago si el pedido está confirmado o en un estado posterior. El pago con tarjeta por Payphone se permite desde que el pedido está solicitado. Nunca se paga un pedido cancelado; si se cancela después de pagado, el pago pasa a reembolsado y la devolución se hace desde Payphone. |
 | RN-11 | El valor del pago debe ser exactamente el total del pedido. |
 | RN-12 | No se puede aprobar el pago de un pedido cancelado. |
 | RN-13 | Los ingresos del dashboard suman solo pagos aprobados (no los reembolsados), y los productos populares no cuentan pedidos cancelados. |
@@ -284,7 +283,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-19 | RF-21, RN-10 | **Dado** un pedido solicitado, **cuando** se registra un pago, **entonces** la API responde 400 pidiendo que esté confirmado. |
 | CA-20 | RF-21, RN-11 | **Dado** un pedido de $6.00, **cuando** se registra un pago de $5.00, **entonces** la API lo rechaza. |
 | CA-21 | RF-21, RN-09 | **Dado** un pedido que ya tiene pago, **cuando** se registra otro, **entonces** la API responde 400 "Este pedido ya tiene un pago registrado". |
-| CA-22 | RF-22 | **Dado** un número de tarjeta de menos de 16 dígitos, **cuando** el cliente paga, **entonces** el formulario muestra un aviso y no envía el pago. |
+| CA-22 | RF-22 | **Dado** un pedido solicitado de $6.00, **cuando** el cliente paga con tarjeta en Payphone y vuelve, **entonces** el backend confirma con Payphone y el pedido muestra un pago aprobado de $6.00 con tarjeta; si cancela en Payphone, no se registra pago. |
 | CA-23 | RF-27 | **Dado** un pedido abierto en Seguimiento, **cuando** el personal lo marca listo, **entonces** el cliente ve el cambio en 3 segundos o menos sin recargar. |
 | CA-24 | RF-30, RN-13 | **Dados** un pago aprobado de $10 y uno pendiente de $5, **cuando** se abre el dashboard, **entonces** los ingresos muestran $10. |
 | CA-25 | RF-33 | **Dada** una fecha con formato distinto de AAAA-MM-DD, **cuando** se piden estadísticas, **entonces** la API responde 400. |
@@ -343,6 +342,7 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 | DetallePedido | cantidad, precio_unitario, subtotal | Une Pedido con Producto |
 | Pago | fecha, valor, metodo_pago, numero_referencia, estado | Uno por Pedido |
 | FotoPerfil | datos (bytes), tipo | Una por Cliente (opcional); se borra con la cuenta |
+| TransaccionPayphone | client_tx_id, monto, estado, payphone_id, codigo_autorizacion | Intentos de pago con tarjeta de un Pedido; sin datos de la tarjeta |
 
 ### 7.3 Tecnologías y herramientas
 
@@ -400,6 +400,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | GET | /legal, /legal/terminos, /legal/privacidad | Público |
 | GET, PUT | /perfil | cliente |
 | GET, PUT, DELETE | /perfil/foto | cliente |
+| POST | /pagos/payphone/preparar | cliente |
 | GET | /privacidad/mis-datos | cliente |
 | DELETE | /privacidad/mi-cuenta | cliente |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |
@@ -421,6 +422,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | --- | --- | --- |
 | PostgreSQL en Supabase | Base de datos | TCP con SSL en producción |
 | Brevo | Correo con el OTP | SMTP, puerto 587 |
+| Payphone (ambiente de pruebas) | Pago con tarjeta: botón de pago por redirección (Prepare / Confirm) | HTTPS |
 | Railway | Hosting de la API | HTTPS |
 | Netlify | Hosting del frontend con SSR | HTTPS |
 
@@ -465,7 +467,7 @@ La revisión del código encontró 20 puntos (los 11 a 18 en la revisión del 11
 | 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. **Resuelto (12-11-2026).** Falta que la web use la nueva ruta. |
 | 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. **Resuelto (11-11-2026).** |
 | 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. **Resuelto (12-11-2026).** |
-| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Falta que la web muestre el error real.** |
+| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Desde el 13-11-2026 el pago con tarjeta lo aprueba solo el backend tras confirmar con Payphone. Falta que la web muestre el error real.** |
 | 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. **Resuelto (11-11-2026).** |
 | 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. **Resuelto (12-11-2026).** CORS_ORIGIN admite varios dominios; sin configurar, en producción no acepta orígenes web. |
 | 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. **Resuelto (11-11-2026): HMAC, 5 intentos y límite de peticiones en /auth.** |

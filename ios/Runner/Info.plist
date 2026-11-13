@@ -8,6 +8,17 @@
 	<string>Para tomar tu foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Para elegir tu foto de perfil.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.saborpolitecnico.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>saborpolitecnico</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>es</string>

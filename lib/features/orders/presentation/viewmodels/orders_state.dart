@@ -9,6 +9,7 @@ class OrdersState extends Equatable {
     this.status = OrdersStatus.loading,
     this.orders = const [],
     this.error,
+    this.payingOrderId,
   });
 
   final OrdersStatus status;
@@ -18,10 +19,13 @@ class OrdersState extends Equatable {
   /// pantalla de error: se siguen viendo los datos anteriores.
   final Failure? error;
 
+  /// Pedido cuyo pago con tarjeta se está iniciando.
+  final int? payingOrderId;
+
   bool get hasActive => orders.any((o) => o.isActive);
 
   Order? byId(int id) => orders.where((o) => o.id == id).firstOrNull;
 
   @override
-  List<Object?> get props => [status, orders, error];
+  List<Object?> get props => [status, orders, error, payingOrderId];
 }

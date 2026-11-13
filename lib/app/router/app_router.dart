@@ -29,6 +29,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
@@ -93,7 +94,14 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           listenWhen: (a, b) =>
               b.status == CartStatus.placed && a.placedOrder != b.placedOrder,
           listener: (context, _) => context.read<OrdersViewModel>().load(),
-          child: OrdersAutoRefresh(child: MainShell(navigationShell: shell)),
+          child: OrdersAutoRefresh(
+            child: Builder(
+              builder: (context) => PaymentReturnListener(
+                onReturn: () => context.read<OrdersViewModel>().load(),
+                child: MainShell(navigationShell: shell),
+              ),
+            ),
+          ),
         ),
       ),
       branches: [

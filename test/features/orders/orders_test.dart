@@ -12,10 +12,12 @@ import 'package:sabor_politecnico/features/orders/data/models/order_model.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/start_card_payment_usecase.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 
 import '../../helpers/api_client_stub.dart';
 import '../../helpers/stub_adapter.dart';
@@ -67,6 +69,8 @@ Order pedido({
 class _MockRepository extends Mock implements OrdersRepository {}
 
 class _MockGetMyOrders extends Mock implements GetMyOrdersUseCase {}
+
+class _MockStartPayment extends Mock implements StartCardPaymentUseCase {}
 
 void main() {
   group('datos', () {
@@ -144,6 +148,95 @@ void main() {
     });
   });
 
+  group('pago con tarjeta (RF-22)', () {
+    test('POST pagos/payphone/preparar devuelve la página de pago', () async {
+      final adapter = StubAdapter(
+        statusCode: 201,
+        body: {
+          'success': true,
+          'data': {
+            'url': 'https://pay.payphonetodoesposible.com/PayWithCard/x',
+            'client_transaction_id': 'SP42-abc',
+          },
+        },
+      );
+
+      final url = await OrdersRemoteDataSourceImpl(
+        apiClientWith(adapter),
+      ).startCardPayment(42);
+
+      expect(adapter.lastRequest!.method, 'POST');
+      expect(adapter.lastRequest!.path, 'pagos/payphone/preparar');
+      expect(adapter.lastRequest!.data, {'pedido_id': 42});
+      expect(
+        url,
+        Uri.parse('https://pay.payphonetodoesposible.com/PayWithCard/x'),
+      );
+    });
+
+    test('rechaza una página de pago que no sea https', () {
+      final adapter = StubAdapter(
+        statusCode: 201,
+        body: {
+          'success': true,
+          'data': {'url': 'http://otro.sitio/pago'},
+        },
+      );
+
+      expect(
+        () => OrdersRemoteDataSourceImpl(
+          apiClientWith(adapter),
+        ).startCardPayment(42),
+        throwsA(isA<ServerException>()),
+      );
+    });
+
+    test(
+      'se paga desde que se hace el pedido, salvo cancelado o ya pagado',
+      () {
+        Map<String, dynamic> pago(String estado) => {
+          'valor': 6,
+          'metodo_pago': 'efectivo',
+          'estado': estado,
+        };
+
+        expect(pedido().canPayByCard, isTrue);
+        expect(pedido(pago: pago('pendiente')).canPayByCard, isTrue);
+        expect(pedido(estado: 'cancelado').canPayByCard, isFalse);
+        expect(pedido(pago: pago('aprobado')).canPayByCard, isFalse);
+        expect(pedido(pago: pago('reembolsado')).canPayByCard, isFalse);
+      },
+    );
+
+    testWidgets('al volver de Payphone cierra la página y recarga', (
+      tester,
+    ) async {
+      var closed = 0;
+      var reloaded = 0;
+      await tester.pumpWidget(
+        PaymentReturnListener(
+          closePage: () async => closed++,
+          onReturn: () => reloaded++,
+          child: const SizedBox(),
+        ),
+      );
+      final observer =
+          tester.state(find.byType(PaymentReturnListener))
+              as WidgetsBindingObserver;
+
+      final handled = await observer.didPushRouteInformation(
+        RouteInformation(uri: Uri.parse('/pedidos/42')),
+      );
+      await observer.didPushRouteInformation(
+        RouteInformation(uri: Uri.parse('/menu')),
+      );
+
+      expect(handled, isFalse); // el router abre el pedido
+      expect(closed, 1);
+      expect(reloaded, 1);
+    });
+  });
+
   group('actualización en vivo (RF-27)', () {
     late _MockGetMyOrders getMyOrders;
 
@@ -162,7 +255,7 @@ void main() {
         if (responses.length > 1) responses = responses.sublist(1);
         return Success(next);
       });
-      final vm = OrdersViewModel(getMyOrders);
+      final vm = OrdersViewModel(getMyOrders, _MockStartPayment());
       addTearDown(vm.close);
 
       await vm.load();
@@ -185,7 +278,7 @@ void main() {
       when(
         getMyOrders.call,
       ).thenAnswer((_) async => Success([pedido(estado: 'confirmado')]));
-      final vm = OrdersViewModel(getMyOrders);
+      final vm = OrdersViewModel(getMyOrders, _MockStartPayment());
       addTearDown(vm.close);
       await vm.load();
 
@@ -202,7 +295,7 @@ void main() {
     testWidgets('si falla una actualización conserva los pedidos', (
       tester,
     ) async {
-      final vm = OrdersViewModel(getMyOrders);
+      final vm = OrdersViewModel(getMyOrders, _MockStartPayment());
       addTearDown(vm.close);
       when(
         getMyOrders.call,
@@ -223,11 +316,15 @@ void main() {
 
   group('vistas', () {
     late _MockGetMyOrders getMyOrders;
+    late _MockStartPayment startPayment;
     late OrdersViewModel viewModel;
+    late List<Uri> opened;
 
     setUp(() {
       getMyOrders = _MockGetMyOrders();
-      viewModel = OrdersViewModel(getMyOrders);
+      startPayment = _MockStartPayment();
+      viewModel = OrdersViewModel(getMyOrders, startPayment);
+      opened = [];
     });
 
     tearDown(() => viewModel.close());
@@ -247,6 +344,10 @@ void main() {
                 path: ':id',
                 builder: (_, state) => OrderDetailView(
                   orderId: int.parse(state.pathParameters['id']!),
+                  openPage: (url) async {
+                    opened.add(url);
+                    return true;
+                  },
                 ),
               ),
             ],
@@ -310,6 +411,60 @@ void main() {
 
       expect(find.textContaining('canceló este pedido'), findsOneWidget);
       expect(find.byKey(const Key('order_step_solicitado')), findsNothing);
+      expect(find.byKey(const Key('order_pay_card')), findsNothing);
+    });
+
+    Future<void> tapPay(WidgetTester tester) async {
+      await tester.tap(find.byKey(const Key('order_42')));
+      await tester.pumpAndSettle();
+      final pay = find.byKey(const Key('order_pay_card'));
+      await tester.scrollUntilVisible(pay, 200);
+      await tester.ensureVisible(pay);
+      await tester.pumpAndSettle();
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Pagar con tarjeta abre la página de Payphone', (tester) async {
+      final url = Uri.parse(
+        'https://pay.payphonetodoesposible.com/PayWithCard/x',
+      );
+      when(() => startPayment(42)).thenAnswer((_) async => Success(url));
+      await pump(tester, [pedido()]);
+
+      await tapPay(tester);
+
+      expect(find.text('Pagar \$6.00 con tarjeta'), findsOneWidget);
+      verify(() => startPayment(42)).called(1);
+      expect(opened, [url]);
+      expect(viewModel.state.payingOrderId, isNull);
+    });
+
+    testWidgets('si no se puede iniciar el pago muestra el motivo', (
+      tester,
+    ) async {
+      when(() => startPayment(42)).thenAnswer(
+        (_) async => const Failed(ServerFailure('Pago no disponible')),
+      );
+      await pump(tester, [pedido()]);
+
+      await tapPay(tester);
+
+      expect(find.text('Pago no disponible'), findsOneWidget);
+      expect(opened, isEmpty);
+    });
+
+    testWidgets('un pedido pagado no ofrece pagar', (tester) async {
+      await pump(tester, [
+        pedido(
+          pago: {'valor': 6, 'metodo_pago': 'tarjeta', 'estado': 'aprobado'},
+        ),
+      ]);
+
+      await tester.tap(find.byKey(const Key('order_42')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('order_pay_card')), findsNothing);
     });
   });
 }

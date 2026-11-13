@@ -69,6 +69,9 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Perfil (RF-06) y foto de perfil** (app; `logrod_backend` commit `b66d9e6`):
   - Backend: `GET/PUT /perfil` (cliente de la sesión, mismas reglas que `/clientes/:id`) y `GET/PUT/DELETE /perfil/foto` (JPEG/PNG/WebP en base64, máx. 600 KB, tipo por los bytes; tabla `FotosPerfil` con RLS, migración aplicada en Supabase y local). La foto entra en "Mis datos", se borra al eliminar la cuenta y aparece en la política de privacidad. 191 tests.
   - App: cabecera con foto o iniciales, nombre, correo y tipo; cambiar foto (cámara/galería, 512 px) o quitarla; editar nombres, apellidos, teléfono y tipo; cambiar contraseña con el código del correo. `TipoCliente` movido a `core/domain/`. 157 tests.
+- [x] **Pago con tarjeta por Payphone (RF-22, ambiente de pruebas)** (app; `logrod_backend` commit `a7b007a`):
+  - Backend: `POST /pagos/payphone/preparar` y página pública `GET /pagos/payphone/retorno` que confirma con Payphone, valida el monto y registra el pago (`aprobado`, o `reembolsado` si el pedido se canceló). Tabla `TransaccionesPayphone` con RLS (migración aplicada en Supabase y local). Se paga desde que el pedido está solicitado (RN-10 ajustada). Términos y política mencionan a Payphone. 204 tests.
+  - App: botón "Pagar con tarjeta" en el detalle del pedido; pestaña del navegador dentro de la app (no webview) y vuelta con `saborpolitecnico://app/pedidos/<id>`. 164 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -76,7 +79,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 ## Pendiente
 
-- [ ] Pago en línea simulado desde la app (RF-22), si se decide incluirlo.
+- [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer, ngrok con dominio fijo, `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en el `.env` del backend y la app en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
+- [ ] Web (`logrod_frontend`): la pasarela simulada de Seguimiento puede pasar a usar `POST /pagos/payphone/preparar`.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
 - [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.

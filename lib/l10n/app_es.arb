@@ -209,6 +209,16 @@
   "orderProducts": "Productos",
   "orderPayment": "Pago",
   "orderNoPayment": "Aún no hay un pago registrado.",
+  "orderPayCard": "Pagar {amount} con tarjeta",
+  "@orderPayCard": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPayCardHint": "Pagas en la página segura de Payphone: la app no ve los datos de tu tarjeta.",
+  "orderPayOpenError": "No se pudo abrir la página de pago.",
   "paymentPendiente": "Pendiente",
   "paymentAprobado": "Aprobado",
   "paymentRechazado": "Rechazado",

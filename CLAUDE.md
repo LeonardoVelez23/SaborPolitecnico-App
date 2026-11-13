@@ -53,6 +53,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - `forgot-password` no revela cuentas aunque falle el correo; CORS por lista de dominios; correo del OTP con colores de marca.
   - 79 tests en el backend. DERCAS sección 11, puntos 7, 16, 17, 18 y 20 resueltos.
 - [x] **Backend en GitHub** (`logrod_backend` commit `ffcff56`): `develop` subido e integrado con la suite de tests de un compañero (con mocks); 148 tests en verde. `forgot-password` sigue con respuesta genérica (RNF-06). `origin` de ambos repos por SSH.
+- [x] **Primer release del backend** — `v1.0.0` creado por el CI al fusionar el PR #15 (`develop` → `main`, commit `23d95e7`). Antes se integró `main` en `develop` (commit `e5a0c6b`): el admin cambia contraseñas ajenas sin OTP y `GET /pedidos` admite `?cliente_id`; 156 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -70,6 +71,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).
 - [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
-- [ ] GitHub (app y backend): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
+- [ ] GitHub (app; backend ya funciona): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).
 - [ ] Actualizar DERCAS 2.6: la app móvil ya no está fuera del alcance.

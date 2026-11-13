@@ -65,6 +65,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Tema claro u oscuro (`AppPalette` con paleta oscura propia; las vistas usan `context.colors`). El logo va sobre blanco en ambos.
   - Español (por defecto) e inglés con ARB (`lib/l10n/`); `domain` y `data` devuelven `MessageCode` y la vista los traduce. Backend y textos legales siguen en español (en inglés se avisa). 120 tests.
 - [x] **Carrito y crear pedido (RF-13/14)** (app): "Agregar" y − / + en cada producto del menú, contador en la pestaña, carrito con subtotales, total, modalidad (para retirar / consumir aquí) y `POST /pedidos`. Tope: stock y 50 unidades. Al enviarlo se vacía y lleva a Mis pedidos; los errores del servidor (p. ej. stock insuficiente) se muestran y el carrito se conserva. El carrito está en memoria (se pierde al cerrar la app o la sesión). 131 tests.
+- [x] **Mis pedidos (RF-26 a 28)** (app): lista con `GET /pedidos/mios` (en curso arriba, luego anteriores), estado con color, detalle con el avance (solicitado → entregado), productos, total y pago, y aviso si el restaurante lo canceló. Se actualiza cada 3 s mientras haya pedidos en curso y la app esté abierta; se detiene en segundo plano. 141 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -72,7 +73,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 ## Pendiente
 
-- [ ] Implementar features: `orders` (RF-26 a 28, `GET /pedidos/mios`, actualización cada 3 s) → `profile` (RF-06, datos del usuario).
+- [ ] Implementar `profile` (RF-06: ver y editar datos; cambio de contraseña con OTP).
+- [ ] Pago en línea simulado desde la app (RF-22), si se decide incluirlo.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
 - [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.

@@ -432,4 +432,88 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgCartEmpty => 'Tu carrito está vacío.';
+
+  @override
+  String orderNumber(int id) {
+    return 'Pedido #$id';
+  }
+
+  @override
+  String orderItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusSolicitado => 'Solicitado';
+
+  @override
+  String get orderStatusConfirmado => 'Confirmado';
+
+  @override
+  String get orderStatusEnPreparacion => 'En preparación';
+
+  @override
+  String get orderStatusListo => 'Listo para retirar';
+
+  @override
+  String get orderStatusEntregado => 'Entregado';
+
+  @override
+  String get orderStatusCancelado => 'Cancelado';
+
+  @override
+  String get orderInProgress => 'En curso';
+
+  @override
+  String get orderHistory => 'Anteriores';
+
+  @override
+  String get orderProducts => 'Productos';
+
+  @override
+  String get orderPayment => 'Pago';
+
+  @override
+  String get orderNoPayment => 'Aún no hay un pago registrado.';
+
+  @override
+  String get paymentPendiente => 'Pendiente';
+
+  @override
+  String get paymentAprobado => 'Aprobado';
+
+  @override
+  String get paymentRechazado => 'Rechazado';
+
+  @override
+  String get paymentReembolsado => 'Reembolsado';
+
+  @override
+  String get paymentEfectivo => 'Efectivo';
+
+  @override
+  String get paymentTarjeta => 'Tarjeta';
+
+  @override
+  String get paymentTransferencia => 'Transferencia';
+
+  @override
+  String get orderCancelledInfo =>
+      'El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.';
+
+  @override
+  String get orderChangesHint =>
+      'Para cambiar o cancelar el pedido, acércate a la caja del restaurante.';
+
+  @override
+  String get orderLiveHint => 'Se actualiza automáticamente.';
+
+  @override
+  String get orderNotFound => 'No encontramos este pedido.';
 }

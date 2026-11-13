@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const String orders = '/pedidos';
   static const String profile = '/perfil';
 
+  /// Detalle de un pedido, dentro de Mis pedidos (RF-28).
+  static String orderDetail(int id) => '$orders/$id';
+
   /// Dentro de Perfil: ver y descargar mis datos, eliminar la cuenta.
   static const String privacy = '/perfil/privacidad';
 

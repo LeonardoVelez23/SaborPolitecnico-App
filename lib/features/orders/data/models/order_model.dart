@@ -1,0 +1,72 @@
+import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+
+/// Pedido de `GET /pedidos/mios`: `{id, fecha: 'AAAA-MM-DD', hora:
+/// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago}`.
+abstract final class OrderModel {
+  static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
+
+  static List<Order> listFromJson(Object? json) {
+    if (json is! List) throw _invalid;
+    return [for (final item in json) fromJson(item)];
+  }
+
+  static Order fromJson(Object? json) {
+    if (json case {
+      'id': final int id,
+      'fecha': final String fecha,
+      'hora': final String hora,
+      'valor_total': final num total,
+      'detalles': final List<dynamic> detalles,
+    }) {
+      final estado = OrderStatus.tryParse(json['estado']);
+      final modalidad = OrderModality.tryParse(json['modalidad']);
+      final createdAt = DateTime.tryParse('${fecha}T$hora');
+      if (estado == null || modalidad == null || createdAt == null) {
+        throw _invalid;
+      }
+      return Order(
+        id: id,
+        createdAt: createdAt,
+        modalidad: modalidad,
+        estado: estado,
+        total: total.toDouble(),
+        lines: [for (final d in detalles) _line(d)],
+        payment: _payment(json['pago']),
+      );
+    }
+    throw _invalid;
+  }
+
+  static OrderLine _line(Object? json) {
+    if (json case {
+      'cantidad': final int cantidad,
+      'precio_unitario': final num precio,
+      'subtotal': final num subtotal,
+    }) {
+      final producto = json['producto'];
+      return OrderLine(
+        // El producto pudo eliminarse del catálogo.
+        nombre: producto is Map ? producto['nombre'] as String? ?? '' : '',
+        imagenCodigo: producto is Map
+            ? producto['imagen_codigo'] as String?
+            : null,
+        cantidad: cantidad,
+        precioUnitario: precio.toDouble(),
+        subtotal: subtotal.toDouble(),
+      );
+    }
+    throw _invalid;
+  }
+
+  static Payment? _payment(Object? json) {
+    if (json case {'valor': final num valor}) {
+      final metodo = PaymentMethod.tryParse(json['metodo_pago']);
+      final estado = PaymentStatus.tryParse(json['estado']);
+      if (metodo == null || estado == null) throw _invalid;
+      return Payment(valor: valor.toDouble(), metodo: metodo, estado: estado);
+    }
+    return null;
+  }
+}

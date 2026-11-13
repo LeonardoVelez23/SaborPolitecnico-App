@@ -426,4 +426,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgCartEmpty => 'Your cart is empty.';
+
+  @override
+  String orderNumber(int id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String orderItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusSolicitado => 'Requested';
+
+  @override
+  String get orderStatusConfirmado => 'Confirmed';
+
+  @override
+  String get orderStatusEnPreparacion => 'Being prepared';
+
+  @override
+  String get orderStatusListo => 'Ready';
+
+  @override
+  String get orderStatusEntregado => 'Delivered';
+
+  @override
+  String get orderStatusCancelado => 'Cancelled';
+
+  @override
+  String get orderInProgress => 'In progress';
+
+  @override
+  String get orderHistory => 'Past orders';
+
+  @override
+  String get orderProducts => 'Items';
+
+  @override
+  String get orderPayment => 'Payment';
+
+  @override
+  String get orderNoPayment => 'No payment recorded yet.';
+
+  @override
+  String get paymentPendiente => 'Pending';
+
+  @override
+  String get paymentAprobado => 'Approved';
+
+  @override
+  String get paymentRechazado => 'Rejected';
+
+  @override
+  String get paymentReembolsado => 'Refunded';
+
+  @override
+  String get paymentEfectivo => 'Cash';
+
+  @override
+  String get paymentTarjeta => 'Card';
+
+  @override
+  String get paymentTransferencia => 'Bank transfer';
+
+  @override
+  String get orderCancelledInfo =>
+      'The restaurant cancelled this order. If it was already paid, the payment is marked as refunded.';
+
+  @override
+  String get orderChangesHint =>
+      'To change or cancel your order, please go to the restaurant\'s cashier.';
+
+  @override
+  String get orderLiveHint => 'Updates automatically.';
+
+  @override
+  String get orderNotFound => 'We couldn\'t find this order.';
 }

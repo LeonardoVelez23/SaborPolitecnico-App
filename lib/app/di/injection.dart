@@ -32,6 +32,11 @@ import 'package:sabor_politecnico/features/menu/data/repositories/menu_repositor
 import 'package:sabor_politecnico/features/menu/domain/repositories/menu_repository.dart';
 import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/data/datasources/orders_remote_datasource.dart';
+import 'package:sabor_politecnico/features/orders/data/repositories/orders_repository_impl.dart';
+import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/privacy_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/privacy_repository_impl.dart';
 import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
@@ -53,6 +58,7 @@ void configureDependencies({TokenStorage? tokenStorage}) {
   _registerMenu();
   _registerProfile();
   _registerCart();
+  _registerOrders();
 }
 
 void _registerAuth() {
@@ -130,4 +136,14 @@ void _registerCart() {
     ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
     ..registerLazySingleton(() => PlaceOrderUseCase(sl()))
     ..registerFactory(() => CartViewModel(sl()));
+}
+
+void _registerOrders() {
+  sl
+    ..registerLazySingleton<OrdersRemoteDataSource>(
+      () => OrdersRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
+    ..registerLazySingleton(() => GetMyOrdersUseCase(sl()))
+    ..registerFactory(() => OrdersViewModel(sl()));
 }

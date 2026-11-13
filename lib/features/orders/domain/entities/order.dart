@@ -1,0 +1,134 @@
+import 'package:equatable/equatable.dart';
+
+/// Estados del pedido (DERCAS 5.1). [apiValue] es el valor del backend.
+enum OrderStatus {
+  solicitado('solicitado'),
+  confirmado('confirmado'),
+  enPreparacion('en preparación'),
+  listo('listo'),
+  entregado('entregado'),
+  cancelado('cancelado');
+
+  const OrderStatus(this.apiValue);
+
+  final String apiValue;
+
+  /// Entregado o cancelado: ya no cambia.
+  bool get isFinal => this == entregado || this == cancelado;
+
+  /// Pasos del flujo normal, en orden (sin cancelado).
+  static const flow = [solicitado, confirmado, enPreparacion, listo, entregado];
+
+  static OrderStatus? tryParse(Object? value) =>
+      values.where((s) => s.apiValue == value).firstOrNull;
+}
+
+enum OrderModality {
+  enLinea('en línea'),
+  presencial('presencial');
+
+  const OrderModality(this.apiValue);
+
+  final String apiValue;
+
+  static OrderModality? tryParse(Object? value) =>
+      values.where((m) => m.apiValue == value).firstOrNull;
+}
+
+enum PaymentStatus {
+  pendiente,
+  aprobado,
+  rechazado,
+  reembolsado;
+
+  static PaymentStatus? tryParse(Object? value) =>
+      values.where((s) => s.name == value).firstOrNull;
+}
+
+enum PaymentMethod {
+  efectivo,
+  tarjeta,
+  transferencia;
+
+  static PaymentMethod? tryParse(Object? value) =>
+      values.where((m) => m.name == value).firstOrNull;
+}
+
+/// Línea del pedido con el precio que se cobró (RN-07).
+class OrderLine extends Equatable {
+  const OrderLine({
+    required this.nombre,
+    required this.cantidad,
+    required this.precioUnitario,
+    required this.subtotal,
+    this.imagenCodigo,
+  });
+
+  final String nombre;
+  final int cantidad;
+  final double precioUnitario;
+  final double subtotal;
+  final String? imagenCodigo;
+
+  @override
+  List<Object?> get props => [
+    nombre,
+    cantidad,
+    precioUnitario,
+    subtotal,
+    imagenCodigo,
+  ];
+}
+
+class Payment extends Equatable {
+  const Payment({
+    required this.valor,
+    required this.metodo,
+    required this.estado,
+  });
+
+  final double valor;
+  final PaymentMethod metodo;
+  final PaymentStatus estado;
+
+  @override
+  List<Object?> get props => [valor, metodo, estado];
+}
+
+/// Pedido del cliente (RF-26, RF-28).
+class Order extends Equatable {
+  const Order({
+    required this.id,
+    required this.createdAt,
+    required this.modalidad,
+    required this.estado,
+    required this.total,
+    required this.lines,
+    this.payment,
+  });
+
+  final int id;
+
+  /// Fecha y hora del pedido (hora de Ecuador, la del servidor).
+  final DateTime createdAt;
+  final OrderModality modalidad;
+  final OrderStatus estado;
+  final double total;
+  final List<OrderLine> lines;
+  final Payment? payment;
+
+  bool get isActive => !estado.isFinal;
+
+  int get unidades => lines.fold(0, (sum, l) => sum + l.cantidad);
+
+  @override
+  List<Object?> get props => [
+    id,
+    createdAt,
+    modalidad,
+    estado,
+    total,
+    lines,
+    payment,
+  ];
+}

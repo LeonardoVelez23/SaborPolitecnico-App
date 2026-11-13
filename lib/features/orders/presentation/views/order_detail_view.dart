@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/utils/money.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/product_image.dart';
+import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+
+/// Detalle de un pedido (RF-28): avance del estado, productos, total y
+/// pago. Usa los datos de Mis pedidos, así que también se actualiza solo.
+class OrderDetailView extends StatelessWidget {
+  const OrderDetailView({required this.orderId, super.key});
+
+  final int orderId;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<OrdersViewModel, OrdersState>(
+        builder: (context, state) {
+          final order = state.byId(orderId);
+          return Scaffold(
+            appBar: AppBar(title: Text(context.l10n.orderNumber(orderId))),
+            body: switch ((state.status, order)) {
+              (_, final Order order) => _Detail(order: order),
+              (OrdersStatus.loading, _) => const LoadingView(),
+              _ => MessageView(
+                icon: Icons.search_off,
+                title: context.l10n.orderNotFound,
+              ),
+            },
+          );
+        },
+      );
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail({required this.order});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final sectionStyle = textTheme.titleSmall?.copyWith(
+      color: context.colors.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${context.orderDateTime(order.createdAt)} · '
+                '${context.orderModalityLabel(order.modalidad)}',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ),
+            OrderStatusChip(status: order.estado),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (order.estado == OrderStatus.cancelado)
+          InfoBanner(message: l10n.orderCancelledInfo)
+        else
+          _StatusSteps(current: order.estado),
+        if (order.isActive) ...[
+          const SizedBox(height: 12),
+          Text(
+            l10n.orderChangesHint,
+            style: textTheme.bodySmall?.copyWith(
+              color: context.colors.textMuted,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        Text(l10n.orderProducts, style: sectionStyle),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            children: [
+              for (final line in order.lines)
+                ListTile(
+                  leading: ProductImage(
+                    imagenCodigo: line.imagenCodigo,
+                    size: 44,
+                  ),
+                  title: Text(line.nombre),
+                  subtitle: Text(
+                    '${line.cantidad} × ${formatMoney(line.precioUnitario)}',
+                  ),
+                  trailing: Text(
+                    formatMoney(line.subtotal),
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+              const Divider(height: 1),
+              ListTile(
+                title: Text(
+                  l10n.cartTotal,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                trailing: Text(
+                  formatMoney(order.total),
+                  key: const Key('order_total'),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: context.colors.accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(l10n.orderPayment, style: sectionStyle),
+        const SizedBox(height: 8),
+        Card(
+          child: switch (order.payment) {
+            final Payment payment => ListTile(
+              leading: const Icon(Icons.payments_outlined),
+              title: Text(context.paymentStatusLabel(payment.estado)),
+              subtitle: Text(context.paymentMethodLabel(payment.metodo)),
+              trailing: Text(
+                formatMoney(payment.valor),
+                style: textTheme.titleSmall,
+              ),
+            ),
+            null => ListTile(
+              leading: const Icon(Icons.payments_outlined),
+              title: Text(l10n.orderNoPayment),
+            ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Solicitado → Confirmado → En preparación → Listo → Entregado.
+class _StatusSteps extends StatelessWidget {
+  const _StatusSteps({required this.current});
+
+  final OrderStatus current;
+
+  @override
+  Widget build(BuildContext context) {
+    final reached = OrderStatus.flow.indexOf(current);
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            for (final (i, step) in OrderStatus.flow.indexed)
+              ListTile(
+                key: Key('order_step_${step.name}'),
+                dense: true,
+                leading: Icon(
+                  i < reached
+                      ? Icons.check_circle
+                      : i == reached
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: i <= reached
+                      ? context.colors.accent
+                      : context.colors.border,
+                ),
+                title: Text(
+                  context.orderStatusLabel(step),
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: i <= reached
+                        ? context.colors.textPrimary
+                        : context.colors.textMuted,
+                    fontWeight: i == reached
+                        ? FontWeight.w700
+                        : FontWeight.normal,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

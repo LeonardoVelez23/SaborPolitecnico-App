@@ -15,6 +15,7 @@ import 'package:sabor_politecnico/features/auth/presentation/views/login_view.da
 import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/add_to_cart_button.dart';
@@ -24,7 +25,10 @@ import 'package:sabor_politecnico/features/legal/presentation/views/legal_view.d
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
@@ -73,10 +77,19 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       },
     ),
     StatefulShellRoute.indexedStack(
-      // El carrito vive mientras dura la sesión (se vacía al cerrarla).
-      builder: (context, state, shell) => BlocProvider(
-        create: (_) => sl<CartViewModel>(),
-        child: MainShell(navigationShell: shell),
+      // Carrito y Mis pedidos viven mientras dura la sesión (al cerrarla se
+      // descartan). Al enviar un pedido, Mis pedidos se recarga.
+      builder: (context, state, shell) => MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => sl<CartViewModel>()),
+          BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
+        ],
+        child: BlocListener<CartViewModel, CartState>(
+          listenWhen: (a, b) =>
+              b.status == CartStatus.placed && a.placedOrder != b.placedOrder,
+          listener: (context, _) => context.read<OrdersViewModel>().load(),
+          child: OrdersAutoRefresh(child: MainShell(navigationShell: shell)),
+        ),
       ),
       branches: [
         StatefulShellBranch(
@@ -106,6 +119,16 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
             GoRoute(
               path: AppRoutes.orders,
               builder: (context, state) => const OrdersView(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    if (id == null) return const _NotFoundView();
+                    return OrderDetailView(orderId: id);
+                  },
+                ),
+              ],
             ),
           ],
         ),

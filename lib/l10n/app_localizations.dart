@@ -877,6 +877,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu carrito está vacío.'**
   String get msgCartEmpty;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id}'**
+  String orderNumber(int id);
+
+  /// No description provided for @orderItems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String orderItems(int count);
+
+  /// No description provided for @orderStatusSolicitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitado'**
+  String get orderStatusSolicitado;
+
+  /// No description provided for @orderStatusConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmado'**
+  String get orderStatusConfirmado;
+
+  /// No description provided for @orderStatusEnPreparacion.
+  ///
+  /// In es, this message translates to:
+  /// **'En preparación'**
+  String get orderStatusEnPreparacion;
+
+  /// No description provided for @orderStatusListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo para retirar'**
+  String get orderStatusListo;
+
+  /// No description provided for @orderStatusEntregado.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado'**
+  String get orderStatusEntregado;
+
+  /// No description provided for @orderStatusCancelado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelado'**
+  String get orderStatusCancelado;
+
+  /// No description provided for @orderInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get orderInProgress;
+
+  /// No description provided for @orderHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Anteriores'**
+  String get orderHistory;
+
+  /// No description provided for @orderProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get orderProducts;
+
+  /// No description provided for @orderPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get orderPayment;
+
+  /// No description provided for @orderNoPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay un pago registrado.'**
+  String get orderNoPayment;
+
+  /// No description provided for @paymentPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get paymentPendiente;
+
+  /// No description provided for @paymentAprobado.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobado'**
+  String get paymentAprobado;
+
+  /// No description provided for @paymentRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get paymentRechazado;
+
+  /// No description provided for @paymentReembolsado.
+  ///
+  /// In es, this message translates to:
+  /// **'Reembolsado'**
+  String get paymentReembolsado;
+
+  /// No description provided for @paymentEfectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get paymentEfectivo;
+
+  /// No description provided for @paymentTarjeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get paymentTarjeta;
+
+  /// No description provided for @paymentTransferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get paymentTransferencia;
+
+  /// No description provided for @orderCancelledInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.'**
+  String get orderCancelledInfo;
+
+  /// No description provided for @orderChangesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar o cancelar el pedido, acércate a la caja del restaurante.'**
+  String get orderChangesHint;
+
+  /// No description provided for @orderLiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se actualiza automáticamente.'**
+  String get orderLiveHint;
+
+  /// No description provided for @orderNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este pedido.'**
+  String get orderNotFound;
 }
 
 class _AppLocalizationsDelegate

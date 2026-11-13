@@ -181,5 +181,43 @@
   },
   "cartClear": "Vaciar carrito",
   "cartClearConfirm": "¿Quitar todos los productos del carrito?",
-  "msgCartEmpty": "Tu carrito está vacío."
+  "msgCartEmpty": "Tu carrito está vacío.",
+  "orderNumber": "Pedido #{id}",
+  "@orderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "orderItems": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "@orderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderStatusSolicitado": "Solicitado",
+  "orderStatusConfirmado": "Confirmado",
+  "orderStatusEnPreparacion": "En preparación",
+  "orderStatusListo": "Listo para retirar",
+  "orderStatusEntregado": "Entregado",
+  "orderStatusCancelado": "Cancelado",
+  "orderInProgress": "En curso",
+  "orderHistory": "Anteriores",
+  "orderProducts": "Productos",
+  "orderPayment": "Pago",
+  "orderNoPayment": "Aún no hay un pago registrado.",
+  "paymentPendiente": "Pendiente",
+  "paymentAprobado": "Aprobado",
+  "paymentRechazado": "Rechazado",
+  "paymentReembolsado": "Reembolsado",
+  "paymentEfectivo": "Efectivo",
+  "paymentTarjeta": "Tarjeta",
+  "paymentTransferencia": "Transferencia",
+  "orderCancelledInfo": "El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.",
+  "orderChangesHint": "Para cambiar o cancelar el pedido, acércate a la caja del restaurante.",
+  "orderLiveHint": "Se actualiza automáticamente.",
+  "orderNotFound": "No encontramos este pedido."
 }

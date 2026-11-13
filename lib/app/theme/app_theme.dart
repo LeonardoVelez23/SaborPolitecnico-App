@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 
 /// Radios de borde (--border-radius-sm/md/lg del frontend web).
 abstract final class AppRadius {
@@ -11,36 +11,42 @@ abstract final class AppRadius {
 }
 
 abstract final class AppTheme {
-  static ThemeData get light {
-    const colorScheme = ColorScheme(
-      brightness: Brightness.light,
-      primary: AppColors.accent,
-      onPrimary: Colors.white,
-      primaryContainer: AppColors.accentMuted,
-      onPrimaryContainer: AppColors.accent,
-      secondary: AppColors.accentLight,
-      onSecondary: Colors.white,
-      error: AppColors.danger,
+  static ThemeData get light => _build(AppPalette.light, Brightness.light);
+
+  /// Tema oscuro: se usa cuando el sistema está en modo oscuro.
+  static ThemeData get dark => _build(AppPalette.dark, Brightness.dark);
+
+  static ThemeData _build(AppPalette p, Brightness brightness) {
+    final colorScheme = ColorScheme(
+      brightness: brightness,
+      primary: p.accent,
+      onPrimary: p.onAccent,
+      primaryContainer: p.accentMuted,
+      onPrimaryContainer: p.accent,
+      secondary: p.accentLight,
+      onSecondary: p.onAccent,
+      error: p.danger,
       onError: Colors.white,
-      surface: AppColors.bgSecondary,
-      onSurface: AppColors.textPrimary,
-      onSurfaceVariant: AppColors.textSecondary,
-      surfaceContainerHighest: AppColors.bgTertiary,
-      outline: AppColors.border,
-      outlineVariant: AppColors.border,
+      surface: p.bgSecondary,
+      onSurface: p.textPrimary,
+      onSurfaceVariant: p.textSecondary,
+      surfaceContainerHighest: p.bgTertiary,
+      outline: p.border,
+      outlineVariant: p.border,
     );
 
     final base = ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.bgPrimary,
-      dividerColor: AppColors.border,
+      extensions: [p],
+      scaffoldBackgroundColor: p.bgPrimary,
+      dividerColor: p.border,
     );
 
-    final textTheme = GoogleFonts.interTextTheme(base.textTheme).apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-    );
+    final textTheme = GoogleFonts.interTextTheme(
+      base.textTheme,
+    ).apply(bodyColor: p.textPrimary, displayColor: p.textPrimary);
 
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -54,8 +60,8 @@ abstract final class AppTheme {
     return base.copyWith(
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.bgSecondary,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: p.bgSecondary,
+        foregroundColor: p.textPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         titleTextStyle: textTheme.titleLarge?.copyWith(
@@ -63,20 +69,20 @@ abstract final class AppTheme {
         ),
       ),
       cardTheme: CardThemeData(
-        color: AppColors.bgSecondary,
+        color: p.bgSecondary,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: p.border),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.disabledBg,
-          disabledForegroundColor: AppColors.disabledText,
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          disabledBackgroundColor: p.disabledBg,
+          disabledForegroundColor: p.disabledText,
           padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
@@ -84,10 +90,10 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.accent,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: AppColors.disabledBg,
-          disabledForegroundColor: AppColors.disabledText,
+          backgroundColor: p.accent,
+          foregroundColor: p.onAccent,
+          disabledBackgroundColor: p.disabledBg,
+          disabledForegroundColor: p.disabledText,
           elevation: 0,
           padding: buttonPadding,
           shape: buttonShape,
@@ -96,8 +102,8 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textPrimary,
-          side: const BorderSide(color: AppColors.border),
+          foregroundColor: p.textPrimary,
+          side: BorderSide(color: p.border),
           padding: buttonPadding,
           shape: buttonShape,
           textStyle: buttonText,
@@ -105,48 +111,49 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
+          foregroundColor: p.accent,
           textStyle: buttonText,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.bgSecondary,
-        hintStyle: const TextStyle(color: AppColors.textMuted),
+        fillColor: p.bgSecondary,
+        hintStyle: TextStyle(color: p.textMuted),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 12,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: p.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.border),
+          borderSide: BorderSide(color: p.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
+          borderSide: BorderSide(color: p.accent, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: const BorderSide(color: AppColors.danger),
+          borderSide: BorderSide(color: p.danger),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.bgSecondary,
-        indicatorColor: AppColors.accentMuted,
+        backgroundColor: p.bgSecondary,
+        indicatorColor: p.accentMuted,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? AppColors.accent
-                : AppColors.textMuted,
+                ? p.accent
+                : p.textMuted,
           ),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: p.textPrimary,
+        contentTextStyle: TextStyle(color: p.bgSecondary),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),

@@ -41,6 +41,8 @@ void main() {
   testWidgets('desde el login se abre el registro', (tester) async {
     await startApp(tester);
 
+    await tester.ensureVisible(find.byKey(const Key('login_register')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('login_register')));
     await tester.pumpAndSettle();
 

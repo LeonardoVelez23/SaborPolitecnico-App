@@ -133,7 +133,7 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 Tomados de las variables `:root` de `logrod_frontend/src/styles.css` (frontend web). La app debe verse igual que la web.
 
 - Definidos en `lib/app/theme/app_colors.dart` (`AppColors`) y aplicados en `lib/app/theme/app_theme.dart` (`AppTheme.light`).
-- **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) en vistas o widgets: usar `AppColors` o `Theme.of(context).colorScheme`.
+- **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) ni `AppColors` en vistas o widgets: usar `context.colors` (`AppPalette`, `app/theme/app_palette.dart`), que cambia entre claro y oscuro, o `Theme.of(context).colorScheme`.
 - Si cambia un color en el frontend web, actualizar `app_colors.dart` y esta tabla.
 
 | Token | Hex | Uso | `AppColors` |
@@ -159,7 +159,8 @@ Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` 
 
 - **Tipografía:** Inter (paquete `google_fonts`).
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
-- Solo tema claro (la web no define tema oscuro).
+- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) es propia de la app, porque la web no define tema oscuro: fondos azul noche y el azul de marca aclarado (`#8FB3E6`) para que contraste.
+- El logo es un JPG con fondo blanco: en el splash y en el login va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
 
 ## Assets
 

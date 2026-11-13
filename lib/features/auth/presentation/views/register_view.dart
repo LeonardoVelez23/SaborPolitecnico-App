@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_state.dart';
@@ -77,7 +77,7 @@ class _RegisterViewState extends State<RegisterView> {
                     Text(
                       'Regístrate para pedir desde la app.',
                       style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -249,7 +249,7 @@ class _LegalConsent extends StatelessWidget {
     if (state.legalStatus == LegalVersionStatus.failure) {
       return Row(
         children: [
-          const Icon(Icons.warning_amber_rounded, color: AppColors.warning),
+          Icon(Icons.warning_amber_rounded, color: context.colors.warning),
           const SizedBox(width: 8),
           const Expanded(
             child: Text('No se pudieron cargar los términos y condiciones.'),

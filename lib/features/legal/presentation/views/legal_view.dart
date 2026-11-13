@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
@@ -50,13 +50,15 @@ class _Document extends StatelessWidget {
             document.titulo,
             style: textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: AppColors.accent,
+              color: context.colors.accent,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'Versión del ${document.version}',
-            style: textTheme.bodySmall?.copyWith(color: AppColors.textMuted),
+            style: textTheme.bodySmall?.copyWith(
+              color: context.colors.textMuted,
+            ),
           ),
           for (final section in document.secciones) ...[
             const SizedBox(height: 24),
@@ -71,7 +73,7 @@ class _Document extends StatelessWidget {
               Text(
                 parrafo,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                   height: 1.5,
                 ),
               ),

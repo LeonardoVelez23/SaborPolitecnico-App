@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 
 /// Indicador de carga centrado.
 class LoadingView extends StatelessWidget {
@@ -56,7 +56,9 @@ class MessageView extends StatelessWidget {
             Icon(
               icon,
               size: 56,
-              color: isError ? AppColors.danger : AppColors.accentLight,
+              color: isError
+                  ? context.colors.danger
+                  : context.colors.accentLight,
             ),
             const SizedBox(height: 16),
             Text(
@@ -72,7 +74,7 @@ class MessageView extends StatelessWidget {
                 text,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ],

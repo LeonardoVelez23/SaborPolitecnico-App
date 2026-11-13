@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_image.dart';
@@ -42,7 +42,7 @@ class ProductCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                       ),
                     ],
@@ -52,7 +52,7 @@ class ProductCard extends StatelessWidget {
                         Text(
                           formatPrice(product.precio),
                           style: textTheme.titleMedium?.copyWith(
-                            color: AppColors.accent,
+                            color: context.colors.accent,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -81,12 +81,14 @@ class _StockBadge extends StatelessWidget {
     final (text, color, background) = product.canOrder
         ? (
             product.stock <= 5 ? 'Quedan ${product.stock}' : 'Disponible',
-            product.stock <= 5 ? AppColors.textPrimary : AppColors.success,
             product.stock <= 5
-                ? AppColors.warningMuted
-                : AppColors.successMuted,
+                ? context.colors.textPrimary
+                : context.colors.success,
+            product.stock <= 5
+                ? context.colors.warningMuted
+                : context.colors.successMuted,
           )
-        : ('Agotado', AppColors.danger, AppColors.dangerMuted);
+        : ('Agotado', context.colors.danger, context.colors.dangerMuted);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(

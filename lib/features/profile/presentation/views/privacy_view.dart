@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/my_data.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_state.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
@@ -76,7 +76,7 @@ class _Content extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodyMedium?.copyWith(
-      color: AppColors.textSecondary,
+      color: context.colors.textSecondary,
     );
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -86,15 +86,16 @@ class _Content extends StatelessWidget {
         Card(
           child: Column(
             children: [
-              _row('Nombre', data.nombreCompleto),
-              _row('Identificación', data.identificacion),
-              _row('Correo', data.correo),
-              _row('Teléfono', data.telefono ?? 'No registrado'),
-              _row('Tipo de cliente', data.tipoCliente),
+              _row(context, 'Nombre', data.nombreCompleto),
+              _row(context, 'Identificación', data.identificacion),
+              _row(context, 'Correo', data.correo),
+              _row(context, 'Teléfono', data.telefono ?? 'No registrado'),
+              _row(context, 'Tipo de cliente', data.tipoCliente),
               if (data.registradoEn case final fecha?)
-                _row('Cuenta creada', PrivacyView.formatDate(fecha)),
-              _row('Pedidos registrados', '${data.pedidos}'),
+                _row(context, 'Cuenta creada', PrivacyView.formatDate(fecha)),
+              _row(context, 'Pedidos registrados', '${data.pedidos}'),
               _row(
+                context,
                 'Términos aceptados',
                 data.legalVersion == null
                     ? 'Sin registro'
@@ -127,7 +128,7 @@ class _Content extends StatelessWidget {
         const Divider(height: 40),
         Text(
           'Eliminar cuenta',
-          style: textTheme.titleMedium?.copyWith(color: AppColors.danger),
+          style: textTheme.titleMedium?.copyWith(color: context.colors.danger),
         ),
         const SizedBox(height: 8),
         Text(
@@ -141,8 +142,8 @@ class _Content extends StatelessWidget {
         OutlinedButton.icon(
           key: const Key('privacy_delete'),
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.danger,
-            side: const BorderSide(color: AppColors.danger),
+            foregroundColor: context.colors.danger,
+            side: BorderSide(color: context.colors.danger),
           ),
           onPressed: () => _confirmDelete(context),
           icon: const Icon(Icons.delete_forever_outlined),
@@ -152,12 +153,12 @@ class _Content extends StatelessWidget {
     );
   }
 
-  Widget _row(String label, String value) => ListTile(
+  Widget _row(BuildContext context, String label, String value) => ListTile(
     dense: true,
-    title: Text(label, style: const TextStyle(color: AppColors.textMuted)),
+    title: Text(label, style: TextStyle(color: context.colors.textMuted)),
     subtitle: Text(
       value,
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 15),
+      style: TextStyle(color: context.colors.textPrimary, fontSize: 15),
     ),
   );
 

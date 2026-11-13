@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 
 /// Perfil (RF-06). Por ahora: privacidad y datos, textos legales y cerrar
@@ -64,10 +64,10 @@ class ProfileView extends StatelessWidget {
         const Divider(),
         ListTile(
           key: const Key('profile_logout'),
-          leading: const Icon(Icons.logout, color: AppColors.danger),
-          title: const Text(
+          leading: Icon(Icons.logout, color: context.colors.danger),
+          title: Text(
             'Cerrar sesión',
-            style: TextStyle(color: AppColors.danger),
+            style: TextStyle(color: context.colors.danger),
           ),
           onTap: () => _confirmLogout(context),
         ),
@@ -88,7 +88,7 @@ class _SectionTitle extends StatelessWidget {
       text,
       style: Theme.of(
         context,
-      ).textTheme.labelLarge?.copyWith(color: AppColors.textMuted),
+      ).textTheme.labelLarge?.copyWith(color: context.colors.textMuted),
     ),
   );
 }

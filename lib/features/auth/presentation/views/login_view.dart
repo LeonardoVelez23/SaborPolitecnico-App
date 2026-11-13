@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -50,10 +51,22 @@ class _LoginViewState extends State<LoginView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Image.asset(
-                        AppAssets.logo,
-                        height: 120,
-                        semanticLabel: 'Sabor Politécnico',
+                      // Fondo blanco del logo (JPG): tarjeta blanca en oscuro.
+                      Center(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: context.colors.logoBackground,
+                            borderRadius: BorderRadius.circular(AppRadius.lg),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Image.asset(
+                              AppAssets.logo,
+                              height: 120,
+                              semanticLabel: 'Sabor Politécnico',
+                            ),
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 32),
                       Text(
@@ -66,7 +79,7 @@ class _LoginViewState extends State<LoginView> {
                       Text(
                         'Inicia sesión para hacer tu pedido.',
                         style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 24),

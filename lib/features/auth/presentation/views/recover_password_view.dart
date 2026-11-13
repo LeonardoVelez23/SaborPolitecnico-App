@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
@@ -83,7 +83,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
       'una contraseña nueva.',
       style: Theme.of(
         context,
-      ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
+      ).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
     ),
     const SizedBox(height: 20),
     Form(
@@ -195,7 +195,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
 
   List<Widget> _doneStep(BuildContext context) => [
     const SizedBox(height: 24),
-    const Icon(Icons.check_circle_outline, size: 64, color: AppColors.success),
+    Icon(Icons.check_circle_outline, size: 64, color: context.colors.success),
     const SizedBox(height: 16),
     Text(
       'Tu contraseña se cambió',

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sabor_politecnico/app/theme/app_colors.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
 
@@ -18,22 +18,22 @@ class ProductImage extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: path == null
-            ? _placeholder()
+            ? _placeholder(context)
             : Image.asset(
                 path,
                 fit: BoxFit.cover,
                 cacheWidth: (size * 3).round(),
-                errorBuilder: (_, _, _) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(context),
               ),
       ),
     );
   }
 
-  Widget _placeholder() => ColoredBox(
-    color: AppColors.bgTertiary,
+  Widget _placeholder(BuildContext context) => ColoredBox(
+    color: context.colors.bgTertiary,
     child: Icon(
       Icons.restaurant_menu,
-      color: AppColors.accentLight,
+      color: context.colors.accentLight,
       size: size * 0.4,
     ),
   );

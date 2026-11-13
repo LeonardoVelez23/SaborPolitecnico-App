@@ -30,6 +30,9 @@ class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
       title: 'Sabor Politécnico',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      // Claro u oscuro según el sistema.
+      themeMode: ThemeMode.system,
       routerConfig: _router,
     ),
   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
 
 /// Pantalla de inicio mientras se restaura la sesión.
@@ -7,10 +8,9 @@ class SplashView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      // El logo tiene fondo blanco: se usa el mismo color de superficie.
-      backgroundColor: colors.surface,
+      // El logo tiene fondo blanco: el splash es blanco también en oscuro.
+      backgroundColor: context.colors.logoBackground,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -23,7 +23,7 @@ class SplashView extends StatelessWidget {
                 semanticLabel: 'Sabor Politécnico',
               ),
               const SizedBox(height: 32),
-              CircularProgressIndicator(color: colors.primary),
+              CircularProgressIndicator(color: AppPalette.light.accent),
             ],
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -21,6 +22,8 @@ void main() {
 
   Future<void> pumpLogin(WidgetTester tester) => tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: appLocales,
       home: BlocProvider(
         create: (_) => LoginViewModel(login, SessionCubit(FakeTokenStorage())),
         child: const LoginView(),

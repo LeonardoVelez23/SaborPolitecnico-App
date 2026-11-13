@@ -1,30 +1,31 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 
 enum LoginStatus { initial, loading, success, failure }
 
 class LoginState extends Equatable {
   const LoginState({
     this.status = LoginStatus.initial,
-    this.errorMessage,
+    this.error,
     this.obscurePassword = true,
   });
 
   final LoginStatus status;
-  final String? errorMessage;
+  final Failure? error;
   final bool obscurePassword;
 
   bool get isLoading => status == LoginStatus.loading;
 
   LoginState copyWith({
     LoginStatus? status,
-    String? Function()? errorMessage,
+    Failure? Function()? error,
     bool? obscurePassword,
   }) => LoginState(
     status: status ?? this.status,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    error: error != null ? error() : this.error,
     obscurePassword: obscurePassword ?? this.obscurePassword,
   );
 
   @override
-  List<Object?> get props => [status, errorMessage, obscurePassword];
+  List<Object?> get props => [status, error, obscurePassword];
 }

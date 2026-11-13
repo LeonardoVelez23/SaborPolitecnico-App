@@ -86,6 +86,14 @@ Features actuales: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`.
 - Validaciones de formularios en `core/utils/validators.dart` (las usan use cases y vistas; misma política de contraseñas que el backend).
 - Widgets comunes en `shared/widgets/`: `ErrorBanner`, `InfoBanner`, `PasswordField`, `BusyButton`, `LoadingView`, `MessageView`.
 
+### Idiomas
+
+- Español (por defecto) e inglés, según el idioma del dispositivo; cualquier otro idioma usa español (`appLocales` en `app/l10n/l10n.dart`).
+- Textos en `lib/l10n/app_es.arb` (plantilla) y `app_en.arb`; se generan con `flutter gen-l10n` (o al compilar) en `lib/l10n/app_localizations*.dart`. **Ningún texto visible escrito en las vistas:** usar `context.l10n.clave`. Al agregar una clave, ponerla en los dos archivos (un test lo verifica).
+- `domain` y `data` no conocen el idioma: los mensajes que genera la app son códigos `MessageCode` (`core/errors/message_code.dart`) dentro del `Failure` o devueltos por `Validators`. La vista los traduce con `context.l10n.failure(f)` y `context.l10n.validation(code)`. Los ViewModels guardan el `Failure`, no el texto.
+- Los mensajes del backend y los textos legales llegan en español y se muestran tal cual.
+- Los tests corren en español (`test/flutter_test_config.dart`); los `MaterialApp` de los tests llevan `localizationsDelegates` y `supportedLocales: appLocales`.
+
 ### Términos y política de datos (LOPDP)
 
 - El backend los sirve en JSON (`GET /legal`, `/legal/terminos`, `/legal/privacidad`); la app los muestra con su tema (feature `legal`). No hay textos legales dentro de la app.

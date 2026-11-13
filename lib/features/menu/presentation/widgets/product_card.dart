@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
@@ -80,7 +81,9 @@ class _StockBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (text, color, background) = product.canOrder
         ? (
-            product.stock <= 5 ? 'Quedan ${product.stock}' : 'Disponible',
+            product.stock <= 5
+                ? context.l10n.productLeft(product.stock)
+                : context.l10n.productAvailable,
             product.stock <= 5
                 ? context.colors.textPrimary
                 : context.colors.success,
@@ -88,7 +91,11 @@ class _StockBadge extends StatelessWidget {
                 ? context.colors.warningMuted
                 : context.colors.successMuted,
           )
-        : ('Agotado', context.colors.danger, context.colors.dangerMuted);
+        : (
+            context.l10n.productSoldOut,
+            context.colors.danger,
+            context.colors.dangerMuted,
+          );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(

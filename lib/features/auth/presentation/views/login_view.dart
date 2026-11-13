@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -63,28 +64,28 @@ class _LoginViewState extends State<LoginView> {
                             child: Image.asset(
                               AppAssets.logo,
                               height: 120,
-                              semanticLabel: 'Sabor Politécnico',
+                              semanticLabel: context.l10n.appTitle,
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(height: 32),
                       Text(
-                        '¡Bienvenido de nuevo!',
+                        context.l10n.loginWelcome,
                         style: textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Inicia sesión para hacer tu pedido.',
+                        context.l10n.loginSubtitle,
                         style: textTheme.bodyMedium?.copyWith(
                           color: context.colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: 24),
-                      if (state.errorMessage case final message?) ...[
-                        ErrorBanner(message: message),
+                      if (state.error case final failure?) ...[
+                        ErrorBanner(message: context.l10n.failure(failure)),
                         const SizedBox(height: 16),
                       ],
                       TextField(
@@ -98,8 +99,8 @@ class _LoginViewState extends State<LoginView> {
                           AutofillHints.email,
                           AutofillHints.username,
                         ],
-                        decoration: const InputDecoration(
-                          labelText: 'Correo electrónico o identificación',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.loginIdentifier,
                           hintText: 'nombre@espam.edu.ec',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
@@ -114,12 +115,12 @@ class _LoginViewState extends State<LoginView> {
                         autofillHints: const [AutofillHints.password],
                         onSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
-                          labelText: 'Contraseña',
+                          labelText: context.l10n.password,
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
                             tooltip: state.obscurePassword
-                                ? 'Mostrar contraseña'
-                                : 'Ocultar contraseña',
+                                ? context.l10n.showPassword
+                                : context.l10n.hidePassword,
                             icon: Icon(
                               state.obscurePassword
                                   ? Icons.visibility_outlined
@@ -138,7 +139,7 @@ class _LoginViewState extends State<LoginView> {
                           onPressed: state.isLoading
                               ? null
                               : () => context.push(AppRoutes.recoverPassword),
-                          child: const Text('¿Olvidaste tu contraseña?'),
+                          child: Text(context.l10n.loginForgot),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -152,7 +153,7 @@ class _LoginViewState extends State<LoginView> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Text('Iniciar sesión'),
+                            : Text(context.l10n.login),
                       ),
                       const SizedBox(height: 16),
                       Wrap(
@@ -160,7 +161,7 @@ class _LoginViewState extends State<LoginView> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            '¿No tienes cuenta?',
+                            context.l10n.loginNoAccount,
                             style: textTheme.bodyMedium,
                           ),
                           TextButton(
@@ -168,7 +169,7 @@ class _LoginViewState extends State<LoginView> {
                             onPressed: state.isLoading
                                 ? null
                                 : () => context.push(AppRoutes.register),
-                            child: const Text('Crear cuenta'),
+                            child: Text(context.l10n.createAccount),
                           ),
                         ],
                       ),

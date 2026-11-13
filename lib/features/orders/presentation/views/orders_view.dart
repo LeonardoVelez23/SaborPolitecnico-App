@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
@@ -9,12 +10,12 @@ class OrdersView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mis pedidos')),
+    appBar: AppBar(title: Text(context.l10n.navOrders)),
     body: MessageView(
       icon: Icons.receipt_long_outlined,
-      title: 'Aún no tienes pedidos',
-      message: 'Cuando hagas un pedido podrás seguir aquí su estado.',
-      actionLabel: 'Ver menú',
+      title: context.l10n.ordersEmptyTitle,
+      message: context.l10n.ordersEmptyMessage,
+      actionLabel: context.l10n.viewMenu,
       onAction: () => context.go(AppRoutes.menu),
     ),
   );

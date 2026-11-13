@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,26 +19,26 @@ class MainShell extends StatelessWidget {
         index,
         initialLocation: index == navigationShell.currentIndex,
       ),
-      destinations: const [
+      destinations: [
         NavigationDestination(
           icon: Icon(Icons.restaurant_menu_outlined),
           selectedIcon: Icon(Icons.restaurant_menu),
-          label: 'Menú',
+          label: context.l10n.navMenu,
         ),
         NavigationDestination(
           icon: Icon(Icons.shopping_cart_outlined),
           selectedIcon: Icon(Icons.shopping_cart),
-          label: 'Carrito',
+          label: context.l10n.navCart,
         ),
         NavigationDestination(
           icon: Icon(Icons.receipt_long_outlined),
           selectedIcon: Icon(Icons.receipt_long),
-          label: 'Mis pedidos',
+          label: context.l10n.navOrders,
         ),
         NavigationDestination(
           icon: Icon(Icons.person_outline),
           selectedIcon: Icon(Icons.person),
-          label: 'Perfil',
+          label: context.l10n.navProfile,
         ),
       ],
     ),

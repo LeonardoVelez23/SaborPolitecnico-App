@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -14,17 +15,17 @@ class ProfileView extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cerrar sesión'),
-        content: const Text('¿Quieres cerrar tu sesión en este dispositivo?'),
+        title: Text(context.l10n.logout),
+        content: Text(context.l10n.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             key: const Key('profile_logout_confirm'),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Cerrar sesión'),
+            child: Text(context.l10n.logout),
           ),
         ],
       ),
@@ -36,28 +37,28 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Perfil')),
+    appBar: AppBar(title: Text(context.l10n.navProfile)),
     body: ListView(
       children: [
-        const _SectionTitle('Tu cuenta'),
+        _SectionTitle(context.l10n.profileYourAccount),
         ListTile(
           key: const Key('profile_privacy'),
           leading: const Icon(Icons.shield_outlined),
-          title: const Text('Privacidad y datos'),
-          subtitle: const Text('Descargar mis datos o eliminar la cuenta'),
+          title: Text(context.l10n.profilePrivacy),
+          subtitle: Text(context.l10n.profilePrivacySubtitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.privacy),
         ),
-        const _SectionTitle('Información legal'),
+        _SectionTitle(context.l10n.profileLegalInfo),
         ListTile(
           leading: const Icon(Icons.description_outlined),
-          title: const Text('Términos y condiciones'),
+          title: Text(context.l10n.legalTerms),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.legalDocument('terminos')),
         ),
         ListTile(
           leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Política de protección de datos'),
+          title: Text(context.l10n.legalPrivacy),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push(AppRoutes.legalDocument('privacidad')),
         ),
@@ -66,7 +67,7 @@ class ProfileView extends StatelessWidget {
           key: const Key('profile_logout'),
           leading: Icon(Icons.logout, color: context.colors.danger),
           title: Text(
-            'Cerrar sesión',
+            context.l10n.logout,
             style: TextStyle(color: context.colors.danger),
           ),
           onTap: () => _confirmLogout(context),

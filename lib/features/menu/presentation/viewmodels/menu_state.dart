@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 
@@ -10,7 +11,7 @@ class MenuState extends Equatable {
     this.categories = const [],
     this.products = const [],
     this.selectedCategoryId,
-    this.errorMessage,
+    this.error,
   });
 
   final MenuStatus status;
@@ -19,7 +20,7 @@ class MenuState extends Equatable {
 
   /// `null` = todas las categorías.
   final int? selectedCategoryId;
-  final String? errorMessage;
+  final Failure? error;
 
   List<Product> get visibleProducts => selectedCategoryId == null
       ? products
@@ -30,7 +31,7 @@ class MenuState extends Equatable {
     List<Category>? categories,
     List<Product>? products,
     int? Function()? selectedCategoryId,
-    String? Function()? errorMessage,
+    Failure? Function()? error,
   }) => MenuState(
     status: status ?? this.status,
     categories: categories ?? this.categories,
@@ -38,7 +39,7 @@ class MenuState extends Equatable {
     selectedCategoryId: selectedCategoryId != null
         ? selectedCategoryId()
         : this.selectedCategoryId,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    error: error != null ? error() : this.error,
   );
 
   @override
@@ -47,6 +48,6 @@ class MenuState extends Equatable {
     categories,
     products,
     selectedCategoryId,
-    errorMessage,
+    error,
   ];
 }

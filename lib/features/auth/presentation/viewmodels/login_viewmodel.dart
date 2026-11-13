@@ -18,7 +18,7 @@ class LoginViewModel extends Cubit<LoginState> {
     required String password,
   }) async {
     if (state.isLoading) return;
-    emit(state.copyWith(status: LoginStatus.loading, errorMessage: () => null));
+    emit(state.copyWith(status: LoginStatus.loading, error: () => null));
 
     final result = await _login(identifier: identifier, password: password);
 
@@ -30,10 +30,7 @@ class LoginViewModel extends Cubit<LoginState> {
       case Failed(:final failure):
         if (!isClosed) {
           emit(
-            state.copyWith(
-              status: LoginStatus.failure,
-              errorMessage: () => failure.message,
-            ),
+            state.copyWith(status: LoginStatus.failure, error: () => failure),
           );
         }
     }

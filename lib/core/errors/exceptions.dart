@@ -1,31 +1,41 @@
+import 'package:sabor_politecnico/core/errors/message_code.dart';
+
 /// Excepciones de la capa `data`. Nunca deben llegar a `presentation`:
 /// los repositorios las convierten en `Failure` (ver `exception_mapper.dart`).
+///
+/// [message] es el texto del backend; si lo genera la app, va en [code].
 sealed class AppException implements Exception {
-  const AppException(this.message);
+  const AppException(this.message, {this.code});
 
   final String message;
+  final MessageCode? code;
 
   @override
-  String toString() => '$runtimeType: $message';
+  String toString() => '$runtimeType: ${code?.name ?? message}';
 }
 
 /// El servidor respondió con error (4xx/5xx) o con `success: false`.
 final class ServerException extends AppException {
-  const ServerException(super.message, {this.statusCode});
+  const ServerException(super.message, {this.statusCode, super.code});
+
+  /// Error sin mensaje del servidor (o respuesta que no se pudo leer).
+  const ServerException.of(MessageCode code, {this.statusCode})
+    : super('', code: code);
 
   final int? statusCode;
 }
 
 /// Sin conexión, tiempo de espera agotado o servidor inalcanzable.
 final class NetworkException extends AppException {
-  const NetworkException([
-    super.message = 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
-  ]);
+  const NetworkException() : super('', code: MessageCode.network);
 }
 
-/// Respuesta 401: token ausente, inválido o vencido, o credenciales inválidas.
+/// Respuesta 401: token ausente, inválido o vencido, o credenciales
+/// inválidas (con el mensaje del servidor).
 final class UnauthorizedException extends AppException {
-  const UnauthorizedException([
-    super.message = 'Tu sesión expiró. Inicia sesión nuevamente.',
-  ]);
+  const UnauthorizedException([String? message])
+    : super(
+        message ?? '',
+        code: message == null ? MessageCode.sessionExpired : null,
+      );
 }

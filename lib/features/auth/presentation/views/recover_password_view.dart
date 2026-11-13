@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -52,18 +53,18 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Recuperar contraseña')),
+    appBar: AppBar(title: Text(context.l10n.recoverTitle)),
     body: SafeArea(
       child: BlocBuilder<RecoverPasswordViewModel, RecoverPasswordState>(
         builder: (context, state) => ListView(
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
           children: [
-            if (state.errorMessage case final message?) ...[
-              ErrorBanner(message: message),
+            if (state.error case final failure?) ...[
+              ErrorBanner(message: context.l10n.failure(failure)),
               const SizedBox(height: 16),
             ],
-            if (state.infoMessage case final message?) ...[
-              InfoBanner(message: message),
+            if (state.codeSent) ...[
+              InfoBanner(message: context.l10n.recoverCodeSent),
               const SizedBox(height: 16),
             ],
             ...switch (state.step) {
@@ -79,8 +80,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
 
   List<Widget> _emailStep(BuildContext context, RecoverPasswordState state) => [
     Text(
-      'Escribe el correo de tu cuenta y te enviaremos un código para crear '
-      'una contraseña nueva.',
+      context.l10n.recoverIntro,
       style: Theme.of(
         context,
       ).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
@@ -97,9 +97,9 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
         autofillHints: const [AutofillHints.email],
         textInputAction: TextInputAction.send,
         onFieldSubmitted: (_) => _requestCode(),
-        validator: Validators.email,
-        decoration: const InputDecoration(
-          labelText: 'Correo electrónico',
+        validator: (v) => context.l10n.validation(Validators.email(v)),
+        decoration: InputDecoration(
+          labelText: context.l10n.email,
           prefixIcon: Icon(Icons.mail_outline),
         ),
       ),
@@ -107,7 +107,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
     const SizedBox(height: 24),
     BusyButton(
       key: const Key('recover_send'),
-      label: 'Enviar código',
+      label: context.l10n.recoverSendCode,
       busy: state.isLoading,
       onPressed: _requestCode,
     ),
@@ -121,7 +121,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
         children: [
           Expanded(
             child: Text(
-              'Código enviado a ${state.email}',
+              context.l10n.recoverCodeSentTo(state.email),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),
@@ -132,7 +132,7 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
                     viewModel.changeEmail();
                   }
                 : null,
-            child: const Text('Cambiar correo'),
+            child: Text(context.l10n.recoverChangeEmail),
           ),
         ],
       ),
@@ -149,9 +149,9 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
               maxLength: 6,
               autofillHints: const [AutofillHints.oneTimeCode],
               textInputAction: TextInputAction.next,
-              validator: Validators.otp,
-              decoration: const InputDecoration(
-                labelText: 'Código de 6 dígitos',
+              validator: (v) => context.l10n.validation(Validators.otp(v)),
+              decoration: InputDecoration(
+                labelText: context.l10n.recoverCodeLabel,
                 prefixIcon: Icon(Icons.pin_outlined),
                 counterText: '',
               ),
@@ -160,20 +160,22 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
             PasswordField(
               key: const Key('recover_password'),
               controller: _password,
-              label: 'Contraseña nueva',
+              label: context.l10n.recoverNewPassword,
               enabled: enabled,
-              helperText: Validators.passwordPolicy,
-              validator: Validators.password,
+              helperText: context.l10n.msgPasswordPolicy,
+              validator: (v) => context.l10n.validation(Validators.password(v)),
             ),
             const SizedBox(height: 16),
             PasswordField(
               key: const Key('recover_confirm'),
               controller: _confirm,
-              label: 'Confirmar contraseña',
+              label: context.l10n.confirmPassword,
               enabled: enabled,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _reset(),
-              validator: (v) => Validators.confirmPassword(v, _password.text),
+              validator: (v) => context.l10n.validation(
+                Validators.confirmPassword(v, _password.text),
+              ),
             ),
           ],
         ),
@@ -181,14 +183,14 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
       const SizedBox(height: 24),
       BusyButton(
         key: const Key('recover_reset'),
-        label: 'Cambiar contraseña',
+        label: context.l10n.recoverChangePassword,
         busy: state.isLoading,
         onPressed: _reset,
       ),
       const SizedBox(height: 8),
       TextButton(
         onPressed: enabled ? viewModel.resendCode : null,
-        child: const Text('Reenviar código'),
+        child: Text(context.l10n.recoverResend),
       ),
     ];
   }
@@ -198,22 +200,19 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
     Icon(Icons.check_circle_outline, size: 64, color: context.colors.success),
     const SizedBox(height: 16),
     Text(
-      'Tu contraseña se cambió',
+      context.l10n.recoverDoneTitle,
       textAlign: TextAlign.center,
       style: Theme.of(
         context,
       ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
     ),
     const SizedBox(height: 8),
-    const Text(
-      'Ya puedes iniciar sesión con tu contraseña nueva.',
-      textAlign: TextAlign.center,
-    ),
+    Text(context.l10n.recoverDoneMessage, textAlign: TextAlign.center),
     const SizedBox(height: 24),
     FilledButton(
       key: const Key('recover_back_to_login'),
       onPressed: () => context.pop(),
-      child: const Text('Iniciar sesión'),
+      child: Text(context.l10n.login),
     ),
   ];
 }

@@ -1,7 +1,10 @@
+import 'package:sabor_politecnico/core/errors/message_code.dart';
+
 /// Validaciones de formularios. Dart puro: las usan los use cases (antes de
 /// llamar a la API) y las vistas (mensajes junto a cada campo).
 ///
-/// Devuelven `null` si el valor es válido o el mensaje de error.
+/// Devuelven `null` si el valor es válido o el código del error; la vista lo
+/// traduce con `context.l10n.message(code)`.
 abstract final class Validators {
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static final _telefono = RegExp(r'^\+?\d{7,15}$');
@@ -10,41 +13,38 @@ abstract final class Validators {
   static final _numero = RegExp(r'\d');
   static final _especial = RegExp(r'[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ\s]');
 
-  static const passwordPolicy =
-      'La contraseña debe tener al menos 8 caracteres, una mayúscula, '
-      'un número y un carácter especial.';
+  /// [ifEmpty] es el mensaje para el campo vacío (p. ej. `enterNames`).
+  static MessageCode? required(String? value, MessageCode ifEmpty) =>
+      (value == null || value.trim().isEmpty) ? ifEmpty : null;
 
-  static String? required(String? value, String campo) =>
-      (value == null || value.trim().isEmpty) ? 'Ingresa $campo.' : null;
-
-  static String? email(String? value) {
+  static MessageCode? email(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return 'Ingresa tu correo electrónico.';
-    return _email.hasMatch(v) ? null : 'Ingresa un correo electrónico válido.';
+    if (v.isEmpty) return MessageCode.enterEmail;
+    return _email.hasMatch(v) ? null : MessageCode.invalidEmail;
   }
 
   /// Teléfono opcional: vacío es válido.
-  static String? optionalPhone(String? value) {
+  static MessageCode? optionalPhone(String? value) {
     final v = value?.replaceAll(RegExp(r'[\s-]'), '') ?? '';
     if (v.isEmpty) return null;
-    return _telefono.hasMatch(v) ? null : 'Ingresa un teléfono válido.';
+    return _telefono.hasMatch(v) ? null : MessageCode.invalidPhone;
   }
 
   /// Misma política que el backend (RNF-05).
-  static String? password(String? value) {
+  static MessageCode? password(String? value) {
     final v = value ?? '';
-    if (v.isEmpty) return 'Ingresa una contraseña.';
+    if (v.isEmpty) return MessageCode.enterPassword;
     final valid =
         v.length >= 8 &&
         _mayuscula.hasMatch(v) &&
         _numero.hasMatch(v) &&
         _especial.hasMatch(v);
-    return valid ? null : passwordPolicy;
+    return valid ? null : MessageCode.passwordPolicy;
   }
 
-  static String? confirmPassword(String? value, String password) =>
-      value == password ? null : 'Las contraseñas no coinciden.';
+  static MessageCode? confirmPassword(String? value, String password) =>
+      value == password ? null : MessageCode.passwordsDontMatch;
 
-  static String? otp(String? value) =>
-      _otp.hasMatch(value?.trim() ?? '') ? null : 'El código tiene 6 dígitos.';
+  static MessageCode? otp(String? value) =>
+      _otp.hasMatch(value?.trim() ?? '') ? null : MessageCode.otpSixDigits;
 }

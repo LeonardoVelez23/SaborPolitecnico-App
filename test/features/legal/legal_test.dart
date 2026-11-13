@@ -84,7 +84,7 @@ void main() {
       const LegalState(),
       const LegalState(
         status: LegalStatus.failure,
-        errorMessage: 'Sin conexión',
+        error: NetworkFailure('Sin conexión'),
       ),
     ],
   );

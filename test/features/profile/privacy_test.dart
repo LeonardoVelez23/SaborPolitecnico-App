@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -130,7 +131,7 @@ void main() {
       await vm.deleteAccount('Mala#2026');
 
       expect(vm.state.deleteStatus, DeleteStatus.failure);
-      expect(vm.state.deleteError, 'La contraseña no es correcta');
+      expect(vm.state.deleteError?.message, 'La contraseña no es correcta');
       expect(session.state, SessionStatus.authenticated);
       await vm.close();
     });
@@ -153,6 +154,8 @@ void main() {
     Future<void> pump(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appLocales,
           home: BlocProvider(
             create: (_) => PrivacyViewModel(getMyData, delete, session)..load(),
             child: const PrivacyView(),

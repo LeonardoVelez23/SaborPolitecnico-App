@@ -15,9 +15,7 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
   final SessionCubit _session;
 
   Future<void> load() async {
-    emit(
-      state.copyWith(status: PrivacyStatus.loading, errorMessage: () => null),
-    );
+    emit(state.copyWith(status: PrivacyStatus.loading, error: () => null));
     final result = await _getMyData();
     if (isClosed) return;
     emit(switch (result) {
@@ -27,7 +25,7 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
       ),
       Failed(:final failure) => state.copyWith(
         status: PrivacyStatus.failure,
-        errorMessage: () => failure.message,
+        error: () => failure,
       ),
     });
   }
@@ -56,7 +54,7 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
         emit(
           state.copyWith(
             deleteStatus: DeleteStatus.failure,
-            deleteError: () => failure.message,
+            deleteError: () => failure,
           ),
         );
     }

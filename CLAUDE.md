@@ -61,6 +61,9 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Eliminar cuenta desde Perfil → Privacidad y datos, con contraseña: el backend anonimiza los datos personales, marca `eliminado_en`, conserva pedidos y pagos anónimos, corta la sesión y no lo permite con pedidos en curso.
   - Descargar mis datos (JSON con `share_plus`): `GET /privacidad/mis-datos` (acceso y portabilidad, LOPDP).
   - Páginas públicas HTML con colores de marca: `/legal/privacidad`, `/legal/terminos`, `/legal/eliminar-cuenta` (URLs para las fichas de Google Play y App Store). Migración aplicada en Supabase y local. 181 tests backend, 112 app.
+- [x] **Tema e idiomas según el sistema** (app):
+  - Tema claro u oscuro (`AppPalette` con paleta oscura propia; las vistas usan `context.colors`). El logo va sobre blanco en ambos.
+  - Español (por defecto) e inglés con ARB (`lib/l10n/`); `domain` y `data` devuelven `MessageCode` y la vista los traduce. Backend y textos legales siguen en español (en inglés se avisa). 120 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
 - [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
@@ -69,7 +72,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 ## Pendiente
 
 - [ ] Implementar features: `cart` (RF-13/14) → `orders` (RF-26 a 28) → `profile` (RF-06, datos del usuario).
-- [ ] Idiomas según el dispositivo (español por defecto + inglés, `flutter_localizations`/ARB) y tema claro/oscuro según el sistema (definir paleta oscura y cambiar la regla "solo tema claro" de AGENTS.md). Los mensajes del backend y los textos legales siguen en español.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
 - [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.

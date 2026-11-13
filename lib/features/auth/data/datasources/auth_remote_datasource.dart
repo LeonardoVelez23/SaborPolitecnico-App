@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/features/auth/data/models/login_response_model.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
@@ -64,9 +65,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     if (data case {'version': final String version} when version.isNotEmpty) {
       return version;
     }
-    throw const ServerException(
-      'No se pudo obtener la versión de los términos.',
-    );
+    throw const ServerException.of(MessageCode.unexpectedResponse);
   }
 
   @override

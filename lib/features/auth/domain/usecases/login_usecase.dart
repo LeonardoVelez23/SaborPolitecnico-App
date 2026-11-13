@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/user_role.dart';
@@ -13,21 +14,13 @@ class LoginUseCase {
 
   final AuthRepository _repository;
 
-  static const staffNotAllowedMessage =
-      'Esta app es para clientes. El personal del restaurante debe usar '
-      'el panel web.';
-
   Future<Result<AuthSession>> call({
     required String identifier,
     required String password,
   }) async {
     final cleanIdentifier = identifier.trim();
     if (cleanIdentifier.isEmpty || password.isEmpty) {
-      return const Failed(
-        ValidationFailure(
-          'Ingresa tu correo o identificación y tu contraseña.',
-        ),
-      );
+      return Failed(ValidationFailure(MessageCode.enterLoginCredentials));
     }
 
     final result = await _repository.login(
@@ -38,7 +31,7 @@ class LoginUseCase {
     if (result case Success(
       :final value,
     ) when value.user.rol != UserRole.cliente) {
-      return const Failed(ForbiddenFailure(staffNotAllowedMessage));
+      return Failed(ForbiddenFailure(MessageCode.staffNotAllowed));
     }
     return result;
   }

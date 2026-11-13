@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -19,26 +20,25 @@ import 'package:share_plus/share_plus.dart';
 class PrivacyView extends StatelessWidget {
   const PrivacyView({super.key});
 
-  static String formatDate(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}/'
-      '${d.month.toString().padLeft(2, '0')}/${d.year}';
+  /// Fecha corta según el idioma (13/11/2026 en español, 11/13/2026 en
+  /// inglés).
+  static String formatDate(BuildContext context, DateTime d) =>
+      MaterialLocalizations.of(context).formatCompactDate(d);
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Privacidad y datos')),
+    appBar: AppBar(title: Text(context.l10n.profilePrivacy)),
     body: BlocConsumer<PrivacyViewModel, PrivacyState>(
       listenWhen: (a, b) =>
           a.deleteStatus != b.deleteStatus &&
           b.deleteStatus == DeleteStatus.deleted,
-      listener: (context, _) => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tu cuenta y tus datos personales se eliminaron.'),
-        ),
-      ),
+      listener: (context, _) => ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.privacyDeleted))),
       builder: (context, state) => switch (state.status) {
         PrivacyStatus.loading => const LoadingView(),
         PrivacyStatus.failure => MessageView.error(
-          message: state.errorMessage ?? '',
+          failure: state.error,
           onRetry: context.read<PrivacyViewModel>().load,
         ),
         PrivacyStatus.ready => _Content(data: state.data!),
@@ -56,7 +56,7 @@ class _Content extends StatelessWidget {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
-        subject: 'Mis datos de Sabor Politécnico',
+        subject: context.l10n.privacyShareSubject,
         files: [
           XFile.fromData(
             utf8.encode(data.exportJson),
@@ -81,63 +81,69 @@ class _Content extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        Text('Datos que guardamos de ti', style: textTheme.titleMedium),
+        Text(context.l10n.privacyDataHeader, style: textTheme.titleMedium),
         const SizedBox(height: 8),
         Card(
           child: Column(
             children: [
-              _row(context, 'Nombre', data.nombreCompleto),
-              _row(context, 'Identificación', data.identificacion),
-              _row(context, 'Correo', data.correo),
-              _row(context, 'Teléfono', data.telefono ?? 'No registrado'),
-              _row(context, 'Tipo de cliente', data.tipoCliente),
-              if (data.registradoEn case final fecha?)
-                _row(context, 'Cuenta creada', PrivacyView.formatDate(fecha)),
-              _row(context, 'Pedidos registrados', '${data.pedidos}'),
+              _row(context, context.l10n.privacyName, data.nombreCompleto),
               _row(
                 context,
-                'Términos aceptados',
+                context.l10n.privacyIdentification,
+                data.identificacion,
+              ),
+              _row(context, context.l10n.privacyEmail, data.correo),
+              _row(
+                context,
+                context.l10n.privacyPhone,
+                data.telefono ?? context.l10n.privacyNotRegistered,
+              ),
+              _row(context, context.l10n.registerClientType, data.tipoCliente),
+              if (data.registradoEn case final fecha?)
+                _row(
+                  context,
+                  context.l10n.privacyCreated,
+                  PrivacyView.formatDate(context, fecha),
+                ),
+              _row(context, context.l10n.privacyOrders, '${data.pedidos}'),
+              _row(
+                context,
+                context.l10n.privacyTerms,
                 data.legalVersion == null
-                    ? 'Sin registro'
-                    : 'Versión ${data.legalVersion}'
-                          '${data.legalAceptadoEn == null ? '' : ', el ${PrivacyView.formatDate(data.legalAceptadoEn!)}'}',
+                    ? context.l10n.privacyNoRecord
+                    : data.legalAceptadoEn == null
+                    ? context.l10n.privacyTermsVersion(data.legalVersion!)
+                    : context.l10n.privacyTermsVersionOn(
+                        data.legalVersion!,
+                        PrivacyView.formatDate(context, data.legalAceptadoEn!),
+                      ),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        Text(
-          'Para corregir algún dato o ejercer otro de tus derechos, '
-          'escríbenos (ver la política de protección de datos).',
-          style: muted,
-        ),
+        Text(context.l10n.privacyContact, style: muted),
         const SizedBox(height: 16),
         Builder(
           builder: (context) => OutlinedButton.icon(
             key: const Key('privacy_download'),
             onPressed: () => _download(context),
             icon: const Icon(Icons.download_outlined),
-            label: const Text('Descargar mis datos'),
+            label: Text(context.l10n.privacyDownload),
           ),
         ),
         const SizedBox(height: 4),
         TextButton(
           onPressed: () => context.push(AppRoutes.legalDocument('privacidad')),
-          child: const Text('Ver política de protección de datos'),
+          child: Text(context.l10n.privacyViewPolicy),
         ),
         const Divider(height: 40),
         Text(
-          'Eliminar cuenta',
+          context.l10n.privacyDeleteHeader,
           style: textTheme.titleMedium?.copyWith(color: context.colors.danger),
         ),
         const SizedBox(height: 8),
-        Text(
-          'Se borran tu identificación, nombres, correo, teléfono y '
-          'contraseña, y no podrás volver a entrar con esta cuenta. Tus '
-          'pedidos se conservan sin datos que te identifiquen. No se puede '
-          'deshacer.',
-          style: muted,
-        ),
+        Text(context.l10n.privacyDeleteExplain, style: muted),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           key: const Key('privacy_delete'),
@@ -147,7 +153,7 @@ class _Content extends StatelessWidget {
           ),
           onPressed: () => _confirmDelete(context),
           icon: const Icon(Icons.delete_forever_outlined),
-          label: const Text('Eliminar mi cuenta'),
+          label: Text(context.l10n.privacyDeleteButton),
         ),
       ],
     );
@@ -194,25 +200,22 @@ class _DeleteDialogState extends State<_DeleteDialog> {
         listenWhen: (a, b) => b.deleteStatus == DeleteStatus.deleted,
         listener: (context, _) => Navigator.of(context).pop(),
         builder: (context, state) => AlertDialog(
-          title: const Text('¿Eliminar tu cuenta?'),
+          title: Text(context.l10n.privacyDeleteTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Esta acción no se puede deshacer. Escribe tu contraseña '
-                  'para confirmar.',
-                ),
+                Text(context.l10n.privacyDeleteBody),
                 const SizedBox(height: 16),
-                if (state.deleteError case final message?) ...[
-                  ErrorBanner(message: message),
+                if (state.deleteError case final failure?) ...[
+                  ErrorBanner(message: context.l10n.failure(failure)),
                   const SizedBox(height: 12),
                 ],
                 PasswordField(
                   key: const Key('privacy_delete_password'),
                   controller: _password,
-                  label: 'Contraseña',
+                  label: context.l10n.password,
                   enabled: !state.isDeleting,
                   autofillHints: const [AutofillHints.password],
                   textInputAction: TextInputAction.done,
@@ -225,11 +228,11 @@ class _DeleteDialogState extends State<_DeleteDialog> {
               onPressed: state.isDeleting
                   ? null
                   : () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
+              child: Text(context.l10n.cancel),
             ),
             BusyButton(
               key: const Key('privacy_delete_confirm'),
-              label: 'Eliminar',
+              label: context.l10n.delete,
               busy: state.isDeleting,
               onPressed: () => context.read<PrivacyViewModel>().deleteAccount(
                 _password.text,

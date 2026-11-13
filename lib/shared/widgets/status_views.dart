@@ -1,5 +1,7 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 
 /// Indicador de carga centrado.
 class LoadingView extends StatelessWidget {
@@ -14,32 +16,32 @@ class LoadingView extends StatelessWidget {
 class MessageView extends StatelessWidget {
   const MessageView({
     required this.icon,
-    required this.title,
+    required String this.title,
     this.message,
     this.actionLabel,
     this.onAction,
     this.isError = false,
     super.key,
-  });
+  }) : failure = null;
 
-  /// Error con botón "Reintentar".
+  /// Error "No se pudo cargar" con el detalle de [failure] y "Reintentar".
   const MessageView.error({
-    required String message,
+    required this.failure,
     required VoidCallback onRetry,
-    Key? key,
-  }) : this(
-         icon: Icons.cloud_off_outlined,
-         title: 'No se pudo cargar',
-         message: message,
-         actionLabel: 'Reintentar',
-         onAction: onRetry,
-         isError: true,
-         key: key,
-       );
+    super.key,
+  }) : icon = Icons.cloud_off_outlined,
+       title = null,
+       message = null,
+       actionLabel = null,
+       onAction = onRetry,
+       isError = true;
 
   final IconData icon;
-  final String title;
+
+  /// Null solo en [MessageView.error] (usa el título traducido).
+  final String? title;
   final String? message;
+  final Failure? failure;
   final String? actionLabel;
   final VoidCallback? onAction;
   final bool isError;
@@ -47,6 +49,10 @@ class MessageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final title = this.title ?? l10n.loadError;
+    final message = failure != null ? l10n.failure(failure!) : this.message;
+    final actionLabel = this.actionLabel ?? (isError ? l10n.retry : null);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),

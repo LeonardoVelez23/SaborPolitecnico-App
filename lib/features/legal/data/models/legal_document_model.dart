@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 
 /// `GET /legal/:tipo` → `{tipo, titulo, version, secciones: [{titulo, parrafos}]}`.
@@ -30,6 +31,6 @@ abstract final class LegalDocumentModel {
         );
       }
     }
-    throw const ServerException('No se pudo leer el documento.');
+    throw const ServerException.of(MessageCode.unexpectedResponse);
   }
 }

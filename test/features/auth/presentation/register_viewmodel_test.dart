@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -113,7 +114,7 @@ void main() {
     await submit(vm);
 
     expect(vm.state.status, RegisterStatus.failure);
-    expect(vm.state.errorMessage, contains('Ya existe'));
+    expect(vm.state.error?.message, contains('Ya existe'));
     verifyNever(
       () => login(
         identifier: any(named: 'identifier'),
@@ -143,7 +144,7 @@ void main() {
 
     expect(vm.state.acceptedTerms, isFalse);
     expect(vm.state.legalVersion, '2026-12-01');
-    expect(vm.state.errorMessage, contains('se actualizaron'));
+    expect(vm.state.error?.message, contains('se actualizaron'));
     await vm.close();
   });
 
@@ -155,7 +156,7 @@ void main() {
     await submit(vm);
 
     expect(vm.state.status, RegisterStatus.failure);
-    expect(vm.state.errorMessage, contains('Tu cuenta se creó'));
+    expect(vm.state.error?.code, MessageCode.accountCreatedLoginManually);
     expect(session.state, isNot(SessionStatus.authenticated));
     await vm.close();
   });

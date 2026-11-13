@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
 
 enum RegisterStatus { initial, submitting, success, failure }
@@ -13,7 +14,7 @@ class RegisterState extends Equatable {
     this.legalVersion,
     this.tipoCliente,
     this.acceptedTerms = false,
-    this.errorMessage,
+    this.error,
   });
 
   final RegisterStatus status;
@@ -21,7 +22,7 @@ class RegisterState extends Equatable {
   final String? legalVersion;
   final TipoCliente? tipoCliente;
   final bool acceptedTerms;
-  final String? errorMessage;
+  final Failure? error;
 
   bool get isSubmitting => status == RegisterStatus.submitting;
 
@@ -31,14 +32,14 @@ class RegisterState extends Equatable {
     String? Function()? legalVersion,
     TipoCliente? Function()? tipoCliente,
     bool? acceptedTerms,
-    String? Function()? errorMessage,
+    Failure? Function()? error,
   }) => RegisterState(
     status: status ?? this.status,
     legalStatus: legalStatus ?? this.legalStatus,
     legalVersion: legalVersion != null ? legalVersion() : this.legalVersion,
     tipoCliente: tipoCliente != null ? tipoCliente() : this.tipoCliente,
     acceptedTerms: acceptedTerms ?? this.acceptedTerms,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
+    error: error != null ? error() : this.error,
   );
 
   @override
@@ -48,6 +49,6 @@ class RegisterState extends Equatable {
     legalVersion,
     tipoCliente,
     acceptedTerms,
-    errorMessage,
+    error,
   ];
 }

@@ -1,0 +1,156 @@
+{
+  "@@locale": "es",
+  "appTitle": "Sabor Politécnico",
+  "pageNotFound": "Página no encontrada",
+  "navMenu": "Menú",
+  "navCart": "Carrito",
+  "navOrders": "Mis pedidos",
+  "navProfile": "Perfil",
+  "retry": "Reintentar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "loadError": "No se pudo cargar",
+  "viewMenu": "Ver menú",
+  "login": "Iniciar sesión",
+  "logout": "Cerrar sesión",
+  "logoutConfirm": "¿Quieres cerrar tu sesión en este dispositivo?",
+  "createAccount": "Crear cuenta",
+  "password": "Contraseña",
+  "confirmPassword": "Confirmar contraseña",
+  "email": "Correo electrónico",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "loginWelcome": "¡Bienvenido de nuevo!",
+  "loginSubtitle": "Inicia sesión para hacer tu pedido.",
+  "loginIdentifier": "Correo electrónico o identificación",
+  "loginForgot": "¿Olvidaste tu contraseña?",
+  "loginNoAccount": "¿No tienes cuenta?",
+  "registerSubtitle": "Regístrate para pedir desde la app.",
+  "registerIdentification": "Identificación (cédula o pasaporte)",
+  "registerNames": "Nombres",
+  "registerSurnames": "Apellidos",
+  "registerPhone": "Teléfono (opcional)",
+  "registerClientType": "Tipo de cliente",
+  "registerHaveAccount": "¿Ya tienes cuenta?",
+  "registerSignIn": "Inicia sesión",
+  "registerTermsLoadError": "No se pudieron cargar los términos y condiciones.",
+  "registerAccept": "Leí y acepto los términos y condiciones y la política de protección de datos personales.",
+  "registerViewTerms": "Ver términos",
+  "registerViewPrivacy": "Ver política de datos",
+  "clientTypeStudent": "Estudiante",
+  "clientTypeTeacher": "Docente",
+  "clientTypeStaff": "Personal Administrativo",
+  "clientTypeExternal": "Persona externa",
+  "recoverTitle": "Recuperar contraseña",
+  "recoverIntro": "Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.",
+  "recoverSendCode": "Enviar código",
+  "recoverCodeSentTo": "Código enviado a {email}",
+  "@recoverCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverChangeEmail": "Cambiar correo",
+  "recoverCodeLabel": "Código de 6 dígitos",
+  "recoverNewPassword": "Contraseña nueva",
+  "recoverChangePassword": "Cambiar contraseña",
+  "recoverResend": "Reenviar código",
+  "recoverDoneTitle": "Tu contraseña se cambió",
+  "recoverDoneMessage": "Ya puedes iniciar sesión con tu contraseña nueva.",
+  "recoverCodeSent": "Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.",
+  "menuEmptyTitle": "El menú está vacío",
+  "menuEmptyMessage": "Vuelve más tarde para ver los productos del día.",
+  "menuAll": "Todos",
+  "productLeft": "Quedan {count}",
+  "@productLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productAvailable": "Disponible",
+  "productSoldOut": "Agotado",
+  "cartEmptyTitle": "Tu carrito está vacío",
+  "cartEmptyMessage": "Agrega productos desde el menú para hacer tu pedido.",
+  "ordersEmptyTitle": "Aún no tienes pedidos",
+  "ordersEmptyMessage": "Cuando hagas un pedido podrás seguir aquí su estado.",
+  "profileYourAccount": "Tu cuenta",
+  "profilePrivacy": "Privacidad y datos",
+  "profilePrivacySubtitle": "Descargar mis datos o eliminar la cuenta",
+  "profileLegalInfo": "Información legal",
+  "legalTerms": "Términos y condiciones",
+  "legalPrivacy": "Política de protección de datos",
+  "legalPrivacyShort": "Protección de datos",
+  "legalVersion": "Versión del {version}",
+  "@legalVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalSpanishOnly": "",
+  "privacyDataHeader": "Datos que guardamos de ti",
+  "privacyName": "Nombre",
+  "privacyIdentification": "Identificación",
+  "privacyEmail": "Correo",
+  "privacyPhone": "Teléfono",
+  "privacyClientType": "Tipo de cliente",
+  "privacyCreated": "Cuenta creada",
+  "privacyOrders": "Pedidos registrados",
+  "privacyTerms": "Términos aceptados",
+  "privacyNotRegistered": "No registrado",
+  "privacyNoRecord": "Sin registro",
+  "privacyTermsVersion": "Versión {version}",
+  "@privacyTermsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyTermsVersionOn": "Versión {version}, el {date}",
+  "@privacyTermsVersionOn": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyContact": "Para corregir algún dato o ejercer otro de tus derechos, escríbenos (ver la política de protección de datos).",
+  "privacyDownload": "Descargar mis datos",
+  "privacyShareSubject": "Mis datos de Sabor Politécnico",
+  "privacyViewPolicy": "Ver política de protección de datos",
+  "privacyDeleteHeader": "Eliminar cuenta",
+  "privacyDeleteExplain": "Se borran tu identificación, nombres, correo, teléfono y contraseña, y no podrás volver a entrar con esta cuenta. Tus pedidos se conservan sin datos que te identifiquen. No se puede deshacer.",
+  "privacyDeleteButton": "Eliminar mi cuenta",
+  "privacyDeleteTitle": "¿Eliminar tu cuenta?",
+  "privacyDeleteBody": "Esta acción no se puede deshacer. Escribe tu contraseña para confirmar.",
+  "privacyDeleted": "Tu cuenta y tus datos personales se eliminaron.",
+  "msgEnterIdentification": "Ingresa tu identificación.",
+  "msgEnterNames": "Ingresa tus nombres.",
+  "msgEnterSurnames": "Ingresa tus apellidos.",
+  "msgEnterEmail": "Ingresa tu correo electrónico.",
+  "msgInvalidEmail": "Ingresa un correo electrónico válido.",
+  "msgInvalidPhone": "Ingresa un teléfono válido.",
+  "msgChooseClientType": "Elige el tipo de cliente.",
+  "msgEnterPassword": "Ingresa una contraseña.",
+  "msgPasswordPolicy": "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.",
+  "msgPasswordsDontMatch": "Las contraseñas no coinciden.",
+  "msgOtpSixDigits": "El código tiene 6 dígitos.",
+  "msgEnterLoginCredentials": "Ingresa tu correo o identificación y tu contraseña.",
+  "msgMustAcceptTerms": "Debes aceptar los términos y condiciones y la política de protección de datos.",
+  "msgConfirmWithPassword": "Ingresa tu contraseña para confirmar.",
+  "msgStaffNotAllowed": "Esta app es para clientes. El personal del restaurante debe usar el panel web.",
+  "msgAccountCreatedLoginManually": "Tu cuenta se creó. Inicia sesión con tu correo y contraseña.",
+  "msgNetwork": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+  "msgSessionExpired": "Tu sesión expiró. Inicia sesión nuevamente.",
+  "msgUnexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+  "msgUnexpectedResponse": "Respuesta inesperada del servidor."
+}

@@ -59,7 +59,7 @@ void main() {
       LoginState(status: LoginStatus.loading),
       LoginState(
         status: LoginStatus.failure,
-        errorMessage: 'Credenciales inválidas',
+        error: UnauthorizedFailure('Credenciales inválidas'),
       ),
     ],
     verify: (_) => expect(storage.token, isNull),
@@ -71,7 +71,7 @@ void main() {
     build: () => LoginViewModel(login, session),
     seed: () => const LoginState(
       status: LoginStatus.failure,
-      errorMessage: 'Credenciales inválidas',
+      error: UnauthorizedFailure('Credenciales inválidas'),
     ),
     act: (vm) => vm.submit(identifier: 'ana', password: 'x'),
     expect: () => const [

@@ -1,0 +1,379 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Sabor Politécnico';
+
+  @override
+  String get pageNotFound => 'Page not found';
+
+  @override
+  String get navMenu => 'Menu';
+
+  @override
+  String get navCart => 'Cart';
+
+  @override
+  String get navOrders => 'My orders';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get loadError => 'Couldn\'t load';
+
+  @override
+  String get viewMenu => 'See menu';
+
+  @override
+  String get login => 'Sign in';
+
+  @override
+  String get logout => 'Sign out';
+
+  @override
+  String get logoutConfirm => 'Do you want to sign out on this device?';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get loginWelcome => 'Welcome back!';
+
+  @override
+  String get loginSubtitle => 'Sign in to place your order.';
+
+  @override
+  String get loginIdentifier => 'Email or ID number';
+
+  @override
+  String get loginForgot => 'Forgot your password?';
+
+  @override
+  String get loginNoAccount => 'Don\'t have an account?';
+
+  @override
+  String get registerSubtitle => 'Sign up to order from the app.';
+
+  @override
+  String get registerIdentification => 'ID (national ID card or passport)';
+
+  @override
+  String get registerNames => 'First names';
+
+  @override
+  String get registerSurnames => 'Last names';
+
+  @override
+  String get registerPhone => 'Phone (optional)';
+
+  @override
+  String get registerClientType => 'Customer type';
+
+  @override
+  String get registerHaveAccount => 'Already have an account?';
+
+  @override
+  String get registerSignIn => 'Sign in';
+
+  @override
+  String get registerTermsLoadError =>
+      'Couldn\'t load the terms and conditions.';
+
+  @override
+  String get registerAccept =>
+      'I have read and accept the terms and conditions and the personal data protection policy.';
+
+  @override
+  String get registerViewTerms => 'View terms';
+
+  @override
+  String get registerViewPrivacy => 'View data policy';
+
+  @override
+  String get clientTypeStudent => 'Student';
+
+  @override
+  String get clientTypeTeacher => 'Teacher';
+
+  @override
+  String get clientTypeStaff => 'Administrative staff';
+
+  @override
+  String get clientTypeExternal => 'External customer';
+
+  @override
+  String get recoverTitle => 'Reset password';
+
+  @override
+  String get recoverIntro =>
+      'Enter your account email and we\'ll send you a code to create a new password.';
+
+  @override
+  String get recoverSendCode => 'Send code';
+
+  @override
+  String recoverCodeSentTo(String email) {
+    return 'Code sent to $email';
+  }
+
+  @override
+  String get recoverChangeEmail => 'Change email';
+
+  @override
+  String get recoverCodeLabel => '6-digit code';
+
+  @override
+  String get recoverNewPassword => 'New password';
+
+  @override
+  String get recoverChangePassword => 'Change password';
+
+  @override
+  String get recoverResend => 'Resend code';
+
+  @override
+  String get recoverDoneTitle => 'Your password was changed';
+
+  @override
+  String get recoverDoneMessage =>
+      'You can now sign in with your new password.';
+
+  @override
+  String get recoverCodeSent =>
+      'If the email is registered, we sent you a 6-digit code. It expires in 15 minutes.';
+
+  @override
+  String get menuEmptyTitle => 'The menu is empty';
+
+  @override
+  String get menuEmptyMessage => 'Come back later to see today\'s dishes.';
+
+  @override
+  String get menuAll => 'All';
+
+  @override
+  String productLeft(int count) {
+    return '$count left';
+  }
+
+  @override
+  String get productAvailable => 'Available';
+
+  @override
+  String get productSoldOut => 'Sold out';
+
+  @override
+  String get cartEmptyTitle => 'Your cart is empty';
+
+  @override
+  String get cartEmptyMessage => 'Add items from the menu to place your order.';
+
+  @override
+  String get ordersEmptyTitle => 'You have no orders yet';
+
+  @override
+  String get ordersEmptyMessage =>
+      'When you place an order, you can track it here.';
+
+  @override
+  String get profileYourAccount => 'Your account';
+
+  @override
+  String get profilePrivacy => 'Privacy and data';
+
+  @override
+  String get profilePrivacySubtitle => 'Download my data or delete the account';
+
+  @override
+  String get profileLegalInfo => 'Legal information';
+
+  @override
+  String get legalTerms => 'Terms and conditions';
+
+  @override
+  String get legalPrivacy => 'Data protection policy';
+
+  @override
+  String get legalPrivacyShort => 'Data protection';
+
+  @override
+  String legalVersion(String version) {
+    return 'Version of $version';
+  }
+
+  @override
+  String get legalSpanishOnly => 'This document is only available in Spanish.';
+
+  @override
+  String get privacyDataHeader => 'Data we keep about you';
+
+  @override
+  String get privacyName => 'Name';
+
+  @override
+  String get privacyIdentification => 'ID number';
+
+  @override
+  String get privacyEmail => 'Email';
+
+  @override
+  String get privacyPhone => 'Phone';
+
+  @override
+  String get privacyClientType => 'Customer type';
+
+  @override
+  String get privacyCreated => 'Account created';
+
+  @override
+  String get privacyOrders => 'Orders placed';
+
+  @override
+  String get privacyTerms => 'Terms accepted';
+
+  @override
+  String get privacyNotRegistered => 'Not provided';
+
+  @override
+  String get privacyNoRecord => 'No record';
+
+  @override
+  String privacyTermsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String privacyTermsVersionOn(String version, String date) {
+    return 'Version $version, on $date';
+  }
+
+  @override
+  String get privacyContact =>
+      'To correct your data or exercise any other right, write to us (see the data protection policy).';
+
+  @override
+  String get privacyDownload => 'Download my data';
+
+  @override
+  String get privacyShareSubject => 'My Sabor Politécnico data';
+
+  @override
+  String get privacyViewPolicy => 'View data protection policy';
+
+  @override
+  String get privacyDeleteHeader => 'Delete account';
+
+  @override
+  String get privacyDeleteExplain =>
+      'Your ID number, names, email, phone and password are erased, and you won\'t be able to sign in with this account again. Your orders are kept without data that identifies you. This can\'t be undone.';
+
+  @override
+  String get privacyDeleteButton => 'Delete my account';
+
+  @override
+  String get privacyDeleteTitle => 'Delete your account?';
+
+  @override
+  String get privacyDeleteBody =>
+      'This can\'t be undone. Enter your password to confirm.';
+
+  @override
+  String get privacyDeleted => 'Your account and personal data were deleted.';
+
+  @override
+  String get msgEnterIdentification => 'Enter your ID number.';
+
+  @override
+  String get msgEnterNames => 'Enter your first names.';
+
+  @override
+  String get msgEnterSurnames => 'Enter your last names.';
+
+  @override
+  String get msgEnterEmail => 'Enter your email.';
+
+  @override
+  String get msgInvalidEmail => 'Enter a valid email.';
+
+  @override
+  String get msgInvalidPhone => 'Enter a valid phone number.';
+
+  @override
+  String get msgChooseClientType => 'Choose the customer type.';
+
+  @override
+  String get msgEnterPassword => 'Enter a password.';
+
+  @override
+  String get msgPasswordPolicy =>
+      'The password must have at least 8 characters, one uppercase letter, one number and one special character.';
+
+  @override
+  String get msgPasswordsDontMatch => 'Passwords don\'t match.';
+
+  @override
+  String get msgOtpSixDigits => 'The code has 6 digits.';
+
+  @override
+  String get msgEnterLoginCredentials =>
+      'Enter your email or ID number and your password.';
+
+  @override
+  String get msgMustAcceptTerms =>
+      'You must accept the terms and conditions and the data protection policy.';
+
+  @override
+  String get msgConfirmWithPassword => 'Enter your password to confirm.';
+
+  @override
+  String get msgStaffNotAllowed =>
+      'This app is for customers. Restaurant staff must use the web panel.';
+
+  @override
+  String get msgAccountCreatedLoginManually =>
+      'Your account was created. Sign in with your email and password.';
+
+  @override
+  String get msgNetwork => 'No connection. Check your internet and try again.';
+
+  @override
+  String get msgSessionExpired => 'Your session expired. Please sign in again.';
+
+  @override
+  String get msgUnexpected => 'Something went wrong. Please try again.';
+
+  @override
+  String get msgUnexpectedResponse => 'Unexpected server response.';
+}

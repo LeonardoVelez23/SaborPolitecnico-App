@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 
 void main() {
@@ -9,9 +10,9 @@ void main() {
     });
 
     test('rechaza las que no cumplen', () {
-      expect(Validators.password(''), 'Ingresa una contraseña.');
+      expect(Validators.password(''), MessageCode.enterPassword);
       for (final p in ['Ab#1', 'sinmayus#1', 'SinNumero#', 'SinEspecial1']) {
-        expect(Validators.password(p), Validators.passwordPolicy, reason: p);
+        expect(Validators.password(p), MessageCode.passwordPolicy, reason: p);
       }
     });
   });

@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/features/menu/data/models/menu_models.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
@@ -27,6 +28,6 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
 
   List<Map<String, dynamic>> _list(Object? data) {
     if (data is List) return data.whereType<Map<String, dynamic>>().toList();
-    throw const ServerException('Respuesta inesperada del servidor.');
+    throw const ServerException.of(MessageCode.unexpectedResponse);
   }
 }

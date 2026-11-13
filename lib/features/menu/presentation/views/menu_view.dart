@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
@@ -11,32 +12,32 @@ class MenuView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Menú')),
+    appBar: AppBar(title: Text(context.l10n.navMenu)),
     body: BlocConsumer<MenuViewModel, MenuState>(
       listenWhen: (previous, current) =>
           current.status == MenuStatus.ready &&
-          current.errorMessage != null &&
-          previous.errorMessage != current.errorMessage,
-      listener: (context, state) => ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(state.errorMessage!))),
+          current.error != null &&
+          previous.error != current.error,
+      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.failure(state.error!))),
+      ),
       builder: (context, state) {
         final viewModel = context.read<MenuViewModel>();
         return switch (state.status) {
           MenuStatus.loading => const LoadingView(),
           MenuStatus.failure => MessageView.error(
-            message: state.errorMessage ?? '',
+            failure: state.error,
             onRetry: viewModel.load,
           ),
           MenuStatus.ready when state.products.isEmpty => RefreshIndicator(
             onRefresh: viewModel.load,
             child: ListView(
-              children: const [
+              children: [
                 SizedBox(height: 120),
                 MessageView(
                   icon: Icons.no_food_outlined,
-                  title: 'El menú está vacío',
-                  message: 'Vuelve más tarde para ver los productos del día.',
+                  title: context.l10n.menuEmptyTitle,
+                  message: context.l10n.menuEmptyMessage,
                 ),
               ],
             ),
@@ -80,7 +81,7 @@ class _CategoryChips extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         children: [
           _chip(
-            label: 'Todos',
+            label: context.l10n.menuAll,
             selected: state.selectedCategoryId == null,
             onSelected: () => viewModel.selectCategory(null),
           ),

@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
@@ -55,12 +57,7 @@ class RegisterViewModel extends Cubit<RegisterState> {
     required String contrasenia,
   }) async {
     if (state.isSubmitting) return;
-    emit(
-      state.copyWith(
-        status: RegisterStatus.submitting,
-        errorMessage: () => null,
-      ),
-    );
+    emit(state.copyWith(status: RegisterStatus.submitting, error: () => null));
 
     final registered = await _register(
       Registration(
@@ -76,7 +73,7 @@ class RegisterViewModel extends Cubit<RegisterState> {
       ),
     );
     if (registered case Failed(:final failure)) {
-      if (!isClosed) _fail(failure.message);
+      if (!isClosed) _fail(failure);
       // Si los términos cambiaron mientras llenaba el formulario, se recarga
       // la versión para que vuelva a aceptarlos.
       if (failure.message.contains('se actualizaron') && !isClosed) {
@@ -98,11 +95,11 @@ class RegisterViewModel extends Cubit<RegisterState> {
         if (!isClosed) emit(state.copyWith(status: RegisterStatus.success));
       case Failed():
         // La cuenta sí se creó: que inicie sesión a mano.
-        _fail('Tu cuenta se creó. Inicia sesión con tu correo y contraseña.');
+        _fail(AppFailure(MessageCode.accountCreatedLoginManually));
     }
   }
 
-  void _fail(String message) => emit(
-    state.copyWith(status: RegisterStatus.failure, errorMessage: () => message),
+  void _fail(Failure failure) => emit(
+    state.copyWith(status: RegisterStatus.failure, error: () => failure),
   );
 }

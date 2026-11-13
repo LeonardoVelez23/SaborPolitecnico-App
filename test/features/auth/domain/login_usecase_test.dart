@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
@@ -63,7 +64,7 @@ void main() {
 
       expect(
         (result as Failed).failure,
-        const ForbiddenFailure(LoginUseCase.staffNotAllowedMessage),
+        ForbiddenFailure(MessageCode.staffNotAllowed),
       );
     });
   }

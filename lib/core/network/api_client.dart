@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
 
 /// Cliente HTTP de `logrod_backend`.
@@ -69,7 +70,7 @@ class ApiClient {
   dynamic _unwrap(dynamic body) {
     if (body is Map<String, dynamic> && body.containsKey('success')) {
       if (body['success'] == false) {
-        throw ServerException(_messageOf(body) ?? _defaultMessage);
+        throw _serverError(_messageOf(body));
       }
       // Algunos endpoints (p. ej. auth/login) responden sin `data`:
       // `{success, message, token, user}`. En ese caso se devuelve todo.
@@ -94,13 +95,13 @@ class ApiClient {
               ? const UnauthorizedException()
               : UnauthorizedException(message);
         }
-        return ServerException(message ?? _defaultMessage, statusCode: status);
+        return _serverError(message, statusCode: status);
       case DioExceptionType.unknown:
         if (e.error is SocketException) return const NetworkException();
-        return const ServerException(_defaultMessage);
+        return const ServerException.of(MessageCode.unexpected);
       case DioExceptionType.cancel:
       case DioExceptionType.badCertificate:
-        return const ServerException(_defaultMessage);
+        return const ServerException.of(MessageCode.unexpected);
     }
   }
 
@@ -112,6 +113,9 @@ class ApiClient {
     return null;
   }
 
-  static const _defaultMessage =
-      'Ocurrió un error inesperado. Inténtalo de nuevo.';
+  /// Error con el mensaje del servidor o, si no trae, el genérico de la app.
+  static ServerException _serverError(String? message, {int? statusCode}) =>
+      message == null
+      ? ServerException.of(MessageCode.unexpected, statusCode: statusCode)
+      : ServerException(message, statusCode: statusCode);
 }

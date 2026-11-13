@@ -12,9 +12,7 @@ class MenuViewModel extends Cubit<MenuState> {
   /// en pantalla mientras llega la respuesta.
   Future<void> load() async {
     if (state.products.isEmpty) {
-      emit(
-        state.copyWith(status: MenuStatus.loading, errorMessage: () => null),
-      );
+      emit(state.copyWith(status: MenuStatus.loading, error: () => null));
     }
     final result = await _getMenu();
     if (isClosed) return;
@@ -28,7 +26,7 @@ class MenuViewModel extends Cubit<MenuState> {
             categories: value.categories,
             products: value.products,
             selectedCategoryId: () => stillExists ? selected : null,
-            errorMessage: () => null,
+            error: () => null,
           ),
         );
       case Failed(:final failure):
@@ -36,7 +34,7 @@ class MenuViewModel extends Cubit<MenuState> {
           state.copyWith(
             // Con datos previos se sigue mostrando el menú; el error se avisa.
             status: state.products.isEmpty ? MenuStatus.failure : null,
-            errorMessage: () => failure.message,
+            error: () => failure,
           ),
         );
     }

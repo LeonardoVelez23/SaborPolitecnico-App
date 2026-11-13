@@ -33,7 +33,7 @@ void main() {
   const codeStep = RecoverPasswordState(
     step: RecoverStep.code,
     email: 'ana@espam.edu.ec',
-    infoMessage: RecoverPasswordViewModel.codeSentMessage,
+    codeSent: true,
   );
 
   blocTest<RecoverPasswordViewModel, RecoverPasswordState>(
@@ -66,7 +66,7 @@ void main() {
       const RecoverPasswordState(
         step: RecoverStep.code,
         email: 'ana@espam.edu.ec',
-        errorMessage: 'El código OTP es incorrecto o ha expirado.',
+        error: ServerFailure('El código OTP es incorrecto o ha expirado.'),
       ),
     ],
   );

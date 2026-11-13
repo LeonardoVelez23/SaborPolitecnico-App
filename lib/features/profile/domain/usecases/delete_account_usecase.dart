@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
 
@@ -11,9 +12,7 @@ class DeleteAccountUseCase {
 
   Future<Result<void>> call(String password) async {
     if (password.isEmpty) {
-      return const Failed(
-        ValidationFailure('Ingresa tu contraseña para confirmar.'),
-      );
+      return Failed(ValidationFailure(MessageCode.confirmWithPassword));
     }
     return _repository.deleteAccount(password);
   }

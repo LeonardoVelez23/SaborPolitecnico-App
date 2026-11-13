@@ -1,8 +1,10 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_state.dart';
@@ -62,7 +64,7 @@ class _RegisterViewState extends State<RegisterView> {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Crear cuenta')),
+      appBar: AppBar(title: Text(context.l10n.createAccount)),
       body: SafeArea(
         child: BlocBuilder<RegisterViewModel, RegisterState>(
           builder: (context, state) {
@@ -75,81 +77,88 @@ class _RegisterViewState extends State<RegisterView> {
                   padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
                   children: [
                     Text(
-                      'Regístrate para pedir desde la app.',
+                      context.l10n.registerSubtitle,
                       style: textTheme.bodyMedium?.copyWith(
                         color: context.colors.textSecondary,
                       ),
                     ),
                     const SizedBox(height: 20),
-                    if (state.errorMessage case final message?) ...[
-                      ErrorBanner(message: message),
+                    if (state.error case final failure?) ...[
+                      ErrorBanner(message: context.l10n.failure(failure)),
                       const SizedBox(height: 16),
                     ],
                     _field(
                       key: 'register_identificacion',
                       controller: _identificacion,
-                      label: 'Identificación (cédula o pasaporte)',
+                      label: context.l10n.registerIdentification,
                       icon: Icons.badge_outlined,
                       enabled: enabled,
                       keyboardType: TextInputType.text,
-                      validator: (v) =>
-                          Validators.required(v, 'tu identificación'),
+                      validator: (v) => context.l10n.validation(
+                        Validators.required(v, MessageCode.enterIdentification),
+                      ),
                     ),
                     _field(
                       key: 'register_nombres',
                       controller: _nombres,
-                      label: 'Nombres',
+                      label: context.l10n.registerNames,
                       icon: Icons.person_outline,
                       enabled: enabled,
                       autofill: const [AutofillHints.givenName],
                       capitalization: TextCapitalization.words,
-                      validator: (v) => Validators.required(v, 'tus nombres'),
+                      validator: (v) => context.l10n.validation(
+                        Validators.required(v, MessageCode.enterNames),
+                      ),
                     ),
                     _field(
                       key: 'register_apellidos',
                       controller: _apellidos,
-                      label: 'Apellidos',
+                      label: context.l10n.registerSurnames,
                       icon: Icons.person_outline,
                       enabled: enabled,
                       autofill: const [AutofillHints.familyName],
                       capitalization: TextCapitalization.words,
-                      validator: (v) => Validators.required(v, 'tus apellidos'),
+                      validator: (v) => context.l10n.validation(
+                        Validators.required(v, MessageCode.enterSurnames),
+                      ),
                     ),
                     _field(
                       key: 'register_correo',
                       controller: _correo,
-                      label: 'Correo electrónico',
+                      label: context.l10n.email,
                       icon: Icons.mail_outline,
                       enabled: enabled,
                       keyboardType: TextInputType.emailAddress,
                       autofill: const [AutofillHints.email],
-                      validator: Validators.email,
+                      validator: (v) =>
+                          context.l10n.validation(Validators.email(v)),
                     ),
                     _field(
                       key: 'register_telefono',
                       controller: _telefono,
-                      label: 'Teléfono (opcional)',
+                      label: context.l10n.registerPhone,
                       icon: Icons.phone_outlined,
                       enabled: enabled,
                       keyboardType: TextInputType.phone,
                       autofill: const [AutofillHints.telephoneNumber],
-                      validator: Validators.optionalPhone,
+                      validator: (v) =>
+                          context.l10n.validation(Validators.optionalPhone(v)),
                     ),
                     DropdownButtonFormField<TipoCliente>(
                       key: const Key('register_tipo'),
                       initialValue: state.tipoCliente,
                       onChanged: enabled ? viewModel.selectTipoCliente : null,
                       validator: (v) =>
-                          v == null ? 'Elige el tipo de cliente.' : null,
-                      decoration: const InputDecoration(
-                        labelText: 'Tipo de cliente',
+                          v == null ? context.l10n.msgChooseClientType : null,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.registerClientType,
                         prefixIcon: Icon(Icons.school_outlined),
                       ),
                       items: [
                         for (final tipo in TipoCliente.values)
                           DropdownMenuItem(
                             value: tipo,
-                            child: Text(tipo.label),
+                            child: Text(_tipoLabel(context, tipo)),
                           ),
                       ],
                     ),
@@ -157,27 +166,29 @@ class _RegisterViewState extends State<RegisterView> {
                     PasswordField(
                       key: const Key('register_password'),
                       controller: _contrasenia,
-                      label: 'Contraseña',
+                      label: context.l10n.password,
                       enabled: enabled,
-                      helperText: Validators.passwordPolicy,
-                      validator: Validators.password,
+                      helperText: context.l10n.msgPasswordPolicy,
+                      validator: (v) =>
+                          context.l10n.validation(Validators.password(v)),
                     ),
                     const SizedBox(height: 16),
                     PasswordField(
                       key: const Key('register_confirm'),
                       controller: _confirmacion,
-                      label: 'Confirmar contraseña',
+                      label: context.l10n.confirmPassword,
                       enabled: enabled,
                       textInputAction: TextInputAction.done,
-                      validator: (v) =>
-                          Validators.confirmPassword(v, _contrasenia.text),
+                      validator: (v) => context.l10n.validation(
+                        Validators.confirmPassword(v, _contrasenia.text),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     _LegalConsent(state: state, enabled: enabled),
                     const SizedBox(height: 24),
                     BusyButton(
                       key: const Key('register_submit'),
-                      label: 'Crear cuenta',
+                      label: context.l10n.createAccount,
                       busy: state.isSubmitting,
                       onPressed:
                           state.acceptedTerms &&
@@ -190,10 +201,13 @@ class _RegisterViewState extends State<RegisterView> {
                       alignment: WrapAlignment.center,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text('¿Ya tienes cuenta?', style: textTheme.bodyMedium),
+                        Text(
+                          context.l10n.registerHaveAccount,
+                          style: textTheme.bodyMedium,
+                        ),
                         TextButton(
                           onPressed: enabled ? () => context.pop() : null,
-                          child: const Text('Inicia sesión'),
+                          child: Text(context.l10n.registerSignIn),
                         ),
                       ],
                     ),
@@ -251,12 +265,10 @@ class _LegalConsent extends StatelessWidget {
         children: [
           Icon(Icons.warning_amber_rounded, color: context.colors.warning),
           const SizedBox(width: 8),
-          const Expanded(
-            child: Text('No se pudieron cargar los términos y condiciones.'),
-          ),
+          Expanded(child: Text(context.l10n.registerTermsLoadError)),
           TextButton(
             onPressed: viewModel.loadLegalVersion,
-            child: const Text('Reintentar'),
+            child: Text(context.l10n.retry),
           ),
         ],
       );
@@ -274,11 +286,7 @@ class _LegalConsent extends StatelessWidget {
               : null,
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
-          title: Text(
-            'Leí y acepto los términos y condiciones y la política de '
-            'protección de datos personales.',
-            style: textTheme.bodyMedium,
-          ),
+          title: Text(context.l10n.registerAccept, style: textTheme.bodyMedium),
         ),
         Wrap(
           spacing: 8,
@@ -287,13 +295,13 @@ class _LegalConsent extends StatelessWidget {
               onPressed: () =>
                   context.push(AppRoutes.legalDocument('terminos')),
               icon: const Icon(Icons.description_outlined, size: 18),
-              label: const Text('Ver términos'),
+              label: Text(context.l10n.registerViewTerms),
             ),
             TextButton.icon(
               onPressed: () =>
                   context.push(AppRoutes.legalDocument('privacidad')),
               icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-              label: const Text('Ver política de datos'),
+              label: Text(context.l10n.registerViewPrivacy),
             ),
           ],
         ),
@@ -301,3 +309,12 @@ class _LegalConsent extends StatelessWidget {
     );
   }
 }
+
+/// Nombre del tipo de cliente en el idioma de la app (`TipoCliente.label` es
+/// el valor que espera la API, en español).
+String _tipoLabel(BuildContext context, TipoCliente tipo) => switch (tipo) {
+  TipoCliente.estudiante => context.l10n.clientTypeStudent,
+  TipoCliente.docente => context.l10n.clientTypeTeacher,
+  TipoCliente.administrativo => context.l10n.clientTypeStaff,
+  TipoCliente.externo => context.l10n.clientTypeExternal,
+};

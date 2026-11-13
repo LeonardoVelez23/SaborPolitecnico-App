@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/auth/data/models/user_model.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
 
@@ -21,7 +22,5 @@ class LoginResponseModel {
 
   AuthSession toEntity() => AuthSession(token: token, user: user.toEntity());
 
-  static const _invalid = ServerException(
-    'Respuesta inesperada del servidor al iniciar sesión.',
-  );
+  static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 }

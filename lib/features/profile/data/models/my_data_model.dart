@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/my_data.dart';
 
 /// `GET /privacidad/mis-datos` → `{generado_en, cliente, aceptacion_legal,
@@ -26,7 +27,7 @@ abstract final class MyDataModel {
         exportJson: const JsonEncoder.withIndent('  ').convert(json),
       );
     }
-    throw const ServerException('No se pudieron leer tus datos.');
+    throw const ServerException.of(MessageCode.unexpectedResponse);
   }
 
   static DateTime? _date(Object? value) =>

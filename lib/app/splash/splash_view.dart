@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
@@ -20,7 +21,7 @@ class SplashView extends StatelessWidget {
               Image.asset(
                 AppAssets.logo,
                 width: 280,
-                semanticLabel: 'Sabor Politécnico',
+                semanticLabel: context.l10n.appTitle,
               ),
               const SizedBox(height: 32),
               CircularProgressIndicator(color: AppPalette.light.accent),

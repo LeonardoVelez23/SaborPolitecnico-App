@@ -21,7 +21,7 @@ class LegalViewModel extends Cubit<LegalState> {
       ),
       Failed(:final failure) => LegalState(
         status: LegalStatus.failure,
-        errorMessage: failure.message,
+        error: failure,
       ),
     });
   }

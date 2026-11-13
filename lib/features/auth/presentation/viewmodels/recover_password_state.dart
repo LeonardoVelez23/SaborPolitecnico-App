@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 
 /// Pasos: pedir el código al correo → escribir código y contraseña nueva →
 /// listo.
@@ -9,8 +10,8 @@ class RecoverPasswordState extends Equatable {
     this.step = RecoverStep.email,
     this.email = '',
     this.isLoading = false,
-    this.errorMessage,
-    this.infoMessage,
+    this.error,
+    this.codeSent = false,
   });
 
   final RecoverStep step;
@@ -18,31 +19,25 @@ class RecoverPasswordState extends Equatable {
   /// Correo al que se envió el código.
   final String email;
   final bool isLoading;
-  final String? errorMessage;
+  final Failure? error;
 
-  /// Aviso informativo (p. ej. "te enviamos un código nuevo").
-  final String? infoMessage;
+  /// Se acaba de enviar un código: la vista muestra el aviso.
+  final bool codeSent;
 
   RecoverPasswordState copyWith({
     RecoverStep? step,
     String? email,
     bool? isLoading,
-    String? Function()? errorMessage,
-    String? Function()? infoMessage,
+    Failure? Function()? error,
+    bool? codeSent,
   }) => RecoverPasswordState(
     step: step ?? this.step,
     email: email ?? this.email,
     isLoading: isLoading ?? this.isLoading,
-    errorMessage: errorMessage != null ? errorMessage() : this.errorMessage,
-    infoMessage: infoMessage != null ? infoMessage() : this.infoMessage,
+    error: error != null ? error() : this.error,
+    codeSent: codeSent ?? this.codeSent,
   );
 
   @override
-  List<Object?> get props => [
-    step,
-    email,
-    isLoading,
-    errorMessage,
-    infoMessage,
-  ];
+  List<Object?> get props => [step, email, isLoading, error, codeSent];
 }

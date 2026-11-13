@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
@@ -10,21 +11,22 @@ import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 class LegalView extends StatelessWidget {
   const LegalView({super.key});
 
-  static String titleFor(LegalDocumentType type) => switch (type) {
-    LegalDocumentType.terminos => 'Términos y condiciones',
-    LegalDocumentType.privacidad => 'Protección de datos',
-  };
+  static String titleFor(BuildContext context, LegalDocumentType type) =>
+      switch (type) {
+        LegalDocumentType.terminos => context.l10n.legalTerms,
+        LegalDocumentType.privacidad => context.l10n.legalPrivacyShort,
+      };
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<LegalViewModel>();
     return Scaffold(
-      appBar: AppBar(title: Text(titleFor(viewModel.type))),
+      appBar: AppBar(title: Text(titleFor(context, viewModel.type))),
       body: BlocBuilder<LegalViewModel, LegalState>(
         builder: (context, state) => switch (state.status) {
           LegalStatus.loading => const LoadingView(),
           LegalStatus.failure => MessageView.error(
-            message: state.errorMessage ?? '',
+            failure: state.error,
             onRetry: viewModel.load,
           ),
           LegalStatus.ready => _Document(document: state.document!),
@@ -55,11 +57,23 @@ class _Document extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Versión del ${document.version}',
+            context.l10n.legalVersion(document.version),
             style: textTheme.bodySmall?.copyWith(
               color: context.colors.textMuted,
             ),
           ),
+          // Los textos legales los envía el backend solo en español.
+          if (context.l10n.legalSpanishOnly case final note
+              when note.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              note,
+              style: textTheme.bodySmall?.copyWith(
+                color: context.colors.textMuted,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
           for (final section in document.secciones) ...[
             const SizedBox(height: 24),
             Text(

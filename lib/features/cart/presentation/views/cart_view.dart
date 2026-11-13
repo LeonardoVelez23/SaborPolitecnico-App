@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
@@ -9,12 +10,12 @@ class CartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Carrito')),
+    appBar: AppBar(title: Text(context.l10n.navCart)),
     body: MessageView(
       icon: Icons.shopping_cart_outlined,
-      title: 'Tu carrito está vacío',
-      message: 'Agrega productos desde el menú para hacer tu pedido.',
-      actionLabel: 'Ver menú',
+      title: context.l10n.cartEmptyTitle,
+      message: context.l10n.cartEmptyMessage,
+      actionLabel: context.l10n.viewMenu,
       onAction: () => context.go(AppRoutes.menu),
     ),
   );

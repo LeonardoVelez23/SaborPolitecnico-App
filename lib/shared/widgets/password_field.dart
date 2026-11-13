@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Campo de contraseña con botón para mostrar u ocultar el texto.
@@ -48,7 +49,9 @@ class _PasswordFieldState extends State<PasswordField> {
       errorMaxLines: 3,
       prefixIcon: const Icon(Icons.lock_outline),
       suffixIcon: IconButton(
-        tooltip: _obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
+        tooltip: _obscure
+            ? context.l10n.showPassword
+            : context.l10n.hidePassword,
         icon: Icon(
           _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
         ),

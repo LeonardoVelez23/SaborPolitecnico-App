@@ -1,0 +1,824 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sabor Politécnico'**
+  String get appTitle;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Página no encontrada'**
+  String get pageNotFound;
+
+  /// No description provided for @navMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú'**
+  String get navMenu;
+
+  /// No description provided for @navCart.
+  ///
+  /// In es, this message translates to:
+  /// **'Carrito'**
+  String get navCart;
+
+  /// No description provided for @navOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pedidos'**
+  String get navOrders;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get navProfile;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get delete;
+
+  /// No description provided for @loadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar'**
+  String get loadError;
+
+  /// No description provided for @viewMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menú'**
+  String get viewMenu;
+
+  /// No description provided for @login.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get login;
+
+  /// No description provided for @logout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres cerrar tu sesión en este dispositivo?'**
+  String get logoutConfirm;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get createAccount;
+
+  /// No description provided for @password.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get password;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar contraseña'**
+  String get confirmPassword;
+
+  /// No description provided for @email.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get email;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get hidePassword;
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Bienvenido de nuevo!'**
+  String get loginWelcome;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión para hacer tu pedido.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginIdentifier.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico o identificación'**
+  String get loginIdentifier;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get loginForgot;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta?'**
+  String get loginNoAccount;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate para pedir desde la app.'**
+  String get registerSubtitle;
+
+  /// No description provided for @registerIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación (cédula o pasaporte)'**
+  String get registerIdentification;
+
+  /// No description provided for @registerNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres'**
+  String get registerNames;
+
+  /// No description provided for @registerSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellidos'**
+  String get registerSurnames;
+
+  /// No description provided for @registerPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get registerPhone;
+
+  /// No description provided for @registerClientType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de cliente'**
+  String get registerClientType;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta?'**
+  String get registerHaveAccount;
+
+  /// No description provided for @registerSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión'**
+  String get registerSignIn;
+
+  /// No description provided for @registerTermsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los términos y condiciones.'**
+  String get registerTermsLoadError;
+
+  /// No description provided for @registerAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Leí y acepto los términos y condiciones y la política de protección de datos personales.'**
+  String get registerAccept;
+
+  /// No description provided for @registerViewTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver términos'**
+  String get registerViewTerms;
+
+  /// No description provided for @registerViewPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver política de datos'**
+  String get registerViewPrivacy;
+
+  /// No description provided for @clientTypeStudent.
+  ///
+  /// In es, this message translates to:
+  /// **'Estudiante'**
+  String get clientTypeStudent;
+
+  /// No description provided for @clientTypeTeacher.
+  ///
+  /// In es, this message translates to:
+  /// **'Docente'**
+  String get clientTypeTeacher;
+
+  /// No description provided for @clientTypeStaff.
+  ///
+  /// In es, this message translates to:
+  /// **'Personal Administrativo'**
+  String get clientTypeStaff;
+
+  /// No description provided for @clientTypeExternal.
+  ///
+  /// In es, this message translates to:
+  /// **'Persona externa'**
+  String get clientTypeExternal;
+
+  /// No description provided for @recoverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get recoverTitle;
+
+  /// No description provided for @recoverIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.'**
+  String get recoverIntro;
+
+  /// No description provided for @recoverSendCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get recoverSendCode;
+
+  /// No description provided for @recoverCodeSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código enviado a {email}'**
+  String recoverCodeSentTo(String email);
+
+  /// No description provided for @recoverChangeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar correo'**
+  String get recoverChangeEmail;
+
+  /// No description provided for @recoverCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get recoverCodeLabel;
+
+  /// No description provided for @recoverNewPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña nueva'**
+  String get recoverNewPassword;
+
+  /// No description provided for @recoverChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get recoverChangePassword;
+
+  /// No description provided for @recoverResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar código'**
+  String get recoverResend;
+
+  /// No description provided for @recoverDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña se cambió'**
+  String get recoverDoneTitle;
+
+  /// No description provided for @recoverDoneMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes iniciar sesión con tu contraseña nueva.'**
+  String get recoverDoneMessage;
+
+  /// No description provided for @recoverCodeSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.'**
+  String get recoverCodeSent;
+
+  /// No description provided for @menuEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El menú está vacío'**
+  String get menuEmptyTitle;
+
+  /// No description provided for @menuEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve más tarde para ver los productos del día.'**
+  String get menuEmptyMessage;
+
+  /// No description provided for @menuAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get menuAll;
+
+  /// No description provided for @productLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String productLeft(int count);
+
+  /// No description provided for @productAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get productAvailable;
+
+  /// No description provided for @productSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get productSoldOut;
+
+  /// No description provided for @cartEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito está vacío'**
+  String get cartEmptyTitle;
+
+  /// No description provided for @cartEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega productos desde el menú para hacer tu pedido.'**
+  String get cartEmptyMessage;
+
+  /// No description provided for @ordersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes pedidos'**
+  String get ordersEmptyTitle;
+
+  /// No description provided for @ordersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando hagas un pedido podrás seguir aquí su estado.'**
+  String get ordersEmptyMessage;
+
+  /// No description provided for @profileYourAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta'**
+  String get profileYourAccount;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y datos'**
+  String get profilePrivacy;
+
+  /// No description provided for @profilePrivacySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos o eliminar la cuenta'**
+  String get profilePrivacySubtitle;
+
+  /// No description provided for @profileLegalInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Información legal'**
+  String get profileLegalInfo;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de protección de datos'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalPrivacyShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Protección de datos'**
+  String get legalPrivacyShort;
+
+  /// No description provided for @legalVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión del {version}'**
+  String legalVersion(String version);
+
+  /// No description provided for @legalSpanishOnly.
+  ///
+  /// In es, this message translates to:
+  /// **''**
+  String get legalSpanishOnly;
+
+  /// No description provided for @privacyDataHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos que guardamos de ti'**
+  String get privacyDataHeader;
+
+  /// No description provided for @privacyName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get privacyName;
+
+  /// No description provided for @privacyIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación'**
+  String get privacyIdentification;
+
+  /// No description provided for @privacyEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get privacyEmail;
+
+  /// No description provided for @privacyPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get privacyPhone;
+
+  /// No description provided for @privacyClientType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de cliente'**
+  String get privacyClientType;
+
+  /// No description provided for @privacyCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta creada'**
+  String get privacyCreated;
+
+  /// No description provided for @privacyOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos registrados'**
+  String get privacyOrders;
+
+  /// No description provided for @privacyTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos aceptados'**
+  String get privacyTerms;
+
+  /// No description provided for @privacyNotRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'No registrado'**
+  String get privacyNotRegistered;
+
+  /// No description provided for @privacyNoRecord.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registro'**
+  String get privacyNoRecord;
+
+  /// No description provided for @privacyTermsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String privacyTermsVersion(String version);
+
+  /// No description provided for @privacyTermsVersionOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}, el {date}'**
+  String privacyTermsVersionOn(String version, String date);
+
+  /// No description provided for @privacyContact.
+  ///
+  /// In es, this message translates to:
+  /// **'Para corregir algún dato o ejercer otro de tus derechos, escríbenos (ver la política de protección de datos).'**
+  String get privacyContact;
+
+  /// No description provided for @privacyDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos'**
+  String get privacyDownload;
+
+  /// No description provided for @privacyShareSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos de Sabor Politécnico'**
+  String get privacyShareSubject;
+
+  /// No description provided for @privacyViewPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver política de protección de datos'**
+  String get privacyViewPolicy;
+
+  /// No description provided for @privacyDeleteHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get privacyDeleteHeader;
+
+  /// No description provided for @privacyDeleteExplain.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borran tu identificación, nombres, correo, teléfono y contraseña, y no podrás volver a entrar con esta cuenta. Tus pedidos se conservan sin datos que te identifiquen. No se puede deshacer.'**
+  String get privacyDeleteExplain;
+
+  /// No description provided for @privacyDeleteButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta'**
+  String get privacyDeleteButton;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar tu cuenta?'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer. Escribe tu contraseña para confirmar.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta y tus datos personales se eliminaron.'**
+  String get privacyDeleted;
+
+  /// No description provided for @msgEnterIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu identificación.'**
+  String get msgEnterIdentification;
+
+  /// No description provided for @msgEnterNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tus nombres.'**
+  String get msgEnterNames;
+
+  /// No description provided for @msgEnterSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tus apellidos.'**
+  String get msgEnterSurnames;
+
+  /// No description provided for @msgEnterEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo electrónico.'**
+  String get msgEnterEmail;
+
+  /// No description provided for @msgInvalidEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un correo electrónico válido.'**
+  String get msgInvalidEmail;
+
+  /// No description provided for @msgInvalidPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un teléfono válido.'**
+  String get msgInvalidPhone;
+
+  /// No description provided for @msgChooseClientType.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el tipo de cliente.'**
+  String get msgChooseClientType;
+
+  /// No description provided for @msgEnterPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa una contraseña.'**
+  String get msgEnterPassword;
+
+  /// No description provided for @msgPasswordPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.'**
+  String get msgPasswordPolicy;
+
+  /// No description provided for @msgPasswordsDontMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get msgPasswordsDontMatch;
+
+  /// No description provided for @msgOtpSixDigits.
+  ///
+  /// In es, this message translates to:
+  /// **'El código tiene 6 dígitos.'**
+  String get msgOtpSixDigits;
+
+  /// No description provided for @msgEnterLoginCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo o identificación y tu contraseña.'**
+  String get msgEnterLoginCredentials;
+
+  /// No description provided for @msgMustAcceptTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes aceptar los términos y condiciones y la política de protección de datos.'**
+  String get msgMustAcceptTerms;
+
+  /// No description provided for @msgConfirmWithPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu contraseña para confirmar.'**
+  String get msgConfirmWithPassword;
+
+  /// No description provided for @msgStaffNotAllowed.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app es para clientes. El personal del restaurante debe usar el panel web.'**
+  String get msgStaffNotAllowed;
+
+  /// No description provided for @msgAccountCreatedLoginManually.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se creó. Inicia sesión con tu correo y contraseña.'**
+  String get msgAccountCreatedLoginManually;
+
+  /// No description provided for @msgNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
+  String get msgNetwork;
+
+  /// No description provided for @msgSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión expiró. Inicia sesión nuevamente.'**
+  String get msgSessionExpired;
+
+  /// No description provided for @msgUnexpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error inesperado. Inténtalo de nuevo.'**
+  String get msgUnexpected;
+
+  /// No description provided for @msgUnexpectedResponse.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta inesperada del servidor.'**
+  String get msgUnexpectedResponse;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

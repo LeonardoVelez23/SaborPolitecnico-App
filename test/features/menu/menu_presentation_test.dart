@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
@@ -70,7 +71,7 @@ void main() {
         const MenuState(),
         const MenuState(
           status: MenuStatus.failure,
-          errorMessage: 'Sin conexión',
+          error: NetworkFailure('Sin conexión'),
         ),
       ],
     );
@@ -85,7 +86,7 @@ void main() {
 
       expect(vm.state.status, MenuStatus.ready);
       expect(vm.state.products, _menu.products);
-      expect(vm.state.errorMessage, 'Sin conexión');
+      expect(vm.state.error, const NetworkFailure('Sin conexión'));
       await vm.close();
     });
   });
@@ -94,6 +95,8 @@ void main() {
     Future<void> pump(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appLocales,
           home: BlocProvider(
             create: (_) => MenuViewModel(getMenu)..load(),
             child: const MenuView(),

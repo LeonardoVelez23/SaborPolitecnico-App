@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/request_password_reset_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/reset_password_usecase.dart';
@@ -12,10 +13,6 @@ class RecoverPasswordViewModel extends Cubit<RecoverPasswordState> {
   final RequestPasswordResetUseCase _requestReset;
   final ResetPasswordUseCase _resetPassword;
 
-  static const codeSentMessage =
-      'Si el correo está registrado, te enviamos un código de 6 dígitos. '
-      'Vence en 15 minutos.';
-
   Future<void> requestCode(String email) async {
     if (state.isLoading) return;
     emit(_loading());
@@ -28,11 +25,11 @@ class RecoverPasswordViewModel extends Cubit<RecoverPasswordState> {
             step: RecoverStep.code,
             email: email.trim().toLowerCase(),
             isLoading: false,
-            infoMessage: () => codeSentMessage,
+            codeSent: true,
           ),
         );
       case Failed(:final failure):
-        emit(_error(failure.message));
+        emit(_error(failure));
     }
   }
 
@@ -59,23 +56,20 @@ class RecoverPasswordViewModel extends Cubit<RecoverPasswordState> {
           state.copyWith(
             step: RecoverStep.done,
             isLoading: false,
-            infoMessage: () => null,
+            codeSent: false,
           ),
         );
       case Failed(:final failure):
-        emit(_error(failure.message));
+        emit(_error(failure));
     }
   }
 
   /// Vuelve a pedir el correo (p. ej. si lo escribió mal).
   void changeEmail() => emit(const RecoverPasswordState());
 
-  RecoverPasswordState _loading() => state.copyWith(
-    isLoading: true,
-    errorMessage: () => null,
-    infoMessage: () => null,
-  );
+  RecoverPasswordState _loading() =>
+      state.copyWith(isLoading: true, error: () => null, codeSent: false);
 
-  RecoverPasswordState _error(String message) =>
-      state.copyWith(isLoading: false, errorMessage: () => message);
+  RecoverPasswordState _error(Failure failure) =>
+      state.copyWith(isLoading: false, error: () => failure);
 }

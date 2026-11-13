@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
@@ -10,10 +11,6 @@ class RegisterUseCase {
   const RegisterUseCase(this._repository);
 
   final AuthRepository _repository;
-
-  static const mustAcceptMessage =
-      'Debes aceptar los términos y condiciones y la política de protección '
-      'de datos.';
 
   Future<Result<void>> call(Registration data) async {
     final clean = Registration(
@@ -29,16 +26,19 @@ class RegisterUseCase {
     );
 
     final error =
-        Validators.required(clean.identificacion, 'tu identificación') ??
-        Validators.required(clean.nombres, 'tus nombres') ??
-        Validators.required(clean.apellidos, 'tus apellidos') ??
+        Validators.required(
+          clean.identificacion,
+          MessageCode.enterIdentification,
+        ) ??
+        Validators.required(clean.nombres, MessageCode.enterNames) ??
+        Validators.required(clean.apellidos, MessageCode.enterSurnames) ??
         Validators.email(clean.correo) ??
         Validators.optionalPhone(clean.telefono) ??
-        (clean.tipoCliente == null ? 'Elige el tipo de cliente.' : null) ??
+        (clean.tipoCliente == null ? MessageCode.chooseClientType : null) ??
         Validators.password(clean.contrasenia) ??
         (clean.aceptaTerminos && clean.versionLegal != null
             ? null
-            : mustAcceptMessage);
+            : MessageCode.mustAcceptTerms);
 
     if (error != null) return Failed(ValidationFailure(error));
     return _repository.register(clean);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
@@ -139,8 +140,6 @@ class _NotFoundView extends StatelessWidget {
   const _NotFoundView();
 
   @override
-  Widget build(BuildContext context) => const MessageView(
-    icon: Icons.help_outline,
-    title: 'Página no encontrada',
-  );
+  Widget build(BuildContext context) =>
+      MessageView(icon: Icons.help_outline, title: context.l10n.pageNotFound);
 }

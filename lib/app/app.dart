@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_router.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
@@ -27,7 +28,10 @@ class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
   Widget build(BuildContext context) => BlocProvider.value(
     value: _session,
     child: MaterialApp.router(
-      title: 'Sabor Politécnico',
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      // Idioma del dispositivo; si no es uno de estos, español (el primero).
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: appLocales,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

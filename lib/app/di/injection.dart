@@ -24,6 +24,7 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
+import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_datasource.dart';
@@ -191,7 +192,9 @@ void _registerCart() {
     )
     ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
     ..registerLazySingleton(() => PlaceOrderUseCase(sl()))
-    ..registerFactory(() => CartViewModel(sl()));
+    ..registerLazySingleton(() => LoadCartUseCase(sl()))
+    ..registerLazySingleton(() => SaveCartUseCase(sl()))
+    ..registerFactory(() => CartViewModel(sl(), sl(), sl()));
 }
 
 void _registerOrders() {

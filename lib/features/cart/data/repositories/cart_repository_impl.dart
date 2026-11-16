@@ -20,4 +20,23 @@ class CartRepositoryImpl implements CartRepository {
       return Failed(e.toFailure());
     }
   }
+
+  @override
+  Future<Result<Cart>> loadCart() async {
+    try {
+      return Success(await _remote.getCart());
+    } on AppException catch (e) {
+      return Failed(e.toFailure());
+    }
+  }
+
+  @override
+  Future<Result<void>> saveCart(Cart cart) async {
+    try {
+      await _remote.saveCart(cart);
+      return const Success(null);
+    } on AppException catch (e) {
+      return Failed(e.toFailure());
+    }
+  }
 }

@@ -13,6 +13,7 @@ class CartState extends Equatable {
     this.status = CartStatus.editing,
     this.error,
     this.placedOrder,
+    this.loading = false,
   });
 
   final Cart cart;
@@ -23,6 +24,9 @@ class CartState extends Equatable {
   /// Último pedido enviado (para el aviso y llevar a Mis pedidos).
   final PlacedOrder? placedOrder;
 
+  /// Leyendo el carrito guardado en el servidor.
+  final bool loading;
+
   bool get isSubmitting => status == CartStatus.submitting;
 
   CartState copyWith({
@@ -31,14 +35,16 @@ class CartState extends Equatable {
     CartStatus? status,
     Failure? Function()? error,
     PlacedOrder? Function()? placedOrder,
+    bool? loading,
   }) => CartState(
     cart: cart ?? this.cart,
     mode: mode ?? this.mode,
     status: status ?? this.status,
     error: error != null ? error() : this.error,
     placedOrder: placedOrder != null ? placedOrder() : this.placedOrder,
+    loading: loading ?? this.loading,
   );
 
   @override
-  List<Object?> get props => [cart, mode, status, error, placedOrder];
+  List<Object?> get props => [cart, mode, status, error, placedOrder, loading];
 }

@@ -46,7 +46,9 @@ class CartView extends StatelessWidget {
             ),
         ],
       ),
-      body: state.cart.isEmpty
+      body: state.cart.isEmpty && state.loading
+          ? const LoadingView()
+          : state.cart.isEmpty
           ? MessageView(
               icon: Icons.shopping_cart_outlined,
               title: context.l10n.cartEmptyTitle,

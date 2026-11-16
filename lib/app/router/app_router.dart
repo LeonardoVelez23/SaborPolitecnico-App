@@ -90,10 +90,11 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
     ),
     StatefulShellRoute.indexedStack(
       // Carrito y Mis pedidos viven mientras dura la sesión (al cerrarla se
-      // descartan). Al enviar un pedido, Mis pedidos se recarga.
+      // descartan). El carrito se recupera del servidor. Al enviar un
+      // pedido, Mis pedidos se recarga.
       builder: (context, state, shell) => MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => sl<CartViewModel>()),
+          BlocProvider(create: (_) => sl<CartViewModel>()..load()),
           BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
           BlocProvider(create: (_) => sl<ProfileViewModel>()..load()),
         ],

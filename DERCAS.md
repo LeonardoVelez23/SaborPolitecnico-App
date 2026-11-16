@@ -139,7 +139,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
-| RF-13 | Carrito de compras | El cliente podrá agregar productos, cambiar cantidades y quitarlos antes de confirmar. | cliente | Alta |
+| RF-13 | Carrito de compras | El cliente podrá agregar productos, cambiar cantidades y quitarlos antes de confirmar. El carrito se guarda en el servidor: no se pierde al cerrar la app ni al cambiar de teléfono, y se vacía al crear el pedido. | cliente | Alta |
 | RF-14 | Crear pedido | El sistema registrará el pedido con fecha, hora, modalidad y detalles, calculará subtotales y total, y descontará el stock en una sola transacción. | cliente, mesero, cajero, admin | Alta |
 | RF-15 | Pedido asistido | El personal podrá crear un pedido a nombre de un cliente desde el panel. | mesero, cajero, admin | Media |
 | RF-16 | Tablero de pedidos | El personal verá los pedidos del día o de todos los días, con el tiempo transcurrido desde su creación. | Personal | Alta |
@@ -343,6 +343,7 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 | DetallePedido | cantidad, precio_unitario, subtotal | Une Pedido con Producto |
 | Pago | fecha, valor, metodo_pago, numero_referencia, estado | Uno por Pedido |
 | FotoPerfil | datos (bytes), tipo | Una por Cliente (opcional); se borra con la cuenta |
+| CarritoItem | cantidad, posicion | Une Cliente con Producto; se vacía al crear el pedido y al eliminar la cuenta |
 | TransaccionPayphone | client_tx_id, monto, estado, payphone_id, codigo_autorizacion | Intentos de pago con tarjeta de un Pedido; sin datos de la tarjeta |
 
 ### 7.3 Tecnologías y herramientas
@@ -400,6 +401,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | DELETE | /empleados/:id | admin |
 | GET | /legal, /legal/terminos, /legal/privacidad | Público |
 | GET, PUT | /perfil | cliente |
+| GET, PUT | /carrito | cliente |
 | GET, PUT, DELETE | /perfil/foto | cliente |
 | POST | /pagos/payphone/preparar | cliente |
 | GET | /pagos/mios | cliente |

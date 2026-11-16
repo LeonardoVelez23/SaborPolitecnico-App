@@ -1,4 +1,5 @@
 import 'package:sabor_politecnico/core/network/api_client.dart';
+import 'package:sabor_politecnico/features/cart/data/models/cart_model.dart';
 import 'package:sabor_politecnico/features/cart/data/models/placed_order_model.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
@@ -6,6 +7,10 @@ import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dar
 
 abstract interface class CartRemoteDataSource {
   Future<PlacedOrder> placeOrder(Cart cart, OrderMode mode);
+
+  Future<Cart> getCart();
+
+  Future<Cart> saveCart(Cart cart);
 }
 
 class CartRemoteDataSourceImpl implements CartRemoteDataSource {
@@ -29,4 +34,13 @@ class CartRemoteDataSourceImpl implements CartRemoteDataSource {
           },
         ),
       );
+
+  @override
+  Future<Cart> getCart() async =>
+      CartModel.fromJson(await _client.get('carrito'));
+
+  @override
+  Future<Cart> saveCart(Cart cart) async => CartModel.fromJson(
+    await _client.put('carrito', data: CartModel.toJson(cart)),
+  );
 }

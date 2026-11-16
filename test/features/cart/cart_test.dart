@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,11 +10,13 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
+import 'package:sabor_politecnico/features/cart/data/models/cart_model.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
+import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
@@ -29,6 +33,37 @@ const sopa = CartProduct(id: 3, nombre: 'Sopa', precio: 2, stock: 80);
 class _MockRepository extends Mock implements CartRepository {}
 
 class _MockPlaceOrder extends Mock implements PlaceOrderUseCase {}
+
+class _MockLoadCart extends Mock implements LoadCartUseCase {}
+
+class _MockSaveCart extends Mock implements SaveCartUseCase {}
+
+/// Uso de casos de sincronización que no hacen nada (carrito vacío guardado).
+(_MockLoadCart, _MockSaveCart) _syncFakes() {
+  final load = _MockLoadCart();
+  final save = _MockSaveCart();
+  when(load.call).thenAnswer((_) async => const Success(Cart()));
+  when(() => save(any())).thenAnswer((_) async => const Success(null));
+  return (load, save);
+}
+
+Map<String, Object?> _itemJson(
+  int id,
+  int cantidad, {
+  int stock = 10,
+  String estado = 'disponible',
+}) => {
+  'producto_id': id,
+  'cantidad': cantidad,
+  'producto': {
+    'id': id,
+    'nombre': 'Producto $id',
+    'precio': 2.5,
+    'cantidad_disponible': stock,
+    'estado': estado,
+    'imagen_codigo': null,
+  },
+};
 
 void main() {
   setUpAll(() {
@@ -105,15 +140,28 @@ void main() {
 
   group('CartViewModel', () {
     late _MockPlaceOrder placeOrder;
+    late _MockLoadCart loadCart;
+    late _MockSaveCart saveCart;
 
-    setUp(() => placeOrder = _MockPlaceOrder());
+    setUp(() {
+      placeOrder = _MockPlaceOrder();
+      (loadCart, saveCart) = _syncFakes();
+    });
+
+    CartViewModel build() => CartViewModel(
+      placeOrder,
+      loadCart,
+      saveCart,
+      saveDelay: const Duration(milliseconds: 1),
+      retryDelay: const Duration(milliseconds: 1),
+    );
 
     blocTest<CartViewModel, CartState>(
       'al enviar con éxito vacía el carrito y guarda el pedido',
       setUp: () => when(
         () => placeOrder(any(), any()),
       ).thenAnswer((_) async => const Success(PlacedOrder(id: 42, total: 2.5))),
-      build: () => CartViewModel(placeOrder),
+      build: build,
       seed: () => CartState(cart: const Cart().add(almuerzo)),
       act: (vm) => vm.placeOrder(),
       expect: () => [
@@ -133,7 +181,7 @@ void main() {
       setUp: () => when(() => placeOrder(any(), any())).thenAnswer(
         (_) async => const Failed(ServerFailure('Stock insuficiente')),
       ),
-      build: () => CartViewModel(placeOrder),
+      build: build,
       seed: () => CartState(cart: const Cart().add(almuerzo)),
       act: (vm) => vm.placeOrder(),
       skip: 1,
@@ -148,7 +196,7 @@ void main() {
 
     blocTest<CartViewModel, CartState>(
       'editar limpia el error anterior',
-      build: () => CartViewModel(placeOrder),
+      build: build,
       seed: () => const CartState(
         status: CartStatus.failure,
         error: ServerFailure('x'),
@@ -158,13 +206,223 @@ void main() {
     );
   });
 
+  group('carrito en el servidor', () {
+    late _MockPlaceOrder placeOrder;
+    late _MockLoadCart loadCart;
+    late _MockSaveCart saveCart;
+
+    setUp(() {
+      placeOrder = _MockPlaceOrder();
+      (loadCart, saveCart) = _syncFakes();
+    });
+
+    CartViewModel build() => CartViewModel(
+      placeOrder,
+      loadCart,
+      saveCart,
+      saveDelay: const Duration(milliseconds: 1),
+      retryDelay: const Duration(milliseconds: 1),
+    );
+
+    Future<void> waitSync() =>
+        Future<void>.delayed(const Duration(milliseconds: 30));
+
+    test('lee el carrito con el stock vigente y descarta lo no disponible', () {
+      final cart = CartModel.fromJson({
+        'items': [
+          _itemJson(1, 3),
+          _itemJson(2, 8, stock: 5),
+          _itemJson(3, 1, estado: 'no disponible'),
+          _itemJson(4, 2, stock: 0),
+        ],
+      });
+
+      expect(cart.items.map((i) => (i.product.id, i.cantidad)), [
+        (1, 3),
+        (2, 5),
+      ]);
+      expect(cart.items.first.product.precio, 2.5);
+      expect(CartModel.toJson(cart), {
+        'items': [
+          {'producto_id': 1, 'cantidad': 3},
+          {'producto_id': 2, 'cantidad': 5},
+        ],
+      });
+    });
+
+    test('GET y PUT carrito', () async {
+      final adapter = StubAdapter(
+        body: {
+          'success': true,
+          'data': {
+            'items': [_itemJson(1, 2)],
+          },
+        },
+      );
+      final remote = CartRemoteDataSourceImpl(apiClientWith(adapter));
+
+      expect((await remote.getCart()).unidades, 2);
+      expect(adapter.lastRequest!.method, 'GET');
+      expect(adapter.lastRequest!.path, 'carrito');
+
+      await remote.saveCart(const Cart().add(jugo));
+      expect(adapter.lastRequest!.method, 'PUT');
+      expect(adapter.lastRequest!.path, 'carrito');
+      expect(adapter.lastRequest!.data, {
+        'items': [
+          {'producto_id': 2, 'cantidad': 1},
+        ],
+      });
+    });
+
+    test(
+      'al abrir recupera el carrito guardado sin volver a guardarlo',
+      () async {
+        when(
+          loadCart.call,
+        ).thenAnswer((_) async => Success(const Cart().add(almuerzo)));
+        final vm = build();
+        addTearDown(vm.close);
+
+        final loading = vm.load();
+        expect(vm.state.loading, isTrue);
+        await loading;
+        await waitSync();
+
+        expect(vm.state.loading, isFalse);
+        expect(vm.state.cart.quantityOf(almuerzo.id), 1);
+        verifyNever(() => saveCart(any()));
+      },
+    );
+
+    test('guarda una sola vez tras varios cambios seguidos', () async {
+      final vm = build();
+      addTearDown(vm.close);
+      await vm.load();
+
+      vm
+        ..add(almuerzo)
+        ..add(almuerzo)
+        ..add(jugo);
+      await waitSync();
+
+      final guardado = verify(() => saveCart(captureAny())).captured;
+      expect(guardado, hasLength(1));
+      expect((guardado.single as Cart).unidades, 3);
+    });
+
+    test(
+      'lo agregado antes de terminar la carga se combina con lo guardado',
+      () async {
+        final guardado = Completer<Result<Cart>>();
+        when(loadCart.call).thenAnswer((_) => guardado.future);
+        final vm = build();
+        addTearDown(vm.close);
+
+        final loading = vm.load();
+        vm.add(jugo);
+        guardado.complete(
+          Success(const Cart().add(almuerzo).add(jugo).add(jugo)),
+        );
+        await loading;
+        await waitSync();
+
+        expect(vm.state.cart.quantityOf(jugo.id), 1);
+        expect(vm.state.cart.quantityOf(almuerzo.id), 1);
+        final enviado =
+            verify(() => saveCart(captureAny())).captured.last as Cart;
+        expect(enviado.unidades, 2);
+      },
+    );
+
+    test(
+      'si no pudo leerlo, lo lee antes de guardar para no borrarlo',
+      () async {
+        when(
+          loadCart.call,
+        ).thenAnswer((_) async => const Failed(NetworkFailure('sin conexión')));
+        final vm = build();
+        addTearDown(vm.close);
+        await vm.load();
+        expect(vm.state.loading, isFalse);
+
+        when(
+          loadCart.call,
+        ).thenAnswer((_) async => Success(const Cart().add(almuerzo)));
+        vm.add(jugo);
+        await waitSync();
+
+        final enviado =
+            verify(() => saveCart(captureAny())).captured.last as Cart;
+        expect(enviado.quantityOf(almuerzo.id), 1);
+        expect(enviado.quantityOf(jugo.id), 1);
+      },
+    );
+
+    test('si guardar falla, reintenta', () async {
+      var intentos = 0;
+      when(() => saveCart(any())).thenAnswer((_) async {
+        intentos++;
+        return intentos == 1
+            ? const Failed(NetworkFailure('sin conexión'))
+            : const Success(null);
+      });
+      final vm = build();
+      addTearDown(vm.close);
+      await vm.load();
+
+      vm.add(jugo);
+      await waitSync();
+
+      expect(intentos, 2);
+    });
+
+    test(
+      'el pedido espera al guardado en curso y después no guarda más',
+      () async {
+        final guardando = Completer<Result<void>>();
+        final orden = <String>[];
+        when(() => saveCart(any())).thenAnswer((_) {
+          orden.add('guardar');
+          return guardando.future;
+        });
+        when(() => placeOrder(any(), any())).thenAnswer((_) async {
+          orden.add('pedido');
+          return const Success(PlacedOrder(id: 7, total: 2.5));
+        });
+        final vm = build();
+        addTearDown(vm.close);
+        await vm.load();
+
+        vm.add(almuerzo);
+        await waitSync();
+        final enviando = vm.placeOrder();
+        await waitSync();
+        expect(orden, ['guardar']);
+
+        guardando.complete(const Success(null));
+        await enviando;
+        await waitSync();
+
+        expect(orden, ['guardar', 'pedido']);
+        expect(vm.state.cart.isEmpty, isTrue);
+      },
+    );
+  });
+
   group('vistas', () {
     late _MockPlaceOrder placeOrder;
     late CartViewModel viewModel;
 
     setUp(() {
       placeOrder = _MockPlaceOrder();
-      viewModel = CartViewModel(placeOrder);
+      final (load, save) = _syncFakes();
+      viewModel = CartViewModel(
+        placeOrder,
+        load,
+        save,
+        saveDelay: Duration.zero,
+      );
     });
 
     tearDown(() => viewModel.close());
@@ -196,6 +454,8 @@ void main() {
         find.byKey(const Key('cart_increase')),
       );
       expect(plus.onPressed, isNull);
+      // Deja correr el guardado en el servidor.
+      await tester.pump(const Duration(milliseconds: 1));
     });
 
     testWidgets('el carrito muestra el total y envía el pedido', (

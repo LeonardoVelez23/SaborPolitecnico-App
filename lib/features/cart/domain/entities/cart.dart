@@ -63,6 +63,13 @@ class Cart extends Equatable {
     return Cart(next);
   }
 
+  /// Este carrito más los productos de [other] que no tiene (los de este
+  /// mandan). Se usa para no perder lo guardado en el servidor.
+  Cart mergedWith(Cart other) => Cart([
+    ...items,
+    ...other.items.where((i) => quantityOf(i.product.id) == 0),
+  ]);
+
   Cart remove(int productId) =>
       Cart(items.where((i) => i.product.id != productId).toList());
 

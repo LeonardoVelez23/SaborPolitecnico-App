@@ -6,4 +6,10 @@ import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dar
 abstract interface class CartRepository {
   /// Crea el pedido con el contenido del carrito (RF-14).
   Future<Result<PlacedOrder>> placeOrder(Cart cart, OrderMode mode);
+
+  /// Carrito guardado en el servidor, con los datos vigentes del producto.
+  Future<Result<Cart>> loadCart();
+
+  /// Reemplaza el carrito guardado en el servidor.
+  Future<Result<void>> saveCart(Cart cart);
 }

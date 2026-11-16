@@ -401,6 +401,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | GET, PUT | /perfil | cliente |
 | GET, PUT, DELETE | /perfil/foto | cliente |
 | POST | /pagos/payphone/preparar | cliente |
+| GET | /pagos/mios | cliente |
 | GET | /privacidad/mis-datos | cliente |
 | DELETE | /privacidad/mi-cuenta | cliente |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |

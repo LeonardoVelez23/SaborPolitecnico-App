@@ -1141,6 +1141,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo cargar tu perfil'**
   String get profileLoadError;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pagos'**
+  String get paymentsTitle;
+
+  /// No description provided for @profilePaymentsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de pagos de tus pedidos'**
+  String get profilePaymentsSubtitle;
+
+  /// No description provided for @paymentsMonthTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado este mes'**
+  String get paymentsMonthTotal;
+
+  /// No description provided for @paymentsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes pagos'**
+  String get paymentsEmptyTitle;
+
+  /// No description provided for @paymentsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando pagues un pedido, aparecerá aquí.'**
+  String get paymentsEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

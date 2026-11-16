@@ -40,6 +40,14 @@ extension OrderLabels on BuildContext {
         '${material.formatTimeOfDay(TimeOfDay.fromDateTime(date))}';
   }
 
+  /// (texto, fondo) del estado de un pago.
+  (Color, Color) paymentStatusColors(PaymentStatus status) => switch (status) {
+    PaymentStatus.aprobado => (colors.success, colors.successMuted),
+    PaymentStatus.pendiente => (colors.textPrimary, colors.warningMuted),
+    PaymentStatus.reembolsado => (colors.info, colors.infoMuted),
+    PaymentStatus.rechazado => (colors.danger, colors.dangerMuted),
+  };
+
   /// (texto, fondo) del estado.
   (Color, Color) orderStatusColors(OrderStatus status) => switch (status) {
     OrderStatus.solicitado ||

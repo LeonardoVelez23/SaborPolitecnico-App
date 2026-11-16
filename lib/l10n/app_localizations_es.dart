@@ -584,4 +584,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileLoadError => 'No se pudo cargar tu perfil';
+
+  @override
+  String get paymentsTitle => 'Mis pagos';
+
+  @override
+  String get profilePaymentsSubtitle => 'Historial de pagos de tus pedidos';
+
+  @override
+  String get paymentsMonthTotal => 'Pagado este mes';
+
+  @override
+  String get paymentsEmptyTitle => 'Aún no tienes pagos';
+
+  @override
+  String get paymentsEmptyMessage => 'Cuando pagues un pedido, aparecerá aquí.';
 }

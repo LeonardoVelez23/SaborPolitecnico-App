@@ -92,6 +92,14 @@ class ProfileView extends StatelessWidget {
               onTap: () => context.push(AppRoutes.changePassword),
             ),
             ListTile(
+              key: const Key('profile_payments'),
+              leading: const Icon(Icons.receipt_outlined),
+              title: Text(context.l10n.paymentsTitle),
+              subtitle: Text(context.l10n.profilePaymentsSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.payments),
+            ),
+            ListTile(
               key: const Key('profile_privacy'),
               leading: const Icon(Icons.shield_outlined),
               title: Text(context.l10n.profilePrivacy),

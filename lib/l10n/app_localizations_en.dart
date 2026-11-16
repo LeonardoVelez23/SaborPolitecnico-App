@@ -577,4 +577,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLoadError => 'Couldn\'t load your profile';
+
+  @override
+  String get paymentsTitle => 'My payments';
+
+  @override
+  String get profilePaymentsSubtitle => 'Payment history of your orders';
+
+  @override
+  String get paymentsMonthTotal => 'Paid this month';
+
+  @override
+  String get paymentsEmptyTitle => 'No payments yet';
+
+  @override
+  String get paymentsEmptyMessage =>
+      'When you pay for an order, it will show up here.';
 }

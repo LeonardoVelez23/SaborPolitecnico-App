@@ -17,6 +17,9 @@ abstract final class AppRoutes {
   /// Dentro de Perfil: ver y descargar mis datos, eliminar la cuenta.
   static const String privacy = '/perfil/privacidad';
 
+  /// Dentro de Perfil: historial de pagos del cliente.
+  static const String payments = '/perfil/pagos';
+
   /// Dentro de Perfil: editar datos y cambiar la contraseña (RF-06).
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/contrasenia';

@@ -42,6 +42,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Perfil'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Términos y condiciones'), 200);
     expect(find.text('Términos y condiciones'), findsOneWidget);
   });
 
@@ -65,6 +66,9 @@ void main() {
       find.byKey(const Key('profile_logout')),
       200,
     );
+    // Que quede por encima de la barra inferior.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile_logout')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile_logout_confirm')));

@@ -2,12 +2,16 @@ import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/features/orders/data/models/order_model.dart';
+import 'package:sabor_politecnico/features/orders/data/models/payment_record_model.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/payment_record.dart';
 
 abstract interface class OrdersRemoteDataSource {
   Future<List<Order>> getMyOrders();
 
   Future<Uri> startCardPayment(int orderId);
+
+  Future<List<PaymentRecord>> getMyPayments();
 }
 
 class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
@@ -32,4 +36,8 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
     }
     return url;
   }
+
+  @override
+  Future<List<PaymentRecord>> getMyPayments() async =>
+      PaymentRecordModel.listFromJson(await _client.get('pagos/mios'));
 }

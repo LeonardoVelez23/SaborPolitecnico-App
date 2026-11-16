@@ -78,6 +78,11 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `c817712` y `0f7485a`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
 - [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web. Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar. En el proyecto solo queda este servicio: se borraron `logrod_frontend` (el código sigue en GitHub) y una base Postgres de Railway vacía (respaldo en `ProyectosP/respaldos/`).
 
+- [x] **Payphone conectado y "Mis pagos"** (app; `logrod_backend` commits `fa21ed3`, `0abede3`, `82a51d8`):
+  - `PAYPHONE_TOKEN` y `PAYPHONE_RESPONSE_URL` en `.env` y Railway; `PAYPHONE_STORE_ID` opcional (Payphone usa la tienda del token). App "Restaurante SP" (Web, Prueba) con un probador.
+  - Payphone rechazaba ("No autorizado") el pago abierto sin `Referer`: el backend ahora devuelve su página `GET /pagos/payphone/ir`, que redirige al formulario desde el dominio registrado (solo a `*.payphonetodoesposible.com`). Verificado en el emulador: abre el formulario.
+  - `GET /pagos/mios` (210 tests backend). App: Perfil → Mis pagos con total aprobado del mes, estado, método y referencia; tocar un pago abre el pedido. 173 tests.
+
 ## Pendiente
 
 - [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer con dominio `restaurantespambackend-production.up.railway.app` y URL de respuesta `https://restaurantespambackend-production.up.railway.app/pagos/payphone/retorno`; `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en las variables de Railway; app compilada con `--dart-define=API_BASE_URL=https://restaurantespambackend-production.up.railway.app/api/v1` en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.

@@ -36,6 +36,8 @@ import 'package:sabor_politecnico/features/orders/data/datasources/orders_remote
 import 'package:sabor_politecnico/features/orders/data/repositories/orders_repository_impl.dart';
 import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_payments_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/start_card_payment_usecase.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
@@ -171,5 +173,7 @@ void _registerOrders() {
     ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
     ..registerLazySingleton(() => GetMyOrdersUseCase(sl()))
     ..registerLazySingleton(() => StartCardPaymentUseCase(sl()))
-    ..registerFactory(() => OrdersViewModel(sl(), sl()));
+    ..registerFactory(() => OrdersViewModel(sl(), sl()))
+    ..registerLazySingleton(() => GetMyPaymentsUseCase(sl()))
+    ..registerFactory(() => PaymentsViewModel(sl()));
 }

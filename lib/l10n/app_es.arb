@@ -253,5 +253,10 @@
     }
   },
   "profilePasswordChanged": "Contraseña actualizada",
-  "profileLoadError": "No se pudo cargar tu perfil"
+  "profileLoadError": "No se pudo cargar tu perfil",
+  "paymentsTitle": "Mis pagos",
+  "profilePaymentsSubtitle": "Historial de pagos de tus pedidos",
+  "paymentsMonthTotal": "Pagado este mes",
+  "paymentsEmptyTitle": "Aún no tienes pagos",
+  "paymentsEmptyMessage": "Cuando pagues un pedido, aparecerá aquí."
 }

@@ -173,5 +173,10 @@
   "profileFixedFields": "Your ID number and email identify your account and can't be changed.",
   "profilePasswordIntro": "We'll send a 6-digit code to {email} to confirm it's you.",
   "profilePasswordChanged": "Password updated",
-  "profileLoadError": "Couldn't load your profile"
+  "profileLoadError": "Couldn't load your profile",
+  "paymentsTitle": "My payments",
+  "profilePaymentsSubtitle": "Payment history of your orders",
+  "paymentsMonthTotal": "Paid this month",
+  "paymentsEmptyTitle": "No payments yet",
+  "paymentsEmptyMessage": "When you pay for an order, it will show up here."
 }

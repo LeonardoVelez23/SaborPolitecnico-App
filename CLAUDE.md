@@ -82,6 +82,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - `PAYPHONE_TOKEN` y `PAYPHONE_RESPONSE_URL` en `.env` y Railway; `PAYPHONE_STORE_ID` opcional (Payphone usa la tienda del token). App "Restaurante SP" (Web, Prueba) con un probador.
   - Payphone rechazaba ("No autorizado") el pago abierto sin `Referer`: el backend ahora devuelve su página `GET /pagos/payphone/ir`, que redirige al formulario desde el dominio registrado (solo a `*.payphonetodoesposible.com`). Verificado en el emulador: abre el formulario.
   - `GET /pagos/mios` (210 tests backend). App: Perfil → Mis pagos con total aprobado del mes, estado, método y referencia; tocar un pago abre el pedido. 173 tests.
+  - **Probado de punta a punta (16-11-2026)** en el emulador contra Railway: pedido 1 de $35.80 pagado con tarjeta; `TransaccionesPayphone` quedó `aprobada` con código de autorización y `Pagos` con un pago `aprobado` por el mismo monto. Un intento previo abandonado quedó `iniciada` (no genera pago).
 
 - [x] **Fotos de los 22 productos** (app): de Wikimedia Commons con licencia libre (CC0, dominio público, CC BY, CC BY-SA), recortadas a 600×600 en WebP (14–95 KB, 1 MB en total) en `assets/images/productos/`. Créditos en `CREDITOS_IMAGENES.md` y en la app (Perfil → Licencias y créditos, `LicenseRegistry`). 175 tests.
 

@@ -14,7 +14,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Features con `data/`, `domain/`, `presentation/`: `auth`, `menu`, `cart`, `orders`, `profile` (carpetas vacías con `.gitkeep`).
   - `test/core/` y `test/features/`.
 - [x] **Documentación** — `AGENTS.md` (arquitectura, convenciones, flujo de Git, repositorios, colores), `CLAUDE.md`, `DERCAS.md`.
-- [x] **Tema y colores de marca** — tomados de `logrod_frontend/src/styles.css`:
+- [x] **Tema y colores de marca** — tomados de `logrod_frontend/src/styles.css` (web hoy descontinuada):
   - `lib/app/theme/app_colors.dart` (`AppColors`)
   - `lib/app/theme/app_theme.dart` (`AppTheme.light`, `AppRadius`), fuente Inter con `google_fonts`
   - Aplicado en `lib/main.dart`.
@@ -76,7 +76,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Base de datos en Supabase** (proyecto `sxtfbzqdvyaqosishofp`; Supabase solo guarda los datos, el backend corre en Railway): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
   - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `c817712` y `0f7485a`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
-- [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web. Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar. En el proyecto solo queda este servicio: se borraron `logrod_frontend` (el código sigue en GitHub) y una base Postgres de Railway vacía (respaldo en `ProyectosP/respaldos/`).
+- [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web vieja (cambiar al del módulo de administración). Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar. En el proyecto solo queda este servicio: se borraron `logrod_frontend` (el código sigue en GitHub) y una base Postgres de Railway vacía (respaldo en `ProyectosP/respaldos/`).
 
 - [x] **Payphone conectado y "Mis pagos"** (app; `logrod_backend` commits `fa21ed3`, `0abede3`, `82a51d8`):
   - `PAYPHONE_TOKEN` y `PAYPHONE_RESPONSE_URL` en `.env` y Railway; `PAYPHONE_STORE_ID` opcional (Payphone usa la tienda del token). App "Restaurante SP" (Web, Prueba) con un probador.
@@ -94,6 +94,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **DERCAS suficiente para reconstruir el sistema** (app; `logrod_backend` commit `b8c5b02`): contrato OpenAPI 3.1 de toda la API en `src/docs/openapi.js`, servido en `GET /api/v1/openapi.json`, con un test que falla si una ruta no está documentada (244 tests backend). DERCAS sección 13 nueva (convenciones de la API, esquema completo de la base, algoritmos, app y configuración nativa, variables de entorno, despliegue, semilla y verificación); corregidas 7.1, 7.3, 8.2 y 9.3; la aprobación pasa a la sección 14.
 ## Pendiente
 
+- [ ] **Módulo de administración web** (`SaborpolitecnicoAdmin`, repo vacío; reemplaza a `logrod_frontend`, descontinuado el 16-11-2026): elegir tecnología y hosting y construir las pantallas de DERCAS 8.1 (pedidos, cocina y caja, catálogo con `imagen_codigo`, usuarios, dashboard, historial, perfil) contra `GET /api/v1/openapi.json`. Solo personal; exigir referencia en pagos con tarjeta o transferencia (RN-14) y mostrar `reembolsado`. Al publicarlo, poner su dominio en `CORS_ORIGIN` de Railway (hoy tiene el de la web vieja).
+
 - [ ] **Plataforma de varios restaurantes** (decidido el 16-11-2026; diseño en DERCAS sección 12): Restaurante → Sucursal, una sola app, menú propio por sucursal, lista de sucursales en la app (recuerda la última), superadmin + admin de restaurante + personal por sucursal. Payphone: por ahora la cuenta actual para todos (StoreId por sucursal opcional); credenciales propias por restaurante más adelante. Etapas:
   1. Backend a capas (controlador → servicio → repositorio), empezando por pedidos y pagos (README del backend, "Principios SOLID").
   2. Tablas `Restaurantes` y `Sucursales`; `sucursal_id` en categorías, productos y pedidos; restaurante/sucursal en empleados; migración a un restaurante y una sucursal iniciales.
@@ -103,15 +105,11 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   6. Payphone con StoreId por sucursal y credenciales opcionales por restaurante; reportes por sucursal, restaurante y plataforma.
   7. Legal: contrato con cada restaurante, términos y política actualizados; validar con asesor la liquidación mientras se use una sola cuenta Payphone.
 
-- [ ] Web (`logrod_frontend`): la pasarela simulada de Seguimiento puede pasar a usar `POST /pagos/payphone/preparar`.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección, teléfono y correo del responsable, y revisión de un abogado. Al cambiarlos, subir `VERSION_LEGAL`. Decidido (16-11-2026): sin delegado de protección de datos (no es sector público), precios con IVA incluido y DPA de Railway, Supabase y Brevo aceptados (forman parte de sus términos; opcional: firma formal desde el panel de cada uno).
-- [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
-- [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.
-- [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y revisar `CORS_ORIGIN`.
+- [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y poner en `CORS_ORIGIN` el dominio del módulo de administración.
 - [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha.
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
-- [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
 - [ ] GitHub (app; backend ya funciona): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
 - [ ] Al publicar en las tiendas: poner `<servidor>/legal/privacidad` como URL de la política, `<servidor>/legal/eliminar-cuenta` como enlace de eliminación (Google Play), y llenar "Seguridad de los datos" (Google) y "Privacidad de la app" (Apple).
 - [ ] Ícono del launcher (`logo_icon.png` 1024×1024).

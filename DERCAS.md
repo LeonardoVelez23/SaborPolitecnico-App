@@ -6,10 +6,10 @@
 
 | Campo | Detalle |
 | --- | --- |
-| Proyecto | Sabor Politécnico (repositorios logrod_backend y logrod_frontend) |
+| Proyecto | Sabor Politécnico (repositorios logrod_backend, SaborPolitecnico-App y SaborpolitecnicoAdmin) |
 | Tipo de documento | DERCAS — Documento de Especificaciones, Requerimientos y Criterios de Aceptación de Software |
 | Versión del documento | 1.0 |
-| Fuente | Código fuente de ambos repositorios (julio–agosto 2026) |
+| Fuente | Código fuente del backend y de la app móvil (julio–noviembre 2026) |
 
 ### 1.1 Propósito
 
@@ -21,7 +21,13 @@ Sabor Politécnico digitaliza la venta de comida del restaurante universitario:
 
 **catálogo → carrito → pedido → preparación en cocina → entrega → pago → historial y estadísticas.**
 
-La versión actual atiende a la comunidad universitaria (estudiantes, docentes, personal administrativo) y a personas externas como clientes, y a cinco perfiles de personal: administrador, empleado, cajero, cocinero y mesero. Se entrega como aplicación web Angular con renderizado en servidor (SSR) sobre una API REST Express y una base de datos PostgreSQL.
+La versión actual atiende a la comunidad universitaria (estudiantes, docentes, personal administrativo) y a personas externas como clientes, y a cinco perfiles de personal: administrador, empleado, cajero, cocinero y mesero. Se entrega en tres piezas sobre una API REST Express y una base de datos PostgreSQL:
+
+- **App móvil** (Flutter, Android e iOS) para los **clientes**: catálogo, carrito, pedidos, pagos y perfil.
+- **Módulo de administración web** (repositorio `SaborpolitecnicoAdmin`) para el **personal**: pedidos, cocina, caja, catálogo, usuarios y reportes. **Por construir.**
+- **Backend** (`logrod_backend`): la API que usan ambos.
+
+El antiguo frontend web `logrod_frontend` (Angular) **ya no se usa** (decisión del 16-11-2026): los clientes compran solo desde la app y el personal trabaja en el módulo de administración.
 
 ### 1.3 Definiciones, acrónimos y abreviaturas
 
@@ -35,13 +41,14 @@ La versión actual atiende a la comunidad universitaria (estudiantes, docentes, 
 | Pago | Registro único por pedido con valor, método (efectivo, tarjeta, transferencia) y estado. |
 | OTP | Código de un solo uso de 6 dígitos enviado por correo; vence a los 15 minutos. |
 | JWT | JSON Web Token; credencial firmada. Validez: 20 minutos para clientes y 8 horas para el personal, fija desde el inicio de sesión. |
-| SSR | Server-Side Rendering: la página se genera en el servidor antes de llegar al navegador. |
 | RF / RNF / RN / CA | Requerimiento funcional / no funcional / regla de negocio / criterio de aceptación. |
 
 ### 1.4 Referencias
 
 - Repositorio logrod_backend (Express 5, Sequelize 6, PostgreSQL).
-- Repositorio logrod_frontend (Angular 22, Bootstrap 5, SSR en Netlify) y su nota de arquitectura front.txt.
+- Repositorio SaborPolitecnico-App (Flutter; app móvil del cliente).
+- Repositorio SaborpolitecnicoAdmin (módulo de administración web del personal; por construir).
+- Repositorio logrod_frontend (Angular): **descontinuado**; solo como referencia histórica de las pantallas del personal y de los colores de marca.
 - ISO/IEC/IEEE 29148 — Especificación de requerimientos de software.
 - ISO/IEC 25010 — Modelo de calidad del producto de software.
 
@@ -71,14 +78,15 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 | M1 Seguridad y usuarios | Inicio de sesión, recuperación de contraseña con OTP, roles, gestión de empleados y clientes |
 | M2 Catálogo | Categorías y productos con precio, stock, estado y código de imagen |
 | M3 Pedidos | Carrito, creación de pedidos, control de stock y ciclo de estados |
-| M4 Pagos | Registro de pago por pedido y pasarela de pago simulada |
+| M4 Pagos | Registro de pago por pedido (caja) y pago con tarjeta por Payphone (app) |
 | M5 Seguimiento | Vista del cliente con estado de sus pedidos actualizado cada 3 segundos |
 | M6 Reportes | Dashboard de estadísticas e historial de ventas por calendario |
 
 ### 2.4 Restricciones
 
 - Backend en Node.js 18 o superior, Express 5 y Sequelize 6 sobre PostgreSQL.
-- Frontend en Angular 22 con componentes standalone y SSR, desplegado en Netlify.
+- App móvil en Flutter, solo Android e iOS, para clientes.
+- Módulo de administración web para el personal (`SaborpolitecnicoAdmin`); tecnología y hosting por definir.
 - API publicada en Railway; base de datos en Supabase (PostgreSQL).
 - Correo transaccional por SMTP (Brevo por defecto).
 - Imágenes de producto: van empaquetadas en la app móvil (`assets/images/productos/<imagen_codigo>.webp`); la API solo guarda y envía `imagen_codigo`. Una imagen nueva requiere publicar una versión nueva de la app.
@@ -86,7 +94,7 @@ El rol del cliente se asigna al iniciar sesión. El rol del personal se deriva d
 ### 2.5 Supuestos y dependencias
 
 - Existe al menos un empleado con cargo admin creado por el seeder.
-- Los servicios externos (Supabase, Railway, Netlify, Brevo) están disponibles y con credenciales válidas en las variables de entorno.
+- Los servicios externos (Supabase, Railway, Brevo, Payphone) están disponibles y con credenciales válidas en las variables de entorno.
 
 ### 2.6 Fuera del alcance
 
@@ -163,7 +171,7 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
 | RF-26 | Mis pedidos | El cliente verá sus pedidos (GET /pedidos/mios) con el paso actual del flujo de estados, sus productos y su pago, desde cualquier dispositivo. | cliente | Alta |
-| RF-27 | Actualización en vivo | La vista de seguimiento consultará el servidor cada 3 segundos sin recargar la página. | cliente | Media |
+| RF-27 | Actualización en vivo | Mis pedidos, en la app, consultará el servidor cada 3 segundos mientras haya pedidos en curso y la app esté abierta. | cliente | Media |
 | RF-28 | Detalle del pedido | El cliente podrá abrir el detalle de productos, cantidades y totales de un pedido. | cliente | Media |
 
 ### M6 — Reportes
@@ -194,15 +202,15 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
 | Rendimiento | RNF-10 | El 95 % de las peticiones responderá en menos de 2 segundos con 50 usuarios concurrentes. | Por medir |
 | Rendimiento | RNF-11 | Las imágenes de producto se empaquetan en la app en formato WebP, optimizadas para móvil. | Cumple: 22 fotos WebP de 600×600 (< 100 KB) con sus créditos |
-| Usabilidad | RNF-12 | La interfaz estará en español y se adaptará a celular y escritorio con Bootstrap 5. | Cumple |
+| Usabilidad | RNF-12 | La app estará en español (e inglés según el dispositivo) y se usará a 360 px de ancho; el módulo de administración, en español y en pantallas de escritorio y tableta. | App: cumple. Módulo de administración: por construir |
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |
-| Disponibilidad | RNF-15 | El sistema estará disponible en horario de atención, sujeto a los planes de Railway, Netlify y Supabase. | Por validar |
+| Disponibilidad | RNF-15 | El sistema estará disponible en horario de atención, sujeto a los planes de Railway, Supabase y el hosting del módulo de administración. | Por validar |
 | Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios. | Cumple |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | El frontend tendrá pruebas unitarias con Vitest y reporte de cobertura; el backend tendrá pruebas automatizadas. | Parcial: el backend tiene pruebas de seguridad (Vitest + Supertest); faltan las de pedidos y catálogo |
-| Portabilidad | RNF-20 | El frontend funcionará en las últimas versiones de Chrome, Edge y Firefox. | Por validar |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 244 pruebas (Vitest + Supertest) y app con 214 (`flutter test`); módulo de administración por construir |
+| Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
 ## 5. Reglas de negocio
@@ -248,7 +256,7 @@ Un pedido nace solicitado y termina entregado o cancelado. Desde solicitado pued
 | RN-11 | El valor del pago debe ser exactamente el total del pedido. |
 | RN-12 | No se puede aprobar el pago de un pedido cancelado. |
 | RN-13 | Los ingresos del dashboard suman solo pagos aprobados (no los reembolsados), y los productos populares no cuentan pedidos cancelados. |
-| RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia (lo valida el panel web; la API no lo exige). |
+| RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia (lo valida el módulo de administración; la API no lo exige). |
 | RN-15 | El OTP tiene 6 dígitos y vence a los 15 minutos. Cada solicitud genera uno nuevo e invalida el anterior; se guarda como HMAC, se invalida tras 5 intentos fallidos y se borra al usarse. |
 | RN-16 | Un perfil solo lo modifica el administrador o el propio usuario. |
 | RN-17 | El código de producto y el nombre de categoría son únicos; el precio es mayor que 0 y el stock no es negativo. |
@@ -266,11 +274,11 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-01 | RF-01 | **Dado** un visitante con una identificación o correo ya registrado, **cuando** intenta registrarse, **entonces** la API responde 400 con "Ya existe un cliente con esa identificación o correo electrónico". |
 | CA-02 | RF-02, RF-03 | **Dado** un empleado con cargo cajero y credenciales válidas, **cuando** inicia sesión con su correo o identificación, **entonces** recibe un JWT con rol cajero y ve el menú de su rol. |
 | CA-03 | RF-02 | **Dadas** credenciales incorrectas, **cuando** se intenta iniciar sesión, **entonces** la API responde 401 "Credenciales inválidas" sin indicar qué dato falló. |
-| CA-04 | RF-04 | **Dado** un token vencido, **cuando** el frontend hace una petición, **entonces** el interceptor recibe 401, cierra la sesión y redirige al login. |
+| CA-04 | RF-04 | **Dado** un token vencido, **cuando** la app o el módulo de administración hace una petición, **entonces** el interceptor recibe 401, cierra la sesión y redirige al login. |
 | CA-05 | RF-05 | **Dado** un correo no registrado, **cuando** se solicita recuperación, **entonces** la respuesta es la misma que para un correo registrado. |
 | CA-06 | RF-05 | **Dado** un OTP con más de 15 minutos, **cuando** se usa para restablecer la contraseña, **entonces** la API responde 400 y la contraseña no cambia. |
 | CA-07 | RF-06, RN-16 | **Dado** un cliente autenticado, **cuando** intenta editar el perfil de otro cliente, **entonces** la API responde 403. |
-| CA-08 | RF-07 | **Dado** un usuario cajero, **cuando** intenta abrir Control de Usuarios, **entonces** el guard lo impide y la API responde 403 a GET /empleados. |
+| CA-08 | RF-07 | **Dado** un usuario cajero, **cuando** intenta abrir la gestión de usuarios del módulo de administración, **entonces** el módulo no se la muestra y la API responde 403 a GET /empleados. |
 | CA-09 | RF-10, RN-17 | **Dado** un producto con precio 0 o un código repetido, **cuando** se guarda, **entonces** la API responde 400 con el motivo. |
 | CA-10 | RF-11 | **Dado** un `imagen_codigo` con mayúsculas, espacios, puntos o barras, **cuando** se guarda el producto, **entonces** la API responde 400 y no lo guarda. |
 | CA-11 | RF-14, RN-07 | **Dados** 2 unidades de un producto de $2.50 y 1 de $1.00, **cuando** se crea el pedido, **entonces** el total es $6.00 y el stock de cada producto baja en la cantidad pedida. |
@@ -285,7 +293,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-20 | RF-21, RN-11 | **Dado** un pedido de $6.00, **cuando** se registra un pago de $5.00, **entonces** la API lo rechaza. |
 | CA-21 | RF-21, RN-09 | **Dado** un pedido que ya tiene pago, **cuando** se registra otro, **entonces** la API responde 400 "Este pedido ya tiene un pago registrado". |
 | CA-22 | RF-22 | **Dado** un pedido solicitado de $6.00, **cuando** el cliente paga con tarjeta en Payphone y vuelve, **entonces** el backend confirma con Payphone y el pedido muestra un pago aprobado de $6.00 con tarjeta; si cancela en Payphone, no se registra pago. |
-| CA-23 | RF-27 | **Dado** un pedido abierto en Seguimiento, **cuando** el personal lo marca listo, **entonces** el cliente ve el cambio en 3 segundos o menos sin recargar. |
+| CA-23 | RF-27 | **Dado** un pedido en curso abierto en Mis pedidos de la app, **cuando** el personal lo marca listo, **entonces** el cliente ve el cambio en 3 segundos o menos sin hacer nada. |
 | CA-24 | RF-30, RN-13 | **Dados** un pago aprobado de $10 y uno pendiente de $5, **cuando** se abre el dashboard, **entonces** los ingresos muestran $10. |
 | CA-25 | RF-33 | **Dada** una fecha con formato distinto de AAAA-MM-DD, **cuando** se piden estadísticas, **entonces** la API responde 400. |
 | CA-26 | RF-34 | **Dado** un mes con ventas en 3 días, **cuando** se abre el historial, **entonces** el calendario marca esos 3 días y al elegir uno lista sus pedidos. |
@@ -296,9 +304,9 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | --- | --- | --- |
 | CA-27 | RNF-01 | Ninguna fila de Clientes ni Empleados guarda la contraseña en texto plano. |
 | CA-28 | RNF-02 | Todas las rutas protegidas responden 401 sin token y 403 con un rol no permitido. |
-| CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda tal cual, la API lo devuelve igual y ni la web ni la app lo ejecutan al mostrarlo. |
+| CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda tal cual, la API lo devuelve igual y ni el módulo de administración ni la app lo ejecutan al mostrarlo. |
 | CA-30 | RNF-10 | Una prueba de carga con 50 usuarios concurrentes da un percentil 95 menor a 2 segundos. |
-| CA-31 | RNF-12 | Las pantallas de catálogo, seguimiento y pedidos se usan sin desplazamiento horizontal a 360 px de ancho. |
+| CA-31 | RNF-12 | En la app, las pantallas de menú, carrito y Mis pedidos se usan sin desplazamiento horizontal a 360 px de ancho. |
 
 ### 6.3 Criterio global de aceptación
 
@@ -308,28 +316,29 @@ El sistema se acepta cuando cumple todos los criterios de los requerimientos de 
 
 ### 7.1 Arquitectura seleccionada
 
-El sistema es cliente-servidor en capas. El frontend usa MVVM con Signals de Angular y componentes standalone; el backend es una API REST con capas de rutas, middlewares, controladores y modelos.
+El sistema es cliente-servidor en capas. Dos clientes usan la misma API: la app móvil (Flutter, Clean Architecture por features con MVVM) y el módulo de administración web (por construir). El backend es una API REST con capas de rutas, middlewares, controladores y modelos.
 
 ```mermaid
 flowchart TB
-    U[Navegador del usuario]
-    subgraph FE[Frontend · Angular 22 con SSR · Netlify]
-        G[Guards<br/>authGuard, roleGuard] --> V[Vistas<br/>9 pantallas standalone, MVVM con Signals]
-        V --> S[Servicios HTTP<br/>7 servicios de API con RxJS]
-        S --> I[Interceptor JWT<br/>añade Bearer token; 401 cierra sesión]
+    subgraph APP[App móvil · Flutter · Android e iOS · clientes]
+        V[Vistas y ViewModels<br/>Cubit, go_router] --> I[ApiClient Dio<br/>añade Bearer token; 401 cierra sesión]
+    end
+    subgraph ADM[Módulo de administración web · personal · por construir]
+        VA[Pantallas por rol] --> IA[Cliente HTTP<br/>añade Bearer token; 401 cierra sesión]
     end
     subgraph BE[Backend · API REST Express 5 · Railway]
         M[Middlewares<br/>Helmet, CORS, JSON, límite de peticiones] --> R[Rutas y permisos<br/>verifyToken, restrictTo]
-        R --> C[Controladores<br/>8 controladores, reglas y transacciones]
-        C --> MO[Modelos Sequelize<br/>7 modelos y migraciones]
+        R --> C[Controladores<br/>14 controladores, reglas y transacciones]
+        C --> MO[Modelos Sequelize<br/>11 modelos y migraciones]
     end
-    U --> FE
     I -- HTTPS · JSON · /api/v1 --> M
+    IA -- HTTPS · JSON · /api/v1 --> M
+    C --> PP[Payphone<br/>pago con tarjeta]
     MO --> PG[(PostgreSQL<br/>Supabase, SSL)]
-    C --> BR[Brevo SMTP<br/>correo con el OTP]
+    C --> BR[Brevo<br/>correo con el OTP]
 ```
 
-Cada petición pasa por el interceptor, que añade el token, y luego por los middlewares y los permisos de la ruta antes de llegar al controlador.
+Cada petición sale del cliente HTTP de la app o del módulo, que añade el token, pasa y luego por los middlewares y los permisos de la ruta antes de llegar al controlador.
 
 ### 7.2 Modelo de datos
 
@@ -350,30 +359,34 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 
 | Capa | Tecnología |
 | --- | --- |
-| Frontend | Angular 22, TypeScript 6, RxJS 7.8, Bootstrap 5.3, Bootstrap Icons, Angular SSR |
+| App móvil | Flutter (Dart ^3.12), flutter_bloc, get_it, go_router, dio, flutter_secure_storage, local_auth (detalle en 13.5) |
+| Módulo de administración | Por definir (repositorio `SaborpolitecnicoAdmin`) |
 | Backend | Node.js 18+, Express 5, Sequelize 6 (pg), bcryptjs, jsonwebtoken, Helmet, cors, express-rate-limit, Nodemailer (o API de Brevo), morgan, dotenv |
 | Base de datos | PostgreSQL en Supabase |
-| Pruebas y calidad | Vitest con cobertura V8 (frontend), SonarQube (backend), Prettier |
-| Despliegue | Netlify (frontend), Railway (backend), Supabase (datos e imágenes) |
+| Pruebas y calidad | Vitest + Supertest y SonarQube (backend), flutter_test, bloc_test y mocktail (app) |
+| Despliegue | Railway (backend), Supabase (datos), Google Play y App Store (app), hosting del módulo de administración por definir |
 | Control de versiones | Git |
 
 ## 8. Interfaces externas
 
 ### 8.1 Interfaces de usuario
 
-| Ruta | Pantalla | Roles |
-| --- | --- | --- |
-| /login | Inicio de sesión y registro de cliente | Público |
-| /forgot-password, /reset-password | Solicitud de OTP y nueva contraseña | Público |
-| /catalog | Catálogo por categoría, carrito y envío del pedido | Usuario autenticado |
-| /tracking | Mis pedidos, detalle, pago en línea simulado y cancelación | Usuario autenticado |
-| /admin/dashboard | Estadísticas con filtro de fechas | admin, empleado, cajero |
-| /admin/orders | Tablero de pedidos, asignación, cambio de estado, pedido asistido y cobro | admin, empleado, cajero, cocinero, mesero |
-| /admin/historial | Calendario de ventas y detalle por día | admin, empleado, cajero |
-| /admin/products | Productos, categorías e imágenes | admin |
-| /admin/usuarios | Empleados y clientes | admin |
+**App móvil (clientes).** Pantallas y rutas en 13.5. Solo entra el rol `cliente`; al personal se le indica usar el módulo de administración.
 
-El layout principal incluye el modal Mi perfil, donde cada usuario edita sus datos y cambia su contraseña con OTP.
+**Módulo de administración web (personal), por construir** en `SaborpolitecnicoAdmin`. Pantallas mínimas que cubren los requerimientos (las rutas son orientativas; tomadas del antiguo `logrod_frontend`). Solo entra el personal; un cliente recibe un mensaje para usar la app.
+
+| Ruta | Pantalla | Roles | Requerimientos |
+| --- | --- | --- | --- |
+| /login | Inicio de sesión del personal | Público | RF-02, RF-03 |
+| /recuperar-contrasenia | Código OTP y nueva contraseña | Público | RF-05 |
+| /dashboard | Estadísticas con filtro de fechas | admin, empleado, cajero | RF-29 a RF-33 |
+| /pedidos | Tablero de pedidos (del día o todos, con tiempo transcurrido), asignación de responsables, cambio de estado, cancelación, pedido asistido y cobro en caja | admin, empleado, cajero, cocinero, mesero (cada uno con sus acciones) | RF-15 a RF-21, RF-23 |
+| /historial | Calendario de ventas y pedidos del día elegido | admin, empleado, cajero | RF-34 |
+| /productos | Productos y categorías, con `imagen_codigo` (no se suben imágenes) | admin, empleado, cajero (eliminar solo admin) | RF-09 a RF-11 |
+| /usuarios | Empleados y clientes | admin | RF-07, RF-08 |
+| Mi perfil | Editar datos y cambiar la contraseña con OTP | Todo el personal | RF-06 |
+
+En el cobro, el módulo exige número de referencia para tarjeta o transferencia (RN-14) y muestra el estado de pago `reembolsado`.
 
 ### 8.2 Interfaces de software (API REST)
 
@@ -435,7 +448,7 @@ El contrato completo (cuerpos, respuestas, errores, roles y reglas) está en el 
 | Brevo | Correo con el OTP | SMTP, puerto 587 |
 | Payphone (ambiente de pruebas) | Pago con tarjeta: botón de pago por redirección (Prepare / Confirm) | HTTPS |
 | Railway | Hosting de la API | HTTPS |
-| Netlify | Hosting del frontend con SSR | HTTPS |
+| Hosting del módulo de administración | Por definir; su dominio va en `CORS_ORIGIN` | HTTPS |
 
 ## 9. Otros requisitos
 
@@ -447,26 +460,26 @@ El contrato completo (cuerpos, respuestas, errores, roles y reglas) está en el 
 ### 9.2 Licenciamiento, instalación y estándares
 
 - Backend con licencia ISC (package.json); todas las dependencias son de código abierto.
-- Instalación: npm install, copiar .env.example a .env, ejecutar migraciones con sequelize-cli, npm run seed y npm run dev en el backend; npm install y npm start en el frontend.
-- Formato de código con Prettier y EditorConfig en el frontend; análisis estático con SonarQube en el backend.
+- Instalación: ver 13.6.2 (backend y app). El módulo de administración documentará la suya en su README.
+- Análisis estático con SonarQube en el backend y `flutter analyze` (flutter_lints) en la app.
 
 ### 9.3 Documentación a entregar
 
 - Este DERCAS.
 - README de cada repositorio con instalación y variables de entorno.
 - Documentación de la API: OpenAPI 3.1 en `GET /api/v1/openapi.json` (`logrod_backend/src/docs/openapi.js`).
-- Reporte de cobertura de pruebas del frontend (carpeta coverage).
+- Resultados de las pruebas del backend (`npm test`) y de la app (`flutter test`).
 
 ## 10. Matriz de trazabilidad
 
-| Módulo | Requerimientos funcionales | Reglas | Criterios de aceptación | Pantalla |
-| --- | --- | --- | --- | --- |
-| M1 Seguridad y usuarios | RF-01 a RF-08 | RN-15, RN-16, RN-18 | CA-01 a CA-08 | /login, /forgot-password, /reset-password, /admin/usuarios |
-| M2 Catálogo | RF-09 a RF-12 | RN-17 | CA-09, CA-10 | /catalog, /admin/products |
-| M3 Pedidos | RF-13 a RF-20 | RN-01 a RN-08, RN-19 | CA-11 a CA-18 | /catalog, /admin/orders |
-| M4 Pagos | RF-21 a RF-25 | RN-09 a RN-12, RN-14 | CA-19 a CA-22 | /tracking, /admin/orders |
-| M5 Seguimiento | RF-26 a RF-28 | RN-01 | CA-23 | /tracking |
-| M6 Reportes | RF-29 a RF-34 | RN-13 | CA-24 a CA-26 | /admin/dashboard, /admin/historial |
+| Módulo | Requerimientos funcionales | Reglas | Criterios de aceptación | App móvil (cliente) | Módulo de administración (personal) |
+| --- | --- | --- | --- | --- | --- |
+| M1 Seguridad y usuarios | RF-01 a RF-08, RF-02a | RN-15, RN-16, RN-18 | CA-01 a CA-08 | /login, /registro, /recuperar-contrasenia, /perfil | /login, /recuperar-contrasenia, /usuarios, Mi perfil |
+| M2 Catálogo | RF-09 a RF-12 | RN-17 | CA-09, CA-10 | /menu | /productos |
+| M3 Pedidos | RF-13 a RF-20 | RN-01 a RN-08, RN-19 | CA-11 a CA-18 | /menu, /carrito | /pedidos |
+| M4 Pagos | RF-21 a RF-25 | RN-09 a RN-12, RN-14 | CA-19 a CA-22 | /pedidos/:id, /pedidos/:id/pago, /perfil/pagos | /pedidos |
+| M5 Seguimiento | RF-26 a RF-28 | RN-01 | CA-23 | /pedidos, /pedidos/:id | — |
+| M6 Reportes | RF-29 a RF-34 | RN-13 | CA-24 a CA-26 | — | /dashboard, /historial |
 
 ## 11. Aspectos pendientes y observaciones del código
 
@@ -474,13 +487,13 @@ La revisión del código encontró 20 puntos (los 11 a 18 en la revisión del 11
 
 | N.º | Observación | Afecta | Severidad | Propuesta |
 | --- | --- | --- | --- | --- |
-| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | **Decidido (12-11-2026): el cliente no cancela un pedido una vez hecho.** La API ya lo impide; falta quitar el botón Cancelar de la web. |
-| 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. **Resuelto (12-11-2026).** Falta que la web use la nueva ruta. |
+| 1 | El cliente ve el botón Cancelar en Seguimiento, pero PUT /pedidos/:id no incluye el rol cliente y responde 403. | RF-19 | Alta | **Decidido (12-11-2026): el cliente no cancela un pedido una vez hecho.** La API ya lo impide y la app no ofrece cancelar. (La web que mostraba el botón se descontinuó.) |
+| 2 | GET /pedidos solo admite personal; el cliente arma Mis pedidos desde el almacenamiento del navegador y pierde su lista al cambiar de equipo. | RF-26 | Alta | Crear GET /pedidos/mios filtrado por el cliente del token. **Resuelto (12-11-2026).** La app lo usa. |
 | 3 | GET /pedidos/:id, /pagos/:id y /pagos/pedido/:pedidoId no verifican que el pedido sea del usuario: cualquier cuenta puede ver pedidos y pagos ajenos. | RNF-02 | Alta | Validar propiedad cuando el rol es cliente. **Resuelto (11-11-2026).** |
 | 4 | POST /pedidos toma cliente_id del cuerpo: un cliente podría crear pedidos a nombre de otro. | RF-14 | Alta | Usar el id del token cuando el rol es cliente. **Resuelto (12-11-2026).** |
-| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Desde el 13-11-2026 el pago con tarjeta lo aprueba solo el backend tras confirmar con Payphone. Falta que la web muestre el error real.** |
+| 5 | Un cliente puede registrar un pago con estado aprobado directamente; la pasarela simulada además muestra éxito aunque la API rechace el pago. | RF-22, RN-13 | Alta | Forzar estado pendiente para clientes y mostrar el error real. **Backend resuelto (11-11-2026): el pago del cliente queda pendiente y solo de sus pedidos. Desde el 13-11-2026 el pago con tarjeta lo aprueba solo el backend tras confirmar con Payphone. La pasarela simulada de la web se descontinuó.** |
 | 6 | El secreto JWT tiene un valor por defecto escrito en el código. | RNF-07 | Alta | Exigir JWT_SECRET y detener el arranque si falta. **Resuelto (11-11-2026).** |
-| 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. **Resuelto (12-11-2026).** CORS_ORIGIN admite varios dominios; sin configurar, en producción no acepta orígenes web. |
+| 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio del panel web en producción. **Resuelto (12-11-2026).** CORS_ORIGIN admite varios dominios; sin configurar, en producción no acepta orígenes web. |
 | 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. **Resuelto (11-11-2026): HMAC, 5 intentos y límite de peticiones en /auth.** |
 | 9 | El backend no tiene pruebas automatizadas (el script test solo imprime un error). | RNF-19 | Media | Agregar pruebas de controladores con Jest o Vitest y Supertest. **En curso: 28 pruebas de seguridad.** |
 | 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. **Resuelto (16-11-2026):** OpenAPI 3.1 en `GET /api/v1/openapi.json`, verificado por test contra las rutas. |
@@ -578,11 +591,11 @@ Migración: se crea un restaurante y una sucursal iniciales y todos los datos ac
 - **Backend:** la migración a capas (README del backend, "Principios SOLID") va primero: el filtro por restaurante y sucursal se aplica en los repositorios, en un solo lugar, y la pasarela de pago recibe las credenciales del restaurante y el StoreId de la sucursal.
 - **Imágenes de producto:** con menú propio por sucursal, empaquetarlas en la app ya no escala (cada producto nuevo exigiría publicar la app). Vuelven a guardarse en el servidor (p. ej. Supabase Storage) y la app las descarga y guarda en caché; las fotos empaquetadas quedan como respaldo.
 - **App:** pantalla de restaurantes y sucursales antes del menú; restaurante y sucursal en el carrito, en Mis pedidos y en Mis pagos.
-- **Panel web:** panel de superadmin; selector de sucursal para el admin de restaurante; vistas limitadas a la sucursal para el resto del personal.
+- **Módulo de administración:** panel de superadmin; selector de sucursal para el admin de restaurante; vistas limitadas a la sucursal para el resto del personal.
 
 ## 13. Especificación técnica para reconstruir el sistema
 
-Esta sección, junto con las secciones 3 a 8, basta para volver a construir el backend y la app móvil sin el código actual. El panel web (`logrod_frontend`, repositorio aparte) se describe solo a nivel de pantallas (8.1) y consume la misma API.
+Esta sección, junto con las secciones 3 a 8, basta para volver a construir el backend y la app móvil sin el código actual. El módulo de administración (`SaborpolitecnicoAdmin`, por construir) se especifica a nivel de pantallas (8.1) y consume la misma API; su contrato es el mismo OpenAPI.
 
 **Fuente de verdad del contrato:** `logrod_backend/src/docs/openapi.js` (OpenAPI 3.1, servido en `GET /api/v1/openapi.json`). Trae cada endpoint con su cuerpo, respuesta, errores, roles (`x-roles`) y reglas (`x-reglas`). Si esta sección y el contrato difieren, manda el contrato.
 
@@ -670,7 +683,7 @@ Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pag
 
 **Eliminar pedido.** Solo `solicitado` o `cancelado` y sin pago; si no estaba cancelado, devolver el stock.
 
-**Pago manual.** Uno por pedido; `valor` igual a `valor_total`; pedido `confirmado` o posterior y no cancelado. Si lo registra un cliente: solo de sus pedidos y queda `pendiente` siempre. No se aprueba el pago de un pedido cancelado. (RN-14, referencia obligatoria con tarjeta o transferencia, lo valida el panel web, no la API.)
+**Pago manual.** Uno por pedido; `valor` igual a `valor_total`; pedido `confirmado` o posterior y no cancelado. Si lo registra un cliente: solo de sus pedidos y queda `pendiente` siempre. No se aprueba el pago de un pedido cancelado. (RN-14, referencia obligatoria con tarjeta o transferencia, lo valida el módulo de administración, no la API.)
 
 **Pago con Payphone.** `preparar`: pedido del cliente, no cancelado, sin pago aprobado ni reembolsado; crear la transacción `iniciada` con `client_tx_id = "SP<pedido>-<12 hex>"` y llamar a `POST {PAYPHONE_API_URL}/api/button/Prepare` con `Authorization: Bearer PAYPHONE_TOKEN` y `{amount, amountWithoutTax (centavos), currency: "USD", clientTransactionId, reference, responseUrl, cancellationUrl, storeId?, lang: "es"}`; devolver `<origen de PAYPHONE_RESPONSE_URL>/pagos/payphone/ir?u=<payWithCard>`. La página `/ir` solo redirige a `https://*.payphonetodoesposible.com` y fija `Referrer-Policy: origin` (Payphone exige el `Referer` del dominio registrado). `retorno`: con `cancelado` o sin `id` marca la transacción `cancelada`; si no, llama a `POST /api/button/V2/Confirm {id, clientTxId}`; aprobado solo si `statusCode === 3`, `clientTransactionId` coincide y `amount` coincide con el monto guardado; entonces, en una transacción idempotente, marca la transacción `aprobada` (con `payphone_id` y código de autorización) y crea o actualiza el pago: tarjeta, referencia `Payphone <transactionId>`, `aprobado` (o `reembolsado` si el pedido ya estaba cancelado). La página resultante enlaza a `APP_DEEP_LINK/pedidos/<id>/pago`. Nunca se guardan datos de la tarjeta.
 
@@ -713,12 +726,11 @@ Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pag
 | `PORT` | No (3000) | Puerto HTTP. |
 | `NODE_ENV` | No | `production` oculta errores internos, activa `trust proxy` y CORS estricto. |
 | `JWT_EXPIRES_CLIENTE` / `JWT_EXPIRES_PERSONAL` | No (`20m` / `8h`) | Vigencia del token. |
-| `CORS_ORIGIN` | En producción | Dominios web permitidos, separados por comas. |
+| `CORS_ORIGIN` | En producción | Dominio(s) del módulo de administración, separados por comas (la app móvil no lo necesita). |
 | `RATE_LIMIT_ENABLED` | No (`true`) | `false` en tests. |
 | `APP_TIMEZONE` | No (America/Guayaquil) | Fecha y hora de los pedidos. |
 | `BREVO_API_KEY` | No | Envío del OTP por la API de Brevo; si falta, se usa SMTP. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Si no hay `BREVO_API_KEY` | Correo SMTP (Brevo, puerto 587). |
-| `FRONTEND_URL` | No | Enlaces del panel web en correos. |
 | `PAYPHONE_API_URL` | No (`https://pay.payphonetodoesposible.com`) | API de Payphone. |
 | `PAYPHONE_TOKEN` | Para pagar con tarjeta | Token de la app de Payphone Developer (secreto; nunca en el repositorio). |
 | `PAYPHONE_STORE_ID` | No | Tienda; sin él Payphone usa la del token. |

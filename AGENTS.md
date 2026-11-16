@@ -46,9 +46,11 @@ git commit -m "descripción de la tarea"
 |---|---|
 | App móvil (este proyecto) | https://github.com/LeonardoVelez23/SaborPolitecnico-App.git |
 | Backend (API) | https://github.com/LeonardoVelez23/logrod_backend.git |
-| Admin web / módulo de administración web | https://github.com/LeonardoVelez23/SaborpolitecnicoAdmin.git |
+| Módulo de administración web (personal; por construir) | https://github.com/LeonardoVelez23/SaborpolitecnicoAdmin.git |
 
-- La app móvil consume la API del backend. Los contratos de endpoints y modelos deben mantenerse alineados con `logrod_backend`.
+- **Clientes → solo la app móvil. Personal → solo el módulo de administración.** El antiguo frontend web `logrod_frontend` (Angular) está **descontinuado** (16-11-2026): no adaptarlo ni tomarlo como requisito; sirve solo de referencia histórica.
+
+- La app móvil y el módulo de administración consumen la misma API (contrato OpenAPI en `GET /api/v1/openapi.json`). Los contratos de endpoints y modelos deben mantenerse alineados con `logrod_backend`.
 - Ante dudas sobre la forma de los datos, revisar el backend antes de inventar campos en `data/models/`.
 
 > **Ampliación planificada:** la app será una **plataforma de varios restaurantes**, cada uno con sucursales y menú propio por sucursal (Restaurante → Sucursal). Diseño en DERCAS sección 12. Al escribir código nuevo, no asumir que hay un solo restaurante.
@@ -148,11 +150,11 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 
 ## Colores de marca y tema
 
-Tomados de las variables `:root` de `logrod_frontend/src/styles.css` (frontend web). La app debe verse igual que la web.
+Tomados originalmente de las variables `:root` de `logrod_frontend/src/styles.css` (web descontinuada). Son los colores de la marca: el módulo de administración debe usar los mismos.
 
 - Definidos en `lib/app/theme/app_colors.dart` (`AppColors`) y aplicados en `lib/app/theme/app_theme.dart` (`AppTheme.light`).
 - **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) ni `AppColors` en vistas o widgets: usar `context.colors` (`AppPalette`, `app/theme/app_palette.dart`), que cambia entre claro y oscuro, o `Theme.of(context).colorScheme`.
-- Si cambia un color en el frontend web, actualizar `app_colors.dart` y esta tabla.
+- Si cambia un color de marca, actualizar `app_colors.dart`, esta tabla y el módulo de administración.
 
 | Token | Hex | Uso | `AppColors` |
 |---|---|---|---|
@@ -177,7 +179,7 @@ Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` 
 
 - **Tipografía:** Inter (paquete `google_fonts`).
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
-- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) es propia de la app, porque la web no define tema oscuro: fondos azul noche y el azul de marca aclarado (`#8FB3E6`) para que contraste.
+- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) es propia de la app, porque la marca no define tema oscuro: fondos azul noche y el azul de marca aclarado (`#8FB3E6`) para que contraste.
 - El logo es un JPG con fondo blanco: en el splash y en el login va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
 
 ## Assets

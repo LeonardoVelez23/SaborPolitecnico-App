@@ -31,6 +31,7 @@ import 'package:sabor_politecnico/features/orders/presentation/views/orders_view
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/payment_result_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/payments_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
@@ -99,7 +100,18 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           child: OrdersAutoRefresh(
             child: Builder(
               builder: (context) => PaymentReturnListener(
-                onReturn: () => context.read<OrdersViewModel>().load(),
+                onReturn: () {
+                  // El enlace ya abre el resultado: no repetirlo al volver.
+                  context.read<OrdersViewModel>()
+                    ..takeAwaitedPayment()
+                    ..load();
+                },
+                onResume: () {
+                  final id = context
+                      .read<OrdersViewModel>()
+                      .takeAwaitedPayment();
+                  if (id != null) context.go(AppRoutes.paymentResult(id));
+                },
                 child: MainShell(navigationShell: shell),
               ),
             ),
@@ -142,6 +154,14 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                     if (id == null) return const _NotFoundView();
                     return OrderDetailView(orderId: id);
                   },
+                  routes: [
+                    GoRoute(
+                      path: 'pago',
+                      builder: (context, state) => PaymentResultView(
+                        orderId: int.parse(state.pathParameters['id']!),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

@@ -3,7 +3,8 @@ import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 
 /// Pedido de `GET /pedidos/mios`: `{id, fecha: 'AAAA-MM-DD', hora:
-/// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago}`.
+/// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
+/// {fecha, valor, metodo_pago, numero_referencia, estado}}`.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -65,7 +66,17 @@ abstract final class OrderModel {
       final metodo = PaymentMethod.tryParse(json['metodo_pago']);
       final estado = PaymentStatus.tryParse(json['estado']);
       if (metodo == null || estado == null) throw _invalid;
-      return Payment(valor: valor.toDouble(), metodo: metodo, estado: estado);
+      final referencia = json['numero_referencia'];
+      final fecha = json['fecha'];
+      return Payment(
+        valor: valor.toDouble(),
+        metodo: metodo,
+        estado: estado,
+        referencia: referencia is String && referencia.isNotEmpty
+            ? referencia
+            : null,
+        fecha: fecha is String ? DateTime.tryParse(fecha)?.toLocal() : null,
+      );
     }
     return null;
   }

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -64,14 +66,16 @@ Future<void> _payImpl(
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
-  final result = await context.read<OrdersViewModel>().startCardPayment(
-    orderId,
-  );
+  final viewModel = context.read<OrdersViewModel>();
+  final result = await viewModel.startCardPayment(orderId);
   final message = switch (result) {
     Success(:final value) =>
       await openPage(value) ? null : l10n.orderPayOpenError,
     Failed(:final failure) => l10n.failure(failure),
   };
+  if (result is Success<Uri> && message == null) {
+    viewModel.awaitPaymentReturn(orderId);
+  }
   if (message == null) return;
   messenger
     ..hideCurrentSnackBar()
@@ -178,13 +182,26 @@ class _Detail extends StatelessWidget {
             children: [
               switch (order.payment) {
                 final Payment payment => ListTile(
+                  key: const Key('order_payment'),
                   leading: const Icon(Icons.payments_outlined),
-                  title: Text(context.paymentStatusLabel(payment.estado)),
-                  subtitle: Text(context.paymentMethodLabel(payment.metodo)),
-                  trailing: Text(
-                    formatMoney(payment.valor),
-                    style: textTheme.titleSmall,
+                  title: Row(
+                    children: [
+                      PaymentStatusChip(status: payment.estado),
+                      const Spacer(),
+                      Text(
+                        formatMoney(payment.valor),
+                        style: textTheme.titleSmall,
+                      ),
+                    ],
                   ),
+                  subtitle: Text(
+                    [
+                      context.paymentMethodLabel(payment.metodo),
+                      ?payment.referencia,
+                    ].join(' · '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go(AppRoutes.paymentResult(order.id)),
                 ),
                 null => ListTile(
                   leading: const Icon(Icons.payments_outlined),

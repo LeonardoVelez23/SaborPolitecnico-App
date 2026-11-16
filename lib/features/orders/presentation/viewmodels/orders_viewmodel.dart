@@ -22,17 +22,19 @@ class OrdersViewModel extends Cubit<OrdersState> {
 
   Timer? _timer;
   bool _paused = false;
-  bool _loading = false;
+  Future<void>? _inFlight;
+  int? _awaitingPayment;
 
-  Future<void> load() async {
-    if (_loading) return;
-    _loading = true;
+  /// Carga Mis pedidos. Si ya hay una carga en curso, espera esa misma.
+  Future<void> load() =>
+      _inFlight ??= _load().whenComplete(() => _inFlight = null);
+
+  Future<void> _load() async {
     _timer?.cancel();
     if (state.orders.isEmpty && state.status != OrdersStatus.loading) {
       emit(const OrdersState());
     }
     final result = await _getMyOrders();
-    _loading = false;
     if (isClosed) return;
     emit(switch (result) {
       Success(:final value) => OrdersState(
@@ -51,12 +53,23 @@ class OrdersViewModel extends Cubit<OrdersState> {
   }
 
   /// Pide a Payphone la página de pago con tarjeta (RF-22). La vista la
-  /// abre en el navegador; al volver, la actualización en vivo trae el pago.
+  /// abre en el navegador; al volver se muestra el resultado del pago.
   Future<Result<Uri>> startCardPayment(int orderId) async {
     emit(_withPaying(orderId));
     final result = await _startCardPayment(orderId);
     if (!isClosed) emit(_withPaying(null));
     return result;
+  }
+
+  /// Se abrió la página de pago del pedido: al volver a la app (por el
+  /// enlace de retorno o cerrando la pestaña) se muestra el resultado.
+  void awaitPaymentReturn(int orderId) => _awaitingPayment = orderId;
+
+  /// Pedido cuyo pago se esperaba, una sola vez (luego queda vacío).
+  int? takeAwaitedPayment() {
+    final id = _awaitingPayment;
+    _awaitingPayment = null;
+    return id;
   }
 
   OrdersState _withPaying(int? orderId) => OrdersState(

@@ -25,20 +25,24 @@ Future<void> closePaymentPage() async {
   }
 }
 
-/// Escucha los enlaces `…/pedidos/<id>` con los que la página de retorno
-/// de Payphone vuelve a la app: cierra la pestaña de pago y avisa con
-/// [onReturn] (el shell recarga Mis pedidos). El router sigue manejando
-/// la navegación.
+/// Vuelta a la app después de pagar:
+/// - Por el enlace `…/pedidos/<id>/pago` de la página de retorno de
+///   Payphone: cierra la pestaña de pago y avisa con [onReturn] (el shell
+///   recarga Mis pedidos). El router abre el resultado del pago.
+/// - Cerrando la pestaña (Android): al volver a primer plano avisa con
+///   [onResume]; el shell abre el resultado si había un pago en curso.
 class PaymentReturnListener extends StatefulWidget {
   const PaymentReturnListener({
     required this.child,
     required this.onReturn,
+    this.onResume,
     this.closePage = closePaymentPage,
     super.key,
   });
 
   final Widget child;
   final VoidCallback onReturn;
+  final VoidCallback? onResume;
   final ClosePaymentPage closePage;
 
   @override
@@ -47,6 +51,8 @@ class PaymentReturnListener extends StatefulWidget {
 
 class _PaymentReturnListenerState extends State<PaymentReturnListener>
     with WidgetsBindingObserver {
+  bool _wentToBackground = false;
+
   @override
   void initState() {
     super.initState();
@@ -67,6 +73,19 @@ class _PaymentReturnListenerState extends State<PaymentReturnListener>
     }
     // false: que el router también la procese y abra el pedido.
     return Future.value(false);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.hidden || AppLifecycleState.paused:
+        _wentToBackground = true;
+      case AppLifecycleState.resumed when _wentToBackground:
+        _wentToBackground = false;
+        widget.onResume?.call();
+      default:
+        break;
+    }
   }
 
   @override

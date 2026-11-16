@@ -85,3 +85,30 @@ class OrderStatusChip extends StatelessWidget {
     );
   }
 }
+
+class PaymentStatusChip extends StatelessWidget {
+  const PaymentStatusChip({required this.status, super.key});
+
+  final PaymentStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (foreground, background) = context.paymentStatusColors(status);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          context.paymentStatusLabel(status),
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}

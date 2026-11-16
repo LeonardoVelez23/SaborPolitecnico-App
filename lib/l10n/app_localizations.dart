@@ -1016,6 +1016,102 @@ abstract class AppLocalizations {
   /// **'Transferencia'**
   String get paymentTransferencia;
 
+  /// No description provided for @paymentResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado del pago'**
+  String get paymentResultTitle;
+
+  /// No description provided for @paymentResultChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando el pago…'**
+  String get paymentResultChecking;
+
+  /// No description provided for @paymentResultApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Pago aprobado!'**
+  String get paymentResultApproved;
+
+  /// No description provided for @paymentResultPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago pendiente'**
+  String get paymentResultPending;
+
+  /// No description provided for @paymentResultRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago rechazado'**
+  String get paymentResultRejected;
+
+  /// No description provided for @paymentResultRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago reembolsado'**
+  String get paymentResultRefunded;
+
+  /// No description provided for @paymentResultNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se registró el pago'**
+  String get paymentResultNone;
+
+  /// No description provided for @paymentResultNoneMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si cancelaste o cerraste la página de Payphone antes de terminar, no se hizo ningún cobro. Puedes intentarlo de nuevo desde el pedido.'**
+  String get paymentResultNoneMessage;
+
+  /// No description provided for @paymentResultViewOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver pedido'**
+  String get paymentResultViewOrder;
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get paymentReference;
+
+  /// No description provided for @paymentNoReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin referencia'**
+  String get paymentNoReference;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get paymentStatus;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método'**
+  String get paymentMethod;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get paymentDate;
+
+  /// No description provided for @paymentOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido'**
+  String get paymentOrder;
+
   /// No description provided for @orderCancelledInfo.
   ///
   /// In es, this message translates to:

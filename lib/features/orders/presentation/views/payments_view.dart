@@ -177,23 +177,7 @@ class _PaymentTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Text(
-                      context.paymentStatusLabel(payment.estado),
-                      style: textTheme.labelSmall?.copyWith(
-                        color: fg,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+                  PaymentStatusChip(status: payment.estado),
                 ],
               ),
             ],

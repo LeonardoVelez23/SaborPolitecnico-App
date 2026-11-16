@@ -510,6 +510,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentTransferencia => 'Bank transfer';
 
   @override
+  String get paymentResultTitle => 'Payment result';
+
+  @override
+  String get paymentResultChecking => 'Checking the payment…';
+
+  @override
+  String get paymentResultApproved => 'Payment approved!';
+
+  @override
+  String get paymentResultPending => 'Payment pending';
+
+  @override
+  String get paymentResultRejected => 'Payment rejected';
+
+  @override
+  String get paymentResultRefunded => 'Payment refunded';
+
+  @override
+  String get paymentResultNone => 'No payment was recorded';
+
+  @override
+  String get paymentResultNoneMessage =>
+      'If you cancelled or closed the Payphone page before finishing, you were not charged. You can try again from the order.';
+
+  @override
+  String get paymentResultViewOrder => 'View order';
+
+  @override
+  String get paymentAmount => 'Amount';
+
+  @override
+  String get paymentReference => 'Reference';
+
+  @override
+  String get paymentNoReference => 'No reference';
+
+  @override
+  String get paymentStatus => 'Status';
+
+  @override
+  String get paymentMethod => 'Method';
+
+  @override
+  String get paymentDate => 'Date';
+
+  @override
+  String get paymentOrder => 'Order';
+
+  @override
   String get orderCancelledInfo =>
       'The restaurant cancelled this order. If it was already paid, the payment is marked as refunded.';
 

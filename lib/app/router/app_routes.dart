@@ -14,6 +14,10 @@ abstract final class AppRoutes {
   /// Detalle de un pedido, dentro de Mis pedidos (RF-28).
   static String orderDetail(int id) => '$orders/$id';
 
+  /// Resultado del pago de un pedido: monto, referencia y estado (RF-22).
+  /// La página de retorno de Payphone vuelve a la app con esta ruta.
+  static String paymentResult(int id) => '$orders/$id/pago';
+
   /// Dentro de Perfil: ver y descargar mis datos, eliminar la cuenta.
   static const String privacy = '/perfil/privacidad';
 

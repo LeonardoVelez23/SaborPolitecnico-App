@@ -85,14 +85,22 @@ class Payment extends Equatable {
     required this.valor,
     required this.metodo,
     required this.estado,
+    this.referencia,
+    this.fecha,
   });
 
   final double valor;
   final PaymentMethod metodo;
   final PaymentStatus estado;
 
+  /// Número de referencia (en tarjeta, `Payphone <transacción>`).
+  final String? referencia;
+
+  /// Fecha y hora del registro del pago.
+  final DateTime? fecha;
+
   @override
-  List<Object?> get props => [valor, metodo, estado];
+  List<Object?> get props => [valor, metodo, estado, referencia, fecha];
 }
 
 /// Pedido del cliente (RF-26, RF-28).

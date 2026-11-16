@@ -516,6 +516,55 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentTransferencia => 'Transferencia';
 
   @override
+  String get paymentResultTitle => 'Resultado del pago';
+
+  @override
+  String get paymentResultChecking => 'Verificando el pago…';
+
+  @override
+  String get paymentResultApproved => '¡Pago aprobado!';
+
+  @override
+  String get paymentResultPending => 'Pago pendiente';
+
+  @override
+  String get paymentResultRejected => 'Pago rechazado';
+
+  @override
+  String get paymentResultRefunded => 'Pago reembolsado';
+
+  @override
+  String get paymentResultNone => 'No se registró el pago';
+
+  @override
+  String get paymentResultNoneMessage =>
+      'Si cancelaste o cerraste la página de Payphone antes de terminar, no se hizo ningún cobro. Puedes intentarlo de nuevo desde el pedido.';
+
+  @override
+  String get paymentResultViewOrder => 'Ver pedido';
+
+  @override
+  String get paymentAmount => 'Monto';
+
+  @override
+  String get paymentReference => 'Referencia';
+
+  @override
+  String get paymentNoReference => 'Sin referencia';
+
+  @override
+  String get paymentStatus => 'Estado';
+
+  @override
+  String get paymentMethod => 'Método';
+
+  @override
+  String get paymentDate => 'Fecha';
+
+  @override
+  String get paymentOrder => 'Pedido';
+
+  @override
   String get orderCancelledInfo =>
       'El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.';
 

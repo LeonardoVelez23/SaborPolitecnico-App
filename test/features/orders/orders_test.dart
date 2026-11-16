@@ -17,6 +17,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/payment_result_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 
 import '../../helpers/api_client_stub.dart';
@@ -95,10 +96,11 @@ void main() {
       expect(order.lines.first.imagenCodigo, 'almuerzo');
       expect(
         order.payment,
-        const Payment(
+        Payment(
           valor: 6,
           metodo: PaymentMethod.tarjeta,
           estado: PaymentStatus.pendiente,
+          fecha: DateTime(2026, 11, 13),
         ),
       );
     });
@@ -235,6 +237,69 @@ void main() {
       expect(closed, 1);
       expect(reloaded, 1);
     });
+
+    testWidgets('al volver a primer plano tras salir avisa una sola vez', (
+      tester,
+    ) async {
+      var resumed = 0;
+      await tester.pumpWidget(
+        PaymentReturnListener(
+          closePage: () async {},
+          onReturn: () {},
+          onResume: () => resumed++,
+          child: const SizedBox(),
+        ),
+      );
+      final observer =
+          tester.state(find.byType(PaymentReturnListener))
+              as WidgetsBindingObserver;
+
+      observer.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      expect(resumed, 0); // nunca salió de la app
+
+      observer
+        ..didChangeAppLifecycleState(AppLifecycleState.inactive)
+        ..didChangeAppLifecycleState(AppLifecycleState.hidden)
+        ..didChangeAppLifecycleState(AppLifecycleState.paused)
+        ..didChangeAppLifecycleState(AppLifecycleState.resumed)
+        ..didChangeAppLifecycleState(AppLifecycleState.resumed);
+      expect(resumed, 1);
+    });
+
+    test('el pago esperado se entrega una sola vez', () {
+      final viewModel = OrdersViewModel(_MockGetMyOrders(), _MockStartPayment())
+        ..awaitPaymentReturn(42);
+      addTearDown(viewModel.close);
+
+      expect(viewModel.takeAwaitedPayment(), 42);
+      expect(viewModel.takeAwaitedPayment(), isNull);
+    });
+
+    test('lee la referencia y la fecha del pago', () {
+      final order = pedido(
+        pago: {
+          'fecha': '2026-11-16T17:03:40.750Z',
+          'valor': 6,
+          'metodo_pago': 'tarjeta',
+          'numero_referencia': 'Payphone 123',
+          'estado': 'aprobado',
+        },
+      );
+
+      expect(order.payment?.referencia, 'Payphone 123');
+      expect(
+        order.payment?.fecha?.isAtSameMomentAs(
+          DateTime.utc(2026, 11, 16, 17, 3, 40, 750),
+        ),
+        isTrue,
+      );
+      expect(
+        pedido(
+          pago: {'valor': 6, 'metodo_pago': 'efectivo', 'estado': 'aprobado'},
+        ).payment?.referencia,
+        isNull,
+      );
+    });
   });
 
   group('actualización en vivo (RF-27)', () {
@@ -329,12 +394,16 @@ void main() {
 
     tearDown(() => viewModel.close());
 
-    Future<void> pump(WidgetTester tester, List<Order> orders) async {
+    Future<void> pump(
+      WidgetTester tester,
+      List<Order> orders, {
+      String location = '/pedidos',
+    }) async {
       when(getMyOrders.call).thenAnswer((_) async => Success(orders));
       await viewModel.load();
       viewModel.pause();
       final router = GoRouter(
-        initialLocation: '/pedidos',
+        initialLocation: location,
         routes: [
           GoRoute(
             path: '/pedidos',
@@ -349,6 +418,14 @@ void main() {
                     return true;
                   },
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'pago',
+                    builder: (_, state) => PaymentResultView(
+                      orderId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -438,6 +515,7 @@ void main() {
       verify(() => startPayment(42)).called(1);
       expect(opened, [url]);
       expect(viewModel.state.payingOrderId, isNull);
+      expect(viewModel.takeAwaitedPayment(), 42);
     });
 
     testWidgets('si no se puede iniciar el pago muestra el motivo', (
@@ -466,5 +544,61 @@ void main() {
 
       expect(find.byKey(const Key('order_pay_card')), findsNothing);
     });
+
+    final pagoTarjeta = {
+      'fecha': '2026-11-16T17:03:40.750Z',
+      'valor': 6,
+      'metodo_pago': 'tarjeta',
+      'numero_referencia': 'Payphone 987654',
+      'estado': 'aprobado',
+    };
+
+    testWidgets('el resultado del pago muestra monto, referencia y estado', (
+      tester,
+    ) async {
+      await pump(tester, [
+        pedido(pago: pagoTarjeta),
+      ], location: '/pedidos/42/pago');
+
+      expect(find.text('¡Pago aprobado!'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.byKey(const Key('payment_result_amount')))
+            .data,
+        '\$6.00',
+      );
+      expect(find.text('Payphone 987654'), findsOneWidget);
+      expect(find.text('Aprobado'), findsOneWidget);
+      expect(find.text('Tarjeta'), findsOneWidget);
+      expect(find.text('Pedido #42'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('payment_result_view_order')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('order_total')), findsOneWidget);
+    });
+
+    testWidgets('si no hay pago lo explica y no cobra nada', (tester) async {
+      await pump(tester, [pedido()], location: '/pedidos/42/pago');
+
+      expect(find.byKey(const Key('payment_result_none')), findsOneWidget);
+      expect(find.text('No se registró el pago'), findsOneWidget);
+    });
+
+    testWidgets(
+      'el pago del detalle muestra la referencia y abre el resultado',
+      (tester) async {
+        await pump(tester, [pedido(pago: pagoTarjeta)]);
+        await tester.tap(find.byKey(const Key('order_42')));
+        await tester.pumpAndSettle();
+
+        final payment = find.byKey(const Key('order_payment'));
+        await tester.scrollUntilVisible(payment, 200);
+        expect(find.text('Tarjeta · Payphone 987654'), findsOneWidget);
+
+        await tester.tap(payment);
+        await tester.pumpAndSettle();
+        expect(find.text('Resultado del pago'), findsOneWidget);
+      },
+    );
   });
 }

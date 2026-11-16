@@ -25,4 +25,17 @@ abstract interface class AuthRepository {
     required String otp,
     required String newPassword,
   });
+
+  /// Este teléfono tiene activado el ingreso con huella o rostro.
+  Future<bool> hasBiometricCredential();
+
+  /// Activa el ingreso con huella en este teléfono (requiere sesión).
+  Future<Result<void>> enableBiometric();
+
+  /// Inicia sesión con la credencial del teléfono (la huella ya se verificó).
+  /// Si el servidor la rechaza, se borra del teléfono.
+  Future<Result<AuthSession>> loginWithBiometric();
+
+  /// Desactiva el ingreso con huella en este teléfono.
+  Future<Result<void>> disableBiometric();
 }

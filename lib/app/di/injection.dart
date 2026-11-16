@@ -1,6 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
+import 'package:sabor_politecnico/core/security/local_biometric_authenticator.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/biometric_credential_storage.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/core/network/dio_factory.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
@@ -63,9 +68,16 @@ final GetIt sl = GetIt.instance;
 /// `_register<Feature>()` (datasource → repository → use cases → viewmodel).
 ///
 /// [tokenStorage] permite inyectar un doble en los tests.
-void configureDependencies({TokenStorage? tokenStorage}) {
+void configureDependencies({
+  TokenStorage? tokenStorage,
+  BiometricAuthenticator? biometricAuthenticator,
+  BiometricCredentialStorage? biometricStorage,
+}) {
   _registerCore(tokenStorage: tokenStorage);
-  _registerAuth();
+  _registerAuth(
+    biometricAuthenticator: biometricAuthenticator,
+    biometricStorage: biometricStorage,
+  );
   _registerLegal();
   _registerMenu();
   _registerProfile();
@@ -73,19 +85,36 @@ void configureDependencies({TokenStorage? tokenStorage}) {
   _registerOrders();
 }
 
-void _registerAuth() {
+void _registerAuth({
+  BiometricAuthenticator? biometricAuthenticator,
+  BiometricCredentialStorage? biometricStorage,
+}) {
   sl
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(sl()),
     )
-    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
+    ..registerLazySingleton<BiometricAuthenticator>(
+      () => biometricAuthenticator ?? LocalBiometricAuthenticator(),
+    )
+    ..registerLazySingleton<BiometricCredentialStorage>(
+      () =>
+          biometricStorage ??
+          SecureBiometricCredentialStorage(const FlutterSecureStorage()),
+    )
+    ..registerLazySingleton<AuthRepository>(
+      () => AuthRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton(() => GetBiometricStatusUseCase(sl(), sl()))
+    ..registerLazySingleton(() => LoginWithBiometricUseCase(sl(), sl()))
+    ..registerLazySingleton(() => SetBiometricLoginUseCase(sl(), sl()))
+    ..registerFactory(() => BiometricSettingsViewModel(sl(), sl()))
     ..registerLazySingleton(() => LoginUseCase(sl()))
     ..registerLazySingleton(() => RegisterUseCase(sl()))
     ..registerLazySingleton(() => GetLegalVersionUseCase(sl()))
     ..registerLazySingleton(() => RequestPasswordResetUseCase(sl()))
     ..registerLazySingleton(() => ResetPasswordUseCase(sl()))
     // Factory: cada pantalla tiene su propio ViewModel.
-    ..registerFactory(() => LoginViewModel(sl(), sl()))
+    ..registerFactory(() => LoginViewModel(sl(), sl(), sl(), sl()))
     ..registerFactory(() => RegisterViewModel(sl(), sl(), sl(), sl()))
     ..registerFactory(() => RecoverPasswordViewModel(sl(), sl()));
 }

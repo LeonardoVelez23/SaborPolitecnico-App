@@ -374,6 +374,53 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta se creó. Inicia sesión con tu correo y contraseña.';
 
   @override
+  String get msgBiometricCancelled => 'Se canceló la verificación.';
+
+  @override
+  String get msgBiometricFailed =>
+      'No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.';
+
+  @override
+  String get msgBiometricUnavailable =>
+      'Tu teléfono no tiene huella ni rostro configurados para desbloquear.';
+
+  @override
+  String get msgBiometricRevoked =>
+      'El ingreso con huella ya no es válido. Inicia sesión con tu contraseña y vuelve a activarlo en Perfil.';
+
+  @override
+  String get loginBiometric => 'Ingresar con huella o rostro';
+
+  @override
+  String get loginOr => 'o';
+
+  @override
+  String get biometricLoginReason =>
+      'Verifica tu identidad para ingresar a Sabor Politécnico';
+
+  @override
+  String get biometricEnableReason =>
+      'Verifica tu identidad para activar el ingreso con huella o rostro';
+
+  @override
+  String get profileBiometric => 'Ingresar con huella o rostro';
+
+  @override
+  String get profileBiometricSubtitle =>
+      'Entra sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.';
+
+  @override
+  String get profileBiometricUnavailable =>
+      'Configura una huella o rostro en tu teléfono para usarlo.';
+
+  @override
+  String get profileBiometricEnabled => 'Ingreso con huella o rostro activado.';
+
+  @override
+  String get profileBiometricDisabled =>
+      'Ingreso con huella o rostro desactivado.';
+
+  @override
   String get msgNetwork =>
       'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
 

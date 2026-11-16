@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_setting_tile.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
@@ -55,7 +57,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
     GoRoute(
       path: AppRoutes.login,
       builder: (context, state) => BlocProvider(
-        create: (_) => sl<LoginViewModel>(),
+        create: (_) => sl<LoginViewModel>()..loadBiometric(),
         child: LoginView(
           sessionExpired: session.state == SessionStatus.expired,
         ),
@@ -173,7 +175,13 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.profile,
-              builder: (context, state) => const ProfileView(),
+              builder: (context, state) => ProfileView(
+                // Perfil no conoce el feature auth: el router une ambos.
+                biometricTile: BlocProvider(
+                  create: (_) => sl<BiometricSettingsViewModel>()..load(),
+                  child: const BiometricSettingTile(),
+                ),
+              ),
               routes: [
                 GoRoute(
                   path: 'editar',

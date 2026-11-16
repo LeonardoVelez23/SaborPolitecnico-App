@@ -8,6 +8,7 @@ import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
 import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 
+import '../helpers/biometric_fakes.dart';
 import '../helpers/fake_token_storage.dart';
 import '../helpers/menu_fixtures.dart';
 
@@ -25,7 +26,11 @@ void main() {
   tearDown(sl.reset);
 
   Future<void> startApp(WidgetTester tester, {String? token}) async {
-    configureDependencies(tokenStorage: FakeTokenStorage(token));
+    configureDependencies(
+      tokenStorage: FakeTokenStorage(token),
+      biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+      biometricStorage: FakeBiometricStorage(),
+    );
     await tester.pumpWidget(const SaborPolitecnicoApp());
     await sl<SessionCubit>().restore();
     await tester.pumpAndSettle();
@@ -95,7 +100,11 @@ void main() {
   });
 
   appTest('agregar desde el menú suma en el carrito', (tester) async {
-    configureDependencies(tokenStorage: FakeTokenStorage('jwt'));
+    configureDependencies(
+      tokenStorage: FakeTokenStorage('jwt'),
+      biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+      biometricStorage: FakeBiometricStorage(),
+    );
     final getMenu = _MockGetMenu();
     when(getMenu.call).thenAnswer(
       (_) async => Success(

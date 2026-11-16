@@ -7,13 +7,16 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
-import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 
+import '../../../helpers/biometric_fakes.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 class _MockLoginUseCase extends Mock implements LoginUseCase {}
+
+class _MockRepository extends Mock implements AuthRepository {}
 
 void main() {
   late _MockLoginUseCase login;
@@ -26,8 +29,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: appLocales,
           home: BlocProvider(
-            create: (_) =>
-                LoginViewModel(login, SessionCubit(FakeTokenStorage())),
+            create: (_) => loginViewModelWithoutBiometric(
+              login,
+              SessionCubit(FakeTokenStorage()),
+              _MockRepository(),
+            ),
             child: LoginView(sessionExpired: expired),
           ),
         ),

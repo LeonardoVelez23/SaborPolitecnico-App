@@ -370,6 +370,54 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account was created. Sign in with your email and password.';
 
   @override
+  String get msgBiometricCancelled => 'Verification cancelled.';
+
+  @override
+  String get msgBiometricFailed =>
+      'We couldn\'t verify your fingerprint or face. Try again or use your password.';
+
+  @override
+  String get msgBiometricUnavailable =>
+      'Your phone has no fingerprint or face set up for unlocking.';
+
+  @override
+  String get msgBiometricRevoked =>
+      'Fingerprint sign-in is no longer valid. Sign in with your password and turn it on again in Profile.';
+
+  @override
+  String get loginBiometric => 'Sign in with fingerprint or face';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get biometricLoginReason =>
+      'Verify your identity to sign in to Sabor Politécnico';
+
+  @override
+  String get biometricEnableReason =>
+      'Verify your identity to turn on fingerprint or face sign-in';
+
+  @override
+  String get profileBiometric => 'Sign in with fingerprint or face';
+
+  @override
+  String get profileBiometricSubtitle =>
+      'Sign in without typing your password. Your fingerprint or face never leave the phone.';
+
+  @override
+  String get profileBiometricUnavailable =>
+      'Set up a fingerprint or face on your phone to use it.';
+
+  @override
+  String get profileBiometricEnabled =>
+      'Fingerprint or face sign-in turned on.';
+
+  @override
+  String get profileBiometricDisabled =>
+      'Fingerprint or face sign-in turned off.';
+
+  @override
   String get msgNetwork => 'No connection. Check your internet and try again.';
 
   @override

@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 
+import '../helpers/biometric_fakes.dart';
 import '../helpers/fake_token_storage.dart';
 
 void main() {
@@ -24,7 +25,11 @@ void main() {
       testWidgets(brightness.name, (tester) async {
         tester.platformDispatcher.platformBrightnessTestValue = brightness;
         addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-        configureDependencies(tokenStorage: FakeTokenStorage());
+        configureDependencies(
+          tokenStorage: FakeTokenStorage(),
+          biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+          biometricStorage: FakeBiometricStorage(),
+        );
         await tester.pumpWidget(const SaborPolitecnicoApp());
         await sl<SessionCubit>().restore();
         await tester.pumpAndSettle();

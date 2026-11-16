@@ -5,14 +5,18 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 
 import '../../../helpers/auth_fixtures.dart';
+import '../../../helpers/biometric_fakes.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 class _MockLoginUseCase extends Mock implements LoginUseCase {}
+
+class _MockRepository extends Mock implements AuthRepository {}
 
 void main() {
   late _MockLoginUseCase login;
@@ -37,7 +41,8 @@ void main() {
   blocTest<LoginViewModel, LoginState>(
     'éxito guarda el token e inicia la sesión',
     setUp: () => stubResult(const Success(clienteSession)),
-    build: () => LoginViewModel(login, session),
+    build: () =>
+        loginViewModelWithoutBiometric(login, session, _MockRepository()),
     act: (vm) => vm.submit(identifier: 'ana', password: 'x'),
     expect: () => const [
       LoginState(status: LoginStatus.loading),
@@ -53,7 +58,8 @@ void main() {
     'error muestra el mensaje y no inicia sesión',
     setUp: () =>
         stubResult(const Failed(UnauthorizedFailure('Credenciales inválidas'))),
-    build: () => LoginViewModel(login, session),
+    build: () =>
+        loginViewModelWithoutBiometric(login, session, _MockRepository()),
     act: (vm) => vm.submit(identifier: 'ana', password: 'mala'),
     expect: () => const [
       LoginState(status: LoginStatus.loading),
@@ -68,7 +74,8 @@ void main() {
   blocTest<LoginViewModel, LoginState>(
     'un nuevo intento limpia el error anterior',
     setUp: () => stubResult(const Success(clienteSession)),
-    build: () => LoginViewModel(login, session),
+    build: () =>
+        loginViewModelWithoutBiometric(login, session, _MockRepository()),
     seed: () => const LoginState(
       status: LoginStatus.failure,
       error: UnauthorizedFailure('Credenciales inválidas'),
@@ -82,7 +89,8 @@ void main() {
 
   blocTest<LoginViewModel, LoginState>(
     'alterna la visibilidad de la contraseña',
-    build: () => LoginViewModel(login, session),
+    build: () =>
+        loginViewModelWithoutBiometric(login, session, _MockRepository()),
     act: (vm) => vm.togglePasswordVisibility(),
     expect: () => const [LoginState(obscurePassword: false)],
   );

@@ -1,5 +1,7 @@
 package com.saborpolitecnico.app
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity: local_auth (huella o rostro) usa BiometricPrompt,
+// que necesita una FragmentActivity.
+class MainActivity : FlutterFragmentActivity()

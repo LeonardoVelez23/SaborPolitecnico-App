@@ -166,6 +166,21 @@ class _LoginViewState extends State<LoginView> {
                               )
                             : Text(context.l10n.login),
                       ),
+                      if (state.biometricEnabled) ...[
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          key: const Key('login_biometric'),
+                          onPressed: state.isLoading
+                              ? null
+                              : () => context
+                                    .read<LoginViewModel>()
+                                    .submitBiometric(
+                                      reason: context.l10n.biometricLoginReason,
+                                    ),
+                          icon: const Icon(Icons.fingerprint),
+                          label: Text(context.l10n.loginBiometric),
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       Wrap(
                         alignment: WrapAlignment.center,

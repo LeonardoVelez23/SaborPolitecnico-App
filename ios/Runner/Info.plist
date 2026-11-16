@@ -4,6 +4,8 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Usamos Face ID para que ingreses a Sabor Politécnico sin escribir tu contraseña. Tu rostro no sale del teléfono.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para tomar tu foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

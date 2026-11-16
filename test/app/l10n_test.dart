@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/l10n/app_localizations_en.dart';
 import 'package:sabor_politecnico/l10n/app_localizations_es.dart';
 
+import '../helpers/biometric_fakes.dart';
 import '../helpers/fake_token_storage.dart';
 
 void main() {
@@ -57,7 +58,11 @@ void main() {
           Locale('es', 'EC'),
         ],
       );
-      configureDependencies(tokenStorage: FakeTokenStorage());
+      configureDependencies(
+        tokenStorage: FakeTokenStorage(),
+        biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+        biometricStorage: FakeBiometricStorage(),
+      );
       await tester.pumpWidget(const SaborPolitecnicoApp());
       await sl<SessionCubit>().restore();
       await tester.pumpAndSettle();

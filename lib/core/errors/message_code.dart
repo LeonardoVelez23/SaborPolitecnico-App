@@ -23,6 +23,12 @@ enum MessageCode {
   staffNotAllowed,
   accountCreatedLoginManually,
 
+  // Ingreso con huella o rostro
+  biometricCancelled,
+  biometricFailed,
+  biometricUnavailable,
+  biometricRevoked,
+
   // Red y servidor
   network,
   sessionExpired,

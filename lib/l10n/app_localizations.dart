@@ -770,6 +770,84 @@ abstract class AppLocalizations {
   /// **'Tu cuenta se creó. Inicia sesión con tu correo y contraseña.'**
   String get msgAccountCreatedLoginManually;
 
+  /// No description provided for @msgBiometricCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Se canceló la verificación.'**
+  String get msgBiometricCancelled;
+
+  /// No description provided for @msgBiometricFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.'**
+  String get msgBiometricFailed;
+
+  /// No description provided for @msgBiometricUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu teléfono no tiene huella ni rostro configurados para desbloquear.'**
+  String get msgBiometricUnavailable;
+
+  /// No description provided for @msgBiometricRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con huella ya no es válido. Inicia sesión con tu contraseña y vuelve a activarlo en Perfil.'**
+  String get msgBiometricRevoked;
+
+  /// No description provided for @loginBiometric.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar con huella o rostro'**
+  String get loginBiometric;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get loginOr;
+
+  /// No description provided for @biometricLoginReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para ingresar a Sabor Politécnico'**
+  String get biometricLoginReason;
+
+  /// No description provided for @biometricEnableReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para activar el ingreso con huella o rostro'**
+  String get biometricEnableReason;
+
+  /// No description provided for @profileBiometric.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar con huella o rostro'**
+  String get profileBiometric;
+
+  /// No description provided for @profileBiometricSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.'**
+  String get profileBiometricSubtitle;
+
+  /// No description provided for @profileBiometricUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Configura una huella o rostro en tu teléfono para usarlo.'**
+  String get profileBiometricUnavailable;
+
+  /// No description provided for @profileBiometricEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso con huella o rostro activado.'**
+  String get profileBiometricEnabled;
+
+  /// No description provided for @profileBiometricDisabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso con huella o rostro desactivado.'**
+  String get profileBiometricDisabled;
+
   /// No description provided for @msgNetwork.
   ///
   /// In es, this message translates to:

@@ -1,0 +1,58 @@
+import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/biometric_credential_storage.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+
+/// Huella o rostro simulados: [available] y lo que responde el diálogo.
+class FakeBiometricAuthenticator implements BiometricAuthenticator {
+  FakeBiometricAuthenticator({
+    this.available = true,
+    this.result = BiometricCheck.success,
+  });
+
+  bool available;
+  BiometricCheck result;
+  final List<String> reasons = [];
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<BiometricCheck> authenticate(String reason) async {
+    reasons.add(reason);
+    return result;
+  }
+}
+
+class FakeBiometricStorage implements BiometricCredentialStorage {
+  FakeBiometricStorage([this.credential]);
+
+  String? credential;
+
+  @override
+  Future<String?> read() async => credential;
+
+  @override
+  Future<void> save(String credential) async => this.credential = credential;
+
+  @override
+  Future<void> clear() async => credential = null;
+}
+
+/// LoginViewModel con el ingreso con huella desactivado (sin credencial).
+LoginViewModel loginViewModelWithoutBiometric(
+  LoginUseCase login,
+  SessionCubit session,
+  AuthRepository repository,
+) {
+  final authenticator = FakeBiometricAuthenticator(available: false);
+  return LoginViewModel(
+    login,
+    session,
+    GetBiometricStatusUseCase(repository, authenticator),
+    LoginWithBiometricUseCase(repository, authenticator),
+  );
+}

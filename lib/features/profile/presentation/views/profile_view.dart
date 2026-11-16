@@ -13,9 +13,16 @@ import 'package:sabor_politecnico/features/profile/presentation/widgets/profile_
 /// Perfil (RF-06): foto, datos, contraseña, privacidad, textos legales y
 /// cerrar sesión.
 class ProfileView extends StatelessWidget {
-  const ProfileView({this.pickPhoto = pickProfilePhoto, super.key});
+  const ProfileView({
+    this.pickPhoto = pickProfilePhoto,
+    this.biometricTile,
+    super.key,
+  });
 
   final PickPhoto pickPhoto;
+
+  /// Interruptor del ingreso con huella o rostro (lo arma `app/router`).
+  final Widget? biometricTile;
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -91,6 +98,7 @@ class ProfileView extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.changePassword),
             ),
+            ?biometricTile,
             ListTile(
               key: const Key('profile_payments'),
               leading: const Icon(Icons.receipt_outlined),

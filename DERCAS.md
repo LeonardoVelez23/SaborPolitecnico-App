@@ -206,10 +206,10 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |
 | Disponibilidad | RNF-15 | El sistema estará disponible en horario de atención, sujeto a los planes de Railway, Supabase y el hosting del módulo de administración. | Por validar |
-| Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios. | Cumple |
+| Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple en pedidos y pagos (16-11-2026); productos, categorías, clientes, empleados, perfil y privacidad en migración |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 244 pruebas (Vitest + Supertest) y app con 214 (`flutter test`); módulo de administración por construir |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 255 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
 | Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
@@ -328,17 +328,19 @@ flowchart TB
     end
     subgraph BE[Backend · API REST Express 5 · Railway]
         M[Middlewares<br/>Helmet, CORS, JSON, límite de peticiones] --> R[Rutas y permisos<br/>verifyToken, restrictTo]
-        R --> C[Controladores<br/>14 controladores, reglas y transacciones]
-        C --> MO[Modelos Sequelize<br/>11 modelos y migraciones]
+        R --> C[Controladores<br/>solo HTTP]
+        C --> S[Servicios<br/>reglas de negocio y transacciones]
+        S --> RE[Repositorios<br/>únicos que usan Sequelize]
+        RE --> MO[Modelos Sequelize<br/>11 modelos y migraciones]
     end
     I -- HTTPS · JSON · /api/v1 --> M
     IA -- HTTPS · JSON · /api/v1 --> M
-    C --> PP[Payphone<br/>pago con tarjeta]
+    S --> PP[Pasarela de pago<br/>Payphone, contrato PasarelaPago]
     MO --> PG[(PostgreSQL<br/>Supabase, SSL)]
-    C --> BR[Brevo<br/>correo con el OTP]
+    S --> BR[Brevo<br/>correo con el OTP]
 ```
 
-Cada petición sale del cliente HTTP de la app o del módulo, que añade el token, pasa y luego por los middlewares y los permisos de la ruta antes de llegar al controlador.
+Cada petición sale del cliente HTTP de la app o del módulo, que añade el token, pasa por los middlewares y los permisos de la ruta y llega al controlador, que solo traduce HTTP; el servicio aplica las reglas y abre las transacciones, y el repositorio consulta la base (detalle en el README del backend, "Principios SOLID"). Los módulos que aún no se migraron consultan los modelos desde el controlador.
 
 ### 7.2 Modelo de datos
 
@@ -766,8 +768,8 @@ Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producci�
 
 Una reconstrucción es correcta cuando:
 
-1. La suite del backend (`npm test`, Vitest + Supertest, 244 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
-2. La suite de la app (`flutter test`, 214 pruebas) pasa y `flutter analyze` queda sin errores.
+1. La suite del backend (`npm test`, Vitest + Supertest, 255 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+2. La suite de la app (`flutter test`, 228 pruebas) pasa y `flutter analyze` queda sin errores.
 3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
 
 ## 14. Aprobación del documento

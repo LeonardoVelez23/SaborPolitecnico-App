@@ -76,7 +76,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [x] **Base de datos en Supabase** (proyecto `sxtfbzqdvyaqosishofp`; Supabase solo guarda los datos, el backend corre en Railway): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
   - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `c817712` y `0f7485a`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
-- [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web. Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar.
+- [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web. Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar. En el proyecto solo queda este servicio: se borraron `logrod_frontend` (el código sigue en GitHub) y una base Postgres de Railway vacía (respaldo en `ProyectosP/respaldos/`).
 
 ## Pendiente
 
@@ -88,7 +88,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Backend: documentación OpenAPI/Swagger (DERCAS sección 11, punto 10).
 - [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y revisar `CORS_ORIGIN`.
 - [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha.
-- [ ] Railway: decidir qué hacer con la base Postgres propia de Railway (no se usa; consume crédito si se enciende). El servicio `logrod_frontend` está bajado (sin despliegues y desconectado del repo; para volver a levantarlo: `railway service source connect --repo LeonardoVelez23/logrod_frontend --branch <rama> --service logrod_frontend`).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).

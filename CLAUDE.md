@@ -83,6 +83,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Payphone rechazaba ("No autorizado") el pago abierto sin `Referer`: el backend ahora devuelve su página `GET /pagos/payphone/ir`, que redirige al formulario desde el dominio registrado (solo a `*.payphonetodoesposible.com`). Verificado en el emulador: abre el formulario.
   - `GET /pagos/mios` (210 tests backend). App: Perfil → Mis pagos con total aprobado del mes, estado, método y referencia; tocar un pago abre el pedido. 173 tests.
 
+- [x] **Fotos de los 22 productos** (app): de Wikimedia Commons con licencia libre (CC0, dominio público, CC BY, CC BY-SA), recortadas a 600×600 en WebP (14–95 KB, 1 MB en total) en `assets/images/productos/`. Créditos en `CREDITOS_IMAGENES.md` y en la app (Perfil → Licencias y créditos, `LicenseRegistry`). 175 tests.
+
 ## Pendiente
 
 - [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer con dominio `restaurantespambackend-production.up.railway.app` y URL de respuesta `https://restaurantespambackend-production.up.railway.app/pagos/payphone/retorno`; `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en las variables de Railway; app compilada con `--dart-define=API_BASE_URL=https://restaurantespambackend-production.up.railway.app/api/v1` en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
@@ -95,7 +97,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha.
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
-- [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).
 - [ ] Web (`logrod_frontend`): dejó de recibir `imagen_url` y no existe `POST /productos/:id/imagen`; adaptar catálogo y panel de productos a `imagen_codigo`.
 - [ ] GitHub (app; backend ya funciona): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
 - [ ] Al publicar en las tiendas: poner `<servidor>/legal/privacidad` como URL de la política, `<servidor>/legal/eliminar-cuenta` como enlace de eliminación (Google Play), y llenar "Seguridad de los datos" (Google) y "Privacidad de la app" (Apple).

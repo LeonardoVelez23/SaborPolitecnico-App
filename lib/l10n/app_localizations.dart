@@ -1171,6 +1171,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cuando pagues un pedido, aparecerá aquí.'**
   String get paymentsEmptyMessage;
+
+  /// No description provided for @profileLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias y créditos'**
+  String get profileLicenses;
 }
 
 class _AppLocalizationsDelegate

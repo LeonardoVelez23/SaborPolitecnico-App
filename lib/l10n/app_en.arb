@@ -178,5 +178,6 @@
   "profilePaymentsSubtitle": "Payment history of your orders",
   "paymentsMonthTotal": "Paid this month",
   "paymentsEmptyTitle": "No payments yet",
-  "paymentsEmptyMessage": "When you pay for an order, it will show up here."
+  "paymentsEmptyMessage": "When you pay for an order, it will show up here.",
+  "profileLicenses": "Licenses and credits"
 }

@@ -203,6 +203,7 @@ assets/
 - La ruta se arma con `AppAssets.producto(imagenCodigo)`, que devuelve `null` si no hay código o es inválido. Mostrar con `Image.asset(..., errorBuilder: ...)` y un placeholder si falta el archivo.
 - Formato **WebP**, cuadrado (recomendado 600×600) y liviano (< 100 KB). El nombre del archivo debe ser exactamente el `imagen_codigo`.
 - Un producto nuevo con imagen nueva requiere publicar una versión nueva de la app.
+- Las 22 fotos actuales son de Wikimedia Commons con licencia libre. **Cada foto lleva su crédito** en `lib/core/constants/image_credits.dart` (se muestra en Perfil → Licencias y créditos) y en `CREDITOS_IMAGENES.md`; un test exige que coincidan con los archivos. Al cambiar una foto, actualizar ambos.
 
 ## Convenciones de nombres
 

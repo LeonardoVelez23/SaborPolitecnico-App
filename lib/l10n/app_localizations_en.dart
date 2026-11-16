@@ -593,4 +593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentsEmptyMessage =>
       'When you pay for an order, it will show up here.';
+
+  @override
+  String get profileLicenses => 'Licenses and credits';
 }

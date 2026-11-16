@@ -192,7 +192,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Integridad | RNF-08 | Crear, actualizar, cancelar y eliminar pedidos se hará en transacciones de base de datos. | Cumple |
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
 | Rendimiento | RNF-10 | El 95 % de las peticiones responderá en menos de 2 segundos con 50 usuarios concurrentes. | Por medir |
-| Rendimiento | RNF-11 | Las imágenes de producto se empaquetan en la app en formato WebP, optimizadas para móvil. | Por cumplir: faltan los archivos |
+| Rendimiento | RNF-11 | Las imágenes de producto se empaquetan en la app en formato WebP, optimizadas para móvil. | Cumple: 22 fotos WebP de 600×600 (< 100 KB) con sus créditos |
 | Usabilidad | RNF-12 | La interfaz estará en español y se adaptará a celular y escritorio con Bootstrap 5. | Cumple |
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |

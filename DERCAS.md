@@ -248,7 +248,7 @@ Un pedido nace solicitado y termina entregado o cancelado. Desde solicitado pued
 | RN-11 | El valor del pago debe ser exactamente el total del pedido. |
 | RN-12 | No se puede aprobar el pago de un pedido cancelado. |
 | RN-13 | Los ingresos del dashboard suman solo pagos aprobados (no los reembolsados), y los productos populares no cuentan pedidos cancelados. |
-| RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia. |
+| RN-14 | En el panel, un pago con tarjeta o transferencia exige número de referencia (lo valida el panel web; la API no lo exige). |
 | RN-15 | El OTP tiene 6 dígitos y vence a los 15 minutos. Cada solicitud genera uno nuevo e invalida el anterior; se guarda como HMAC, se invalida tras 5 intentos fallidos y se borra al usarse. |
 | RN-16 | Un perfil solo lo modifica el administrador o el propio usuario. |
 | RN-17 | El código de producto y el nombre de categoría son únicos; el precio es mayor que 0 y el stock no es negativo. |
@@ -319,7 +319,7 @@ flowchart TB
         S --> I[Interceptor JWT<br/>añade Bearer token; 401 cierra sesión]
     end
     subgraph BE[Backend · API REST Express 5 · Railway]
-        M[Middlewares<br/>Helmet, CORS, sanitizador XSS] --> R[Rutas y permisos<br/>verifyToken, restrictTo]
+        M[Middlewares<br/>Helmet, CORS, JSON, límite de peticiones] --> R[Rutas y permisos<br/>verifyToken, restrictTo]
         R --> C[Controladores<br/>8 controladores, reglas y transacciones]
         C --> MO[Modelos Sequelize<br/>7 modelos y migraciones]
     end
@@ -351,7 +351,7 @@ Cada petición pasa por el interceptor, que añade el token, y luego por los mid
 | Capa | Tecnología |
 | --- | --- |
 | Frontend | Angular 22, TypeScript 6, RxJS 7.8, Bootstrap 5.3, Bootstrap Icons, Angular SSR |
-| Backend | Node.js 18+, Express 5, Sequelize 6, bcryptjs, jsonwebtoken, Helmet, Multer, Nodemailer, AWS SDK S3 |
+| Backend | Node.js 18+, Express 5, Sequelize 6 (pg), bcryptjs, jsonwebtoken, Helmet, cors, express-rate-limit, Nodemailer (o API de Brevo), morgan, dotenv |
 | Base de datos | PostgreSQL en Supabase |
 | Pruebas y calidad | Vitest con cobertura V8 (frontend), SonarQube (backend), Prettier |
 | Despliegue | Netlify (frontend), Railway (backend), Supabase (datos e imágenes) |
@@ -381,10 +381,13 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 
 | Método | Endpoint | Acceso |
 | --- | --- | --- |
-| GET | /health | Público |
+| GET | /health, /openapi.json | Público |
 | POST | /auth/login | Público |
 | POST | /auth/forgot-password | Público |
 | POST | /auth/reset-password | Público |
+| POST | /auth/biometrico | Público (credencial del dispositivo) |
+| POST | /auth/biometrico/activar | cliente |
+| DELETE | /auth/biometrico | cliente |
 | GET | /categorias, /categorias/:id | Público |
 | POST, PUT | /categorias, /categorias/:id | admin, empleado, cajero |
 | DELETE | /categorias/:id | admin |
@@ -408,7 +411,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | GET | /privacidad/mis-datos | cliente |
 | DELETE | /privacidad/mi-cuenta | cliente |
 | GET | /pedidos/stats?desde&hasta | admin, empleado, cajero |
-| GET | /pedidos | Todo el personal |
+| GET | /pedidos?cliente_id | Todo el personal (un cliente recibe solo los suyos) |
 | GET | /pedidos/mios | cliente |
 | GET | /pedidos/:id | Usuario autenticado |
 | POST | /pedidos | cliente, admin, empleado, cajero, mesero |
@@ -419,6 +422,10 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | POST | /pagos | cliente, admin, empleado, cajero, cocinero |
 | PUT | /pagos/:id | admin, empleado, cajero |
 | DELETE | /pagos/:id | admin |
+
+Páginas HTML públicas (fuera de /api/v1): `/legal/terminos`, `/legal/privacidad`, `/legal/eliminar-cuenta` (con los colores de marca, para las fichas de las tiendas) y `/pagos/payphone/ir`, `/pagos/payphone/retorno` (pago con tarjeta).
+
+El contrato completo (cuerpos, respuestas, errores, roles y reglas) está en el backend: `src/docs/openapi.js`, servido en `GET /api/v1/openapi.json` (OpenAPI 3.1). Un test del backend falla si una ruta no está en el contrato. Ver también la sección 13.
 
 ### 8.3 Interfaces de comunicación y servicios externos
 
@@ -447,7 +454,7 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 
 - Este DERCAS.
 - README de cada repositorio con instalación y variables de entorno.
-- Documentación de la API (pendiente: no existe Swagger/OpenAPI).
+- Documentación de la API: OpenAPI 3.1 en `GET /api/v1/openapi.json` (`logrod_backend/src/docs/openapi.js`).
 - Reporte de cobertura de pruebas del frontend (carpeta coverage).
 
 ## 10. Matriz de trazabilidad
@@ -476,7 +483,7 @@ La revisión del código encontró 20 puntos (los 11 a 18 en la revisión del 11
 | 7 | CORS acepta cualquier origen (\*) si no se configura CORS_ORIGIN. | RNF-04 | Media | Fijar el dominio de Netlify en producción. **Resuelto (12-11-2026).** CORS_ORIGIN admite varios dominios; sin configurar, en producción no acepta orígenes web. |
 | 8 | El OTP se guarda en texto plano y no hay límite de intentos ni de peticiones al login. | RF-05, RNF-02 | Media | Guardar el OTP con hash y limitar intentos. **Resuelto (11-11-2026): HMAC, 5 intentos y límite de peticiones en /auth.** |
 | 9 | El backend no tiene pruebas automatizadas (el script test solo imprime un error). | RNF-19 | Media | Agregar pruebas de controladores con Jest o Vitest y Supertest. **En curso: 28 pruebas de seguridad.** |
-| 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. |
+| 10 | No existe documentación OpenAPI de la API. | 9.3 | Baja | Agregar Swagger. **Resuelto (16-11-2026):** OpenAPI 3.1 en `GET /api/v1/openapi.json`, verificado por test contra las rutas. |
 | 11 | Un empleado podía cambiar su propio cargo a admin y obtener ese rol en el siguiente login; además las respuestas exponían el OTP vigente. | RNF-02 | Alta | **Resuelto (11-11-2026).** |
 | 12 | Faltaban migraciones de `reset_password_*` y `Pedidos.empleado_preparacion_id`: en una base nueva fallaban el login y la creación de pedidos. | RNF-17 | Alta | **Resuelto (11-11-2026).** |
 | 13 | Si un producto se repite en un pedido, el stock se descuenta mal y al cancelar se devuelve de más; tampoco se bloquea la fila (sobreventa con pedidos simultáneos). | RF-14, RN-04 | Alta | Agrupar detalles por producto y descontar con bloqueo (`SELECT ... FOR UPDATE`). **Resuelto (12-11-2026).** |
@@ -573,7 +580,185 @@ Migración: se crea un restaurante y una sucursal iniciales y todos los datos ac
 - **App:** pantalla de restaurantes y sucursales antes del menú; restaurante y sucursal en el carrito, en Mis pedidos y en Mis pagos.
 - **Panel web:** panel de superadmin; selector de sucursal para el admin de restaurante; vistas limitadas a la sucursal para el resto del personal.
 
-## 13. Aprobación del documento
+## 13. Especificación técnica para reconstruir el sistema
+
+Esta sección, junto con las secciones 3 a 8, basta para volver a construir el backend y la app móvil sin el código actual. El panel web (`logrod_frontend`, repositorio aparte) se describe solo a nivel de pantallas (8.1) y consume la misma API.
+
+**Fuente de verdad del contrato:** `logrod_backend/src/docs/openapi.js` (OpenAPI 3.1, servido en `GET /api/v1/openapi.json`). Trae cada endpoint con su cuerpo, respuesta, errores, roles (`x-roles`) y reglas (`x-reglas`). Si esta sección y el contrato difieren, manda el contrato.
+
+### 13.1 Orden de construcción
+
+1. Base de datos (13.3) con migraciones versionadas, en el orden de 13.3.4.
+2. Backend: configuración (13.6) → middlewares (13.2) → modelos → autenticación → catálogo → clientes y empleados → pedidos → pagos → Payphone → perfil, carrito, privacidad y legal → semilla (13.7).
+3. Pruebas del backend (13.8) contra una base PostgreSQL aparte.
+4. App móvil (13.5): base técnica → auth → menú → carrito → pedidos y pagos → perfil y privacidad.
+5. Despliegue (13.6.3).
+
+### 13.2 Convenciones de la API
+
+| Tema | Regla |
+| --- | --- |
+| Base y formato | `/api/v1`, JSON UTF-8. Éxito: `{success: true, message?, data}`. Error: `{success: false, message}` con el código HTTP correspondiente. `POST /auth/login` y `POST /auth/biometrico` devuelven `{success, message, token, user}` en la raíz. |
+| Autenticación | `Authorization: Bearer <JWT>` HS256 firmado con `JWT_SECRET`. Claims: `id`, `identificacion`, `nombres`, `apellidos`, `correo_electronico`, `rol`. Cliente: 20 min; personal: 8 h; sin renovación. |
+| `verifyToken` | 401 "Acceso no autorizado. Token no proporcionado." / "Token inválido o expirado". En cada petición vuelve a leer al usuario de la base: si no existe o está eliminado, 401 "La sesión ya no es válida. Inicia sesión de nuevo."; el rol usado es el vigente (cargo actual). |
+| `restrictTo(...roles)` | 403 "No tiene permisos para realizar esta acción". `tokenOpcional` (solo en `POST /clientes`) lee el token si viene, sin exigirlo. |
+| Rol del personal | `cargo` sin distinguir mayúsculas: `admin` o `administrador` → admin; `cajero`, `cocinero`, `mesero` → ese rol; cualquier otro → `empleado`. |
+| Errores | JSON mal formado → 400 "El cuerpo de la petición no es un JSON válido"; cuerpo muy grande → 413; validación, único, clave foránea o dato inválido de la base → 400 con mensaje legible; ruta inexistente → 404; en producción los 500 responden "Error interno del servidor" sin detalles. |
+| Límites | Cuerpo JSON 100 KB (1 MB solo en `/api/v1/perfil/foto`). Ventanas de 15 min con 429 "Demasiados intentos...": login 10 por IP+correo, forgot-password 5 y reset-password 10 por correo, biometrico 20 por IP. Se apagan con `RATE_LIMIT_ENABLED=false` (tests). |
+| Cabeceras | Helmet en todo; `trust proxy` en producción (Railway). CORS: lista de `CORS_ORIGIN` separada por comas; vacío = cualquier origen en desarrollo y ninguno en producción (la app móvil no envía `Origin`). |
+| Textos | Se guardan tal cual (sin escapar HTML); se recortan espacios. Correos en minúsculas. |
+| Importes | `numeric(10,2)` en la base; la API los envía como número (no string). Redondeo a 2 decimales en cada subtotal y en el total. |
+| Fecha y hora | `fecha` (`AAAA-MM-DD`) y `hora` (`HH:mm:ss`) del pedido en `APP_TIMEZONE` (America/Guayaquil), puestas por el servidor. Las demás marcas de tiempo, ISO 8601 UTC. |
+| Contraseñas | bcrypt factor 10. Política (RNF-05): mín. 8, una mayúscula, un número y un carácter especial; mensajes: "La contraseña debe tener al menos 8 caracteres", "...una letra mayúscula", "...un número", "...un carácter especial". |
+| Datos ocultos | `Cliente` y `Empleado` nunca devuelven `contrasenia` ni `reset_password_*` (en `toJSON`). |
+
+### 13.3 Base de datos (PostgreSQL)
+
+#### 13.3.1 Tipos enumerados
+
+| Tipo | Valores |
+| --- | --- |
+| `Clientes.tipo_cliente` | Estudiante, Docente, Personal Administrativo, Persona externa |
+| `Productos.estado` | disponible, no disponible |
+| `Pedidos.estado` | solicitado, confirmado, en preparación, listo, entregado, cancelado |
+| `Pedidos.modalidad` | presencial, en línea |
+| `Pagos.metodo_pago` | efectivo, tarjeta, transferencia |
+| `Pagos.estado` | pendiente, aprobado, rechazado, reembolsado |
+| `TransaccionesPayphone.estado` | iniciada, aprobada, cancelada |
+
+#### 13.3.2 Tablas
+
+Todas tienen `createdAt` y `updatedAt` (`timestamptz`, obligatorios). `!` = NOT NULL.
+
+| Tabla | Columnas |
+| --- | --- |
+| Categorias | id serial PK, nombre varchar(100)! **único** |
+| Productos | id PK, codigo varchar(50)! **único**, nombre varchar(150)!, descripcion text, precio numeric(10,2)! (> 0), cantidad_disponible int! default 0 (≥ 0), estado enum! default disponible, categoria_id int! → Categorias, imagen_codigo varchar(60) (`^[a-z0-9_]{1,60}$`) |
+| Clientes | id PK, identificacion varchar(20)! **único**, nombres varchar(100)!, apellidos varchar(100)!, correo_electronico varchar(150)! **único**, telefono varchar(20), tipo_cliente enum!, contrasenia varchar(255)! (hash), reset_password_token varchar(255) (HMAC del OTP), reset_password_expires timestamptz, reset_password_attempts int! default 0, legal_version varchar(20), legal_aceptado_en timestamptz, eliminado_en timestamptz |
+| Empleados | id PK, identificacion varchar(20)! **único**, nombres, apellidos varchar(100)!, correo_electronico varchar(150)! **único**, telefono varchar(20), cargo varchar(100), turno_trabajo varchar(50), contrasenia varchar(255)!, reset_password_token, reset_password_expires, reset_password_attempts int! default 0 |
+| Pedidos | id PK, fecha date!, hora time!, modalidad enum!, estado enum! default solicitado, valor_total numeric(10,2)!, cliente_id int! → Clientes, empleado_id int → Empleados, empleado_preparacion_id int → Empleados |
+| DetallePedidos | id PK, pedido_id int! → Pedidos, producto_id int! → Productos, cantidad int!, precio_unitario numeric(10,2)!, subtotal numeric(10,2)! |
+| Pagos | id PK, pedido_id int! **único** → Pedidos, fecha timestamptz!, valor numeric(10,2)!, metodo_pago enum!, numero_referencia varchar(100), estado enum! default pendiente |
+| FotosPerfil | cliente_id int PK → Clientes, datos bytea!, tipo varchar(20)! (image/jpeg, image/png, image/webp) |
+| TransaccionesPayphone | id PK, pedido_id int! → Pedidos, client_tx_id varchar(50)! **único**, monto numeric(10,2)!, estado enum! default iniciada, payphone_id bigint, codigo_autorizacion varchar(50) |
+| CredencialesBiometricas | id PK, cliente_id int! → Clientes, token_hash varchar(64)! (SHA-256 hex), dispositivo varchar(100), ultimo_uso timestamptz! |
+| CarritoItems | (cliente_id, producto_id) PK compuesta, ambas → Clientes y Productos, cantidad int! (1–50), posicion int! default 0 |
+
+#### 13.3.3 Claves foráneas, índices y seguridad
+
+- `ON DELETE`: Productos→Categorias **RESTRICT**; Pedidos→Clientes **RESTRICT**; Pedidos→Empleados (ambas) **SET NULL**; DetallePedidos→Pedidos **CASCADE** y →Productos **RESTRICT**; Pagos, TransaccionesPayphone→Pedidos **CASCADE**; FotosPerfil, CredencialesBiometricas, CarritoItems→Clientes **CASCADE**; CarritoItems→Productos **CASCADE**.
+- Índice en cada clave foránea y en `Pedidos.fecha`.
+- En Supabase: RLS activado en todas las tablas **sin políticas** y permisos revocados a `anon` y `authenticated`; solo el backend (dueño de las tablas, por `DATABASE_URL`) lee y escribe.
+
+#### 13.3.4 Migraciones (Sequelize, `src/migrations/*.cjs`, 25 en orden)
+
+Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pagos → ajustes de `tipo_cliente` → imagen de producto → recuperación de contraseña → `empleado_preparacion_id` → intentos de OTP → RLS y revocación de permisos → `imagen_url` reemplazada por `imagen_codigo` → estado de pago `reembolsado` → índices de claves foráneas → restaurar textos escapados → aceptación legal → `eliminado_en` → FotosPerfil → TransaccionesPayphone → CredencialesBiometricas → CarritoItems. En una reconstrucción desde cero se pueden fusionar en una sola migración que cree el esquema final de 13.3.2.
+
+### 13.4 Algoritmos y flujos del backend
+
+**Inicio de sesión.** Buscar cliente por correo (minúsculas) o identificación, excluyendo eliminados; si no, empleado. Comparar con bcrypt. Fallo → 401 "Credenciales inválidas" (mismo mensaje en ambos casos). Éxito → JWT y `user` sin secretos con `rol`.
+
+**Recuperación (OTP).** `forgot-password`: si el correo existe (cliente o empleado), generar 6 dígitos con `crypto.randomInt`, guardar `HMAC-SHA256(JWT_SECRET, otp)`, vencimiento a 15 min e intentos 0, y enviarlo por correo (API de Brevo si hay `BREVO_API_KEY`; si no, SMTP). Siempre responder el mismo mensaje, aunque el correo no exista o falle el envío; en desarrollo el OTP se escribe en el log. `reset-password` y los cambios de contraseña con `otp`: comparar en tiempo constante; si no coincide, sumar un intento y a los 5 invalidar; vencido o inválido → 400; al usarse, borrar token, vencimiento e intentos.
+
+**Registro.** Si quien llama no es personal: exigir `acepta_terminos === true` y `version_legal === VERSION_LEGAL` (si es otra: 400 indicando que los términos se actualizaron) y guardar `legal_version` y `legal_aceptado_en`. Validar política de contraseña, tipo de cliente y unicidad ("Ya existe un cliente con esa identificación o correo electrónico").
+
+**Ingreso biométrico.** Activar: secreto de 32 bytes aleatorios en base64url (43 caracteres); guardar `SHA-256(secreto)` en hex; credencial = `<id>.<secreto>`; si el cliente pasa de 5, borrar las de `ultimo_uso` más antiguo. Ingresar: separar id y secreto, buscar por id, comparar hashes en tiempo constante, rechazar si `ultimo_uso` tiene más de 30 días o el cliente está eliminado; rotar el secreto con un `UPDATE ... WHERE token_hash = <anterior>` (si no actualiza filas, otra petición ganó → 401) y emitir JWT. Al cambiar la contraseña del cliente (hook `afterUpdate`) o eliminar la cuenta se borran todas sus credenciales.
+
+**Crear pedido.** En una transacción: (1) validar modalidad y que `detalles` no esté vacío; (2) agrupar por `producto_id` sumando cantidades; cada cantidad entera ≥ 1 y total por producto ≤ 50; (3) `SELECT ... FOR UPDATE` de los productos ordenados por id (evita interbloqueos); (4) cada producto debe existir, estar `disponible` y tener stock suficiente; (5) descontar stock, `precio_unitario` = precio vigente, `subtotal` = round2(precio × cantidad), total = round2(Σ subtotales); (6) crear el pedido `solicitado` con fecha y hora locales; (7) si quien crea es cliente: `cliente_id` del token, sin empleados, y borrar su carrito. Si es personal: `cliente_id` obligatorio y existente.
+
+**Actualizar pedido.** Validar la transición (tabla 5.1); desde `confirmado` exigir `empleado_id`; el cocinero no cancela (403). Al cancelar, en la misma transacción: devolver el stock de cada detalle una sola vez y pasar el pago `pendiente` → `rechazado` y `aprobado` → `reembolsado`. Estados finales no admiten cambios.
+
+**Eliminar pedido.** Solo `solicitado` o `cancelado` y sin pago; si no estaba cancelado, devolver el stock.
+
+**Pago manual.** Uno por pedido; `valor` igual a `valor_total`; pedido `confirmado` o posterior y no cancelado. Si lo registra un cliente: solo de sus pedidos y queda `pendiente` siempre. No se aprueba el pago de un pedido cancelado. (RN-14, referencia obligatoria con tarjeta o transferencia, lo valida el panel web, no la API.)
+
+**Pago con Payphone.** `preparar`: pedido del cliente, no cancelado, sin pago aprobado ni reembolsado; crear la transacción `iniciada` con `client_tx_id = "SP<pedido>-<12 hex>"` y llamar a `POST {PAYPHONE_API_URL}/api/button/Prepare` con `Authorization: Bearer PAYPHONE_TOKEN` y `{amount, amountWithoutTax (centavos), currency: "USD", clientTransactionId, reference, responseUrl, cancellationUrl, storeId?, lang: "es"}`; devolver `<origen de PAYPHONE_RESPONSE_URL>/pagos/payphone/ir?u=<payWithCard>`. La página `/ir` solo redirige a `https://*.payphonetodoesposible.com` y fija `Referrer-Policy: origin` (Payphone exige el `Referer` del dominio registrado). `retorno`: con `cancelado` o sin `id` marca la transacción `cancelada`; si no, llama a `POST /api/button/V2/Confirm {id, clientTxId}`; aprobado solo si `statusCode === 3`, `clientTransactionId` coincide y `amount` coincide con el monto guardado; entonces, en una transacción idempotente, marca la transacción `aprobada` (con `payphone_id` y código de autorización) y crea o actualiza el pago: tarjeta, referencia `Payphone <transactionId>`, `aprobado` (o `reembolsado` si el pedido ya estaba cancelado). La página resultante enlaza a `APP_DEEP_LINK/pedidos/<id>/pago`. Nunca se guardan datos de la tarjeta.
+
+**Foto de perfil.** Base64 decodificado ≤ 600 KB; tipo por los primeros bytes: JPEG `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, WebP `RIFF....WEBP`; otro → 400. Una fila por cliente (upsert).
+
+**Carrito.** `PUT` reemplaza todo en una transacción (borrar e insertar con `posicion` = orden recibido); ignora productos inexistentes; validaciones en el contrato. Se vacía al crear pedido el cliente y al eliminar la cuenta.
+
+**Eliminar cuenta.** Verificar contraseña; rechazar si hay pedidos que no estén entregados ni cancelados; en una transacción borrar foto, carrito y credenciales, y anonimizar: identificación `ELIMINADO-<id>`, nombres `Cliente`, apellidos `eliminado`, correo `eliminado-<id>@eliminado.invalid`, teléfono null, contraseña aleatoria con hash, datos de OTP y legales null, `eliminado_en` = ahora. La fila se conserva por los pedidos y pagos.
+
+**Estadísticas.** `desde`/`hasta` opcionales en `AAAA-MM-DD` (400 si no). Ingresos = suma de pagos `aprobado` de pedidos del periodo; productos populares = top 5 por unidades sin pedidos cancelados; distribución por los 6 estados y por modalidad.
+
+**Textos legales.** `src/legal/documentos.js` define `VERSION_LEGAL` (hoy `2026-11-16.4`), `RESPONSABLE`, `DOCUMENTOS_LEGALES` (`terminos`, `privacidad`) y `ELIMINAR_CUENTA`, cada uno `{tipo, titulo, version, secciones: [{titulo, parrafos[]}]}`. La API los sirve en JSON y `src/legal/paginas.js` genera el HTML público con los colores de marca (2.7, tabla de AGENTS.md). Cualquier cambio de contenido sube `VERSION_LEGAL` y obliga a aceptar de nuevo al registrarse.
+
+### 13.5 App móvil (Flutter)
+
+| Tema | Especificación |
+| --- | --- |
+| Proyecto | Paquete `sabor_politecnico`, Dart SDK ^3.12.2, solo Android e iOS. ID `com.saborpolitecnico.app`; nombre "Sabor Politécnico". |
+| Dependencias | flutter_bloc ^9.1.1, equatable ^3, get_it ^9.3.0, go_router ^18.1.4, dio ^5.11.1, flutter_secure_storage ^11.2.0, google_fonts ^8.2.1, share_plus ^13.3.1, image_picker ^1.2.4, url_launcher ^6.3.3, local_auth ^3.0.2, flutter_localizations; dev: bloc_test, mocktail, flutter_lints ^6. |
+| Arquitectura | Clean Architecture por feature (`data` / `domain` / `presentation`) con MVVM (Cubit). Detalle, convenciones y reglas en AGENTS.md. Features: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`. |
+| URL de la API | `--dart-define=API_BASE_URL=<servidor>/api/v1`; por defecto `http://10.0.2.2:3000/api/v1` (emulador Android) o `http://localhost:3000/api/v1` (iOS). |
+| Rutas | `/splash`, `/login`, `/registro`, `/recuperar-contrasenia`; con sesión (barra inferior): `/menu`, `/carrito`, `/pedidos`, `/pedidos/:id`, `/pedidos/:id/pago`, `/perfil`, `/perfil/editar`, `/perfil/contrasenia`, `/perfil/privacidad`, `/perfil/pagos`; con o sin sesión: `/legal/:tipo`. |
+| Sesión | JWT en `flutter_secure_storage`; cierre al vencer el `exp`, tras 5 min sin tocar la pantalla (también en segundo plano o con la app cerrada) y ante cualquier 401; estado `expired` muestra "Tu sesión expiró". |
+| Tiempo real | Mis pedidos se recarga cada 3 s solo si hay pedidos en curso y la app está en primer plano. |
+| Carrito | Se guarda en el servidor 500 ms después de cada cambio, con reintento; al entrar se recupera; tope por producto: stock y 50. |
+| Pago | Página de Payphone en pestaña del navegador del sistema (`LaunchMode.inAppBrowserView`), nunca en webview; vuelve con el deep link `saborpolitecnico://app/pedidos/<id>/pago`. |
+| Idiomas y tema | Español (por defecto) e inglés con ARB; tema claro y oscuro según el sistema; fuente Inter; colores de AGENTS.md. |
+| Imágenes | `assets/images/productos/<imagen_codigo>.webp` (600×600, < 100 KB) con créditos en `image_credits.dart` y `CREDITOS_IMAGENES.md`; logo `assets/logo/SP_logo.jpg`. |
+| Android | Permisos `INTERNET` y `USE_BIOMETRIC`; `MainActivity` extiende `FlutterFragmentActivity`; `launchMode="singleTask"`; intent-filter `VIEW` + `BROWSABLE` con esquema `saborpolitecnico` y host `app`; `http` permitido solo en los manifiestos de debug y profile. |
+| iOS | `CFBundleDisplayName` "Sabor Politécnico"; `CFBundleURLTypes` con esquema `saborpolitecnico`; `NSFaceIDUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`; `NSAppTransportSecurity` → `NSAllowsLocalNetworking`. |
+
+### 13.6 Configuración y despliegue
+
+#### 13.6.1 Variables de entorno del backend
+
+| Variable | Obligatoria | Uso |
+| --- | --- | --- |
+| `DATABASE_URL` | Sí | Cadena de PostgreSQL (SSL en producción). |
+| `JWT_SECRET` | Sí (sin ella no arranca) | Firma del JWT y clave del HMAC del OTP. |
+| `PORT` | No (3000) | Puerto HTTP. |
+| `NODE_ENV` | No | `production` oculta errores internos, activa `trust proxy` y CORS estricto. |
+| `JWT_EXPIRES_CLIENTE` / `JWT_EXPIRES_PERSONAL` | No (`20m` / `8h`) | Vigencia del token. |
+| `CORS_ORIGIN` | En producción | Dominios web permitidos, separados por comas. |
+| `RATE_LIMIT_ENABLED` | No (`true`) | `false` en tests. |
+| `APP_TIMEZONE` | No (America/Guayaquil) | Fecha y hora de los pedidos. |
+| `BREVO_API_KEY` | No | Envío del OTP por la API de Brevo; si falta, se usa SMTP. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | Si no hay `BREVO_API_KEY` | Correo SMTP (Brevo, puerto 587). |
+| `FRONTEND_URL` | No | Enlaces del panel web en correos. |
+| `PAYPHONE_API_URL` | No (`https://pay.payphonetodoesposible.com`) | API de Payphone. |
+| `PAYPHONE_TOKEN` | Para pagar con tarjeta | Token de la app de Payphone Developer (secreto; nunca en el repositorio). |
+| `PAYPHONE_STORE_ID` | No | Tienda; sin él Payphone usa la del token. |
+| `PAYPHONE_RESPONSE_URL` | Para pagar con tarjeta | `<servidor>/pagos/payphone/retorno`; su dominio debe estar registrado en Payphone como *Dominio web*. |
+| `APP_DEEP_LINK` | No (`saborpolitecnico://app`) | Enlace de vuelta a la app. |
+
+#### 13.6.2 Instalación local
+
+Backend: `npm install`; base con `podman compose up -d` (o `docker compose`, archivo `compose.yaml`); copiar `.env.example` a `.env`; `npx sequelize-cli db:migrate`; `npm run seed`; `npm run dev`. App: `flutter pub get` y `flutter run` (el emulador Android llega al PC por `10.0.2.2`).
+
+#### 13.6.3 Producción
+
+- API en Railway (Node 18+, `npm start`), rama `develop` hoy; al publicar: plan con servicio siempre encendido, rama `main`, `NODE_ENV=production`.
+- Base en Supabase con RLS como en 13.3.3; migraciones con `npx sequelize-cli db:migrate` apuntando a su `DATABASE_URL`.
+- App: `flutter build appbundle --dart-define=API_BASE_URL=<https>/api/v1 --build-name=X.Y.Z --build-number=N`; release exige HTTPS.
+- Payphone: app tipo Web en Payphone Developer con el dominio de la API; ambiente de pruebas hasta tener la cuenta del restaurante.
+- Releases: al fusionar `develop` → `main` el CI corre las pruebas y crea la etiqueta `vX.Y.Z` (AGENTS.md → Versiones y releases).
+
+### 13.7 Datos iniciales (semilla, `npm run seed`)
+
+Categorías: Entradas, Platos Fuertes, Postres, Bebidas. Productos (código, nombre, precio, stock; `imagen_codigo` = nombre en minúsculas sin tildes con `_`):
+
+| Categoría | Productos |
+| --- | --- |
+| Entradas | P001 Empanadas de Carne $4.50 (30); P005 Tequeños de Queso $4.00 (25); P006 Nachos Supremos $6.50 (20); P007 Canastitas de Verde con Camarón $5.50 (20); P008 Alitas BBQ Artesanales $6.00 (25) |
+| Platos Fuertes | P002 Bandeja Paisa $14.90 (20); P009 Lomo Saltado Criollo $12.50 (25); P010 Churrasco Politécnico $11.00 (20); P011 Seco de Chivo Tradicional $9.50 (18); P012 Pollo a la Plancha con Champiñones $8.50 (30); P013 Hamburguesa Especial Sabor Poli $7.50 (35) |
+| Postres | P003 Flan de Caramelo Casero $3.50 (15); P014 Cheesecake de Frutos Rojos $4.25 (20); P015 Volcán de Chocolate $4.50 (15); P016 Tres Leches de Maracuyá $3.75 (22); P017 Helado Artesanal de Paila $3.00 (30) |
+| Bebidas | P004 Limonada de Coco Frappé $3.00 (50); P018 Jugo Natural de Maracuyá $2.00 (40); P019 Chicha Morada Tradicional $2.25 (35); P020 Cerveza Artesanal Poli IPA $4.00 (30); P021 Café Espresso Doble $1.75 (60); P022 Té Helado de Durazno $2.00 (45) |
+
+Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producción): `admin@logrod.com` (admin, `admin123`); empleados con `empleado123`: `empleado@logrod.com`, `luis.morales@`, `sofia.ramirez@` (mesero), `jorge.torres@`, `laura.diaz@` (cajero), `roberto.sanchez@`, `maria.lopez@` (cocinero), `pedro.garcia@` (chef → rol empleado), todos `@logrod.com`; cliente `cliente@logrod.com` / `cliente123`. Las descripciones exactas están en `src/seeders/seed.js`.
+
+### 13.8 Verificación de una reconstrucción
+
+Una reconstrucción es correcta cuando:
+
+1. La suite del backend (`npm test`, Vitest + Supertest, 244 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+2. La suite de la app (`flutter test`, 214 pruebas) pasa y `flutter analyze` queda sin errores.
+3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
+
+## 14. Aprobación del documento
 
 | Rol | Nombre | Firma | Fecha |
 | --- | --- | --- | --- |

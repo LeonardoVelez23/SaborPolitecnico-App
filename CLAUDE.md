@@ -88,7 +88,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Backend: documentación OpenAPI/Swagger (DERCAS sección 11, punto 10).
 - [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y revisar `CORS_ORIGIN`.
 - [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha.
-- [ ] Railway: decidir qué hacer con el servicio `logrod_frontend` (falla) y la base Postgres propia de Railway (no se usa; consume crédito si se enciende).
+- [ ] Railway: decidir qué hacer con la base Postgres propia de Railway (no se usa; consume crédito si se enciende). El servicio `logrod_frontend` está bajado (sin despliegues y desconectado del repo; para volver a levantarlo: `railway service source connect --repo LeonardoVelez23/logrod_frontend --branch <rama> --service logrod_frontend`).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).

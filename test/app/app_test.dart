@@ -13,6 +13,14 @@ import '../helpers/menu_fixtures.dart';
 
 class _MockGetMenu extends Mock implements GetMenuUseCase {}
 
+/// Como [testWidgets], pero al final cierra la sesión para cancelar sus
+/// temporizadores de vencimiento e inactividad.
+void appTest(String description, WidgetTesterCallback body) =>
+    testWidgets(description, (tester) async {
+      await body(tester);
+      await sl<SessionCubit>().close();
+    });
+
 void main() {
   tearDown(sl.reset);
 
@@ -23,19 +31,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sin sesión abre el login', (tester) async {
+  appTest('sin sesión abre el login', (tester) async {
     await startApp(tester);
 
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  testWidgets('con sesión abre el menú', (tester) async {
+  appTest('con sesión abre el menú', (tester) async {
     await startApp(tester, token: 'jwt');
 
     expect(find.widgetWithText(AppBar, 'Menú'), findsOneWidget);
   });
 
-  testWidgets('la barra inferior cambia de pestaña', (tester) async {
+  appTest('la barra inferior cambia de pestaña', (tester) async {
     await startApp(tester, token: 'jwt');
 
     await tester.tap(find.text('Perfil'));
@@ -46,7 +54,7 @@ void main() {
     expect(find.text('Términos y condiciones'), findsOneWidget);
   });
 
-  testWidgets('desde el login se abre el registro', (tester) async {
+  appTest('desde el login se abre el registro', (tester) async {
     await startApp(tester);
 
     await tester.ensureVisible(find.byKey(const Key('login_register')));
@@ -57,7 +65,7 @@ void main() {
     expect(find.widgetWithText(AppBar, 'Crear cuenta'), findsOneWidget);
   });
 
-  testWidgets('cerrar sesión desde el perfil vuelve al login', (tester) async {
+  appTest('cerrar sesión desde el perfil vuelve al login', (tester) async {
     await startApp(tester, token: 'jwt');
     await tester.tap(find.text('Perfil'));
     await tester.pumpAndSettle();
@@ -77,7 +85,7 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  testWidgets('cerrar sesión vuelve al login', (tester) async {
+  appTest('cerrar sesión vuelve al login', (tester) async {
     await startApp(tester, token: 'jwt');
 
     await sl<SessionCubit>().end();
@@ -86,7 +94,7 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  testWidgets('agregar desde el menú suma en el carrito', (tester) async {
+  appTest('agregar desde el menú suma en el carrito', (tester) async {
     configureDependencies(tokenStorage: FakeTokenStorage('jwt'));
     final getMenu = _MockGetMenu();
     when(getMenu.call).thenAnswer(

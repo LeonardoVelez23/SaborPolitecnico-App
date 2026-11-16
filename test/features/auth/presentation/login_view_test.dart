@@ -20,16 +20,18 @@ void main() {
 
   setUp(() => login = _MockLoginUseCase());
 
-  Future<void> pumpLogin(WidgetTester tester) => tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: appLocales,
-      home: BlocProvider(
-        create: (_) => LoginViewModel(login, SessionCubit(FakeTokenStorage())),
-        child: const LoginView(),
-      ),
-    ),
-  );
+  Future<void> pumpLogin(WidgetTester tester, {bool expired = false}) =>
+      tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appLocales,
+          home: BlocProvider(
+            create: (_) =>
+                LoginViewModel(login, SessionCubit(FakeTokenStorage())),
+            child: LoginView(sessionExpired: expired),
+          ),
+        ),
+      );
 
   testWidgets('envía lo escrito y muestra el error del servidor', (
     tester,
@@ -69,5 +71,14 @@ void main() {
     await tester.tap(find.byTooltip('Mostrar contraseña'));
     await tester.pump();
     expect(passwordField().obscureText, isFalse);
+  });
+
+  testWidgets('avisa si la sesión expiró', (tester) async {
+    await pumpLogin(tester, expired: true);
+    expect(find.byKey(const Key('login_session_expired')), findsOneWidget);
+    expect(find.textContaining('Tu sesión expiró'), findsOneWidget);
+
+    await pumpLogin(tester);
+    expect(find.byKey(const Key('login_session_expired')), findsNothing);
   });
 }

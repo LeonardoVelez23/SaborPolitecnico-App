@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Inicia sesión para hacer tu pedido.'**
   String get loginSubtitle;
 
+  /// No description provided for @loginSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión expiró por seguridad. Vuelve a iniciar sesión.'**
+  String get loginSessionExpired;
+
   /// No description provided for @loginIdentifier.
   ///
   /// In es, this message translates to:

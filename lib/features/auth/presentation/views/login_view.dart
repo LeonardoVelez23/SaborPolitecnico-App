@@ -9,9 +9,13 @@ import 'package:sabor_politecnico/core/constants/app_assets.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 
 class LoginView extends StatefulWidget {
-  const LoginView({super.key});
+  const LoginView({this.sessionExpired = false, super.key});
+
+  /// La sesión anterior venció (tiempo o inactividad): se avisa arriba.
+  final bool sessionExpired;
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -84,6 +88,13 @@ class _LoginViewState extends State<LoginView> {
                         ),
                       ),
                       const SizedBox(height: 24),
+                      if (widget.sessionExpired && state.error == null) ...[
+                        InfoBanner(
+                          key: const Key('login_session_expired'),
+                          message: context.l10n.loginSessionExpired,
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       if (state.error case final failure?) ...[
                         ErrorBanner(message: context.l10n.failure(failure)),
                         const SizedBox(height: 16),

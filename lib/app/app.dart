@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_router.dart';
+import 'package:sabor_politecnico/app/session_activity.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 
@@ -27,17 +28,20 @@ class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
   @override
   Widget build(BuildContext context) => BlocProvider.value(
     value: _session,
-    child: MaterialApp.router(
-      onGenerateTitle: (context) => context.l10n.appTitle,
-      // Idioma del dispositivo; si no es uno de estos, español (el primero).
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: appLocales,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      // Claro u oscuro según el sistema.
-      themeMode: ThemeMode.system,
-      routerConfig: _router,
+    child: SessionActivity(
+      session: _session,
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => context.l10n.appTitle,
+        // Idioma del dispositivo; si no es uno de estos, español (el primero).
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: appLocales,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        // Claro u oscuro según el sistema.
+        themeMode: ThemeMode.system,
+        routerConfig: _router,
+      ),
     ),
   );
 }

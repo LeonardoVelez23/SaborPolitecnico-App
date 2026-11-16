@@ -69,4 +69,9 @@ void main() {
       expect(redirectFor(SessionStatus.authenticated, AppRoutes.menu), isNull);
     });
   });
+
+  test('con la sesión vencida solo se ven el login y las rutas públicas', () {
+    expect(redirectFor(SessionStatus.expired, AppRoutes.menu), AppRoutes.login);
+    expect(redirectFor(SessionStatus.expired, AppRoutes.login), isNull);
+  });
 }

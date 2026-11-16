@@ -34,7 +34,7 @@ La versión actual atiende a la comunidad universitaria (estudiantes, docentes, 
 | Modalidad | Forma de atención del pedido: presencial o en línea. |
 | Pago | Registro único por pedido con valor, método (efectivo, tarjeta, transferencia) y estado. |
 | OTP | Código de un solo uso de 6 dígitos enviado por correo; vence a los 15 minutos. |
-| JWT | JSON Web Token; credencial firmada con validez de 8 horas. |
+| JWT | JSON Web Token; credencial firmada. Validez: 20 minutos para clientes y 8 horas para el personal, fija desde el inicio de sesión. |
 | SSR | Server-Side Rendering: la página se genera en el servidor antes de llegar al navegador. |
 | RF / RNF / RN / CA | Requerimiento funcional / no funcional / regla de negocio / criterio de aceptación. |
 
@@ -117,9 +117,9 @@ Los 34 requerimientos están implementados en el código actual. Prioridad: Alta
 | ID | Nombre | Descripción | Usuario | Prioridad |
 | --- | --- | --- | --- | --- |
 | RF-01 | Registro de cliente | El sistema permitirá a un visitante registrarse con identificación, nombres, apellidos, correo, teléfono, tipo de cliente y contraseña, aceptando la versión vigente de los términos y la política de datos (se guarda versión y fecha). | Visitante | Alta |
-| RF-02 | Inicio de sesión | El sistema autenticará con correo o identificación y contraseña, buscando primero en clientes y luego en empleados, y emitirá un JWT de 8 horas. | Todos | Alta |
+| RF-02 | Inicio de sesión | El sistema autenticará con correo o identificación y contraseña, buscando primero en clientes y luego en empleados, y emitirá un JWT de 20 minutos para clientes y 8 horas para el personal, sin renovación. | Todos | Alta |
 | RF-03 | Asignación de rol | El sistema asignará el rol cliente a los clientes y derivará el rol del personal a partir de su cargo. | Sistema | Alta |
-| RF-04 | Cierre de sesión | El sistema eliminará el token del navegador y cerrará la sesión automáticamente ante una respuesta 401. | Todos | Alta |
+| RF-04 | Cierre de sesión | El sistema eliminará el token y cerrará la sesión automáticamente ante una respuesta 401. En la app, la sesión del cliente se cierra al vencer el token (20 minutos desde el login) o tras 5 minutos sin uso, y se avisa en el inicio de sesión. | Todos | Alta |
 | RF-05 | Recuperación de contraseña | El sistema enviará por correo un OTP de 6 dígitos y permitirá fijar una nueva contraseña con él. | Todos | Media |
 | RF-06 | Edición de perfil | Cada usuario podrá editar sus datos; cambiar la contraseña exigirá un OTP. En la app, el cliente podrá además poner, cambiar o quitar una foto de perfil opcional (JPEG, PNG o WebP, máx. 600 KB). | Todos | Media |
 | RF-07 | Gestión de empleados | El administrador podrá crear, listar, editar y eliminar empleados con su cargo y turno. | admin | Alta |

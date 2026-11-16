@@ -87,6 +87,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 - [x] **Fotos de los 22 productos** (app): de Wikimedia Commons con licencia libre (CC0, dominio público, CC BY, CC BY-SA), recortadas a 600×600 en WebP (14–95 KB, 1 MB en total) en `assets/images/productos/`. Créditos en `CREDITOS_IMAGENES.md` y en la app (Perfil → Licencias y créditos, `LicenseRegistry`). 175 tests.
 
+- [x] **Sesión con vencimiento** (app; `logrod_backend` commit `cf564b6`): el JWT del cliente dura 20 minutos fijos desde el login (personal 8 h; `JWT_EXPIRES_CLIENTE`/`JWT_EXPIRES_PERSONAL`). La app cierra la sesión al vencer y tras 5 minutos sin tocar la pantalla (también en segundo plano o con la app cerrada) y el login avisa "Tu sesión expiró". 213 tests backend, 190 app.
 ## Pendiente
 
 - [ ] **Plataforma de varios restaurantes** (decidido el 16-11-2026; diseño en DERCAS sección 12): Restaurante → Sucursal, una sola app, menú propio por sucursal, lista de sucursales en la app (recuerda la última), superadmin + admin de restaurante + personal por sucursal. Payphone: por ahora la cuenta actual para todos (StoreId por sucursal opcional); credenciales propias por restaurante más adelante. Etapas:

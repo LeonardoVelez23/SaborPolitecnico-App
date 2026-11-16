@@ -75,6 +75,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loginSubtitle => 'Inicia sesión para hacer tu pedido.';
 
   @override
+  String get loginSessionExpired =>
+      'Tu sesión expiró por seguridad. Vuelve a iniciar sesión.';
+
+  @override
   String get loginIdentifier => 'Correo electrónico o identificación';
 
   @override

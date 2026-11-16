@@ -56,7 +56,9 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       path: AppRoutes.login,
       builder: (context, state) => BlocProvider(
         create: (_) => sl<LoginViewModel>(),
-        child: const LoginView(),
+        child: LoginView(
+          sessionExpired: session.state == SessionStatus.expired,
+        ),
       ),
     ),
     GoRoute(
@@ -229,7 +231,7 @@ String? redirectFor(SessionStatus status, String location) {
   switch (status) {
     case SessionStatus.unknown:
       return location == AppRoutes.splash ? null : AppRoutes.splash;
-    case SessionStatus.unauthenticated:
+    case SessionStatus.unauthenticated || SessionStatus.expired:
       final allowed =
           AppRoutes.public.contains(location) || AppRoutes.isOpen(location);
       return allowed ? null : AppRoutes.login;

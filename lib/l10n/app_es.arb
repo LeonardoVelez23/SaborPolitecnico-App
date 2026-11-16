@@ -22,6 +22,7 @@
   "hidePassword": "Ocultar contraseña",
   "loginWelcome": "¡Bienvenido de nuevo!",
   "loginSubtitle": "Inicia sesión para hacer tu pedido.",
+  "loginSessionExpired": "Tu sesión expiró por seguridad. Vuelve a iniciar sesión.",
   "loginIdentifier": "Correo electrónico o identificación",
   "loginForgot": "¿Olvidaste tu contraseña?",
   "loginNoAccount": "¿No tienes cuenta?",

@@ -22,6 +22,7 @@
   "hidePassword": "Hide password",
   "loginWelcome": "Welcome back!",
   "loginSubtitle": "Sign in to place your order.",
+  "loginSessionExpired": "Your session expired for security. Please sign in again.",
   "loginIdentifier": "Email or ID number",
   "loginForgot": "Forgot your password?",
   "loginNoAccount": "Don't have an account?",

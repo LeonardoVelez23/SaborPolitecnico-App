@@ -73,20 +73,22 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Backend: `POST /pagos/payphone/preparar` y página pública `GET /pagos/payphone/retorno` que confirma con Payphone, valida el monto y registra el pago (`aprobado`, o `reembolsado` si el pedido se canceló). Tabla `TransaccionesPayphone` con RLS (migración aplicada en Supabase y local). Se paga desde que el pedido está solicitado (RN-10 ajustada). Términos y política mencionan a Payphone. 204 tests.
   - App: botón "Pagar con tarjeta" en el detalle del pedido; pestaña del navegador dentro de la app (no webview) y vuelta con `saborpolitecnico://app/pedidos/<id>`. 164 tests.
 - [x] **Imágenes de producto locales** (`logrod_backend` commit `65555da`): la API envía `imagen_codigo` en vez de `imagen_url`; se retiró la subida a Supabase Storage. En la app: `assets/images/productos/` y `AppAssets.producto()`. 10 tests nuevos en el backend (38 en total).
-- [x] **Backend en Supabase** (proyecto `sxtfbzqdvyaqosishofp`): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
+- [x] **Base de datos en Supabase** (proyecto `sxtfbzqdvyaqosishofp`; Supabase solo guarda los datos, el backend corre en Railway): `DATABASE_URL` del `.env` del backend apunta ahí (la URL local quedó comentada). Base vacía migrada.
   - Seed cargado (4 categorías, 22 productos, 10 usuarios de prueba).
   - RLS activado y permisos de `anon`/`authenticated` revocados (`logrod_backend` commits `c817712` y `0f7485a`): la API REST de Supabase ya no expone los datos. Base con 16 migraciones.
+- [x] **Backend desplegado en Railway** (proyecto `resstaurant`, servicio `logrod_backend`, `logrod_backend` commit `c42899f`): `https://restaurantespambackend-production.up.railway.app`, rama `develop` (cada push redepliega), base de Supabase `sxtfbzqdvyaqosishofp`, `NODE_ENV=production`, `JWT_SECRET` propio, `CORS_ORIGIN` de la web. Plan **Free** con **Serverless** (se apaga sin uso; la primera petición tarda unos segundos). Verificado: health, productos, login, `/legal/*` y retorno de Payphone. Variables de Payphone aún sin cargar.
 
 ## Pendiente
 
-- [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer, ngrok con dominio fijo, `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en el `.env` del backend y la app en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
+- [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer con dominio `restaurantespambackend-production.up.railway.app` y URL de respuesta `https://restaurantespambackend-production.up.railway.app/pagos/payphone/retorno`; `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en las variables de Railway; app compilada con `--dart-define=API_BASE_URL=https://restaurantespambackend-production.up.railway.app/api/v1` en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
 - [ ] Web (`logrod_frontend`): la pasarela simulada de Seguimiento puede pasar a usar `POST /pagos/payphone/preparar`.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
 - [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.
 - [ ] Web (`logrod_frontend`): usar `GET /pedidos/mios` en Seguimiento, quitar el botón Cancelar (el cliente ya no puede cancelar) y contemplar el estado de pago `reembolsado`.
 - [ ] Backend: documentación OpenAPI/Swagger (DERCAS sección 11, punto 10).
-- [ ] Al publicar el backend: `CORS_ORIGIN` con el dominio de la web (sin él, en producción no acepta navegadores).
-- [ ] Al publicar el backend: configurar `JWT_SECRET` en el servidor (sin él no arranca).
+- [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y revisar `CORS_ORIGIN`.
+- [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha.
+- [ ] Railway: decidir qué hacer con el servicio `logrod_frontend` (falla) y la base Postgres propia de Railway (no se usa; consume crédito si se enciende).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] Agregar las 22 fotos de producto en `assets/images/productos/` (nombres = `imagen_codigo` del seed, formato WebP).

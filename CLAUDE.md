@@ -97,7 +97,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   6. Payphone con StoreId por sucursal y credenciales opcionales por restaurante; reportes por sucursal, restaurante y plataforma.
   7. Legal: contrato con cada restaurante, términos y política actualizados; validar con asesor la liquidación mientras se use una sola cuenta Payphone.
 
-- [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer con dominio `restaurantespambackend-production.up.railway.app` y URL de respuesta `https://restaurantespambackend-production.up.railway.app/pagos/payphone/retorno`; `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en las variables de Railway; app compilada con `--dart-define=API_BASE_URL=https://restaurantespambackend-production.up.railway.app/api/v1` en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
 - [ ] Web (`logrod_frontend`): la pasarela simulada de Seguimiento puede pasar a usar `POST /pagos/payphone/preparar`.
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección y correo del responsable, y revisión de un asesor legal. Al cambiarlos, subir `VERSION_LEGAL`.
 - [ ] Web (`logrod_frontend`): el registro público ahora exige `acepta_terminos` y `version_legal` (casilla + enlaces a `GET /legal/*`); sin eso el registro web responde 400.

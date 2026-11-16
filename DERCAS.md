@@ -202,7 +202,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Integridad | RNF-09 | El total del pedido se calculará en el servidor con el precio vigente del producto. | Cumple |
 | Rendimiento | RNF-10 | El 95 % de las peticiones responderá en menos de 2 segundos con 50 usuarios concurrentes. | Por medir |
 | Rendimiento | RNF-11 | Las imágenes de producto se empaquetan en la app en formato WebP, optimizadas para móvil. | Cumple: 22 fotos WebP de 600×600 (< 100 KB) con sus créditos |
-| Usabilidad | RNF-12 | La app estará en español (e inglés según el dispositivo) y se usará a 360 px de ancho; el módulo de administración, en español y en pantallas de escritorio y tableta. | App: cumple. Módulo de administración: por construir |
+| Usabilidad | RNF-12 | La app estará en español (e inglés según el dispositivo) y se adaptará a cualquier pantalla: teléfonos desde 320 dp de ancho, horizontal, tabletas (contenido centrado, máx. 720 dp) y letra del sistema hasta ×2; el módulo de administración, en español y en pantallas de escritorio y tableta. | App: cumple (prueba automática en 5 tamaños y 2 tamaños de letra). Módulo de administración: por construir |
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |
 | Disponibilidad | RNF-15 | El sistema estará disponible en horario de atención, sujeto a los planes de Railway, Supabase y el hosting del módulo de administración. | Por validar |
@@ -306,7 +306,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-28 | RNF-02 | Todas las rutas protegidas responden 401 sin token y 403 con un rol no permitido. |
 | CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda tal cual, la API lo devuelve igual y ni el módulo de administración ni la app lo ejecutan al mostrarlo. |
 | CA-30 | RNF-10 | Una prueba de carga con 50 usuarios concurrentes da un percentil 95 menor a 2 segundos. |
-| CA-31 | RNF-12 | En la app, las pantallas de menú, carrito y Mis pedidos se usan sin desplazamiento horizontal a 360 px de ancho. |
+| CA-31 | RNF-12 | Las 13 pantallas principales de la app se muestran sin desbordes ni desplazamiento horizontal a 320×568, 360×800, 800×360, 800×1280 y 1280×800 dp, con letra normal y ×2 (`test/app/responsive_layout_test.dart`). |
 
 ### 6.3 Criterio global de aceptación
 

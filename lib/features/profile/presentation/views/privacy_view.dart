@@ -15,6 +15,7 @@ import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Privacidad y datos (LOPDP): ver y descargar mis datos, y eliminar la
 /// cuenta (exigido por Google Play y App Store).
@@ -80,7 +81,7 @@ class _Content extends StatelessWidget {
       color: context.colors.textSecondary,
     );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: context.centered(const EdgeInsets.fromLTRB(16, 16, 16, 32)),
       children: [
         Text(context.l10n.privacyDataHeader, style: textTheme.titleMedium),
         const SizedBox(height: 8),

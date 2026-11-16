@@ -9,6 +9,7 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/widgets/photo_picker.dart';
 import 'package:sabor_politecnico/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Perfil (RF-06): foto, datos, contraseña, privacidad, textos legales y
 /// cerrar sesión.
@@ -79,6 +80,7 @@ class ProfileView extends StatelessWidget {
       child: RefreshIndicator(
         onRefresh: context.read<ProfileViewModel>().load,
         child: ListView(
+          padding: context.centered(EdgeInsets.zero),
           children: [
             _Header(pickPhoto: pickPhoto),
             _SectionTitle(context.l10n.profileYourAccount),

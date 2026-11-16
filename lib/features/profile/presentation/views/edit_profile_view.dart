@@ -11,6 +11,7 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Editar nombres, apellidos, teléfono y tipo de cliente (RF-06).
 class EditProfileView extends StatelessWidget {
@@ -88,7 +89,10 @@ class _EditFormState extends State<_EditForm> {
           return Form(
             key: _formKey,
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: context.centered(
+                const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                maxWidth: ContentWidth.form,
+              ),
               children: [
                 if (state.actionError case final failure?) ...[
                   ErrorBanner(message: l10n.failure(failure)),

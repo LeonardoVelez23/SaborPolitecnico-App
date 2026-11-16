@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Crear cuenta de cliente (RF-01).
 class RegisterView extends StatefulWidget {
@@ -74,7 +75,10 @@ class _RegisterViewState extends State<RegisterView> {
               key: _formKey,
               child: AutofillGroup(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                  padding: context.centered(
+                    const EdgeInsets.fromLTRB(24, 16, 24, 32),
+                    maxWidth: ContentWidth.form,
+                  ),
                   children: [
                     Text(
                       context.l10n.registerSubtitle,
@@ -146,6 +150,7 @@ class _RegisterViewState extends State<RegisterView> {
                     ),
                     DropdownButtonFormField<TipoCliente>(
                       key: const Key('register_tipo'),
+                      isExpanded: true,
                       initialValue: state.tipoCliente,
                       onChanged: enabled ? viewModel.selectTipoCliente : null,
                       validator: (v) =>
@@ -158,7 +163,10 @@ class _RegisterViewState extends State<RegisterView> {
                         for (final tipo in TipoCliente.values)
                           DropdownMenuItem(
                             value: tipo,
-                            child: Text(context.l10n.clientType(tipo)),
+                            child: Text(
+                              context.l10n.clientType(tipo),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                       ],
                     ),

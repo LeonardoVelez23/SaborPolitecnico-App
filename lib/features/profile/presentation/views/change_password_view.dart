@@ -9,6 +9,7 @@ import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Cambiar la contraseña con el código enviado al correo (RF-06).
 class ChangePasswordView extends StatefulWidget {
@@ -61,7 +62,10 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
           final viewModel = context.read<ChangePasswordViewModel>();
           final enabled = !state.isBusy;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: context.centered(
+              const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              maxWidth: ContentWidth.form,
+            ),
             children: [
               if (state.error case final failure?) ...[
                 ErrorBanner(message: l10n.failure(failure)),

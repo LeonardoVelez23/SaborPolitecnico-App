@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_sta
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Menú del restaurante (RF-12): categorías y productos.
 class MenuView extends StatelessWidget {
@@ -55,7 +56,9 @@ class MenuView extends StatelessWidget {
                   onRefresh: viewModel.load,
                   child: ListView.separated(
                     key: const Key('menu_products'),
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    padding: context.centered(
+                      const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    ),
                     itemCount: state.visibleProducts.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, i) {
@@ -88,7 +91,9 @@ class _CategoryChips extends StatelessWidget {
       height: 56,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: context.centered(
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
         children: [
           _chip(
             label: context.l10n.menuAll,

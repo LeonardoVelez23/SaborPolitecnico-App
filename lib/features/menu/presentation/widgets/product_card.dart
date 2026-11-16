@@ -51,7 +51,13 @@ class ProductCard extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: 8),
-                    Row(
+                    // Precio a la izquierda y stock a la derecha; con letra
+                    // grande o pantalla angosta, el stock baja de línea.
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 4,
                       children: [
                         Text(
                           formatMoney(product.precio),
@@ -60,7 +66,6 @@ class ProductCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const Spacer(),
                         _StockBadge(product: product),
                       ],
                     ),

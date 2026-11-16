@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/paymen
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Mis pagos: historial de pagos del cliente (Perfil → Mis pagos).
 class PaymentsView extends StatelessWidget {
@@ -48,7 +49,7 @@ class PaymentsView extends StatelessWidget {
           PaymentsStatus.ready => RefreshIndicator(
             onRefresh: viewModel.load,
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: context.centered(const EdgeInsets.all(16)),
               children: [
                 _MonthTotal(
                   total: state.payments.approvedTotalInMonth(

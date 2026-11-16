@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Términos y condiciones o política de datos, servidos por el backend.
 class LegalView extends StatelessWidget {
@@ -46,7 +47,7 @@ class _Document extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return SelectionArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+        padding: context.centered(const EdgeInsets.fromLTRB(20, 20, 20, 40)),
         children: [
           Text(
             document.titulo,

@@ -10,6 +10,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Mis pedidos (RF-26): en curso arriba y luego los anteriores. Se
 /// actualiza solo mientras haya pedidos en curso (RF-27).
@@ -64,7 +65,7 @@ class _OrdersList extends StatelessWidget {
     final past = orders.where((o) => !o.isActive).toList();
     return ListView(
       key: const Key('orders_list'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: context.centered(const EdgeInsets.fromLTRB(16, 8, 16, 24)),
       children: [
         if (active.isNotEmpty) ...[
           _Header(
@@ -93,7 +94,11 @@ class _Header extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
         children: [
           Text(
             title,
@@ -102,17 +107,22 @@ class _Header extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          if (subtitle case final subtitle?) ...[
-            const Spacer(),
-            Icon(Icons.sync, size: 14, color: context.colors.textMuted),
-            const SizedBox(width: 4),
-            Text(
-              subtitle,
-              style: textTheme.bodySmall?.copyWith(
-                color: context.colors.textMuted,
-              ),
+          if (subtitle case final subtitle?)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.sync, size: 14, color: context.colors.textMuted),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    subtitle,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: context.colors.textMuted,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
         ],
       ),
     );
@@ -140,7 +150,11 @@ class _OrderCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
                     Text(
                       l10n.orderNumber(order.id),
@@ -148,7 +162,6 @@ class _OrderCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const Spacer(),
                     OrderStatusChip(status: order.estado),
                   ],
                 ),

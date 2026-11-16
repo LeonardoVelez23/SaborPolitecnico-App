@@ -10,6 +10,7 @@ import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Recuperar contraseña con un código enviado al correo (RF-05).
 class RecoverPasswordView extends StatefulWidget {
@@ -57,7 +58,10 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
     body: SafeArea(
       child: BlocBuilder<RecoverPasswordViewModel, RecoverPasswordState>(
         builder: (context, state) => ListView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: context.centered(
+            const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            maxWidth: ContentWidth.form,
+          ),
           children: [
             if (state.error case final failure?) ...[
               ErrorBanner(message: context.l10n.failure(failure)),

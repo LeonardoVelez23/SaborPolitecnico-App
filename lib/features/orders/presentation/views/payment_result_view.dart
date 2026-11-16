@@ -10,6 +10,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Resultado del pago de un pedido (RF-22): se abre al volver de Payphone
 /// y muestra el monto, la referencia y el estado que registró el servidor.
@@ -136,7 +137,10 @@ class _Result extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 32, 16, 32),
+      padding: context.centered(
+        const EdgeInsets.fromLTRB(16, 32, 16, 32),
+        maxWidth: ContentWidth.form,
+      ),
       children: [
         Center(
           child: CircleAvatar(

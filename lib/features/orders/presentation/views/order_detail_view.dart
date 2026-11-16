@@ -17,6 +17,7 @@ import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Detalle de un pedido (RF-28): avance del estado, productos, total y
 /// pago. Usa los datos de Mis pedidos, así que también se actualiza solo.
@@ -102,7 +103,7 @@ class _Detail extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: context.centered(const EdgeInsets.fromLTRB(16, 16, 16, 32)),
       children: [
         Row(
           children: [

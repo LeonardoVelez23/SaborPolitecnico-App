@@ -1,0 +1,466 @@
+import 'dart:io';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_state.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_state.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
+import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
+import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
+import 'package:sabor_politecnico/features/legal/presentation/views/legal_view.dart';
+import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
+import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
+import 'package:sabor_politecnico/features/orders/data/models/order_model.dart';
+import 'package:sabor_politecnico/features/orders/data/models/payment_record_model.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_state.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/payment_result_view.dart';
+import 'package:sabor_politecnico/features/orders/presentation/views/payments_view.dart';
+import 'package:sabor_politecnico/features/profile/data/models/my_data_model.dart';
+import 'package:sabor_politecnico/features/profile/domain/entities/user_profile.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_state.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_state.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/edit_profile_view.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
+import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+
+import '../helpers/menu_fixtures.dart';
+
+/// Comprueba que las pantallas se adaptan a teléfonos pequeños y grandes,
+/// horizontal, tabletas y letra grande (accesibilidad): ningún desborde
+/// ("RenderFlex overflowed") ni error de layout.
+
+class _Menu extends MockCubit<MenuState> implements MenuViewModel {
+  _Menu(MenuState state) {
+    whenListen(this, const Stream<MenuState>.empty(), initialState: state);
+  }
+}
+
+class _Cart extends MockCubit<CartState> implements CartViewModel {
+  _Cart(CartState state) {
+    whenListen(this, const Stream<CartState>.empty(), initialState: state);
+  }
+}
+
+class _Orders extends MockCubit<OrdersState> implements OrdersViewModel {
+  _Orders(OrdersState state) {
+    whenListen(this, const Stream<OrdersState>.empty(), initialState: state);
+  }
+}
+
+class _Payments extends MockCubit<PaymentsState> implements PaymentsViewModel {
+  _Payments(PaymentsState state) {
+    whenListen(this, const Stream<PaymentsState>.empty(), initialState: state);
+  }
+}
+
+class _Profile extends MockCubit<ProfileState> implements ProfileViewModel {
+  _Profile(ProfileState state) {
+    whenListen(this, const Stream<ProfileState>.empty(), initialState: state);
+  }
+}
+
+class _Privacy extends MockCubit<PrivacyState> implements PrivacyViewModel {
+  _Privacy(PrivacyState state) {
+    whenListen(this, const Stream<PrivacyState>.empty(), initialState: state);
+  }
+}
+
+class _Legal extends MockCubit<LegalState> implements LegalViewModel {
+  _Legal(LegalState state) {
+    whenListen(this, const Stream<LegalState>.empty(), initialState: state);
+    when(() => type).thenReturn(LegalDocumentType.privacidad);
+  }
+}
+
+class _Login extends MockCubit<LoginState> implements LoginViewModel {
+  _Login(LoginState state) {
+    whenListen(this, const Stream<LoginState>.empty(), initialState: state);
+  }
+}
+
+class _Register extends MockCubit<RegisterState> implements RegisterViewModel {
+  _Register(RegisterState state) {
+    whenListen(this, const Stream<RegisterState>.empty(), initialState: state);
+  }
+}
+
+class _Recover extends MockCubit<RecoverPasswordState>
+    implements RecoverPasswordViewModel {
+  _Recover(RecoverPasswordState state) {
+    whenListen(
+      this,
+      const Stream<RecoverPasswordState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+/// Tamaños lógicos (dp) que cubren los dispositivos habituales.
+const _sizes = {
+  'teléfono pequeño 320×568': Size(320, 568),
+  'teléfono 360×800': Size(360, 800),
+  'teléfono horizontal 800×360': Size(800, 360),
+  'tableta 800×1280': Size(800, 1280),
+  'tableta horizontal 1280×800': Size(1280, 800),
+};
+
+/// 1.0 = normal; 2.0 = la letra más grande de Android.
+const _textScales = [1.0, 2.0];
+
+const _largo =
+    'Pollo a la Plancha con Champiñones y Arroz Integral de la Casa Politécnica';
+
+final _menuState = MenuState(
+  status: MenuStatus.ready,
+  categories: const [
+    almuerzos,
+    bebidas,
+    Category(id: 3, nombre: 'Postres y dulces tradicionales'),
+    Category(id: 4, nombre: 'Platos Fuertes'),
+  ],
+  products: [
+    product(id: 1, nombre: _largo, precio: 14.9),
+    product(id: 2, nombre: 'Jugo', categoriaId: 2, precio: 1.25),
+    product(id: 3, nombre: 'Seco de chivo', stock: 0),
+    product(id: 4, nombre: 'Flan', disponible: false),
+  ],
+);
+
+const _cartState = CartState(
+  cart: Cart([
+    CartItem(
+      product: CartProduct(id: 1, nombre: _largo, precio: 14.9, stock: 50),
+      cantidad: 50,
+    ),
+    CartItem(
+      product: CartProduct(id: 2, nombre: 'Jugo', precio: 1, stock: 3),
+      cantidad: 2,
+    ),
+  ]),
+);
+
+Map<String, dynamic> _pedidoJson(
+  int id,
+  String estado, {
+  bool pagado = false,
+}) => {
+  'id': id,
+  'fecha': '2026-11-13',
+  'hora': '12:05:00',
+  'modalidad': 'en línea',
+  'estado': estado,
+  'valor_total': 1234.5,
+  'detalles': [
+    {
+      'id': 1,
+      'cantidad': 50,
+      'precio_unitario': 14.9,
+      'subtotal': 745,
+      'producto': {'id': 1, 'nombre': _largo, 'imagen_codigo': 'bandeja_paisa'},
+    },
+    {
+      'id': 2,
+      'cantidad': 1,
+      'precio_unitario': 1,
+      'subtotal': 1,
+      'producto': {'id': 2, 'nombre': 'Jugo', 'imagen_codigo': null},
+    },
+  ],
+  'pago': pagado
+      ? {
+          'id': 5,
+          'fecha': '2026-11-13T17:05:00.000Z',
+          'valor': 1234.5,
+          'metodo_pago': 'tarjeta',
+          'numero_referencia': 'Payphone 123456789012345',
+          'estado': 'aprobado',
+        }
+      : null,
+};
+
+final _ordersState = OrdersState(
+  status: OrdersStatus.ready,
+  orders: [
+    OrderModel.fromJson(_pedidoJson(42, 'en preparación')),
+    OrderModel.fromJson(_pedidoJson(41, 'entregado', pagado: true)),
+    OrderModel.fromJson(_pedidoJson(40, 'cancelado')),
+  ],
+);
+
+final _paymentsState = PaymentsState(
+  status: PaymentsStatus.ready,
+  payments: [
+    for (final (id, estado) in [
+      (1, 'aprobado'),
+      (2, 'reembolsado'),
+      (3, 'pendiente'),
+    ])
+      PaymentRecordModel.fromJson({
+        'id': id,
+        'fecha': '2026-11-13T17:05:00.000Z',
+        'valor': 1234.5,
+        'metodo_pago': 'tarjeta',
+        'numero_referencia': 'Payphone 123456789012345',
+        'estado': estado,
+        'pedido': {
+          'id': 40 + id,
+          'fecha': '2026-11-13',
+          'hora': '12:05:00',
+          'estado': 'entregado',
+          'valor_total': 1234.5,
+        },
+      }),
+  ],
+);
+
+const _profile = UserProfile(
+  identificacion: '1312345678',
+  nombres: 'María de los Ángeles Guadalupe',
+  apellidos: 'Zambrano Vélez de la Cruz',
+  correo: 'maria.de.los.angeles.zambrano.velez@espam.edu.ec',
+  telefono: '0987654321',
+  tipoCliente: TipoCliente.administrativo,
+);
+
+final _privacyState = PrivacyState(
+  status: PrivacyStatus.ready,
+  data: MyDataModel.fromJson({
+    'generado_en': '2026-11-13T15:00:00.000Z',
+    'cliente': {
+      'identificacion': '1312345678',
+      'nombres': _profile.nombres,
+      'apellidos': _profile.apellidos,
+      'correo_electronico': _profile.correo,
+      'telefono': '0987654321',
+      'tipo_cliente': 'Personal Administrativo',
+    },
+    'aceptacion_legal': {
+      'version': '2026-11-16.4',
+      'aceptado_en': '2026-11-13T14:00:00.000Z',
+    },
+    'pedidos': [],
+  }),
+);
+
+final _legalState = LegalState(
+  status: LegalStatus.ready,
+  document: LegalDocument(
+    type: LegalDocumentType.privacidad,
+    titulo: 'Política de tratamiento de datos personales de Sabor Politécnico',
+    version: '2026-11-16.4',
+    secciones: [
+      LegalSection(
+        titulo: '1. Responsable del tratamiento de los datos personales',
+        parrafos: ['Texto de prueba. ' * 30],
+      ),
+    ],
+  ),
+);
+
+final _screens = <String, Widget Function()>{
+  'Login': () => BlocProvider<LoginViewModel>.value(
+    value: _Login(const LoginState(biometricEnabled: true)),
+    child: const LoginView(sessionExpired: true),
+  ),
+  'Registro': () => BlocProvider<RegisterViewModel>.value(
+    value: _Register(
+      const RegisterState(
+        legalStatus: LegalVersionStatus.ready,
+        legalVersion: '2026-11-16.4',
+      ),
+    ),
+    child: const RegisterView(),
+  ),
+  'Recuperar contraseña': () => BlocProvider<RecoverPasswordViewModel>.value(
+    value: _Recover(
+      const RecoverPasswordState(
+        step: RecoverStep.code,
+        email: 'ana@espam.edu.ec',
+      ),
+    ),
+    child: const RecoverPasswordView(),
+  ),
+  'Menú': () => BlocProvider<MenuViewModel>.value(
+    value: _Menu(_menuState),
+    child: const MenuView(),
+  ),
+  'Carrito': () => BlocProvider<CartViewModel>.value(
+    value: _Cart(_cartState),
+    child: const CartView(),
+  ),
+  'Mis pedidos': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(_ordersState),
+    child: const OrdersView(),
+  ),
+  'Detalle del pedido': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(_ordersState),
+    child: const OrderDetailView(orderId: 42),
+  ),
+  'Resultado del pago': () {
+    final orders = _Orders(_ordersState);
+    when(orders.load).thenAnswer((_) async {});
+    return BlocProvider<OrdersViewModel>.value(
+      value: orders,
+      child: const PaymentResultView(orderId: 41),
+    );
+  },
+  'Mis pagos': () => BlocProvider<PaymentsViewModel>.value(
+    value: _Payments(_paymentsState),
+    child: PaymentsView(now: DateTime(2026, 11, 16)),
+  ),
+  'Perfil': () => BlocProvider<ProfileViewModel>.value(
+    value: _Profile(
+      const ProfileState(status: ProfileStatus.ready, profile: _profile),
+    ),
+    child: const ProfileView(biometricTile: ListTile(title: Text('Huella'))),
+  ),
+  'Editar perfil': () => BlocProvider<ProfileViewModel>.value(
+    value: _Profile(
+      const ProfileState(status: ProfileStatus.ready, profile: _profile),
+    ),
+    child: const EditProfileView(),
+  ),
+  'Privacidad': () => BlocProvider<PrivacyViewModel>.value(
+    value: _Privacy(_privacyState),
+    child: const PrivacyView(),
+  ),
+  'Texto legal': () => BlocProvider<LegalViewModel>.value(
+    value: _Legal(_legalState),
+    child: const LegalView(),
+  ),
+};
+
+/// Carga Roboto del SDK de Flutter: la fuente de pruebas por defecto dibuja
+/// cada letra como un cuadrado y exagera los anchos. Sin el SDK a mano,
+/// se sigue con la de pruebas (más exigente).
+Future<void> _loadRealFont() async {
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
+  final dir = '$root/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final name in ['Regular', 'Medium', 'Bold']) {
+    final file = File('$dir/Roboto-$name.ttf');
+    if (!file.existsSync()) return;
+    loader.addFont(file.readAsBytes().then((b) => ByteData.sublistView(b)));
+  }
+  await loader.load();
+}
+
+/// "Row  ...  lib/x.dart:12:34" del widget que desbordó, si se conoce.
+String _describe(FlutterErrorDetails details) {
+  final first = details.exceptionAsString().split('\n').first;
+  final where = RegExp(
+    r'(\w+):file:\S*?(lib/\S+?\.dart:\d+)',
+  ).firstMatch(details.toDiagnosticsNode().toStringDeep());
+  return where == null ? first : '$first  [${where[1]} ${where[2]}]';
+}
+
+void main() {
+  setUpAll(_loadRealFont);
+
+  testWidgets('en tableta el contenido se centra con ancho máximo', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1280, 800);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: appLocales,
+        home: _screens['Menú']!(),
+      ),
+    );
+    await tester.pump();
+
+    final card = tester.getRect(find.byType(ProductCard).first);
+    expect(card.width, lessThanOrEqualTo(ContentWidth.list));
+    expect(card.center.dx, closeTo(640, 1));
+  });
+
+  for (final MapEntry(key: name, value: build) in _screens.entries) {
+    testWidgets('$name se adapta a todos los tamaños y a la letra grande', (
+      tester,
+    ) async {
+      final problems = <String>[];
+      final previous = FlutterError.onError;
+      FlutterError.onError = (details) {
+        problems.add(_describe(details));
+      };
+      addTearDown(tester.view.reset);
+
+      try {
+        await _pumpAllSizes(tester, build, problems);
+      } finally {
+        // Antes del expect: si no, el fallo se pierde en el manejador.
+        FlutterError.onError = previous;
+      }
+
+      expect(problems, isEmpty, reason: problems.toSet().join('\n'));
+    });
+  }
+}
+
+Future<void> _pumpAllSizes(
+  WidgetTester tester,
+  Widget Function() build,
+  List<String> problems,
+) async {
+  for (final MapEntry(key: label, value: size) in _sizes.entries) {
+    for (final scale in _textScales) {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = size;
+      final before = problems.length;
+      await tester.pumpWidget(
+        MaterialApp(
+          key: UniqueKey(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: build(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      for (var i = before; i < problems.length; i++) {
+        problems[i] = '$label, letra ×$scale: ${problems[i]}';
+      }
+    }
+  }
+  await tester.pumpWidget(const SizedBox());
+}

@@ -51,6 +51,8 @@ git commit -m "descripción de la tarea"
 - La app móvil consume la API del backend. Los contratos de endpoints y modelos deben mantenerse alineados con `logrod_backend`.
 - Ante dudas sobre la forma de los datos, revisar el backend antes de inventar campos en `data/models/`.
 
+> **Ampliación planificada:** la app crecerá a una **cadena de restaurantes** con sucursales (menú propio por sucursal). Diseño en DERCAS sección 12. Al escribir código nuevo, no asumir que hay un solo restaurante.
+
 ## Arquitectura
 
 Clean Architecture organizada **por features**, con **MVVM** en la capa de presentación.

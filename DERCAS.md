@@ -491,7 +491,71 @@ Puntos que deben validarse con el responsable del restaurante:
 - Si el límite de 50 unidades por producto se mantiene.
 - El horario de atención que define la disponibilidad exigida (RNF-15).
 
-## 12. Aprobación del documento
+## 12. Ampliación planificada: cadena de restaurantes
+
+**Estado: planificado, no implementado.** Decisión del 16-11-2026: Sabor Politécnico pasará de un restaurante a una **cadena**: una marca, un dueño y varias **sucursales**. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
+
+### 12.1 Decisiones
+
+| Tema | Decisión |
+| --- | --- |
+| Menú | **Propio por sucursal**: cada sucursal crea sus categorías y productos, con su precio, stock e imagen. No hay catálogo compartido. |
+| Elección de sucursal (app) | El cliente elige de una **lista** (nombre, dirección, horario, abierta/cerrada) y la app **recuerda** la última. Sin permiso de ubicación. |
+| Personal | **Administrador de cadena** (ve y gestiona todas las sucursales) y personal **por sucursal** (admin, cajero, empleado, cocinero, mesero), que solo ve la suya. |
+| Pagos con tarjeta | **Una cuenta** Payphone Business de la cadena y **una tienda (StoreId) por sucursal**: el dinero entra a la misma cuenta y los reportes de Payphone salen separados. |
+| Clientes | Una sola cuenta de cliente para toda la cadena; puede pedir en cualquier sucursal. |
+| Datos personales (LOPDP) | La cadena es la única responsable del tratamiento; una sola política y unos solos términos. |
+
+### 12.2 Requerimientos nuevos (M7 — Sucursales)
+
+| ID | Nombre | Descripción | Usuario | Prioridad |
+| --- | --- | --- | --- | --- |
+| RF-35 | Gestión de sucursales | El administrador de cadena podrá crear, editar, activar y desactivar sucursales con nombre, dirección, teléfono, horario y StoreId de Payphone. | admin de cadena | Alta |
+| RF-36 | Lista de sucursales | El cliente verá las sucursales activas con dirección, horario y si están abiertas, y elegirá una; la app recordará la elección. | cliente | Alta |
+| RF-37 | Menú por sucursal | Cada sucursal gestionará sus propias categorías y productos; el cliente verá el menú de la sucursal elegida. | personal de la sucursal | Alta |
+| RF-38 | Pedido por sucursal | Cada pedido pertenecerá a una sola sucursal; el carrito no mezclará productos de sucursales distintas. | cliente, personal | Alta |
+| RF-39 | Personal por sucursal | Cada empleado pertenecerá a una sucursal, salvo el administrador de cadena; el personal solo verá y gestionará datos de la suya. | admin de cadena, admin | Alta |
+| RF-40 | Reportes de cadena | El administrador de cadena verá las estadísticas de cada sucursal y el consolidado; el de sucursal, solo las de la suya. | admin de cadena, admin | Media |
+
+### 12.3 Reglas nuevas
+
+| ID | Regla |
+| --- | --- |
+| RN-20 | Un pedido solo incluye productos de su sucursal; el servidor rechaza productos de otra. |
+| RN-21 | El personal de una sucursal no puede leer ni modificar datos de otra (productos, pedidos, pagos, empleados, estadísticas); el filtro se aplica en el servidor a partir del token, nunca de un parámetro del cliente. |
+| RN-22 | Una sucursal inactiva o fuera de horario no recibe pedidos nuevos; los pedidos en curso siguen su flujo. |
+| RN-23 | El pago con tarjeta de un pedido se prepara con el StoreId de la sucursal del pedido. |
+| RN-24 | Solo el administrador de cadena crea sucursales y asigna empleados a otra sucursal. |
+
+### 12.4 Criterios de aceptación
+
+| ID | Req. | Criterio de aceptación |
+| --- | --- | --- |
+| CA-32 | RF-39, RN-21 | **Dado** un cajero de la sucursal A, **cuando** consulta los pedidos o el pedido de la sucursal B por su id, **entonces** no los ve (lista sin ellos; 404 por id). |
+| CA-33 | RF-38, RN-20 | **Dado** un carrito de la sucursal A, **cuando** se envía con un producto de la sucursal B, **entonces** la API responde 400 y no crea el pedido. |
+| CA-34 | RF-36, RN-22 | **Dada** una sucursal cerrada, **cuando** el cliente intenta pedir, **entonces** la app lo indica y la API rechaza el pedido. |
+| CA-35 | RF-22, RN-23 | **Dado** un pedido de la sucursal A, **cuando** se paga con tarjeta, **entonces** la transacción se registra en la tienda de Payphone de la sucursal A. |
+| CA-36 | RF-40 | **Dados** pagos aprobados en dos sucursales, **cuando** el administrador de cadena abre el dashboard, **entonces** ve los ingresos de cada una y el total. |
+
+### 12.5 Cambios en el modelo de datos
+
+| Entidad | Cambio |
+| --- | --- |
+| Sucursal (nueva) | nombre, dirección, teléfono, horario, activa, payphone_store_id |
+| Categoria, Producto, Pedido | `sucursal_id` obligatorio; el nombre de categoría y el código de producto pasan a ser únicos **por sucursal** |
+| Empleado | `sucursal_id` (nulo solo para el administrador de cadena); nuevo cargo `admin_cadena` |
+| Cliente, Pago, FotoPerfil, TransaccionPayphone | Sin cambios (el pago y la transacción heredan la sucursal del pedido) |
+
+Migración: se crea una sucursal inicial y todos los datos actuales pasan a ella, de modo que el sistema sigue funcionando igual mientras se construye el resto.
+
+### 12.6 Implicaciones técnicas
+
+- **Backend:** la migración a capas (README del backend, "Principios SOLID") va primero: el filtro por sucursal se aplica en los repositorios, en un solo lugar, y la pasarela recibe el StoreId de la sucursal.
+- **Imágenes de producto:** con menú propio por sucursal, empaquetarlas en la app ya no escala (cada producto nuevo exigiría publicar la app). Vuelven a guardarse en el servidor (p. ej. Supabase Storage) y la app las descarga y guarda en caché; las fotos empaquetadas quedan como respaldo.
+- **App:** pantalla de sucursales antes del menú, sucursal en el carrito, en Mis pedidos y en Mis pagos.
+- **Panel web:** selector de sucursal para el administrador de cadena y vistas limitadas a la sucursal para el resto del personal.
+
+## 13. Aprobación del documento
 
 | Rol | Nombre | Firma | Fecha |
 | --- | --- | --- | --- |

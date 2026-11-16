@@ -87,13 +87,14 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 ## Pendiente
 
-- [ ] **Cadena de restaurantes** (decidido el 16-11-2026; diseño en DERCAS sección 12): menú propio por sucursal, lista de sucursales en la app (recuerda la última), admin de cadena + personal por sucursal, una cuenta Payphone con un StoreId por sucursal. Etapas:
+- [ ] **Plataforma de varios restaurantes** (decidido el 16-11-2026; diseño en DERCAS sección 12): Restaurante → Sucursal, una sola app, menú propio por sucursal, lista de sucursales en la app (recuerda la última), superadmin + admin de restaurante + personal por sucursal. Payphone: por ahora la cuenta actual para todos (StoreId por sucursal opcional); credenciales propias por restaurante más adelante. Etapas:
   1. Backend a capas (controlador → servicio → repositorio), empezando por pedidos y pagos (README del backend, "Principios SOLID").
-  2. Tabla `Sucursales`, `sucursal_id` en categorías, productos, pedidos y empleados; migración que pasa todo a una sucursal inicial.
-  3. Filtro por sucursal en los repositorios y tests de aislamiento (CA-32, CA-33); cargo `admin_cadena`.
+  2. Tablas `Restaurantes` y `Sucursales`; `sucursal_id` en categorías, productos y pedidos; restaurante/sucursal en empleados; migración a un restaurante y una sucursal iniciales.
+  3. Filtro por restaurante y sucursal en los repositorios y tests de aislamiento (CA-32 a CA-34); cargos `superadmin` y `admin_restaurante`.
   4. Imágenes de producto al servidor con caché en la app.
-  5. App: pantalla de sucursales, carrito por sucursal, sucursal en Mis pedidos y Mis pagos.
-  6. Payphone con el StoreId de la sucursal; reportes por sucursal y consolidado.
+  5. App: pantalla de restaurantes y sucursales, carrito por sucursal, restaurante y sucursal en Mis pedidos y Mis pagos.
+  6. Payphone con StoreId por sucursal y credenciales opcionales por restaurante; reportes por sucursal, restaurante y plataforma.
+  7. Legal: contrato con cada restaurante, términos y política actualizados; validar con asesor la liquidación mientras se use una sola cuenta Payphone.
 
 - [ ] Probar Payphone de punta a punta: aplicación WEB en ambiente PRUEBAS en Payphone Developer con dominio `restaurantespambackend-production.up.railway.app` y URL de respuesta `https://restaurantespambackend-production.up.railway.app/pagos/payphone/retorno`; `PAYPHONE_TOKEN`/`PAYPHONE_STORE_ID`/`PAYPHONE_RESPONSE_URL` en las variables de Railway; app compilada con `--dart-define=API_BASE_URL=https://restaurantespambackend-production.up.railway.app/api/v1` en un celular o emulador. Confirmar que Payphone acepta la pestaña del navegador y la vuelta a la app.
 - [ ] Web (`logrod_frontend`): la pasarela simulada de Seguimiento puede pasar a usar `POST /pagos/payphone/preparar`.

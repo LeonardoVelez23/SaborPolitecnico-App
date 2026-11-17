@@ -206,10 +206,10 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Usabilidad | RNF-13 | El sistema mostrará mensajes claros de éxito y error mediante notificaciones (toast). | Cumple |
 | Usabilidad | RNF-14 | El menú mostrará solo las opciones permitidas para el rol activo. | Cumple |
 | Disponibilidad | RNF-15 | El sistema estará disponible en horario de atención, sujeto a los planes de Railway, Supabase y el hosting del módulo de administración. | Por validar |
-| Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple en pedidos, pagos, productos y categorías (16-11-2026); clientes, empleados, perfil y privacidad en migración |
+| Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple en pedidos, pagos, catálogo, clientes, empleados, perfil y privacidad (16-11-2026); faltan inicio de sesión, ingreso biométrico y carrito |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 263 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 268 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
 | Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
@@ -768,7 +768,7 @@ Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producci�
 
 Una reconstrucción es correcta cuando:
 
-1. La suite del backend (`npm test`, Vitest + Supertest, 263 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+1. La suite del backend (`npm test`, Vitest + Supertest, 268 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
 2. La suite de la app (`flutter test`, 228 pruebas) pasa y `flutter analyze` queda sin errores.
 3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
 

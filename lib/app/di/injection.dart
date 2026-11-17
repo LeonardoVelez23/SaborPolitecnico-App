@@ -21,6 +21,12 @@ import 'package:sabor_politecnico/features/auth/domain/usecases/reset_password_u
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/data/datasources/branch_local_datasource.dart';
+import 'package:sabor_politecnico/features/branches/data/datasources/branches_remote_datasource.dart';
+import 'package:sabor_politecnico/features/branches/data/repositories/branches_repository_impl.dart';
+import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
@@ -80,6 +86,7 @@ void configureDependencies({
     biometricStorage: biometricStorage,
   );
   _registerLegal();
+  _registerBranches();
   _registerMenu();
   _registerProfile();
   _registerCart();
@@ -130,6 +137,22 @@ void _registerLegal() {
     ..registerFactoryParam<LegalViewModel, LegalDocumentType, void>(
       (type, _) => LegalViewModel(sl(), type),
     );
+}
+
+void _registerBranches() {
+  sl
+    ..registerLazySingleton<BranchesRemoteDataSource>(
+      () => BranchesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<BranchLocalDataSource>(
+      () => SecureBranchLocalDataSource(const FlutterSecureStorage()),
+    )
+    ..registerLazySingleton<BranchesRepository>(
+      () => BranchesRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton(() => LoadBranchesUseCase(sl()))
+    ..registerLazySingleton(() => SaveBranchUseCase(sl()))
+    ..registerFactory(() => BranchViewModel(sl(), sl()));
 }
 
 void _registerMenu() {

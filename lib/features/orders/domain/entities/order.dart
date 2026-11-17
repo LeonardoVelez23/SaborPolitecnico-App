@@ -103,6 +103,20 @@ class Payment extends Equatable {
   List<Object?> get props => [valor, metodo, estado, referencia, fecha];
 }
 
+/// Restaurante y sucursal donde se hizo un pedido (DERCAS 12).
+class OrderPlace extends Equatable {
+  const OrderPlace({required this.restaurante, required this.sucursal});
+
+  final String restaurante;
+  final String sucursal;
+
+  /// "Restaurante · Sucursal".
+  String get label => '$restaurante · $sucursal';
+
+  @override
+  List<Object?> get props => [restaurante, sucursal];
+}
+
 /// Pedido del cliente (RF-26, RF-28).
 class Order extends Equatable {
   const Order({
@@ -113,6 +127,7 @@ class Order extends Equatable {
     required this.total,
     required this.lines,
     this.payment,
+    this.place,
   });
 
   final int id;
@@ -124,6 +139,9 @@ class Order extends Equatable {
   final double total;
   final List<OrderLine> lines;
   final Payment? payment;
+
+  /// Dónde se hizo; `null` si el servidor no lo envió.
+  final OrderPlace? place;
 
   bool get isActive => !estado.isFinal;
 
@@ -144,5 +162,6 @@ class Order extends Equatable {
     total,
     lines,
     payment,
+    place,
   ];
 }

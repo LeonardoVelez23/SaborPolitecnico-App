@@ -21,9 +21,9 @@ void main() {
     Result<List<Category>> categories = const Success([almuerzos, bebidas]),
     Result<List<Product>>? products,
   }) {
-    when(() => repository.getCategories()).thenAnswer((_) async => categories);
+    when(() => repository.getCategories(1)).thenAnswer((_) async => categories);
     when(
-      () => repository.getProducts(),
+      () => repository.getProducts(1),
     ).thenAnswer((_) async => products ?? const Success(<Product>[]));
   }
 
@@ -37,7 +37,7 @@ void main() {
       ]),
     );
 
-    final result = await GetMenuUseCase(repository)();
+    final result = await GetMenuUseCase(repository)(1);
 
     final menu = (result as Success<Menu>).value;
     expect(menu.products.map((p) => p.id), [2, 4, 1]);
@@ -51,7 +51,7 @@ void main() {
       ]),
     );
 
-    final menu = ((await GetMenuUseCase(repository)()) as Success<Menu>).value;
+    final menu = ((await GetMenuUseCase(repository)(1)) as Success<Menu>).value;
 
     expect(menu.categories, [almuerzos]);
   });
@@ -59,7 +59,7 @@ void main() {
   test('si falla una de las dos peticiones devuelve el error', () async {
     stub(categories: const Failed(NetworkFailure('Sin conexión')));
 
-    final result = await GetMenuUseCase(repository)();
+    final result = await GetMenuUseCase(repository)(1);
 
     expect((result as Failed).failure, const NetworkFailure('Sin conexión'));
   });

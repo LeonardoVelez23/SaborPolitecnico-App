@@ -5,10 +5,12 @@ import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
 import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 
 import '../helpers/biometric_fakes.dart';
+import '../helpers/branch_fixtures.dart';
 import '../helpers/fake_token_storage.dart';
 import '../helpers/menu_fixtures.dart';
 
@@ -31,6 +33,7 @@ void main() {
       biometricAuthenticator: FakeBiometricAuthenticator(available: false),
       biometricStorage: FakeBiometricStorage(),
     );
+    _useFakeBranches();
     await tester.pumpWidget(const SaborPolitecnicoApp());
     await sl<SessionCubit>().restore();
     await tester.pumpAndSettle();
@@ -42,10 +45,11 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  appTest('con sesión abre el menú', (tester) async {
+  appTest('con sesión abre el menú de la sucursal elegida', (tester) async {
     await startApp(tester, token: 'jwt');
 
-    expect(find.widgetWithText(AppBar, 'Menú'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Sabor Politécnico'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Principal'), findsOneWidget);
   });
 
   appTest('la barra inferior cambia de pestaña', (tester) async {
@@ -99,6 +103,44 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
+  appTest('con varias sucursales pide elegir y muestra el menú de la elegida', (
+    tester,
+  ) async {
+    configureDependencies(
+      tokenStorage: FakeTokenStorage('jwt'),
+      biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+      biometricStorage: FakeBiometricStorage(),
+    );
+    final repository = FakeBranchesRepository(branches: [principal, norte]);
+    _useFakeBranches(repository);
+    final getMenu = _MockGetMenu();
+    when(() => getMenu(any())).thenAnswer(
+      (_) async => Success(
+        Menu(
+          categories: const [almuerzos],
+          products: [product(id: 7, nombre: 'Seco de pollo')],
+        ),
+      ),
+    );
+    sl
+      ..unregister<GetMenuUseCase>()
+      ..registerSingleton<GetMenuUseCase>(getMenu);
+    await tester.pumpWidget(const SaborPolitecnicoApp());
+    await sl<SessionCubit>().restore();
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Elige dónde pedir'), findsOneWidget);
+    await tester.tap(find.text('Norte'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(AppBar, 'Norte'), findsOneWidget);
+    // Norte está cerrada: se avisa, pero el menú se puede ver.
+    expect(find.textContaining('está cerrada ahora'), findsOneWidget);
+    expect(find.text('Seco de pollo'), findsOneWidget);
+    verify(() => getMenu(2)).called(1);
+    expect(repository.savedId, 2);
+  });
+
   appTest('agregar desde el menú suma en el carrito', (tester) async {
     configureDependencies(
       tokenStorage: FakeTokenStorage('jwt'),
@@ -106,7 +148,8 @@ void main() {
       biometricStorage: FakeBiometricStorage(),
     );
     final getMenu = _MockGetMenu();
-    when(getMenu.call).thenAnswer(
+    _useFakeBranches();
+    when(() => getMenu(any())).thenAnswer(
       (_) async => Success(
         Menu(
           categories: const [almuerzos],
@@ -132,3 +175,10 @@ void main() {
     expect(find.byKey(const Key('cart_place_order')), findsOneWidget);
   });
 }
+
+/// Una sola sucursal: el menú la muestra sin pedir elegir (RF-37).
+void _useFakeBranches([FakeBranchesRepository? repository]) => sl
+  ..unregister<BranchesRepository>()
+  ..registerSingleton<BranchesRepository>(
+    repository ?? FakeBranchesRepository(),
+  );

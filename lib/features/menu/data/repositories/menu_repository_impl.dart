@@ -12,11 +12,12 @@ class MenuRepositoryImpl implements MenuRepository {
   final MenuRemoteDataSource _remote;
 
   @override
-  Future<Result<List<Category>>> getCategories() =>
-      _guard(_remote.getCategories);
+  Future<Result<List<Category>>> getCategories(int branchId) =>
+      _guard(() => _remote.getCategories(branchId));
 
   @override
-  Future<Result<List<Product>>> getProducts() => _guard(_remote.getProducts);
+  Future<Result<List<Product>>> getProducts(int branchId) =>
+      _guard(() => _remote.getProducts(branchId));
 
   Future<Result<T>> _guard<T>(Future<T> Function() call) async {
     try {

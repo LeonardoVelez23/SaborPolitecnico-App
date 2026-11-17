@@ -9,6 +9,7 @@ class Product extends Equatable {
     required this.stock,
     required this.disponible,
     required this.categoriaId,
+    this.sucursalId,
     this.descripcion,
     this.categoriaNombre,
     this.imagenCodigo,
@@ -26,6 +27,9 @@ class Product extends Equatable {
   /// `estado == 'disponible'` en el backend.
   final bool disponible;
   final int categoriaId;
+
+  /// Sucursal del producto (el carrito no mezcla sucursales, RF-39).
+  final int? sucursalId;
   final String? categoriaNombre;
 
   /// Nombre del asset de la foto (ver `AppAssets.producto`).
@@ -44,6 +48,7 @@ class Product extends Equatable {
     stock,
     disponible,
     categoriaId,
+    sucursalId,
     categoriaNombre,
     imagenCodigo,
   ];

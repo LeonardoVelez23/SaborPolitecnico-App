@@ -119,6 +119,10 @@ class _Detail extends StatelessWidget {
             OrderStatusChip(status: order.estado),
           ],
         ),
+        if (order.place case final place?) ...[
+          const SizedBox(height: 8),
+          _PlaceLine(place: place),
+        ],
         const SizedBox(height: 16),
         if (order.estado == OrderStatus.cancelado)
           InfoBanner(message: l10n.orderCancelledInfo)
@@ -285,4 +289,31 @@ class _StatusSteps extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Restaurante y sucursal del pedido.
+class _PlaceLine extends StatelessWidget {
+  const _PlaceLine({required this.place});
+
+  final OrderPlace place;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(
+        Icons.storefront_outlined,
+        size: 18,
+        color: context.colors.textMuted,
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          place.label,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
+        ),
+      ),
+    ],
+  );
 }

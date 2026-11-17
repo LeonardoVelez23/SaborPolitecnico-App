@@ -22,6 +22,9 @@ abstract final class ProductModel {
       stock: _int(json['cantidad_disponible']),
       disponible: json['estado'] == 'disponible',
       categoriaId: _int(json['categoria_id']),
+      sucursalId: json['sucursal_id'] is int
+          ? json['sucursal_id'] as int
+          : null,
       categoriaNombre: categoria is Map ? categoria['nombre'] as String? : null,
       imagenCodigo: json['imagen_codigo'] as String?,
     );

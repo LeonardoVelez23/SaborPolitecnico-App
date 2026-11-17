@@ -289,5 +289,16 @@
   "paymentsMonthTotal": "Pagado este mes",
   "paymentsEmptyTitle": "Aún no tienes pagos",
   "paymentsEmptyMessage": "Cuando pagues un pedido, aparecerá aquí.",
-  "profileLicenses": "Licencias y créditos"
+  "profileLicenses": "Licencias y créditos",
+  "branchesTitle": "Elige dónde pedir",
+  "branchOpen": "Abierta",
+  "branchClosed": "Cerrada",
+  "branchSelected": "Elegida",
+  "branchesEmptyTitle": "Aún no hay restaurantes disponibles",
+  "branchesEmptyMessage": "Vuelve a intentarlo más tarde.",
+  "branchChange": "Cambiar de sucursal",
+  "branchClosedNotice": "Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.",
+  "branchSwitchTitle": "¿Cambiar de sucursal?",
+  "branchSwitchMessage": "Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.",
+  "branchSwitchConfirm": "Cambiar y vaciar"
 }

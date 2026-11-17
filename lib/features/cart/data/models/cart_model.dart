@@ -42,6 +42,10 @@ abstract final class CartModel {
           // Un producto no disponible no se puede pedir: tope 0.
           stock: estado == 'disponible' ? stock : 0,
           imagenCodigo: imagen is String ? imagen : null,
+          sucursalId: switch (producto['sucursal_id']) {
+            final int id => id,
+            _ => null,
+          },
         ),
         cantidad,
       );

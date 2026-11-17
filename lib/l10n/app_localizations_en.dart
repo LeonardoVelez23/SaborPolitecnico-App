@@ -697,4 +697,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileLicenses => 'Licenses and credits';
+
+  @override
+  String get branchesTitle => 'Choose where to order';
+
+  @override
+  String get branchOpen => 'Open';
+
+  @override
+  String get branchClosed => 'Closed';
+
+  @override
+  String get branchSelected => 'Selected';
+
+  @override
+  String get branchesEmptyTitle => 'No restaurants available yet';
+
+  @override
+  String get branchesEmptyMessage => 'Please try again later.';
+
+  @override
+  String get branchChange => 'Change branch';
+
+  @override
+  String get branchClosedNotice =>
+      'This branch is closed right now. You can browse the menu, but it won\'t take orders until it opens.';
+
+  @override
+  String get branchSwitchTitle => 'Change branch?';
+
+  @override
+  String get branchSwitchMessage =>
+      'Your cart has items from another branch. If you switch, it will be emptied.';
+
+  @override
+  String get branchSwitchConfirm => 'Switch and empty';
 }

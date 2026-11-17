@@ -1357,6 +1357,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Licencias y créditos'**
   String get profileLicenses;
+
+  /// No description provided for @branchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige dónde pedir'**
+  String get branchesTitle;
+
+  /// No description provided for @branchOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta'**
+  String get branchOpen;
+
+  /// No description provided for @branchClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get branchClosed;
+
+  /// No description provided for @branchSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegida'**
+  String get branchSelected;
+
+  /// No description provided for @branchesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay restaurantes disponibles'**
+  String get branchesEmptyTitle;
+
+  /// No description provided for @branchesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a intentarlo más tarde.'**
+  String get branchesEmptyMessage;
+
+  /// No description provided for @branchChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de sucursal'**
+  String get branchChange;
+
+  /// No description provided for @branchClosedNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.'**
+  String get branchClosedNotice;
+
+  /// No description provided for @branchSwitchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cambiar de sucursal?'**
+  String get branchSwitchTitle;
+
+  /// No description provided for @branchSwitchMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.'**
+  String get branchSwitchMessage;
+
+  /// No description provided for @branchSwitchConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar y vaciar'**
+  String get branchSwitchConfirm;
 }
 
 class _AppLocalizationsDelegate

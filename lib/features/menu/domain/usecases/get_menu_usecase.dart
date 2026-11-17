@@ -4,7 +4,7 @@ import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/domain/repositories/menu_repository.dart';
 
-/// Catálogo para el cliente (RF-12).
+/// Catálogo de una sucursal para el cliente (RF-12, RF-38).
 ///
 /// Oculta los productos marcados como "no disponible" (el personal los
 /// retiró del menú); los agotados sí se muestran, sin poder pedirse. Primero
@@ -14,10 +14,10 @@ class GetMenuUseCase {
 
   final MenuRepository _repository;
 
-  Future<Result<Menu>> call() async {
+  Future<Result<Menu>> call(int branchId) async {
     final (categoriesResult, productsResult) = await (
-      _repository.getCategories(),
-      _repository.getProducts(),
+      _repository.getCategories(branchId),
+      _repository.getProducts(branchId),
     ).wait;
 
     final List<Category> categories;

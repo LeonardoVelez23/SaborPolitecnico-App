@@ -31,14 +31,14 @@ void main() {
   setUp(() => getMenu = _MockGetMenu());
 
   void stubMenu(Result<Menu> result) =>
-      when(() => getMenu()).thenAnswer((_) async => result);
+      when(() => getMenu(1)).thenAnswer((_) async => result);
 
   group('MenuViewModel', () {
     blocTest<MenuViewModel, MenuState>(
       'carga el menú',
       setUp: () => stubMenu(Success(_menu)),
       build: () => MenuViewModel(getMenu),
-      act: (vm) => vm.load(),
+      act: (vm) => vm.showBranch(1),
       expect: () => [
         const MenuState(),
         MenuState(
@@ -54,7 +54,7 @@ void main() {
       setUp: () => stubMenu(Success(_menu)),
       build: () => MenuViewModel(getMenu),
       act: (vm) async {
-        await vm.load();
+        await vm.showBranch(1);
         vm.selectCategory(bebidas.id);
       },
       verify: (vm) => expect(vm.state.visibleProducts.map((p) => p.nombre), [
@@ -66,7 +66,7 @@ void main() {
       'sin datos, un error deja la pantalla de error',
       setUp: () => stubMenu(const Failed(NetworkFailure('Sin conexión'))),
       build: () => MenuViewModel(getMenu),
-      act: (vm) => vm.load(),
+      act: (vm) => vm.showBranch(1),
       expect: () => [
         const MenuState(),
         const MenuState(
@@ -79,7 +79,7 @@ void main() {
     test('con datos, un error al actualizar conserva el menú', () async {
       stubMenu(Success(_menu));
       final vm = MenuViewModel(getMenu);
-      await vm.load();
+      await vm.showBranch(1);
       stubMenu(const Failed(NetworkFailure('Sin conexión')));
 
       await vm.load();
@@ -91,6 +91,24 @@ void main() {
     });
   });
 
+  test('al cambiar de sucursal pide su menú y descarta el filtro', () async {
+    stubMenu(Success(_menu));
+    when(() => getMenu(2)).thenAnswer(
+      (_) async => Success(
+        Menu(categories: const [bebidas], products: [_menu.products[1]]),
+      ),
+    );
+    final vm = MenuViewModel(getMenu);
+    await vm.showBranch(1);
+    vm.selectCategory(almuerzos.id);
+    await vm.showBranch(2);
+
+    expect(vm.state.selectedCategoryId, isNull);
+    expect(vm.state.products.map((p) => p.nombre), ['Jugo de naranja']);
+    verify(() => getMenu(2)).called(1);
+    await vm.close();
+  });
+
   group('MenuView', () {
     Future<void> pump(WidgetTester tester) async {
       await tester.pumpWidget(
@@ -98,7 +116,7 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: appLocales,
           home: BlocProvider(
-            create: (_) => MenuViewModel(getMenu)..load(),
+            create: (_) => MenuViewModel(getMenu)..showBranch(1),
             child: const MenuView(),
           ),
         ),

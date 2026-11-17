@@ -45,7 +45,7 @@ void main() {
     expect(p.canOrder, isFalse);
   });
 
-  test('el datasource pide categorías y productos sin token', () async {
+  test('el datasource pide las categorías de la sucursal sin token', () async {
     final adapter = StubAdapter(
       body: {
         'success': true,
@@ -57,10 +57,11 @@ void main() {
 
     final categories = await MenuRemoteDataSourceImpl(
       apiClientWith(adapter),
-    ).getCategories();
+    ).getCategories(3);
 
     expect(categories.single.nombre, 'Almuerzos');
     expect(adapter.lastRequest!.path, 'categorias');
+    expect(adapter.lastRequest!.queryParameters, {'sucursal_id': 3});
     expect(adapter.lastRequest!.headers.containsKey('Authorization'), isFalse);
   });
 }

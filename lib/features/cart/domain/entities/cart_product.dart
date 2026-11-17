@@ -8,6 +8,7 @@ class CartProduct extends Equatable {
     required this.precio,
     required this.stock,
     this.imagenCodigo,
+    this.sucursalId,
   });
 
   final int id;
@@ -18,6 +19,16 @@ class CartProduct extends Equatable {
   final int stock;
   final String? imagenCodigo;
 
+  /// Sucursal del producto: un carrito es de una sola sucursal (RF-39).
+  final int? sucursalId;
+
   @override
-  List<Object?> get props => [id, nombre, precio, stock, imagenCodigo];
+  List<Object?> get props => [
+    id,
+    nombre,
+    precio,
+    stock,
+    imagenCodigo,
+    sucursalId,
+  ];
 }

@@ -209,5 +209,16 @@
   "paymentsMonthTotal": "Paid this month",
   "paymentsEmptyTitle": "No payments yet",
   "paymentsEmptyMessage": "When you pay for an order, it will show up here.",
-  "profileLicenses": "Licenses and credits"
+  "profileLicenses": "Licenses and credits",
+  "branchesTitle": "Choose where to order",
+  "branchOpen": "Open",
+  "branchClosed": "Closed",
+  "branchSelected": "Selected",
+  "branchesEmptyTitle": "No restaurants available yet",
+  "branchesEmptyMessage": "Please try again later.",
+  "branchChange": "Change branch",
+  "branchClosedNotice": "This branch is closed right now. You can browse the menu, but it won't take orders until it opens.",
+  "branchSwitchTitle": "Change branch?",
+  "branchSwitchMessage": "Your cart has items from another branch. If you switch, it will be emptied.",
+  "branchSwitchConfirm": "Switch and empty"
 }

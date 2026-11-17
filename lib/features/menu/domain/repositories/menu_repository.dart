@@ -3,7 +3,9 @@ import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 
 abstract interface class MenuRepository {
-  Future<Result<List<Category>>> getCategories();
+  /// Categorías de la sucursal [branchId].
+  Future<Result<List<Category>>> getCategories(int branchId);
 
-  Future<Result<List<Product>>> getProducts();
+  /// Productos de la sucursal [branchId].
+  Future<Result<List<Product>>> getProducts(int branchId);
 }

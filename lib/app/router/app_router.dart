@@ -16,6 +16,11 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
@@ -94,14 +99,30 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
       // pedido, Mis pedidos se recarga.
       builder: (context, state, shell) => MultiBlocProvider(
         providers: [
+          BlocProvider(create: (_) => sl<BranchViewModel>()..load()),
           BlocProvider(create: (_) => sl<CartViewModel>()..load()),
           BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
           BlocProvider(create: (_) => sl<ProfileViewModel>()..load()),
         ],
-        child: BlocListener<CartViewModel, CartState>(
-          listenWhen: (a, b) =>
-              b.status == CartStatus.placed && a.placedOrder != b.placedOrder,
-          listener: (context, _) => context.read<OrdersViewModel>().load(),
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<CartViewModel, CartState>(
+              listenWhen: (a, b) =>
+                  b.status == CartStatus.placed &&
+                  a.placedOrder != b.placedOrder,
+              listener: (context, _) => context.read<OrdersViewModel>().load(),
+            ),
+            // Un carrito guardado (quizá desde otro teléfono) manda: el
+            // menú muestra la sucursal de sus productos (RF-39).
+            BlocListener<CartViewModel, CartState>(
+              listenWhen: (a, b) => a.cart.sucursalId != b.cart.sucursalId,
+              listener: (context, _) => _followCart(context),
+            ),
+            BlocListener<BranchViewModel, BranchState>(
+              listenWhen: (a, b) => a.status != b.status,
+              listener: (context, _) => _followCart(context),
+            ),
+          ],
           child: OrdersAutoRefresh(
             child: Builder(
               builder: (context) => PaymentReturnListener(
@@ -129,12 +150,27 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
             GoRoute(
               path: AppRoutes.menu,
               builder: (context, state) => BlocProvider(
-                create: (_) => sl<MenuViewModel>()..load(),
-                child: MenuView(
-                  productAction: (product) =>
-                      AddToCartButton(product: _toCartProduct(product)),
-                ),
+                create: (context) {
+                  final menu = sl<MenuViewModel>();
+                  final branch = context.read<BranchViewModel>().state.selected;
+                  if (branch != null) menu.showBranch(branch.id);
+                  return menu;
+                },
+                child: const _BranchMenu(),
               ),
+              routes: [
+                GoRoute(
+                  path: 'sucursales',
+                  builder: (context, state) => BranchesView(
+                    onSelected: (branch) async {
+                      if (await _chooseBranch(context, branch) &&
+                          context.mounted) {
+                        context.pop();
+                      }
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -226,6 +262,84 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
   ],
 );
 
+/// Menú de la sucursal elegida; sin sucursal, la lista para elegirla.
+class _BranchMenu extends StatelessWidget {
+  const _BranchMenu();
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocConsumer<BranchViewModel, BranchState>(
+        listenWhen: (a, b) => a.selected?.id != b.selected?.id,
+        listener: (context, state) {
+          if (state.selected case final branch?) {
+            context.read<MenuViewModel>().showBranch(branch.id);
+          }
+        },
+        builder: (context, state) {
+          final branch = state.selected;
+          if (branch == null) {
+            return switch (state.status) {
+              BranchStatus.loading => const Scaffold(body: LoadingView()),
+              _ => BranchesView(
+                onSelected: (branch) => _chooseBranch(context, branch),
+              ),
+            };
+          }
+          return MenuView(
+            title: BranchTitle(
+              branch: branch,
+              onTap: () => context.push(AppRoutes.branches),
+            ),
+            notice: branch.abierta ? null : context.l10n.branchClosedNotice,
+            productAction: (product) =>
+                AddToCartButton(product: _toCartProduct(product)),
+          );
+        },
+      );
+}
+
+/// Elige [branch]. Si el carrito tiene productos de otra sucursal, pide
+/// confirmar y lo vacía (un pedido es de una sola sucursal, RF-39).
+/// Devuelve si se cambió.
+Future<bool> _chooseBranch(BuildContext context, Branch branch) async {
+  final cart = context.read<CartViewModel>();
+  final branches = context.read<BranchViewModel>();
+  final cartBranch = cart.state.cart.sucursalId;
+  if (cartBranch != null && cartBranch != branch.id) {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.branchSwitchTitle),
+        content: Text(l10n.branchSwitchMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.branchSwitchConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return false;
+    cart.clear();
+  }
+  await branches.select(branch);
+  return true;
+}
+
+/// El menú muestra la sucursal del carrito, si tiene productos.
+void _followCart(BuildContext context) {
+  final cartBranch = context.read<CartViewModel>().state.cart.sucursalId;
+  final branches = context.read<BranchViewModel>();
+  if (cartBranch != null && branches.state.status == BranchStatus.ready) {
+    branches.selectById(cartBranch);
+  }
+}
+
 /// Une el menú con el carrito: copia del producto con lo que el carrito usa.
 CartProduct _toCartProduct(Product product) => CartProduct(
   id: product.id,
@@ -233,6 +347,7 @@ CartProduct _toCartProduct(Product product) => CartProduct(
   precio: product.precio,
   stock: product.stock,
   imagenCodigo: product.imagenCodigo,
+  sucursalId: product.sucursalId,
 );
 
 /// Decide a dónde redirigir según la sesión. Devuelve `null` si no hay cambio.

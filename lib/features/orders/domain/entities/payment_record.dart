@@ -11,6 +11,7 @@ class PaymentRecord extends Equatable {
     required this.metodo,
     required this.estado,
     this.referencia,
+    this.place,
   });
 
   final int id;
@@ -23,6 +24,9 @@ class PaymentRecord extends Equatable {
   /// Número de referencia (p. ej. `Payphone 123456` en pagos con tarjeta).
   final String? referencia;
 
+  /// Restaurante y sucursal del pedido.
+  final OrderPlace? place;
+
   @override
   List<Object?> get props => [
     id,
@@ -32,6 +36,7 @@ class PaymentRecord extends Equatable {
     metodo,
     estado,
     referencia,
+    place,
   ];
 }
 

@@ -8,14 +8,28 @@ class MenuViewModel extends Cubit<MenuState> {
 
   final GetMenuUseCase _getMenu;
 
-  /// Carga el menú. Si ya hay datos (deslizar para actualizar), se mantienen
-  /// en pantalla mientras llega la respuesta.
+  /// Sucursal cuyo menú se muestra (RF-38).
+  int? _branchId;
+
+  /// Muestra el menú de otra sucursal: empieza de cero (otras categorías).
+  Future<void> showBranch(int branchId) async {
+    if (branchId == _branchId && state.status != MenuStatus.failure) return;
+    _branchId = branchId;
+    emit(const MenuState());
+    await load();
+  }
+
+  /// Carga el menú de la sucursal elegida. Si ya hay datos (deslizar para
+  /// actualizar), se mantienen en pantalla mientras llega la respuesta.
   Future<void> load() async {
+    final branchId = _branchId;
+    if (branchId == null) return;
     if (state.products.isEmpty) {
       emit(state.copyWith(status: MenuStatus.loading, error: () => null));
     }
-    final result = await _getMenu();
-    if (isClosed) return;
+    final result = await _getMenu(branchId);
+    // Llegó tarde: mientras tanto se eligió otra sucursal.
+    if (isClosed || branchId != _branchId) return;
     switch (result) {
       case Success(:final value):
         final selected = state.selectedCategoryId;

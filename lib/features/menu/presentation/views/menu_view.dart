@@ -5,20 +5,27 @@ import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
-/// Menú del restaurante (RF-12): categorías y productos.
+/// Menú de una sucursal (RF-12, RF-38): categorías y productos.
 class MenuView extends StatelessWidget {
-  const MenuView({this.productAction, super.key});
+  const MenuView({this.productAction, this.title, this.notice, super.key});
 
   /// Control de cada producto para pedirlo. Lo arma `app/router`, que une el
   /// menú con el carrito (los features no se importan entre sí).
   final Widget Function(Product product)? productAction;
 
+  /// Título de la barra (la sucursal y cómo cambiarla); por defecto "Menú".
+  final Widget? title;
+
+  /// Aviso sobre la lista (p. ej. la sucursal está cerrada).
+  final String? notice;
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.navMenu)),
+    appBar: AppBar(title: title ?? Text(context.l10n.navMenu)),
     body: BlocConsumer<MenuViewModel, MenuState>(
       listenWhen: (previous, current) =>
           current.status == MenuStatus.ready &&
@@ -50,6 +57,13 @@ class MenuView extends StatelessWidget {
           ),
           MenuStatus.ready => Column(
             children: [
+              if (notice case final text?)
+                Padding(
+                  padding: context.centered(
+                    const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  ),
+                  child: InfoBanner(message: text),
+                ),
               _CategoryChips(state: state),
               Expanded(
                 child: RefreshIndicator(

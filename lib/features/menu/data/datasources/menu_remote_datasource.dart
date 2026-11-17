@@ -6,9 +6,10 @@ import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 
 abstract interface class MenuRemoteDataSource {
-  Future<List<Category>> getCategories();
+  /// Las de la sucursal [branchId] (`?sucursal_id=`).
+  Future<List<Category>> getCategories(int branchId);
 
-  Future<List<Product>> getProducts();
+  Future<List<Product>> getProducts(int branchId);
 }
 
 class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
@@ -17,13 +18,21 @@ class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
   final ApiClient _client;
 
   @override
-  Future<List<Category>> getCategories() async => _list(
-    await _client.get('categorias', requiresAuth: false),
+  Future<List<Category>> getCategories(int branchId) async => _list(
+    await _client.get(
+      'categorias',
+      queryParameters: {'sucursal_id': branchId},
+      requiresAuth: false,
+    ),
   ).map(CategoryModel.fromJson).toList();
 
   @override
-  Future<List<Product>> getProducts() async => _list(
-    await _client.get('productos', requiresAuth: false),
+  Future<List<Product>> getProducts(int branchId) async => _list(
+    await _client.get(
+      'productos',
+      queryParameters: {'sucursal_id': branchId},
+      requiresAuth: false,
+    ),
   ).map(ProductModel.fromJson).toList();
 
   List<Map<String, dynamic>> _list(Object? data) {

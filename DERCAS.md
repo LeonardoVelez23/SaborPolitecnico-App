@@ -209,7 +209,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple (16-11-2026): ningún controlador ni servicio consulta la base directamente |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 299 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 300 pruebas (Vitest + Supertest) y app con 242 (`flutter test`); módulo de administración por construir |
 | Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
@@ -306,7 +306,7 @@ Formato: **Dado** (contexto) · **Cuando** (acción) · **Entonces** (resultado 
 | CA-28 | RNF-02 | Todas las rutas protegidas responden 401 sin token y 403 con un rol no permitido. |
 | CA-29 | RNF-03 | Un nombre de producto con etiquetas script se guarda tal cual, la API lo devuelve igual y ni el módulo de administración ni la app lo ejecutan al mostrarlo. |
 | CA-30 | RNF-10 | Una prueba de carga con 50 usuarios concurrentes da un percentil 95 menor a 2 segundos. |
-| CA-31 | RNF-12 | Las 13 pantallas principales de la app se muestran sin desbordes ni desplazamiento horizontal a 320×568, 360×800, 800×360, 800×1280 y 1280×800 dp, con letra normal y ×2 (`test/app/responsive_layout_test.dart`). |
+| CA-31 | RNF-12 | Las 14 pantallas principales de la app se muestran sin desbordes ni desplazamiento horizontal a 320×568, 360×800, 800×360, 800×1280 y 1280×800 dp, con letra normal y ×2 (`test/app/responsive_layout_test.dart`). |
 
 ### 6.3 Criterio global de aceptación
 
@@ -524,7 +524,7 @@ Puntos que deben validarse con el responsable del restaurante:
 
 ## 12. Ampliación planificada: plataforma de varios restaurantes
 
-**Estado: en construcción.** Hechas las etapas 1 (backend en capas), 2 (tablas `Restaurantes` y `Sucursales`; catálogo, pedidos y personal con su sucursal; datos actuales en «Sabor Politécnico / Principal»; RN-20) y 3 (alcance del personal en todas las consultas, cargos `superadmin` y `admin_restaurante`, RN-21, RN-22 con sucursal inactiva, restaurante suspendido y horario, RN-24 y CA-32 a CA-35 con pruebas) y la gestión por API de restaurantes y sucursales (RF-35 a RF-37: `/restaurantes`, `/sucursales`, lista pública con `abierta`), 16-11-2026. Faltan las imágenes en el servidor (etapa 4), la app (etapa 5), Payphone por sucursal y reportes consolidados (etapa 6). Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
+**Estado: en construcción.** Hechas las etapas 1 (backend en capas), 2 (tablas `Restaurantes` y `Sucursales`; catálogo, pedidos y personal con su sucursal; datos actuales en «Sabor Politécnico / Principal»; RN-20) y 3 (alcance del personal en todas las consultas, cargos `superadmin` y `admin_restaurante`, RN-21, RN-22 con sucursal inactiva, restaurante suspendido y horario, RN-24 y CA-32 a CA-35 con pruebas) y la gestión por API de restaurantes y sucursales (RF-35 a RF-37: `/restaurantes`, `/sucursales`, lista pública con `abierta`), 16-11-2026. Etapa 5 hecha en la app: lista de restaurantes y sucursales (recuerda la última; con una sola la elige sola), menú de la sucursal elegida, aviso si está cerrada, carrito de una sola sucursal (el backend también lo exige) y restaurante y sucursal en Mis pedidos y Mis pagos. Faltan las imágenes en el servidor (etapa 4), Payphone por sucursal y reportes consolidados (etapa 6). Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
 
 ```text
 Plataforma (Sabor Politécnico)
@@ -716,7 +716,7 @@ Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pag
 | Dependencias | flutter_bloc ^9.1.1, equatable ^3, get_it ^9.3.0, go_router ^18.1.4, dio ^5.11.1, flutter_secure_storage ^11.2.0, google_fonts ^8.2.1, share_plus ^13.3.1, image_picker ^1.2.4, url_launcher ^6.3.3, local_auth ^3.0.2, flutter_localizations; dev: bloc_test, mocktail, flutter_lints ^6. |
 | Arquitectura | Clean Architecture por feature (`data` / `domain` / `presentation`) con MVVM (Cubit). Detalle, convenciones y reglas en AGENTS.md. Features: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`. |
 | URL de la API | `--dart-define=API_BASE_URL=<servidor>/api/v1`; por defecto `http://10.0.2.2:3000/api/v1` (emulador Android) o `http://localhost:3000/api/v1` (iOS). |
-| Rutas | `/splash`, `/login`, `/registro`, `/recuperar-contrasenia`; con sesión (barra inferior): `/menu`, `/carrito`, `/pedidos`, `/pedidos/:id`, `/pedidos/:id/pago`, `/perfil`, `/perfil/editar`, `/perfil/contrasenia`, `/perfil/privacidad`, `/perfil/pagos`; con o sin sesión: `/legal/:tipo`. |
+| Rutas | `/splash`, `/login`, `/registro`, `/recuperar-contrasenia`; con sesión (barra inferior): `/menu`, `/menu/sucursales`, `/carrito`, `/pedidos`, `/pedidos/:id`, `/pedidos/:id/pago`, `/perfil`, `/perfil/editar`, `/perfil/contrasenia`, `/perfil/privacidad`, `/perfil/pagos`; con o sin sesión: `/legal/:tipo`. |
 | Sesión | JWT en `flutter_secure_storage`; cierre al vencer el `exp`, tras 5 min sin tocar la pantalla (también en segundo plano o con la app cerrada) y ante cualquier 401; estado `expired` muestra "Tu sesión expiró". |
 | Tiempo real | Mis pedidos se recarga cada 3 s solo si hay pedidos en curso y la app está en primer plano. |
 | Carrito | Se guarda en el servidor 500 ms después de cada cambio, con reintento; al entrar se recupera; tope por producto: stock y 50. |
@@ -777,8 +777,8 @@ Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producci�
 
 Una reconstrucción es correcta cuando:
 
-1. La suite del backend (`npm test`, Vitest + Supertest, 299 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
-2. La suite de la app (`flutter test`, 228 pruebas) pasa y `flutter analyze` queda sin errores.
+1. La suite del backend (`npm test`, Vitest + Supertest, 300 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+2. La suite de la app (`flutter test`, 242 pruebas) pasa y `flutter analyze` queda sin errores.
 3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
 
 ## 14. Aprobación del documento

@@ -702,4 +702,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get profileLicenses => 'Licencias y créditos';
+
+  @override
+  String get branchesTitle => 'Elige dónde pedir';
+
+  @override
+  String get branchOpen => 'Abierta';
+
+  @override
+  String get branchClosed => 'Cerrada';
+
+  @override
+  String get branchSelected => 'Elegida';
+
+  @override
+  String get branchesEmptyTitle => 'Aún no hay restaurantes disponibles';
+
+  @override
+  String get branchesEmptyMessage => 'Vuelve a intentarlo más tarde.';
+
+  @override
+  String get branchChange => 'Cambiar de sucursal';
+
+  @override
+  String get branchClosedNotice =>
+      'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.';
+
+  @override
+  String get branchSwitchTitle => '¿Cambiar de sucursal?';
+
+  @override
+  String get branchSwitchMessage =>
+      'Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.';
+
+  @override
+  String get branchSwitchConfirm => 'Cambiar y vaciar';
 }

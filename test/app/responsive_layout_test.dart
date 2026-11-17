@@ -17,6 +17,11 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
@@ -61,6 +66,12 @@ import '../helpers/menu_fixtures.dart';
 class _Menu extends MockCubit<MenuState> implements MenuViewModel {
   _Menu(MenuState state) {
     whenListen(this, const Stream<MenuState>.empty(), initialState: state);
+  }
+}
+
+class _Branches extends MockCubit<BranchState> implements BranchViewModel {
+  _Branches(BranchState state) {
+    whenListen(this, const Stream<BranchState>.empty(), initialState: state);
   }
 }
 
@@ -179,6 +190,7 @@ Map<String, dynamic> _pedidoJson(
   'modalidad': 'en línea',
   'estado': estado,
   'valor_total': 1234.5,
+  'sucursal': _sucursalJson,
   'detalles': [
     {
       'id': 1,
@@ -206,6 +218,37 @@ Map<String, dynamic> _pedidoJson(
         }
       : null,
 };
+
+/// Nombres largos: deben bajar de línea sin desbordar.
+const _sucursalJson = {
+  'id': 1,
+  'nombre': 'Sucursal Campus Politécnico Bloque Norte',
+  'restaurante': {
+    'id': 1,
+    'nombre': 'Restaurante Sabor Politécnico de Calceta',
+  },
+};
+
+const _branches = [
+  Branch(
+    id: 1,
+    nombre: 'Sucursal Campus Politécnico Bloque Norte',
+    direccion:
+        'Av. 10 de Agosto y calle Granda Centeno, junto al bloque de laboratorios',
+    restauranteId: 1,
+    restauranteNombre: 'Restaurante Sabor Politécnico de Calceta',
+    abierta: true,
+    telefono: '0999999999',
+  ),
+  Branch(
+    id: 2,
+    nombre: 'Centro',
+    direccion: 'Calle Bolívar',
+    restauranteId: 2,
+    restauranteNombre: 'Cafetería',
+    abierta: false,
+  ),
+];
 
 final _ordersState = OrdersState(
   status: OrdersStatus.ready,
@@ -237,6 +280,7 @@ final _paymentsState = PaymentsState(
           'hora': '12:05:00',
           'estado': 'entregado',
           'valor_total': 1234.5,
+          'sucursal': _sucursalJson,
         },
       }),
   ],
@@ -311,7 +355,22 @@ final _screens = <String, Widget Function()>{
   ),
   'Menú': () => BlocProvider<MenuViewModel>.value(
     value: _Menu(_menuState),
-    child: const MenuView(),
+    child: MenuView(
+      title: BranchTitle(branch: _branches.first, onTap: () {}),
+      notice:
+          'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no '
+          'recibirá pedidos hasta que abra.',
+    ),
+  ),
+  'Sucursales': () => BlocProvider<BranchViewModel>.value(
+    value: _Branches(
+      BranchState(
+        status: BranchStatus.ready,
+        branches: _branches,
+        selected: _branches.first,
+      ),
+    ),
+    child: BranchesView(onSelected: (_) {}),
   ),
   'Carrito': () => BlocProvider<CartViewModel>.value(
     value: _Cart(_cartState),

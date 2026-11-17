@@ -157,6 +157,13 @@ class _PaymentTile extends StatelessWidget {
                         color: colors.textSecondary,
                       ),
                     ),
+                    if (payment.place case final place?)
+                      Text(
+                        place.label,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                      ),
                     if (payment.referencia case final ref?)
                       Text(
                         ref,

@@ -86,6 +86,55 @@ void main() {
       expect(const Cart().add(jugo).add(jugo).add(jugo).add(jugo).unidades, 3);
     });
 
+    test(
+      'es de una sola sucursal: un producto de otra lo reinicia (RF-39)',
+      () {
+        const deA = CartProduct(
+          id: 10,
+          nombre: 'A',
+          precio: 1,
+          stock: 5,
+          sucursalId: 1,
+        );
+        const otroDeA = CartProduct(
+          id: 11,
+          nombre: 'A2',
+          precio: 1,
+          stock: 5,
+          sucursalId: 1,
+        );
+        const deB = CartProduct(
+          id: 20,
+          nombre: 'B',
+          precio: 1,
+          stock: 5,
+          sucursalId: 2,
+        );
+        final cart = const Cart().add(deA).add(otroDeA);
+        expect(cart.sucursalId, 1);
+        expect(cart.isFromOtherBranch(deB), isTrue);
+        expect(cart.isFromOtherBranch(otroDeA), isFalse);
+
+        final nuevo = cart.add(deB);
+        expect(nuevo.items.map((i) => i.product.id), [20]);
+        expect(nuevo.sucursalId, 2);
+        // Lo guardado de otra sucursal no se mezcla con lo local.
+        expect(cart.mergedWith(const Cart().add(deB)), cart);
+        expect(const Cart().mergedWith(cart), cart);
+      },
+    );
+
+    test('lee la sucursal de cada producto guardado', () {
+      final json = _itemJson(1, 2);
+      (json['producto']! as Map<String, Object?>)['sucursal_id'] = 4;
+      expect(
+        CartModel.fromJson({
+          'items': [json],
+        }).sucursalId,
+        4,
+      );
+    });
+
     test('cantidad 0 o quitar lo saca del carrito', () {
       final cart = const Cart().add(almuerzo).add(jugo);
 

@@ -11,6 +11,9 @@ abstract final class AppRoutes {
   static const String orders = '/pedidos';
   static const String profile = '/perfil';
 
+  /// Dentro del menú: elegir restaurante y sucursal (RF-37).
+  static const String branches = '/menu/sucursales';
+
   /// Detalle de un pedido, dentro de Mis pedidos (RF-28).
   static String orderDetail(int id) => '$orders/$id';
 

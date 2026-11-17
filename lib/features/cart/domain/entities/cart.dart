@@ -36,6 +36,16 @@ class Cart extends Equatable {
 
   bool get isEmpty => items.isEmpty;
 
+  /// Sucursal de sus productos (todos son de la misma); `null` si está vacío.
+  int? get sucursalId => items.firstOrNull?.product.sucursalId;
+
+  /// Agregar [product] obliga a vaciarlo: es de otra sucursal.
+  bool isFromOtherBranch(CartProduct product) =>
+      !isEmpty &&
+      product.sucursalId != null &&
+      sucursalId != null &&
+      product.sucursalId != sucursalId;
+
   /// Unidades en total (contador de la pestaña).
   int get unidades => items.fold(0, (sum, i) => sum + i.cantidad);
 
@@ -44,9 +54,11 @@ class Cart extends Equatable {
   int quantityOf(int productId) =>
       items.where((i) => i.product.id == productId).firstOrNull?.cantidad ?? 0;
 
-  /// Suma una unidad (o agrega el producto) sin pasar del tope.
-  Cart add(CartProduct product) =>
-      setQuantity(product, quantityOf(product.id) + 1);
+  /// Suma una unidad (o agrega el producto) sin pasar del tope. Si es de
+  /// otra sucursal, el carrito empieza de nuevo con él (RF-39).
+  Cart add(CartProduct product) => isFromOtherBranch(product)
+      ? const Cart().setQuantity(product, 1)
+      : setQuantity(product, quantityOf(product.id) + 1);
 
   /// Fija la cantidad de un producto: 0 lo quita; nunca pasa del tope.
   Cart setQuantity(CartProduct product, int cantidad) {
@@ -65,10 +77,13 @@ class Cart extends Equatable {
 
   /// Este carrito más los productos de [other] que no tiene (los de este
   /// mandan). Se usa para no perder lo guardado en el servidor.
-  Cart mergedWith(Cart other) => Cart([
-    ...items,
-    ...other.items.where((i) => quantityOf(i.product.id) == 0),
-  ]);
+  Cart mergedWith(Cart other) => other.sucursalId != sucursalId && !isEmpty
+      // Lo guardado es de otra sucursal: no se mezcla, manda lo local.
+      ? this
+      : Cart([
+          ...items,
+          ...other.items.where((i) => quantityOf(i.product.id) == 0),
+        ]);
 
   Cart remove(int productId) =>
       Cart(items.where((i) => i.product.id != productId).toList());

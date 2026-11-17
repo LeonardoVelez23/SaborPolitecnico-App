@@ -1,10 +1,12 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/features/orders/data/models/order_place_model.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 
 /// Pedido de `GET /pedidos/mios`: `{id, fecha: 'AAAA-MM-DD', hora:
 /// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
-/// {fecha, valor, metodo_pago, numero_referencia, estado}}`.
+/// {fecha, valor, metodo_pago, numero_referencia, estado}, sucursal: {nombre,
+/// restaurante: {nombre}}}`.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -35,6 +37,7 @@ abstract final class OrderModel {
         total: total.toDouble(),
         lines: [for (final d in detalles) _line(d)],
         payment: _payment(json['pago']),
+        place: OrderPlaceModel.fromJson(json['sucursal']),
       );
     }
     throw _invalid;

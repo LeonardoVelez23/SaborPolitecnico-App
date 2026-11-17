@@ -173,6 +173,13 @@ class _OrderCard extends StatelessWidget {
                     color: context.colors.textSecondary,
                   ),
                 ),
+                if (order.place case final place?)
+                  Text(
+                    place.label,
+                    style: textTheme.bodySmall?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
                 const SizedBox(height: 8),
                 Row(
                   children: [

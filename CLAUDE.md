@@ -1,5 +1,5 @@
 @AGENTS.md
-@DERCAS.md
+@../SaborHub/DERCAS.md
 
 # Avances del proyecto
 
@@ -114,6 +114,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   5. App: pantalla de restaurantes y sucursales, carrito por sucursal, restaurante y sucursal en Mis pedidos y Mis pagos. **Hecho.**
   6. Payphone con StoreId por sucursal y credenciales opcionales por restaurante; reportes por sucursal, restaurante y plataforma.
   7. Legal: contrato con cada restaurante, términos y política actualizados; validar con asesor la liquidación mientras se use una sola cuenta Payphone.
+  8. Clientes por restaurante (decidido el 17-11-2026; DERCAS 12.1, RF-43 a RF-45, RN-26 a RN-28, CA-39 a CA-42): una cuenta global y una afiliación por restaurante (tabla `ClientesRestaurantes`, consentimiento antes del primer pedido, bloqueo por restaurante). Hoy el personal de cualquier restaurante lista, edita y elimina a todos los clientes (`clienteService.listar/eliminar` sin alcance): corregirlo primero en el backend con pruebas, luego la app (diálogo de afiliación ante el 409 y «Mis restaurantes») y el módulo admin.
 
 - [ ] Textos legales (`logrod_backend/src/legal/documentos.js`): completar razón social/RUC, dirección, teléfono y correo del responsable, y revisión de un abogado. Al cambiarlos, subir `VERSION_LEGAL`. Decidido (16-11-2026): sin delegado de protección de datos (no es sector público), precios con IVA incluido y DPA de Railway, Supabase y Brevo aceptados (forman parte de sus términos; opcional: firma formal desde el panel de cada uno).
 - [ ] Paso a producción en Railway: plan Hobby, desactivar Serverless (siempre encendido), desplegar desde `main` y poner en `CORS_ORIGIN` el dominio del módulo de administración.

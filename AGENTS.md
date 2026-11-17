@@ -260,7 +260,7 @@ Antes de dar una tarea por terminada: `flutter analyze` sin errores y `flutter t
 - iOS solo puede compilarse y firmarse en macOS con Xcode (o CI con runners macOS).
 - Configuraciones nativas (permisos, íconos, notificaciones) van en `android/` e `ios/`.
 
-@DERCAS.md
+@../SaborHub/DERCAS.md
 @CLAUDE.md
  
  Se contempla realizar un apartado en el backend con los colores de la plataforma para constatar los termino sy condiciones del servicio o uso de la plataforma, adicional las politicas de proteccion de datos

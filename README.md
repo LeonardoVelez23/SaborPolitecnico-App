@@ -28,7 +28,7 @@ View → ViewModel (Cubit) → UseCase → Repository (contrato) → RepositoryI
 presentation  →  domain  ←  data
 ```
 
-Detalles, convenciones y colores en [`AGENTS.md`](AGENTS.md); requerimientos en [`DERCAS.md`](DERCAS.md).
+Detalles, convenciones y colores en [`AGENTS.md`](AGENTS.md); requerimientos en [`DERCAS.md`](../SaborHub/DERCAS.md) (en la carpeta raíz SaborHub).
 
 ## Principios SOLID
 

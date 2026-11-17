@@ -209,7 +209,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple (16-11-2026): ningún controlador ni servicio consulta la base directamente |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 292 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 299 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
 | Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
@@ -420,6 +420,10 @@ Base: /api/v1. Formato JSON con la forma {success, message, data}. Las rutas pro
 | PUT | /empleados/:id | Todo el personal |
 | DELETE | /empleados/:id | admin |
 | GET | /legal, /legal/terminos, /legal/privacidad | Público |
+| GET | /sucursales, /sucursales/:id | Público (activas de restaurantes activos, con `abierta`) |
+| GET | /sucursales/gestion | admin (las de su alcance) |
+| POST, PUT | /sucursales, /sucursales/:id | admin (crear: superadmin o admin_restaurante; el admin de sucursal solo edita teléfono y horario) |
+| GET, POST, PUT | /restaurantes, /restaurantes/:id | admin (crear y suspender: solo superadmin) |
 | GET, PUT | /perfil | cliente |
 | GET, PUT | /carrito | cliente |
 | GET, PUT, DELETE | /perfil/foto | cliente |
@@ -520,7 +524,7 @@ Puntos que deben validarse con el responsable del restaurante:
 
 ## 12. Ampliación planificada: plataforma de varios restaurantes
 
-**Estado: en construcción.** Hechas las etapas 1 (backend en capas), 2 (tablas `Restaurantes` y `Sucursales`; catálogo, pedidos y personal con su sucursal; datos actuales en «Sabor Politécnico / Principal»; RN-20) y 3 (alcance del personal en todas las consultas, cargos `superadmin` y `admin_restaurante`, RN-21, RN-22 en lo que toca a sucursal inactiva o restaurante suspendido —el horario aún no—, RN-24 y CA-32 a CA-34 con pruebas), 16-11-2026. Falta la gestión de restaurantes y sucursales por API (RF-35, RF-36), las imágenes en el servidor (etapa 4) y la app (etapa 5). Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
+**Estado: en construcción.** Hechas las etapas 1 (backend en capas), 2 (tablas `Restaurantes` y `Sucursales`; catálogo, pedidos y personal con su sucursal; datos actuales en «Sabor Politécnico / Principal»; RN-20) y 3 (alcance del personal en todas las consultas, cargos `superadmin` y `admin_restaurante`, RN-21, RN-22 con sucursal inactiva, restaurante suspendido y horario, RN-24 y CA-32 a CA-35 con pruebas) y la gestión por API de restaurantes y sucursales (RF-35 a RF-37: `/restaurantes`, `/sucursales`, lista pública con `abierta`), 16-11-2026. Faltan las imágenes en el servidor (etapa 4), la app (etapa 5), Payphone por sucursal y reportes consolidados (etapa 6). Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
 
 ```text
 Plataforma (Sabor Politécnico)
@@ -773,7 +777,7 @@ Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producci�
 
 Una reconstrucción es correcta cuando:
 
-1. La suite del backend (`npm test`, Vitest + Supertest, 292 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+1. La suite del backend (`npm test`, Vitest + Supertest, 299 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
 2. La suite de la app (`flutter test`, 228 pruebas) pasa y `flutter analyze` queda sin errores.
 3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
 

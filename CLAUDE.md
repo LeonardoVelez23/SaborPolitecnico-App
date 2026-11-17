@@ -20,7 +20,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Aplicado en `lib/main.dart`.
 - [x] **Verificación** — `flutter analyze` sin errores, `flutter test` en verde.
 - [x] **Logo oficial** — `assets/logo/SP_logo.jpg`, documentado en AGENTS.md (Assets) y DERCAS.md (2.7 Identidad visual).
-- [x] **Identificador de la app** — `com.saborpolitecnico.app` en Android e iOS (Google Play Console); nombre visible "Sabor Politécnico". Build debug de Android verificado.
+- [x] **Identificador de la app** — `com.saborpolitecnico.app` en Android e iOS (Google Play Console); nombre visible "SaborHub". Build debug de Android verificado.
 
 - [x] **Base técnica** (stack de `hvq_app_citas_movil`):
   - Estado con `flutter_bloc` (Cubit), DI con `get_it` (`app/di/injection.dart`), navegación con `go_router` (`app/router/`).

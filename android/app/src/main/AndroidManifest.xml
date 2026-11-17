@@ -3,7 +3,7 @@
     <!-- Ingreso con huella o rostro (local_auth). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <application
-        android:label="Sabor Politécnico"
+        android:label="SaborHub"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

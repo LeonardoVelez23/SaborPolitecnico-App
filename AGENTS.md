@@ -1,4 +1,4 @@
-# AGENTS.md — Sabor Politécnico
+# AGENTS.md — SaborHub
 
 Guía para asistentes de IA y desarrolladores que trabajan en este proyecto.
 
@@ -7,7 +7,7 @@ Guía para asistentes de IA y desarrolladores que trabajan en este proyecto.
 - App móvil en **Flutter** (paquete Dart: `sabor_politecnico`).
 - Plataformas objetivo: **solo Android e iOS**. No agregar web ni escritorio.
 - Identificador de la app: **`com.saborpolitecnico.app`** (Android `applicationId` e iOS bundle ID). Registrado en Google Play Console: **no cambiarlo nunca**.
-- Nombre visible: "Sabor Politécnico".
+- Nombre visible: **"SaborHub"** (renombrado el 17-11-2026 al pasar a plataforma de varios restaurantes).
 - Gestor de estado: **flutter_bloc (Cubit)**. Mismo stack que `hvq_app_citas_movil`.
 
 ### Stack base

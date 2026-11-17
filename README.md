@@ -1,4 +1,4 @@
-# Sabor Politécnico — app móvil
+# SaborHub — app móvil
 
 App de pedidos del restaurante universitario para **Android e iOS** (Flutter). Consume la API de [`logrod_backend`](https://github.com/LeonardoVelez23/logrod_backend).
 

@@ -712,7 +712,7 @@ Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pag
 
 | Tema | Especificación |
 | --- | --- |
-| Proyecto | Paquete `sabor_politecnico`, Dart SDK ^3.12.2, solo Android e iOS. ID `com.saborpolitecnico.app`; nombre "Sabor Politécnico". |
+| Proyecto | Paquete `sabor_politecnico`, Dart SDK ^3.12.2, solo Android e iOS. ID `com.saborpolitecnico.app`; nombre visible "SaborHub". |
 | Dependencias | flutter_bloc ^9.1.1, equatable ^3, get_it ^9.3.0, go_router ^18.1.4, dio ^5.11.1, flutter_secure_storage ^11.2.0, google_fonts ^8.2.1, share_plus ^13.3.1, image_picker ^1.2.4, url_launcher ^6.3.3, local_auth ^3.0.2, flutter_localizations; dev: bloc_test, mocktail, flutter_lints ^6. |
 | Arquitectura | Clean Architecture por feature (`data` / `domain` / `presentation`) con MVVM (Cubit). Detalle, convenciones y reglas en AGENTS.md. Features: `auth`, `legal`, `menu`, `cart`, `orders`, `profile`. |
 | URL de la API | `--dart-define=API_BASE_URL=<servidor>/api/v1`; por defecto `http://10.0.2.2:3000/api/v1` (emulador Android) o `http://localhost:3000/api/v1` (iOS). |
@@ -724,7 +724,7 @@ Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pag
 | Idiomas y tema | Español (por defecto) e inglés con ARB; tema claro y oscuro según el sistema; fuente Inter; colores de AGENTS.md. |
 | Imágenes | `assets/images/productos/<imagen_codigo>.webp` (600×600, < 100 KB) con créditos en `image_credits.dart` y `CREDITOS_IMAGENES.md`; logo `assets/logo/SP_logo.jpg`. |
 | Android | Permisos `INTERNET` y `USE_BIOMETRIC`; `MainActivity` extiende `FlutterFragmentActivity`; `launchMode="singleTask"`; intent-filter `VIEW` + `BROWSABLE` con esquema `saborpolitecnico` y host `app`; `http` permitido solo en los manifiestos de debug y profile. |
-| iOS | `CFBundleDisplayName` "Sabor Politécnico"; `CFBundleURLTypes` con esquema `saborpolitecnico`; `NSFaceIDUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`; `NSAppTransportSecurity` → `NSAllowsLocalNetworking`. |
+| iOS | `CFBundleDisplayName` "SaborHub"; `CFBundleURLTypes` con esquema `saborpolitecnico`; `NSFaceIDUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`; `NSAppTransportSecurity` → `NSAllowsLocalNetworking`. |
 
 ### 13.6 Configuración y despliegue
 

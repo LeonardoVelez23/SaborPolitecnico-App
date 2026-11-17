@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Sabor Politécnico';
+  String get appTitle => 'SaborHub';
 
   @override
   String get pageNotFound => 'Page not found';
@@ -291,7 +291,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyDownload => 'Download my data';
 
   @override
-  String get privacyShareSubject => 'My Sabor Politécnico data';
+  String get privacyShareSubject => 'My SaborHub data';
 
   @override
   String get privacyViewPolicy => 'View data protection policy';
@@ -392,7 +392,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get biometricLoginReason =>
-      'Verify your identity to sign in to Sabor Politécnico';
+      'Verify your identity to sign in to SaborHub';
 
   @override
   String get biometricEnableReason =>

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In es, this message translates to:
-  /// **'Sabor Politécnico'**
+  /// **'SaborHub'**
   String get appTitle;
 
   /// No description provided for @pageNotFound.
@@ -629,7 +629,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShareSubject.
   ///
   /// In es, this message translates to:
-  /// **'Mis datos de Sabor Politécnico'**
+  /// **'Mis datos de SaborHub'**
   String get privacyShareSubject;
 
   /// No description provided for @privacyViewPolicy.
@@ -809,7 +809,7 @@ abstract class AppLocalizations {
   /// No description provided for @biometricLoginReason.
   ///
   /// In es, this message translates to:
-  /// **'Verifica tu identidad para ingresar a Sabor Politécnico'**
+  /// **'Verifica tu identidad para ingresar a SaborHub'**
   String get biometricLoginReason;
 
   /// No description provided for @biometricEnableReason.

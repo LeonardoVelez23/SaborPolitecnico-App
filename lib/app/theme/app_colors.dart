@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Colores de marca de Sabor Politécnico (tema claro).
+/// Colores de marca de SaborHub (tema claro).
 ///
 /// Fuente: variables `:root` de `logrod_frontend/src/styles.css`.
 /// Mantener sincronizado con el frontend web y con AGENTS.md.

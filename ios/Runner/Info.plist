@@ -5,7 +5,7 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Usamos Face ID para que ingreses a Sabor Politécnico sin escribir tu contraseña. Tu rostro no sale del teléfono.</string>
+	<string>Usamos Face ID para que ingreses a SaborHub sin escribir tu contraseña. Tu rostro no sale del teléfono.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Para tomar tu foto de perfil.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
@@ -29,7 +29,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sabor Politécnico</string>
+	<string>SaborHub</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

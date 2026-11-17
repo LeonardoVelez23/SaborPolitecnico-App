@@ -45,7 +45,7 @@ git commit -m "descripción de la tarea"
 | Componente | Repositorio |
 |---|---|
 | App móvil (este proyecto) | https://github.com/LeonardoVelez23/SaborPolitecnico-App.git |
-| Backend (API) | https://github.com/LeonardoVelez23/logrod_backend.git |
+| Backend (API) | https://github.com/LeonardoVelez23/SaborHub_backend.git (antes `logrod_backend`) |
 | Módulo de administración web (personal; por construir) | https://github.com/LeonardoVelez23/SaborpolitecnicoAdmin.git |
 
 - **Clientes → solo la app móvil. Personal → solo el módulo de administración.** El antiguo frontend web `logrod_frontend` (Angular) está **descontinuado** (16-11-2026): no adaptarlo ni tomarlo como requisito; sirve solo de referencia histórica.
@@ -53,38 +53,9 @@ git commit -m "descripción de la tarea"
 - La app móvil y el módulo de administración consumen la misma API (contrato OpenAPI en `GET /api/v1/openapi.json`). Los contratos de endpoints y modelos deben mantenerse alineados con `logrod_backend`.
 - Ante dudas sobre la forma de los datos, revisar el backend antes de inventar campos en `data/models/`.
 
-### Orquestación de agentes (opencode)
+### Orquestación de agentes y memoria
 
-El trabajo se reparte entre cuatro agentes definidos en `.opencode/agent/`; `opencode.json` deja al orquestador como agente por defecto. Tras cambiar un agente hay que reiniciar opencode.
-
-| Agente | Modo | Ámbito | Archivo |
-|---|---|---|---|
-| `orchestrator` | primary | Planifica, delega, revisa la integración, verifica y hace el commit | `.opencode/agent/orchestrator.md` |
-| `design` | subagent | Flujos, pantallas, tokens, estados y accesibilidad; escribe solo en `docs/design/` | `.opencode/agent/design.md` |
-| `backend` | subagent | Solo `logrod_backend`: endpoints, reglas, migraciones, OpenAPI y pruebas | `.opencode/agent/backend.md` |
-| `frontend` | subagent | App Flutter (y el admin Angular 22 cuando exista); nunca el backend | `.opencode/agent/frontend.md` |
-
-- **Skills por agente** (instaladas con `npx skills add` en `.agents/skills/`, ignorada por git, igual que `skills-lock.json`: en otro equipo se reinstalan con `npx skills add <repo> -s <skill> -a opencode -a claude-code -y`; repos: `anthropics/skills`, `flutter/agent-plugins`, `angular/angular`, `vercel-labs/agent-skills`, `addyosmani/web-quality-skills`, `addyosmani/agent-skills`, `wshobson/agents`, `antfu/skills`, `supabase/agent-skills`). Cada agente solo puede cargar las suyas (`permission.skill`), y si una contradice este documento, manda este documento:
-  - `design`: `frontend-design`, `web-design-guidelines`, `accessibility`, `flutter-build-responsive-layout`.
-  - `backend`: `nodejs-backend-patterns`, `api-and-interface-design`, `supabase`, `supabase-postgres-best-practices`, `vitest`.
-  - `frontend`: `frontend-design`, `flutter-apply-architecture-best-practices`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-add-widget-test`, `flutter-setup-localization`, `angular-developer`, `web-design-guidelines`, `accessibility`, `vitest`.
-  - `orchestrator`: todas, para revisar entregas.
-
-- Formato de handoff obligatorio del orquestador: **Tarea / Contexto / Restricciones / Entregable / Verificación**.
-- Orden: si cambia la API, `backend` primero y avisa del contrato; si cambia la interfaz, `design` primero; `frontend` consume al final. Backend y diseño pueden ir en paralelo.
-- Cada especialista reporta archivos, pruebas ejecutadas y dudas; **no hacen commits**. El orquestador integra, corre `flutter analyze`/`flutter test`/`npm test` y hace un solo commit por tarea.
-- Un agente no invade el ámbito de otro: si una tarea cruza repos, se divide.
-- Permisos: los subagentes no pueden delegar (`task: deny`); `backend` y `frontend` solo editan su repo; `design` solo `docs/design/`.
-
-#### Memoria persistente (Engram)
-
-El proyecto está vinculado a Engram como `saborpolitecnico-app` (por el remoto de git). Los agentes usan su memoria para no repetir decisiones entre sesiones:
-
-- **Antes de trabajar**: `mem_search`/`mem_context` sobre el tema; si ya hay una decisión o causa raíz registrada, respetarla.
-- **Al terminar trabajo verificado**: `mem_save` de lo durable (decisiones, causas raíz, restricciones, pendientes) con `title`, `type`, `topic_key` y el formato **What / Why / Where / Learned**. Si el tema ya existe, `mem_update` en su lugar; no duplicar.
-- **Al cerrar una sesión o handoff**: `mem_session_summary` (Goal / Instructions / Discoveries / Accomplished / Next Steps / Relevant Files).
-- Nunca guardar secretos, tokens, contraseñas ni datos personales. Usar rutas relativas al repo, no absolutas.
-- La memoria no sustituye a `AGENTS.md`/`DERCAS.md`: es contexto de trabajo, no la especificación del producto.
+Este repo vive en `SaborHub/movil/`, dentro de la carpeta raíz `SaborHub/` (sin git) que también contiene `backend/` y `admin/`. Los agentes de opencode (`orchestrator`, `design`, `backend`, `frontend`), sus skills y la configuración de Engram están en la raíz: ver **`../AGENTS.md`**. Abrir opencode o Claude Code desde `SaborHub/`.
 
 > **Ampliación planificada:** la app será una **plataforma de varios restaurantes**, cada uno con sucursales y menú propio por sucursal (Restaurante → Sucursal). Diseño en DERCAS sección 12. Al escribir código nuevo, no asumir que hay un solo restaurante.
 

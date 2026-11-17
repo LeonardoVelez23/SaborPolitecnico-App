@@ -1,6 +1,6 @@
 # SaborHub — app móvil
 
-App de pedidos del restaurante universitario para **Android e iOS** (Flutter). Consume la API de [`logrod_backend`](https://github.com/LeonardoVelez23/logrod_backend).
+App de pedidos del restaurante universitario para **Android e iOS** (Flutter). Consume la API de [`SaborHub_backend`](https://github.com/LeonardoVelez23/SaborHub_backend).
 
 El cliente se registra, ve el menú, arma su carrito, hace el pedido, lo sigue en vivo, lo paga con tarjeta (Payphone, ambiente de pruebas) y gestiona su perfil, sus pagos y sus datos personales.
 

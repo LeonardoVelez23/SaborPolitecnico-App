@@ -9,6 +9,7 @@ permission:
   task: allow
   todowrite: allow
   question: allow
+  skill: allow
   webfetch: allow
   websearch: allow
   external_directory:
@@ -81,6 +82,21 @@ adivinará:
 ## Verificación
 [comandos que debe ejecutar y qué debe reportar]
 ```
+
+## Skills de cada especialista
+
+Las skills viven en `.agents/skills/` (ignoradas por git; cómo reinstalarlas en
+`AGENTS.md` → "Orquestación de agentes"). En el handoff,
+indica en **Restricciones** qué skill debe cargar el especialista:
+
+| Agente | Skills |
+|---|---|
+| `design` | `frontend-design`, `web-design-guidelines`, `accessibility`, `flutter-build-responsive-layout` |
+| `backend` | `nodejs-backend-patterns`, `api-and-interface-design`, `supabase`, `supabase-postgres-best-practices`, `vitest` |
+| `frontend` | `frontend-design`, `flutter-apply-architecture-best-practices`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-add-widget-test`, `flutter-setup-localization`, `angular-developer`, `web-design-guidelines`, `accessibility`, `vitest` |
+
+Tú puedes cargar cualquiera para revisar una entrega (p. ej. `accessibility` al
+revisar una pantalla). Si una skill contradice `AGENTS.md`, manda `AGENTS.md`.
 
 ## Reglas de coordinación
 

@@ -35,7 +35,17 @@ permission:
   task: deny
   question: deny
   skill:
+    "*": deny
     "frontend-design": allow
+    "flutter-apply-architecture-best-practices": allow
+    "flutter-build-responsive-layout": allow
+    "flutter-fix-layout-issues": allow
+    "flutter-add-widget-test": allow
+    "flutter-setup-localization": allow
+    "angular-developer": allow
+    "web-design-guidelines": allow
+    "accessibility": allow
+    "vitest": allow
   webfetch: allow
   websearch: allow
   external_directory:
@@ -86,6 +96,24 @@ Antes de crear o rehacer una interfaz (app o admin), carga la skill
 `frontend-design` con la herramienta `skill` y aplica sus principios de
 dirección visual, tipografía y composición; los tokens de marca de `AGENTS.md`
 siguen siendo la fuente de verdad.
+
+## Skills
+
+Cárgalas con la herramienta `skill` solo cuando la tarea lo pida. Si una skill
+contradice `AGENTS.md` (arquitectura, Cubit, l10n, colores, `context.centered`),
+manda `AGENTS.md`.
+
+| Cuándo | Skill |
+|---|---|
+| Crear o rehacer una pantalla (app o admin) | `frontend-design` |
+| Feature nuevo o refactor de capas en Flutter | `flutter-apply-architecture-best-practices` |
+| Pantalla que debe adaptarse a 320 dp, horizontal y tableta | `flutter-build-responsive-layout` |
+| "RenderFlex overflowed", viewport sin límite o falla de `responsive_layout_test` | `flutter-fix-layout-issues` |
+| Pruebas de widgets de una vista | `flutter-add-widget-test` |
+| Dudas de configuración de l10n (ARB, `l10n.yaml`) | `flutter-setup-localization` |
+| Cualquier trabajo en el admin Angular | `angular-developer` |
+| Revisar la UI del admin web | `web-design-guidelines`, `accessibility` |
+| Pruebas del admin (Vitest) | `vitest` |
 
 ## Verificación
 

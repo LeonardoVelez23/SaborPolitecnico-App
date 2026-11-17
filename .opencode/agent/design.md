@@ -14,7 +14,12 @@ permission:
     "git diff *": allow
   task: deny
   question: deny
-  skill: allow
+  skill:
+    "*": deny
+    "frontend-design": allow
+    "web-design-guidelines": allow
+    "accessibility": allow
+    "flutter-build-responsive-layout": allow
   webfetch: allow
   websearch: allow
   external_directory:
@@ -54,6 +59,18 @@ implementa el agente `frontend`.
 - Tema claro y oscuro; contraste AA como mínimo.
 - Para generar pantallas nuevas puedes usar Stitch y adjuntar enlace/HTML como
   referencia, nunca como código final.
+
+## Skills
+
+Cárgalas con la herramienta `skill` según la tarea; los tokens de marca de
+`AGENTS.md` siempre mandan sobre sus sugerencias.
+
+| Cuándo | Skill |
+|---|---|
+| Definir la dirección visual de una pantalla o flujo | `frontend-design` |
+| Especificar pantallas del admin web | `web-design-guidelines` |
+| Contraste, foco, lectores de pantalla, tamaños táctiles (app y admin) | `accessibility` |
+| Comportamiento en 320 dp, horizontal y tableta de la app | `flutter-build-responsive-layout` |
 
 ## Entregable
 

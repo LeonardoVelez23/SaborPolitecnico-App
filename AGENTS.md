@@ -64,7 +64,11 @@ El trabajo se reparte entre cuatro agentes definidos en `.opencode/agent/`; `ope
 | `backend` | subagent | Solo `logrod_backend`: endpoints, reglas, migraciones, OpenAPI y pruebas | `.opencode/agent/backend.md` |
 | `frontend` | subagent | App Flutter (y el admin Angular 22 cuando exista); nunca el backend | `.opencode/agent/frontend.md` |
 
-- `frontend` tiene la skill **`frontend-design`** (instalada con `npx skills add` en `.agents/skills/`, ignorada por git) para dirección visual; se carga antes de crear o rehacer interfaces y no sustituye los tokens de marca de este documento.
+- **Skills por agente** (instaladas con `npx skills add` en `.agents/skills/`, ignorada por git, igual que `skills-lock.json`: en otro equipo se reinstalan con `npx skills add <repo> -s <skill> -a opencode -a claude-code -y`; repos: `anthropics/skills`, `flutter/agent-plugins`, `angular/angular`, `vercel-labs/agent-skills`, `addyosmani/web-quality-skills`, `addyosmani/agent-skills`, `wshobson/agents`, `antfu/skills`, `supabase/agent-skills`). Cada agente solo puede cargar las suyas (`permission.skill`), y si una contradice este documento, manda este documento:
+  - `design`: `frontend-design`, `web-design-guidelines`, `accessibility`, `flutter-build-responsive-layout`.
+  - `backend`: `nodejs-backend-patterns`, `api-and-interface-design`, `supabase`, `supabase-postgres-best-practices`, `vitest`.
+  - `frontend`: `frontend-design`, `flutter-apply-architecture-best-practices`, `flutter-build-responsive-layout`, `flutter-fix-layout-issues`, `flutter-add-widget-test`, `flutter-setup-localization`, `angular-developer`, `web-design-guidelines`, `accessibility`, `vitest`.
+  - `orchestrator`: todas, para revisar entregas.
 
 - Formato de handoff obligatorio del orquestador: **Tarea / Contexto / Restricciones / Entregable / Verificación**.
 - Orden: si cambia la API, `backend` primero y avisa del contrato; si cambia la interfaz, `design` primero; `frontend` consume al final. Backend y diseño pueden ir en paralelo.

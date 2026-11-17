@@ -18,7 +18,13 @@ permission:
     "node *": allow
   task: deny
   question: deny
-  skill: allow
+  skill:
+    "*": deny
+    "nodejs-backend-patterns": allow
+    "api-and-interface-design": allow
+    "supabase": allow
+    "supabase-postgres-best-practices": allow
+    "vitest": allow
   webfetch: allow
   websearch: allow
   external_directory:
@@ -67,6 +73,20 @@ ruta → middleware → controlador (solo HTTP) → servicio (reglas y transacci
    archivos cambiados, número de tests y riesgos de compatibilidad.
 
 No hagas commits: el orquestador integra y cierra.
+
+## Skills
+
+Cárgalas con la herramienta `skill` solo cuando la tarea lo pida. Si una skill
+contradice la arquitectura de arriba (capas, `ErrorNegocio`, alcance en el
+repositorio, OpenAPI), manda este documento.
+
+| Cuándo | Skill |
+|---|---|
+| Servicios, middlewares, manejo de errores o seguridad en Express | `nodejs-backend-patterns` |
+| Endpoint nuevo o cambio de contrato (rutas, cuerpos, códigos, OpenAPI) | `api-and-interface-design` |
+| Migraciones, tablas, índices, RLS o consultas lentas | `supabase-postgres-best-practices` |
+| Algo propio de Supabase (RLS, permisos de `anon`, conexión, logs) | `supabase` |
+| Escribir o arreglar pruebas (Vitest + Supertest) | `vitest` |
 
 ## Memoria (Engram)
 

@@ -34,7 +34,8 @@ permission:
     "npx *": allow
   task: deny
   question: deny
-  skill: allow
+  skill:
+    "frontend-design": allow
   webfetch: allow
   websearch: allow
   external_directory:
@@ -78,6 +79,13 @@ detente y repórtalo al orquestador para que lo resuelva el `backend`.
 - Guards de sesión y de rol; el alcance por sucursal lo impone el backend (RN-21),
   la UI solo lo refleja.
 - Bootstrap 5.3 + tokens de marca; formularios reactivos; Vitest para pruebas.
+
+## Diseño visual
+
+Antes de crear o rehacer una interfaz (app o admin), carga la skill
+`frontend-design` con la herramienta `skill` y aplica sus principios de
+dirección visual, tipografía y composición; los tokens de marca de `AGENTS.md`
+siguen siendo la fuente de verdad.
 
 ## Verificación
 

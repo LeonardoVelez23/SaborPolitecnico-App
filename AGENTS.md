@@ -64,6 +64,8 @@ El trabajo se reparte entre cuatro agentes definidos en `.opencode/agent/`; `ope
 | `backend` | subagent | Solo `logrod_backend`: endpoints, reglas, migraciones, OpenAPI y pruebas | `.opencode/agent/backend.md` |
 | `frontend` | subagent | App Flutter (y el admin Angular 22 cuando exista); nunca el backend | `.opencode/agent/frontend.md` |
 
+- `frontend` tiene la skill **`frontend-design`** (instalada con `npx skills add` en `.agents/skills/`, ignorada por git) para dirección visual; se carga antes de crear o rehacer interfaces y no sustituye los tokens de marca de este documento.
+
 - Formato de handoff obligatorio del orquestador: **Tarea / Contexto / Restricciones / Entregable / Verificación**.
 - Orden: si cambia la API, `backend` primero y avisa del contrato; si cambia la interfaz, `design` primero; `frontend` consume al final. Backend y diseño pueden ir en paralelo.
 - Cada especialista reporta archivos, pruebas ejecutadas y dudas; **no hacen commits**. El orquestador integra, corre `flutter analyze`/`flutter test`/`npm test` y hace un solo commit por tarea.

@@ -53,6 +53,23 @@ git commit -m "descripción de la tarea"
 - La app móvil y el módulo de administración consumen la misma API (contrato OpenAPI en `GET /api/v1/openapi.json`). Los contratos de endpoints y modelos deben mantenerse alineados con `logrod_backend`.
 - Ante dudas sobre la forma de los datos, revisar el backend antes de inventar campos en `data/models/`.
 
+### Orquestación de agentes (opencode)
+
+El trabajo se reparte entre cuatro agentes definidos en `.opencode/agent/`; `opencode.json` deja al orquestador como agente por defecto. Tras cambiar un agente hay que reiniciar opencode.
+
+| Agente | Modo | Ámbito | Archivo |
+|---|---|---|---|
+| `orchestrator` | primary | Planifica, delega, revisa la integración, verifica y hace el commit | `.opencode/agent/orchestrator.md` |
+| `design` | subagent | Flujos, pantallas, tokens, estados y accesibilidad; escribe solo en `docs/design/` | `.opencode/agent/design.md` |
+| `backend` | subagent | Solo `logrod_backend`: endpoints, reglas, migraciones, OpenAPI y pruebas | `.opencode/agent/backend.md` |
+| `frontend` | subagent | App Flutter (y el admin Angular 22 cuando exista); nunca el backend | `.opencode/agent/frontend.md` |
+
+- Formato de handoff obligatorio del orquestador: **Tarea / Contexto / Restricciones / Entregable / Verificación**.
+- Orden: si cambia la API, `backend` primero y avisa del contrato; si cambia la interfaz, `design` primero; `frontend` consume al final. Backend y diseño pueden ir en paralelo.
+- Cada especialista reporta archivos, pruebas ejecutadas y dudas; **no hacen commits**. El orquestador integra, corre `flutter analyze`/`flutter test`/`npm test` y hace un solo commit por tarea.
+- Un agente no invade el ámbito de otro: si una tarea cruza repos, se divide.
+- Permisos: los subagentes no pueden delegar (`task: deny`); `backend` y `frontend` solo editan su repo; `design` solo `docs/design/`.
+
 > **Ampliación planificada:** la app será una **plataforma de varios restaurantes**, cada uno con sucursales y menú propio por sucursal (Restaurante → Sucursal). Diseño en DERCAS sección 12. Al escribir código nuevo, no asumir que hay un solo restaurante.
 
 ## Arquitectura

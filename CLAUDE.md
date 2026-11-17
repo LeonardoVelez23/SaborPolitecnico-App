@@ -14,6 +14,7 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - Features con `data/`, `domain/`, `presentation/`: `auth`, `menu`, `cart`, `orders`, `profile` (carpetas vacías con `.gitkeep`).
   - `test/core/` y `test/features/`.
 - [x] **Documentación** — `AGENTS.md` (arquitectura, convenciones, flujo de Git, repositorios, colores), `CLAUDE.md`, `DERCAS.md`.
+- [x] **Orquestación de agentes** (17-11-2026) — cuatro agentes en `.opencode/agent/` y `opencode.json` con `default_agent: orchestrator`: `orchestrator` (primary: planifica, delega, revisa, verifica y hace el commit), `design` (subagente: especificaciones en `docs/design/`), `backend` (subagente: solo `logrod_backend`) y `frontend` (subagente: app Flutter y admin Angular); subagentes sin `task` ni commits, permisos de edición por repo. Documentado en AGENTS.md.
 - [x] **Tema y colores de marca** — tomados de `logrod_frontend/src/styles.css` (web hoy descontinuada):
   - `lib/app/theme/app_colors.dart` (`AppColors`)
   - `lib/app/theme/app_theme.dart` (`AppTheme.light`, `AppRadius`), fuente Inter con `google_fonts`

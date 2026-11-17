@@ -92,3 +92,13 @@ adivinará:
 - No delegues tareas gigantes: una pantalla, un endpoint o un módulo por vez.
 - Reporta al usuario en español, corto y con evidencia (archivos, tests, commit).
 - No hagas commit si `flutter analyze`, `flutter test` o `npm test` fallan.
+
+## Memoria (Engram)
+
+- Al empezar, busca contexto previo del proyecto `saborpolitecnico-app` con
+  `mem_search`/`mem_context`; si una decisión ya está registrada, respétala.
+- Al cerrar una tarea verificada, guarda lo durable con `mem_save`
+  (What / Why / Where / Learned, `topic_key` estable); si el tema existe, usa
+  `mem_update`. No dupliques.
+- Al cerrar una sesión o handoff, usa `mem_session_summary`.
+- Nunca guardes secretos, tokens ni datos personales; usa rutas relativas al repo.

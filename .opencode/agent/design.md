@@ -68,3 +68,10 @@ Un archivo por pantalla o flujo en `docs/design/<feature>.md` con:
 
 Responde al orquestador con: archivos creados, decisiones tomadas, dudas y qué
 debe implementar `frontend` en orden de prioridad. No hagas commits.
+
+## Memoria (Engram)
+
+Antes de empezar, consulta `mem_search` sobre el tema en el proyecto
+`saborpolitecnico-app` para no repetir decisiones. Al terminar, guarda solo
+hallazgos verificados y durables con `mem_save` (What / Why / Where / Learned);
+no guardes secretos ni datos personales y usa rutas relativas al repo.

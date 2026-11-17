@@ -72,6 +72,16 @@ El trabajo se reparte entre cuatro agentes definidos en `.opencode/agent/`; `ope
 - Un agente no invade el ámbito de otro: si una tarea cruza repos, se divide.
 - Permisos: los subagentes no pueden delegar (`task: deny`); `backend` y `frontend` solo editan su repo; `design` solo `docs/design/`.
 
+#### Memoria persistente (Engram)
+
+El proyecto está vinculado a Engram como `saborpolitecnico-app` (por el remoto de git). Los agentes usan su memoria para no repetir decisiones entre sesiones:
+
+- **Antes de trabajar**: `mem_search`/`mem_context` sobre el tema; si ya hay una decisión o causa raíz registrada, respetarla.
+- **Al terminar trabajo verificado**: `mem_save` de lo durable (decisiones, causas raíz, restricciones, pendientes) con `title`, `type`, `topic_key` y el formato **What / Why / Where / Learned**. Si el tema ya existe, `mem_update` en su lugar; no duplicar.
+- **Al cerrar una sesión o handoff**: `mem_session_summary` (Goal / Instructions / Discoveries / Accomplished / Next Steps / Relevant Files).
+- Nunca guardar secretos, tokens, contraseñas ni datos personales. Usar rutas relativas al repo, no absolutas.
+- La memoria no sustituye a `AGENTS.md`/`DERCAS.md`: es contexto de trabajo, no la especificación del producto.
+
 > **Ampliación planificada:** la app será una **plataforma de varios restaurantes**, cada uno con sucursales y menú propio por sucursal (Restaurante → Sucursal). Diseño en DERCAS sección 12. Al escribir código nuevo, no asumir que hay un solo restaurante.
 
 ## Arquitectura

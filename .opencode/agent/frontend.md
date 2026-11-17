@@ -95,3 +95,10 @@ siguen siendo la fuente de verdad.
   notas de UI, y cualquier dependencia pendiente de la API.
 
 No hagas commits: el orquestador integra y cierra.
+
+## Memoria (Engram)
+
+Antes de empezar, consulta `mem_search` sobre el tema en el proyecto
+`saborpolitecnico-app` para no repetir decisiones. Al terminar, guarda solo
+hallazgos verificados y durables con `mem_save` (What / Why / Where / Learned);
+no guardes secretos ni datos personales y usa rutas relativas al repo.

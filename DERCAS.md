@@ -209,7 +209,7 @@ La columna Estado actual indica si el código actual ya cumple el requerimiento.
 | Mantenibilidad | RNF-16 | El backend separará rutas, controladores, modelos, middlewares y servicios, en capas: controlador (HTTP) → servicio (reglas y transacciones) → repositorio (base de datos), con la pasarela de pago detrás de un contrato. | Cumple (16-11-2026): ningún controlador ni servicio consulta la base directamente |
 | Mantenibilidad | RNF-17 | El esquema de base de datos se versionará con migraciones de Sequelize. | Cumple |
 | Mantenibilidad | RNF-18 | El código se analizará con SonarQube/SonarCloud. | Cumple (backend) |
-| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 275 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
+| Mantenibilidad | RNF-19 | Backend, app y módulo de administración tendrán pruebas automatizadas. | Parcial: backend con 281 pruebas (Vitest + Supertest) y app con 228 (`flutter test`); módulo de administración por construir |
 | Portabilidad | RNF-20 | El módulo de administración funcionará en las últimas versiones de Chrome, Edge y Firefox; la app, en Android e iOS vigentes. | Por validar |
 | Legal | RNF-21 | El tratamiento de datos personales cumplirá la LOPDP del Ecuador. | Parcial: términos y política servidos por `GET /legal` y aceptados al registrarse; el cliente descarga sus datos y elimina su cuenta desde la app; páginas públicas en `/legal/*`; textos apoyados en la LOPDP, la LODC y la Ley de Comercio Electrónico (16-11-2026). Falta completar los datos del responsable y la revisión legal |
 
@@ -346,11 +346,13 @@ Cada petición sale del cliente HTTP de la app o del módulo, que añade el toke
 
 | Entidad | Campos principales | Relaciones |
 | --- | --- | --- |
-| Categoria | nombre (único) | Tiene muchos Productos |
-| Producto | codigo (único), nombre, descripcion, precio, cantidad_disponible, estado, imagen_codigo | Pertenece a Categoria |
+| Restaurante | nombre, ruc, telefono, correo, estado (activo/suspendido) | Tiene muchas Sucursales y Empleados |
+| Sucursal | nombre (único en el restaurante), direccion, telefono, horario, activa, payphone_store_id | Pertenece a Restaurante; tiene Categorias, Productos, Pedidos y Empleados |
+| Categoria | nombre (único en la sucursal) | Pertenece a Sucursal; tiene muchos Productos |
+| Producto | codigo (único en la sucursal), nombre, descripcion, precio, cantidad_disponible, estado, imagen_codigo | Pertenece a Categoria y a Sucursal |
 | Cliente | identificacion, nombres, apellidos, correo, telefono, tipo_cliente, contrasenia | Tiene muchos Pedidos |
-| Empleado | identificacion, nombres, apellidos, correo, telefono, cargo, turno_trabajo, contrasenia | Responsable y preparador de Pedidos |
-| Pedido | fecha, hora, modalidad, estado, valor_total | Pertenece a Cliente y a dos Empleados; tiene Detalles y un Pago |
+| Empleado | identificacion, nombres, apellidos, correo, telefono, cargo, turno_trabajo, contrasenia | Pertenece a Restaurante y Sucursal (opcionales); responsable y preparador de Pedidos |
+| Pedido | fecha, hora, modalidad, estado, valor_total | Pertenece a Sucursal, a Cliente y a dos Empleados; tiene Detalles y un Pago |
 | DetallePedido | cantidad, precio_unitario, subtotal | Une Pedido con Producto |
 | Pago | fecha, valor, metodo_pago, numero_referencia, estado | Uno por Pedido |
 | FotoPerfil | datos (bytes), tipo | Una por Cliente (opcional); se borra con la cuenta |
@@ -518,7 +520,7 @@ Puntos que deben validarse con el responsable del restaurante:
 
 ## 12. Ampliación planificada: plataforma de varios restaurantes
 
-**Estado: planificado, no implementado.** Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
+**Estado: en construcción.** Hechas las etapas 1 (backend en capas) y 2 (tablas `Restaurantes` y `Sucursales`; catálogo, pedidos y personal con su sucursal; datos actuales en «Sabor Politécnico / Principal»; RN-20 aplicada), 16-11-2026. Falta el filtro por alcance en las consultas (etapa 3) y la app (etapa 5). Decisión del 16-11-2026: Sabor Politécnico pasará a ser una **plataforma** que usan **varios restaurantes** (negocios distintos), cada uno con una o más **sucursales**. Una cadena es el caso de un restaurante con varias sucursales. Los requerimientos de las secciones 3 a 6 siguen vigentes hasta que esta ampliación se implemente; entonces se integrarán en ellas.
 
 ```text
 Plataforma (Sabor Politécnico)
@@ -647,11 +649,13 @@ Todas tienen `createdAt` y `updatedAt` (`timestamptz`, obligatorios). `!` = NOT 
 
 | Tabla | Columnas |
 | --- | --- |
-| Categorias | id serial PK, nombre varchar(100)! **único** |
-| Productos | id PK, codigo varchar(50)! **único**, nombre varchar(150)!, descripcion text, precio numeric(10,2)! (> 0), cantidad_disponible int! default 0 (≥ 0), estado enum! default disponible, categoria_id int! → Categorias, imagen_codigo varchar(60) (`^[a-z0-9_]{1,60}$`) |
+| Restaurantes | id PK, nombre varchar(150)!, ruc varchar(13) **único**, telefono varchar(20), correo_electronico varchar(150), estado enum(activo, suspendido)! default activo |
+| Sucursales | id PK, restaurante_id int! → Restaurantes, nombre varchar(150)!, direccion varchar(255)!, telefono varchar(20), horario jsonb (`{"lunes": [["07:00","16:00"]]}`), activa boolean! default true, payphone_store_id varchar(100); **único** (restaurante_id, nombre) |
+| Categorias | id serial PK, nombre varchar(100)!, sucursal_id int! → Sucursales; **único** (sucursal_id, nombre) |
+| Productos | id PK, codigo varchar(50)!, sucursal_id int! → Sucursales (**único** (sucursal_id, codigo)), nombre varchar(150)!, descripcion text, precio numeric(10,2)! (> 0), cantidad_disponible int! default 0 (≥ 0), estado enum! default disponible, categoria_id int! → Categorias, imagen_codigo varchar(60) (`^[a-z0-9_]{1,60}$`) |
 | Clientes | id PK, identificacion varchar(20)! **único**, nombres varchar(100)!, apellidos varchar(100)!, correo_electronico varchar(150)! **único**, telefono varchar(20), tipo_cliente enum!, contrasenia varchar(255)! (hash), reset_password_token varchar(255) (HMAC del OTP), reset_password_expires timestamptz, reset_password_attempts int! default 0, legal_version varchar(20), legal_aceptado_en timestamptz, eliminado_en timestamptz |
-| Empleados | id PK, identificacion varchar(20)! **único**, nombres, apellidos varchar(100)!, correo_electronico varchar(150)! **único**, telefono varchar(20), cargo varchar(100), turno_trabajo varchar(50), contrasenia varchar(255)!, reset_password_token, reset_password_expires, reset_password_attempts int! default 0 |
-| Pedidos | id PK, fecha date!, hora time!, modalidad enum!, estado enum! default solicitado, valor_total numeric(10,2)!, cliente_id int! → Clientes, empleado_id int → Empleados, empleado_preparacion_id int → Empleados |
+| Empleados | id PK, identificacion varchar(20)! **único**, nombres, apellidos varchar(100)!, correo_electronico varchar(150)! **único**, telefono varchar(20), cargo varchar(100), turno_trabajo varchar(50), contrasenia varchar(255)!, reset_password_token, reset_password_expires, reset_password_attempts int! default 0, restaurante_id int → Restaurantes (null solo superadmin), sucursal_id int → Sucursales (null para el admin de restaurante) |
+| Pedidos | id PK, fecha date!, hora time!, modalidad enum!, estado enum! default solicitado, valor_total numeric(10,2)!, cliente_id int! → Clientes, empleado_id int → Empleados, empleado_preparacion_id int → Empleados, sucursal_id int! → Sucursales |
 | DetallePedidos | id PK, pedido_id int! → Pedidos, producto_id int! → Productos, cantidad int!, precio_unitario numeric(10,2)!, subtotal numeric(10,2)! |
 | Pagos | id PK, pedido_id int! **único** → Pedidos, fecha timestamptz!, valor numeric(10,2)!, metodo_pago enum!, numero_referencia varchar(100), estado enum! default pendiente |
 | FotosPerfil | cliente_id int PK → Clientes, datos bytea!, tipo varchar(20)! (image/jpeg, image/png, image/webp) |
@@ -661,13 +665,13 @@ Todas tienen `createdAt` y `updatedAt` (`timestamptz`, obligatorios). `!` = NOT 
 
 #### 13.3.3 Claves foráneas, índices y seguridad
 
-- `ON DELETE`: Productos→Categorias **RESTRICT**; Pedidos→Clientes **RESTRICT**; Pedidos→Empleados (ambas) **SET NULL**; DetallePedidos→Pedidos **CASCADE** y →Productos **RESTRICT**; Pagos, TransaccionesPayphone→Pedidos **CASCADE**; FotosPerfil, CredencialesBiometricas, CarritoItems→Clientes **CASCADE**; CarritoItems→Productos **CASCADE**.
-- Índice en cada clave foránea y en `Pedidos.fecha`.
+- `ON DELETE`: Productos→Categorias **RESTRICT**; Pedidos→Clientes **RESTRICT**; Pedidos→Empleados (ambas) **SET NULL**; DetallePedidos→Pedidos **CASCADE** y →Productos **RESTRICT**; Pagos, TransaccionesPayphone→Pedidos **CASCADE**; FotosPerfil, CredencialesBiometricas, CarritoItems→Clientes **CASCADE**; CarritoItems→Productos **CASCADE**; Sucursales→Restaurantes, Categorias/Productos/Pedidos→Sucursales y Empleados→Restaurantes/Sucursales **RESTRICT**.
+- Índice en cada clave foránea, en `Pedidos.fecha` y en `Pedidos (sucursal_id, fecha)`.
 - En Supabase: RLS activado en todas las tablas **sin políticas** y permisos revocados a `anon` y `authenticated`; solo el backend (dueño de las tablas, por `DATABASE_URL`) lee y escribe.
 
-#### 13.3.4 Migraciones (Sequelize, `src/migrations/*.cjs`, 25 en orden)
+#### 13.3.4 Migraciones (Sequelize, `src/migrations/*.cjs`, 26 en orden)
 
-Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pagos → ajustes de `tipo_cliente` → imagen de producto → recuperación de contraseña → `empleado_preparacion_id` → intentos de OTP → RLS y revocación de permisos → `imagen_url` reemplazada por `imagen_codigo` → estado de pago `reembolsado` → índices de claves foráneas → restaurar textos escapados → aceptación legal → `eliminado_en` → FotosPerfil → TransaccionesPayphone → CredencialesBiometricas → CarritoItems. En una reconstrucción desde cero se pueden fusionar en una sola migración que cree el esquema final de 13.3.2.
+Crear categorías, productos, clientes, empleados, pedidos, detalle_pedidos, pagos → ajustes de `tipo_cliente` → imagen de producto → recuperación de contraseña → `empleado_preparacion_id` → intentos de OTP → RLS y revocación de permisos → `imagen_url` reemplazada por `imagen_codigo` → estado de pago `reembolsado` → índices de claves foráneas → restaurar textos escapados → aceptación legal → `eliminado_en` → FotosPerfil → TransaccionesPayphone → CredencialesBiometricas → CarritoItems → Restaurantes y Sucursales (con el restaurante y la sucursal iniciales, `sucursal_id` en categorías, productos, pedidos y empleados, y únicos por sucursal). En una reconstrucción desde cero se pueden fusionar en una sola migración que cree el esquema final de 13.3.2.
 
 ### 13.4 Algoritmos y flujos del backend
 
@@ -768,7 +772,7 @@ Usuarios de prueba (solo desarrollo; cambiar las contraseñas antes de producci�
 
 Una reconstrucción es correcta cuando:
 
-1. La suite del backend (`npm test`, Vitest + Supertest, 275 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
+1. La suite del backend (`npm test`, Vitest + Supertest, 281 pruebas, contra una base `logrod_test` que se recrea con las migraciones) pasa completa. Cubre seguridad y propiedad de datos, pedidos y stock, pagos y Payphone (simulado), OTP, sesión, biometría, perfil, carrito, privacidad, legal y que el contrato OpenAPI coincide con las rutas.
 2. La suite de la app (`flutter test`, 228 pruebas) pasa y `flutter analyze` queda sin errores.
 3. Se cumplen los criterios de aceptación de la sección 6 con la semilla de 13.7.
 

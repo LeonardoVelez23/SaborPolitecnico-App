@@ -9,7 +9,6 @@ enum MessageCode {
   enterEmail,
   invalidEmail,
   invalidPhone,
-  chooseClientType,
   enterPassword,
   passwordPolicy,
   passwordsDontMatch,

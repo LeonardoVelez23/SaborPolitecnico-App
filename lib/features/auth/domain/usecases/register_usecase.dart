@@ -19,7 +19,6 @@ class RegisterUseCase {
       apellidos: data.apellidos.trim(),
       correo: data.correo.trim().toLowerCase(),
       telefono: _optional(data.telefono),
-      tipoCliente: data.tipoCliente,
       contrasenia: data.contrasenia,
       aceptaTerminos: data.aceptaTerminos,
       versionLegal: data.versionLegal,
@@ -34,7 +33,6 @@ class RegisterUseCase {
         Validators.required(clean.apellidos, MessageCode.enterSurnames) ??
         Validators.email(clean.correo) ??
         Validators.optionalPhone(clean.telefono) ??
-        (clean.tipoCliente == null ? MessageCode.chooseClientType : null) ??
         Validators.password(clean.contrasenia) ??
         (clean.aceptaTerminos && clean.versionLegal != null
             ? null

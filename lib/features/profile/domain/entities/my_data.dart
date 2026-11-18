@@ -8,10 +8,10 @@ class MyData extends Equatable {
     required this.nombres,
     required this.apellidos,
     required this.correo,
-    required this.tipoCliente,
     required this.pedidos,
     required this.exportJson,
     this.telefono,
+    this.tipoCliente,
     this.registradoEn,
     this.legalVersion,
     this.legalAceptadoEn,
@@ -22,7 +22,9 @@ class MyData extends Equatable {
   final String apellidos;
   final String correo;
   final String? telefono;
-  final String tipoCliente;
+
+  /// Obsoleto: solo llega si quedó guardado de antes (ya no se pide).
+  final String? tipoCliente;
   final DateTime? registradoEn;
 
   /// Versión de los términos aceptada al registrarse (null si lo registró

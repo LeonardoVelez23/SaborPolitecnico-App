@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
+import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/user_profile.dart';
@@ -13,7 +13,7 @@ import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
-/// Editar nombres, apellidos, teléfono y tipo de cliente (RF-06).
+/// Editar nombres, apellidos y teléfono (RF-06).
 class EditProfileView extends StatelessWidget {
   const EditProfileView({super.key});
 
@@ -46,7 +46,6 @@ class _EditFormState extends State<_EditForm> {
   late final _telefono = TextEditingController(
     text: widget.profile.telefono ?? '',
   );
-  late TipoCliente? _tipo = widget.profile.tipoCliente;
 
   @override
   void initState() {
@@ -72,7 +71,6 @@ class _EditFormState extends State<_EditForm> {
         nombres: _nombres.text,
         apellidos: _apellidos.text,
         telefono: _telefono.text,
-        tipoCliente: _tipo,
       ),
     );
     if (!ok || !mounted) return;
@@ -159,24 +157,6 @@ class _EditFormState extends State<_EditForm> {
                   validator: (v) =>
                       l10n.validation(Validators.optionalPhone(v)),
                 ),
-                const SizedBox(height: 16),
-                DropdownButtonFormField<TipoCliente>(
-                  key: const Key('edit_tipo'),
-                  initialValue: _tipo,
-                  onChanged: enabled ? (v) => setState(() => _tipo = v) : null,
-                  validator: (v) => v == null ? l10n.msgChooseClientType : null,
-                  decoration: InputDecoration(
-                    labelText: l10n.registerClientType,
-                    prefixIcon: const Icon(Icons.school_outlined),
-                  ),
-                  items: [
-                    for (final tipo in TipoCliente.values)
-                      DropdownMenuItem(
-                        value: tipo,
-                        child: Text(l10n.clientType(tipo)),
-                      ),
-                  ],
-                ),
                 const SizedBox(height: 28),
                 BusyButton(
                   key: const Key('edit_save'),
@@ -203,12 +183,27 @@ class _ReadOnly extends StatelessWidget {
   final IconData icon;
 
   @override
-  Widget build(BuildContext context) => InputDecorator(
-    decoration: InputDecoration(
-      labelText: label,
-      prefixIcon: Icon(icon),
-      enabled: false,
-    ),
-    child: Text(value),
-  );
+  // Campo fijo: fondo crema más oscuro, sin borde y con candado. No usa
+  // `enabled: false` porque Material lo pinta al 38 % (2,2:1 sobre crema).
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final noBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      borderSide: BorderSide.none,
+    );
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: colors.textSecondary),
+        floatingLabelStyle: TextStyle(color: colors.textSecondary),
+        prefixIcon: Icon(icon, color: colors.textSecondary),
+        suffixIcon: Icon(Icons.lock_outline, color: colors.textMuted, size: 18),
+        filled: true,
+        fillColor: colors.bgTertiary,
+        border: noBorder,
+        enabledBorder: noBorder,
+      ),
+      child: Text(value, style: TextStyle(color: colors.textPrimary)),
+    );
+  }
 }

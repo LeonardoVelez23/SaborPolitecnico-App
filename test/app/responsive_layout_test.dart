@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/recover_password_state.dart';
@@ -292,7 +291,6 @@ const _profile = UserProfile(
   apellidos: 'Zambrano Vélez de la Cruz',
   correo: 'maria.de.los.angeles.zambrano.velez@espam.edu.ec',
   telefono: '0987654321',
-  tipoCliente: TipoCliente.administrativo,
 );
 
 final _privacyState = PrivacyState(

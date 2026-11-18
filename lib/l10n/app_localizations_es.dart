@@ -106,9 +106,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registerPhone => 'Teléfono (opcional)';
 
   @override
-  String get registerClientType => 'Tipo de cliente';
-
-  @override
   String get registerHaveAccount => '¿Ya tienes cuenta?';
 
   @override
@@ -127,18 +124,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registerViewPrivacy => 'Ver política de datos';
-
-  @override
-  String get clientTypeStudent => 'Estudiante';
-
-  @override
-  String get clientTypeTeacher => 'Docente';
-
-  @override
-  String get clientTypeStaff => 'Personal Administrativo';
-
-  @override
-  String get clientTypeExternal => 'Persona externa';
 
   @override
   String get recoverTitle => 'Recuperar contraseña';
@@ -340,9 +325,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgInvalidPhone => 'Ingresa un teléfono válido.';
-
-  @override
-  String get msgChooseClientType => 'Elige el tipo de cliente.';
 
   @override
   String get msgEnterPassword => 'Ingresa una contraseña.';
@@ -642,7 +624,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileEditData => 'Editar mis datos';
 
   @override
-  String get profileEditSubtitle => 'Nombres, teléfono y tipo de cliente';
+  String get profileEditSubtitle => 'Nombres, apellidos y teléfono';
 
   @override
   String get profileChangePassword => 'Cambiar contraseña';

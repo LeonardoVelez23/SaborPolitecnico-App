@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -38,7 +37,6 @@ final ana = UserProfile(
   apellidos: 'López',
   correo: 'ana@espam.edu.ec',
   telefono: '0987654321',
-  tipoCliente: TipoCliente.estudiante,
   fotoActualizadaEn: fotoFecha,
 );
 
@@ -51,7 +49,6 @@ const cambios = ProfileChanges(
   nombres: 'Ana',
   apellidos: 'López',
   telefono: '',
-  tipoCliente: TipoCliente.docente,
 );
 
 class _MockRepository extends Mock implements ProfileRepository {}
@@ -167,7 +164,6 @@ void main() {
         'nombres': 'Ana',
         'apellidos': 'López',
         'telefono': '',
-        'tipo_cliente': 'Docente',
       });
     });
 
@@ -193,12 +189,7 @@ void main() {
 
     test('no guarda sin nombres', () async {
       final result = await UpdateProfileUseCase(repository)(
-        const ProfileChanges(
-          nombres: '  ',
-          apellidos: 'López',
-          telefono: '',
-          tipoCliente: TipoCliente.docente,
-        ),
+        const ProfileChanges(nombres: '  ', apellidos: 'López', telefono: ''),
       );
 
       expect((result as Failed).failure.code, MessageCode.enterNames);
@@ -395,7 +386,7 @@ void main() {
       expect(find.text('AL'), findsOneWidget);
       expect(find.text('Ana María López'), findsOneWidget);
       expect(find.text('ana@espam.edu.ec'), findsOneWidget);
-      expect(find.text('Estudiante'), findsOneWidget);
+      expect(find.text('Estudiante'), findsNothing); // tipo de cliente eliminado
     });
 
     testWidgets('elegir una foto de la galería la sube y la muestra', (
@@ -439,7 +430,8 @@ void main() {
           verify(() => update(captureAny())).captured.single as ProfileChanges;
       expect(enviado.nombres, 'Ana');
       expect(enviado.telefono, '');
-      expect(enviado.tipoCliente, TipoCliente.estudiante);
+      // El tipo de cliente ya no existe en el formulario (18-11-2026).
+      expect(find.byKey(const Key('edit_tipo')), findsNothing);
     });
 
     testWidgets('cambiar la contraseña: envía el código y luego cambia', (

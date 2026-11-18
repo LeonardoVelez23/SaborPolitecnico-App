@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/my_data.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_state.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
@@ -100,14 +99,9 @@ class _Content extends StatelessWidget {
                 context.l10n.privacyPhone,
                 data.telefono ?? context.l10n.privacyNotRegistered,
               ),
-              _row(
-                context,
-                context.l10n.registerClientType,
-                switch (TipoCliente.tryParse(data.tipoCliente)) {
-                  final tipo? => context.l10n.clientType(tipo),
-                  null => data.tipoCliente,
-                },
-              ),
+              // Dato obsoleto: solo se muestra si quedó guardado.
+              if (data.tipoCliente case final tipo?)
+                _row(context, context.l10n.privacyClientType, tipo),
               if (data.registradoEn case final fecha?)
                 _row(
                   context,

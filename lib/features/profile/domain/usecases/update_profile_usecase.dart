@@ -16,13 +16,11 @@ class UpdateProfileUseCase {
       nombres: changes.nombres.trim(),
       apellidos: changes.apellidos.trim(),
       telefono: changes.telefono.trim(),
-      tipoCliente: changes.tipoCliente,
     );
     final error =
         Validators.required(clean.nombres, MessageCode.enterNames) ??
         Validators.required(clean.apellidos, MessageCode.enterSurnames) ??
-        Validators.optionalPhone(clean.telefono) ??
-        (clean.tipoCliente == null ? MessageCode.chooseClientType : null);
+        Validators.optionalPhone(clean.telefono);
     if (error != null) return Failed(ValidationFailure(error));
     return _repository.updateProfile(clean);
   }

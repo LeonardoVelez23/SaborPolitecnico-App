@@ -19,7 +19,7 @@ abstract final class MyDataModel {
         apellidos: cliente['apellidos'] as String? ?? '',
         correo: cliente['correo_electronico'] as String? ?? '',
         telefono: cliente['telefono'] as String?,
-        tipoCliente: cliente['tipo_cliente'] as String? ?? '',
+        tipoCliente: cliente['tipo_cliente'] as String?,
         registradoEn: _date(cliente['registrado_en']),
         legalVersion: legal is Map ? legal['version'] as String? : null,
         legalAceptadoEn: legal is Map ? _date(legal['aceptado_en']) : null,

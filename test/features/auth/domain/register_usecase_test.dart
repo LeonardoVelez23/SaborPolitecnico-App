@@ -67,13 +67,6 @@ void main() {
     );
   });
 
-  test('exige el tipo de cliente', () async {
-    await expectValidation(
-      registration(tipoCliente: null),
-      MessageCode.chooseClientType,
-    );
-  });
-
   test('valida el correo', () async {
     await expectValidation(
       registration(correo: 'ana'),

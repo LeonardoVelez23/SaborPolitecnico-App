@@ -10,7 +10,6 @@ class User extends Equatable {
     required this.correo,
     required this.rol,
     this.telefono,
-    this.tipoCliente,
   });
 
   final int id;
@@ -20,10 +19,6 @@ class User extends Equatable {
   final String correo;
   final UserRole rol;
   final String? telefono;
-
-  /// Estudiante, Docente, Personal Administrativo o Persona externa.
-  /// Solo existe para clientes.
-  final String? tipoCliente;
 
   String get nombreCompleto => '$nombres $apellidos'.trim();
 
@@ -36,6 +31,5 @@ class User extends Equatable {
     correo,
     rol,
     telefono,
-    tipoCliente,
   ];
 }

@@ -10,7 +10,6 @@ const cliente = User(
   correo: 'ana.mera@espam.edu.ec',
   rol: UserRole.cliente,
   telefono: '0987654321',
-  tipoCliente: 'Estudiante',
 );
 
 const clienteSession = AuthSession(token: 'jwt-cliente', user: cliente);

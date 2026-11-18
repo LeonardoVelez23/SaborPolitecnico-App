@@ -290,12 +290,6 @@ abstract class AppLocalizations {
   /// **'Teléfono (opcional)'**
   String get registerPhone;
 
-  /// No description provided for @registerClientType.
-  ///
-  /// In es, this message translates to:
-  /// **'Tipo de cliente'**
-  String get registerClientType;
-
   /// No description provided for @registerHaveAccount.
   ///
   /// In es, this message translates to:
@@ -331,30 +325,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver política de datos'**
   String get registerViewPrivacy;
-
-  /// No description provided for @clientTypeStudent.
-  ///
-  /// In es, this message translates to:
-  /// **'Estudiante'**
-  String get clientTypeStudent;
-
-  /// No description provided for @clientTypeTeacher.
-  ///
-  /// In es, this message translates to:
-  /// **'Docente'**
-  String get clientTypeTeacher;
-
-  /// No description provided for @clientTypeStaff.
-  ///
-  /// In es, this message translates to:
-  /// **'Personal Administrativo'**
-  String get clientTypeStaff;
-
-  /// No description provided for @clientTypeExternal.
-  ///
-  /// In es, this message translates to:
-  /// **'Persona externa'**
-  String get clientTypeExternal;
 
   /// No description provided for @recoverTitle.
   ///
@@ -715,12 +685,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ingresa un teléfono válido.'**
   String get msgInvalidPhone;
-
-  /// No description provided for @msgChooseClientType.
-  ///
-  /// In es, this message translates to:
-  /// **'Elige el tipo de cliente.'**
-  String get msgChooseClientType;
 
   /// No description provided for @msgEnterPassword.
   ///
@@ -1247,7 +1211,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileEditSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Nombres, teléfono y tipo de cliente'**
+  /// **'Nombres, apellidos y teléfono'**
   String get profileEditSubtitle;
 
   /// No description provided for @profileChangePassword.

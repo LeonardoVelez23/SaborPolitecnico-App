@@ -61,7 +61,6 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       'apellidos': data.apellidos,
       'correo_electronico': data.correo,
       'telefono': ?data.telefono,
-      'tipo_cliente': data.tipoCliente?.label,
       'contrasenia': data.contrasenia,
       'acepta_terminos': data.aceptaTerminos,
       'version_legal': data.versionLegal,

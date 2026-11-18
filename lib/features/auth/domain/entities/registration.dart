@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 
 /// Datos del formulario de registro de cliente (RF-01).
 class Registration extends Equatable {
@@ -8,7 +7,6 @@ class Registration extends Equatable {
     required this.nombres,
     required this.apellidos,
     required this.correo,
-    required this.tipoCliente,
     required this.contrasenia,
     required this.aceptaTerminos,
     required this.versionLegal,
@@ -20,7 +18,6 @@ class Registration extends Equatable {
   final String apellidos;
   final String correo;
   final String? telefono;
-  final TipoCliente? tipoCliente;
   final String contrasenia;
 
   /// Aceptó los términos y la política de datos (LOPDP).
@@ -36,7 +33,6 @@ class Registration extends Equatable {
     apellidos,
     correo,
     telefono,
-    tipoCliente,
     contrasenia,
     aceptaTerminos,
     versionLegal,

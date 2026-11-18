@@ -14,7 +14,6 @@ class UserModel {
     required this.correoElectronico,
     required this.rol,
     this.telefono,
-    this.tipoCliente,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -25,7 +24,6 @@ class UserModel {
     correoElectronico: _string(json['correo_electronico']),
     rol: _string(json['rol']),
     telefono: json['telefono'] as String?,
-    tipoCliente: json['tipo_cliente'] as String?,
   );
 
   final int id;
@@ -35,7 +33,6 @@ class UserModel {
   final String correoElectronico;
   final String rol;
   final String? telefono;
-  final String? tipoCliente;
 
   User toEntity() => User(
     id: id,
@@ -45,7 +42,6 @@ class UserModel {
     correo: correoElectronico,
     rol: UserRole.fromApi(rol),
     telefono: telefono,
-    tipoCliente: tipoCliente,
   );
 
   static int _parseInt(Object? value) => switch (value) {

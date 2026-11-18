@@ -1,4 +1,3 @@
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/user_profile.dart';
@@ -17,7 +16,6 @@ abstract final class UserProfileModel {
         apellidos: json['apellidos'] as String? ?? '',
         correo: correo,
         telefono: json['telefono'] as String?,
-        tipoCliente: TipoCliente.tryParse(json['tipo_cliente']),
         fotoActualizadaEn: foto is String ? DateTime.tryParse(foto) : null,
       );
     }
@@ -28,6 +26,5 @@ abstract final class UserProfileModel {
     'nombres': changes.nombres,
     'apellidos': changes.apellidos,
     'telefono': changes.telefono,
-    if (changes.tipoCliente case final tipo?) 'tipo_cliente': tipo.label,
   };
 }

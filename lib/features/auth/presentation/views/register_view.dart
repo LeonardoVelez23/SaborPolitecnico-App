@@ -6,7 +6,6 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
@@ -69,7 +68,6 @@ class _RegisterViewState extends State<RegisterView> {
       body: SafeArea(
         child: BlocBuilder<RegisterViewModel, RegisterState>(
           builder: (context, state) {
-            final viewModel = context.read<RegisterViewModel>();
             final enabled = !state.isSubmitting;
             return Form(
               key: _formKey,
@@ -147,28 +145,6 @@ class _RegisterViewState extends State<RegisterView> {
                       autofill: const [AutofillHints.telephoneNumber],
                       validator: (v) =>
                           context.l10n.validation(Validators.optionalPhone(v)),
-                    ),
-                    DropdownButtonFormField<TipoCliente>(
-                      key: const Key('register_tipo'),
-                      isExpanded: true,
-                      initialValue: state.tipoCliente,
-                      onChanged: enabled ? viewModel.selectTipoCliente : null,
-                      validator: (v) =>
-                          v == null ? context.l10n.msgChooseClientType : null,
-                      decoration: InputDecoration(
-                        labelText: context.l10n.registerClientType,
-                        prefixIcon: Icon(Icons.school_outlined),
-                      ),
-                      items: [
-                        for (final tipo in TipoCliente.values)
-                          DropdownMenuItem(
-                            value: tipo,
-                            child: Text(
-                              context.l10n.clientType(tipo),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                      ],
                     ),
                     const SizedBox(height: 16),
                     PasswordField(

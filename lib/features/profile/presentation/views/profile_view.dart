@@ -306,15 +306,6 @@ class _Header extends StatelessWidget {
                     color: context.colors.textSecondary,
                   ),
                 ),
-                if (profile.tipoCliente case final tipo?) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    context.l10n.clientType(tipo),
-                    style: textTheme.bodySmall?.copyWith(
-                      color: context.colors.textMuted,
-                    ),
-                  ),
-                ],
               ],
             ),
           );

@@ -28,7 +28,6 @@ void main() {
       'nombres': 'Ana',
       'apellidos': 'Mera',
       'correo_electronico': 'ana@espam.edu.ec',
-      'tipo_cliente': 'Estudiante',
       'contrasenia': 'Segura#2026',
       'acepta_terminos': true,
       'version_legal': '2026-11-13',

@@ -4,7 +4,6 @@ import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/get_legal_version_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/register_usecase.dart';
@@ -42,9 +41,6 @@ class RegisterViewModel extends Cubit<RegisterState> {
     }
   }
 
-  void selectTipoCliente(TipoCliente? tipo) =>
-      emit(state.copyWith(tipoCliente: () => tipo));
-
   void setAcceptedTerms({required bool accepted}) =>
       emit(state.copyWith(acceptedTerms: accepted));
 
@@ -66,7 +62,6 @@ class RegisterViewModel extends Cubit<RegisterState> {
         apellidos: apellidos,
         correo: correo,
         telefono: telefono,
-        tipoCliente: state.tipoCliente,
         contrasenia: contrasenia,
         aceptaTerminos: state.acceptedTerms,
         versionLegal: state.legalVersion,

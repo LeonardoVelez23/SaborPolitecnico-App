@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
-import 'package:sabor_politecnico/core/domain/tipo_cliente.dart';
 
 /// Datos del cliente de la sesión (RF-06).
 class UserProfile extends Equatable {
@@ -11,7 +10,6 @@ class UserProfile extends Equatable {
     required this.apellidos,
     required this.correo,
     this.telefono,
-    this.tipoCliente,
     this.fotoActualizadaEn,
   });
 
@@ -20,7 +18,6 @@ class UserProfile extends Equatable {
   final String apellidos;
   final String correo;
   final String? telefono;
-  final TipoCliente? tipoCliente;
 
   /// Null si no tiene foto de perfil.
   final DateTime? fotoActualizadaEn;
@@ -34,7 +31,6 @@ class UserProfile extends Equatable {
     apellidos: apellidos,
     correo: correo,
     telefono: telefono,
-    tipoCliente: tipoCliente,
     fotoActualizadaEn: date,
   );
 
@@ -54,7 +50,6 @@ class UserProfile extends Equatable {
     apellidos,
     correo,
     telefono,
-    tipoCliente,
     fotoActualizadaEn,
   ];
 }
@@ -66,16 +61,14 @@ class ProfileChanges extends Equatable {
     required this.nombres,
     required this.apellidos,
     required this.telefono,
-    required this.tipoCliente,
   });
 
   final String nombres;
   final String apellidos;
   final String telefono;
-  final TipoCliente? tipoCliente;
 
   @override
-  List<Object?> get props => [nombres, apellidos, telefono, tipoCliente];
+  List<Object?> get props => [nombres, apellidos, telefono];
 }
 
 /// Foto ya lista para enviar (la app la reduce a 512 px).

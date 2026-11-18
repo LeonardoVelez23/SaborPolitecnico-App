@@ -151,6 +151,12 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Contador del carrito: acento tomate (10 % de la paleta).
+      badgeTheme: BadgeThemeData(
+        backgroundColor: p.highlight,
+        textColor: p.onHighlight,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.textPrimary,
         contentTextStyle: TextStyle(color: p.bgSecondary),

@@ -156,36 +156,36 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 
 ## Colores de marca y tema
 
-Tomados originalmente de las variables `:root` de `logrod_frontend/src/styles.css` (web descontinuada). Son los colores de la marca: el módulo de administración debe usar los mismos.
+Paleta definida el 18-11-2026 (antes se tomaba de `logrod_frontend`, web descontinuada). Son los colores de la marca: el módulo de administración debe usar los mismos.
 
 - Definidos en `lib/app/theme/app_colors.dart` (`AppColors`) y aplicados en `lib/app/theme/app_theme.dart` (`AppTheme.light`).
 - **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) ni `AppColors` en vistas o widgets: usar `context.colors` (`AppPalette`, `app/theme/app_palette.dart`), que cambia entre claro y oscuro, o `Theme.of(context).colorScheme`.
 - Si cambia un color de marca, actualizar `app_colors.dart`, esta tabla y el módulo de administración.
 
-| Token | Hex | Uso | `AppColors` |
+Paleta **60 / 30 / 10**: crema clásica de base, verde abeto de marca y rojo tomate como acento escaso. Especificación completa, tema oscuro y contraste verificado: `docs/design/paleta.md`.
+
+| Token | Hex (claro) | Uso | `AppColors` |
 |---|---|---|---|
-| `--accent` | `#1A365D` | Color principal de marca (botones, enlaces, foco) | `accent` |
-| `--accent-hover` | `#0F233F` | Acento presionado | `accentHover` |
-| `--accent-light` | `#4A6FA5` | Acento secundario | `accentLight` |
-| `--accent-muted` | `#1A365D` al 8% | Fondos suaves de acento | `accentMuted` |
-| `--bg-primary` | `#F9F9FF` | Fondo de pantallas (Scaffold) | `bgPrimary` |
-| `--bg-secondary` | `#FFFFFF` | Tarjetas, AppBar, inputs | `bgSecondary` |
-| `--bg-tertiary` | `#EDF2F7` | Fondos alternos, botón secundario | `bgTertiary` |
-| `--text-primary` | `#111C2C` | Texto principal | `textPrimary` |
-| `--text-secondary` | `#4A5568` | Texto secundario | `textSecondary` |
-| `--text-muted` | `#718096` | Placeholders, texto tenue | `textMuted` |
-| `--border-color` | `#E2E8F0` | Bordes y divisores | `border` |
-| `--success` | `#10B981` | Éxito | `success` |
-| `--warning` | `#F6AD55` | Advertencia | `warning` |
-| `--danger` | `#EF4444` | Error / eliminar | `danger` |
-| `--info` | `#3182CE` | Información | `info` |
-| — | `#CBD5E1` / `#64748B` | Botón deshabilitado (fondo / texto) | `disabledBg` / `disabledText` |
+| Crema clásica (60 %) | `#EEE2CB` | Fondo de pantallas (Scaffold) | `bgPrimary` |
+| — | `#F8F2E6` | Tarjetas, AppBar, inputs, barra de navegación | `bgSecondary` |
+| — | `#E3D3B4` | Fondos alternos, chips | `bgTertiary` |
+| Verde abeto (30 %) | `#1B4532` | Color de marca: botones, foco, enlaces, ítem activo | `accent` |
+| — | `#F8F2E6` | Texto e íconos sobre `accent` | `onAccent` |
+| — | `#2F6B4D` / verde 10 % | Acento secundario / fondos suaves de acento | `accentLight` / `accentMuted` |
+| Rojo tomate (10 %) | `#EE4129` | Solo el contador del carrito e íconos destacados | `highlight` (`onHighlight` `#FFFFFF`) |
+| — | `#B12A16` | Precios y totales (tomate oscurecido, 4,5:1) | `highlightText` |
+| — | `#1F2A24` / `#4B5A50` / `#5A6559` | Texto principal / secundario / tenue | `textPrimary` / `textSecondary` / `textMuted` |
+| — | `#CDBB97` | Bordes y divisores | `border` |
+| — | `#2D7A4C` / `#9A5B00` / `#9F1D1D` / `#2A65A8` | Éxito / advertencia / error (rojo vino, no tomate) / información | `success` / `warning` / `danger` / `info` |
+| — | `#DDD1BA` / `#625B4C` | Botón deshabilitado (fondo / texto) | `disabledBg` / `disabledText` |
+
+- **El tomate es escaso**: no va en botones, fondos grandes ni errores. Nunca tomate sobre verde ni al revés (2,8:1).
 
 Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` al 10% de opacidad para fondos.
 
 - **Tipografía:** Inter (paquete `google_fonts`).
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
-- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) es propia de la app, porque la marca no define tema oscuro: fondos azul noche y el azul de marca aclarado (`#8FB3E6`) para que contraste.
+- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) usa fondos verde abeto muy oscuros, la crema como color de marca y el tomate aclarado (ver `docs/design/paleta.md`).
 - El logo es un JPG con fondo blanco: en el splash y en el login va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
 
 ## Assets
@@ -201,7 +201,7 @@ assets/
 
 - **Logo oficial:** `assets/logo/SP_logo.jpg` (JPG, 2752×1536, fondo blanco). Es el logo de la app móvil y debe usarse en splash, login y cabeceras.
 - Composición: birrete con libro abierto, tenedor y cuchara, vapor naranja y el texto "Sabor Politécnico" a la derecha.
-- Sus colores coinciden con la paleta: azul oscuro `accent` (#1A365D), azul claro `accentLight` (#4A6FA5) y naranja `warning` (#F6AD55).
+- Sus colores (azul #1A365D, azul claro #4A6FA5 y naranja #F6AD55) son de la paleta anterior: **pendiente** una versión en verde abeto / tomate que combine con la paleta 60/30/10.
 - Es horizontal: para el ícono del launcher (Android/iOS) hace falta una versión cuadrada solo con el símbolo, de 1024×1024 (pendiente: `logo_icon.png`).
 
 - Ya registradas en `pubspec.yaml`; un archivo nuevo dentro de estas carpetas no requiere cambios en `pubspec.yaml`.

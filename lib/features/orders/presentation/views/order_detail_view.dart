@@ -170,7 +170,7 @@ class _Detail extends StatelessWidget {
                   formatMoney(order.total),
                   key: const Key('order_total'),
                   style: textTheme.titleLarge?.copyWith(
-                    color: context.colors.accent,
+                    color: context.colors.highlightText,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

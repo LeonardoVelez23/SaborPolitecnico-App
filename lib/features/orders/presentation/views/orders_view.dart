@@ -197,7 +197,7 @@ class _OrderCard extends StatelessWidget {
                     Text(
                       formatMoney(order.total),
                       style: textTheme.titleMedium?.copyWith(
-                        color: context.colors.accent,
+                        color: context.colors.highlightText,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

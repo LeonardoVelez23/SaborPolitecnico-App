@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/app.dart';
@@ -16,6 +18,47 @@ void main() {
     expect(AppTheme.dark.brightness, Brightness.dark);
     expect(AppTheme.dark.extension<AppPalette>(), AppPalette.dark);
     expect(AppTheme.dark.colorScheme.primary, AppPalette.dark.accent);
+  });
+
+  group('contraste mínimo de la paleta (docs/design/paleta.md)', () {
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+    }
+
+    for (final (name, p) in [
+      ('claro', AppPalette.light),
+      ('oscuro', AppPalette.dark),
+    ]) {
+      test(name, () {
+        // Texto normal: 4,5:1.
+        for (final (fg, bg) in [
+          (p.textPrimary, p.bgPrimary),
+          (p.textSecondary, p.bgPrimary),
+          (p.textMuted, p.bgPrimary),
+          (p.accent, p.bgPrimary),
+          (p.accent, p.bgSecondary),
+          (p.onAccent, p.accent),
+          (p.highlightText, p.bgPrimary),
+          (p.highlightText, p.bgSecondary),
+          (p.danger, p.bgSecondary),
+        ]) {
+          expect(contrast(fg, bg), greaterThanOrEqualTo(4.5));
+        }
+        // Elementos de interfaz e insignias: 3:1.
+        expect(contrast(p.highlight, p.bgPrimary), greaterThanOrEqualTo(3));
+        expect(contrast(p.onHighlight, p.highlight), greaterThanOrEqualTo(3));
+      });
+    }
+  });
+
+  test('el contador del carrito usa el acento tomate', () {
+    expect(
+      AppTheme.light.badgeTheme.backgroundColor,
+      AppPalette.light.highlight,
+    );
+    expect(AppTheme.dark.badgeTheme.backgroundColor, AppPalette.dark.highlight);
   });
 
   group('la app sigue el modo del sistema', () {

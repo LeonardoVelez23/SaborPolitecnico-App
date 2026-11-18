@@ -2,73 +2,88 @@ import 'package:flutter/material.dart';
 
 /// Colores de marca de SaborHub (tema claro).
 ///
-/// Fuente: variables `:root` de `logrod_frontend/src/styles.css`.
-/// Mantener sincronizado con el frontend web y con AGENTS.md.
+/// Paleta 60/30/10: crema clásica (#EEE2CB) de base, verde abeto (#1B4532)
+/// de marca y rojo tomate (#EE4129) como acento escaso. Especificación,
+/// reglas de uso y contraste verificado: `docs/design/paleta.md`.
 ///
 /// Las vistas no usan estas constantes directamente: leen `context.colors`
 /// (`AppPalette`), que cambia entre claro y oscuro según el sistema.
 abstract final class AppColors {
-  // Fondos
-  static const bgPrimary = Color(0xFFF9F9FF); // --bg-primary
-  static const bgSecondary = Color(0xFFFFFFFF); // --bg-secondary
-  static const bgTertiary = Color(0xFFEDF2F7); // --bg-tertiary
+  // Fondos (crema clásica, 60 %)
+  static const bgPrimary = Color(0xFFEEE2CB);
+  static const bgSecondary = Color(0xFFF8F2E6);
+  static const bgTertiary = Color(0xFFE3D3B4);
 
-  // Acento (color principal de marca)
-  static const accent = Color(0xFF1A365D); // --accent
-  static const accentHover = Color(0xFF0F233F); // --accent-hover
-  static const accentLight = Color(0xFF4A6FA5); // --accent-light
-  static const accentMuted = Color(0x141A365D); // --accent-muted (8%)
+  // Marca (verde abeto, 30 %)
+  static const accent = Color(0xFF1B4532);
+  static const onAccent = Color(0xFFF8F2E6);
+  static const accentHover = Color(0xFF12301F);
+  static const accentLight = Color(0xFF2F6B4D);
+  static const accentMuted = Color(0x1A1B4532); // 10 %
+
+  // Acento (rojo tomate, 10 %): contador del carrito, precios y totales.
+  static const highlight = Color(0xFFEE4129);
+  static const onHighlight = Color(0xFFFFFFFF);
+  // Tomate oscurecido para texto: el tomate puro no llega a 4,5:1 sobre crema.
+  static const highlightText = Color(0xFFB12A16);
+  static const highlightMuted = Color(0x1FEE4129); // 12 %
 
   // Texto
-  static const textPrimary = Color(0xFF111C2C); // --text-primary
-  static const textSecondary = Color(0xFF4A5568); // --text-secondary
-  static const textMuted = Color(0xFF718096); // --text-muted
+  static const textPrimary = Color(0xFF1F2A24);
+  static const textSecondary = Color(0xFF4B5A50);
+  static const textMuted = Color(0xFF5A6559);
 
   // Bordes
-  static const border = Color(0xFFE2E8F0); // --border-color
+  static const border = Color(0xFFCDBB97);
 
-  // Estados
-  static const success = Color(0xFF10B981); // --success
-  static const successMuted = Color(0x1A10B981);
-  static const warning = Color(0xFFF6AD55); // --warning
-  static const warningMuted = Color(0x1AF6AD55);
-  static const danger = Color(0xFFEF4444); // --danger
-  static const dangerMuted = Color(0x1AEF4444);
-  static const info = Color(0xFF3182CE); // --info
-  static const infoMuted = Color(0x1A3182CE);
+  // Estados (danger es rojo vino, distinto del tomate de acento)
+  static const success = Color(0xFF2D7A4C);
+  static const successMuted = Color(0x1A2D7A4C);
+  static const warning = Color(0xFF9A5B00);
+  static const warningMuted = Color(0x1A9A5B00);
+  static const danger = Color(0xFF9F1D1D);
+  static const dangerMuted = Color(0x1A9F1D1D);
+  static const info = Color(0xFF2A65A8);
+  static const infoMuted = Color(0x1A2A65A8);
 
-  // Deshabilitado (botones .btn:disabled)
-  static const disabledBg = Color(0xFFCBD5E1);
-  static const disabledText = Color(0xFF64748B);
+  // Deshabilitado
+  static const disabledBg = Color(0xFFDDD1BA);
+  static const disabledText = Color(0xFF625B4C);
 }
 
-/// Variante oscura (la web no la define). Fondos azul noche, acento de marca
-/// aclarado para que contraste sobre fondo oscuro.
+/// Variante oscura: fondos verde abeto muy oscuros; la crema pasa a ser el
+/// color de marca y el tomate se aclara para mantener el contraste.
 abstract final class AppColorsDark {
-  static const bgPrimary = Color(0xFF0B1220);
-  static const bgSecondary = Color(0xFF111C2C); // --text-primary de la web
-  static const bgTertiary = Color(0xFF1C2A3E);
+  static const bgPrimary = Color(0xFF0E1C15);
+  static const bgSecondary = Color(0xFF15281E);
+  static const bgTertiary = Color(0xFF1F3629);
 
-  static const accent = Color(0xFF8FB3E6); // azul de marca aclarado
-  static const accentHover = Color(0xFFB3CCF0);
-  static const accentLight = Color(0xFF6E93C9);
-  static const accentMuted = Color(0x298FB3E6); // 16 %
+  static const accent = Color(0xFFEEE2CB); // crema de marca
+  static const onAccent = Color(0xFF1B4532); // verde abeto
+  static const accentHover = Color(0xFFF8F2E6);
+  static const accentLight = Color(0xFFA9C7B5);
+  static const accentMuted = Color(0x29EEE2CB); // 16 %
 
-  static const textPrimary = Color(0xFFE8EDF5);
-  static const textSecondary = Color(0xFFA9B6C8);
-  static const textMuted = Color(0xFF7D8BA0);
+  static const highlight = Color(0xFFF2553D);
+  static const onHighlight = Color(0xFF0E1C15);
+  static const highlightText = Color(0xFFFF8470);
+  static const highlightMuted = Color(0x2EF2553D); // 18 %
 
-  static const border = Color(0xFF2A3A52);
+  static const textPrimary = Color(0xFFF1E9DA);
+  static const textSecondary = Color(0xFFC4BBA8);
+  static const textMuted = Color(0xFFA39B88);
 
-  static const success = Color(0xFF34D399);
-  static const successMuted = Color(0x2634D399);
-  static const warning = Color(0xFFF6AD55); // naranja del logo
-  static const warningMuted = Color(0x26F6AD55);
-  static const danger = Color(0xFFF87171);
-  static const dangerMuted = Color(0x26F87171);
-  static const info = Color(0xFF63B3ED);
-  static const infoMuted = Color(0x2663B3ED);
+  static const border = Color(0xFF35503F);
 
-  static const disabledBg = Color(0xFF2A3A52);
-  static const disabledText = Color(0xFF7D8BA0);
+  static const success = Color(0xFF6CC795);
+  static const successMuted = Color(0x266CC795);
+  static const warning = Color(0xFFF2B65A);
+  static const warningMuted = Color(0x26F2B65A);
+  static const danger = Color(0xFFFF9A90);
+  static const dangerMuted = Color(0x26FF9A90);
+  static const info = Color(0xFF8BBCEB);
+  static const infoMuted = Color(0x268BBCEB);
+
+  static const disabledBg = Color(0xFF2C4436);
+  static const disabledText = Color(0xFF9A9484);
 }

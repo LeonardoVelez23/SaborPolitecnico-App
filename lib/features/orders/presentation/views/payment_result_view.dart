@@ -162,7 +162,7 @@ class _Result extends StatelessWidget {
           key: const Key('payment_result_amount'),
           textAlign: TextAlign.center,
           style: textTheme.headlineMedium?.copyWith(
-            color: colors.accent,
+            color: colors.highlightText,
             fontWeight: FontWeight.w700,
           ),
         ),

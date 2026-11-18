@@ -30,6 +30,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.disabledBg,
     required this.disabledText,
     required this.logoBackground,
+    required this.highlight,
+    required this.onHighlight,
+    required this.highlightText,
+    required this.highlightMuted,
   });
 
   static const light = AppPalette(
@@ -37,7 +41,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bgSecondary: AppColors.bgSecondary,
     bgTertiary: AppColors.bgTertiary,
     accent: AppColors.accent,
-    onAccent: Colors.white,
+    onAccent: AppColors.onAccent,
     accentLight: AppColors.accentLight,
     accentMuted: AppColors.accentMuted,
     textPrimary: AppColors.textPrimary,
@@ -55,6 +59,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     disabledBg: AppColors.disabledBg,
     disabledText: AppColors.disabledText,
     logoBackground: Colors.white,
+    highlight: AppColors.highlight,
+    onHighlight: AppColors.onHighlight,
+    highlightText: AppColors.highlightText,
+    highlightMuted: AppColors.highlightMuted,
   );
 
   static const dark = AppPalette(
@@ -62,7 +70,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bgSecondary: AppColorsDark.bgSecondary,
     bgTertiary: AppColorsDark.bgTertiary,
     accent: AppColorsDark.accent,
-    onAccent: AppColorsDark.bgPrimary,
+    onAccent: AppColorsDark.onAccent,
     accentLight: AppColorsDark.accentLight,
     accentMuted: AppColorsDark.accentMuted,
     textPrimary: AppColorsDark.textPrimary,
@@ -82,6 +90,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     // El logo es un JPG con fondo blanco: en oscuro va sobre una tarjeta
     // blanca.
     logoBackground: Colors.white,
+    highlight: AppColorsDark.highlight,
+    onHighlight: AppColorsDark.onHighlight,
+    highlightText: AppColorsDark.highlightText,
+    highlightMuted: AppColorsDark.highlightMuted,
   );
 
   final Color bgPrimary;
@@ -109,6 +121,16 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color disabledText;
   final Color logoBackground;
 
+  /// Acento tomate (10 %): insignias e íconos destacados, nunca texto normal.
+  final Color highlight;
+
+  /// Texto e íconos sobre [highlight].
+  final Color onHighlight;
+
+  /// Tomate oscurecido para texto (precios y totales); cumple 4,5:1.
+  final Color highlightText;
+  final Color highlightMuted;
+
   List<Color> get _all => [
     bgPrimary,
     bgSecondary,
@@ -132,6 +154,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     disabledBg,
     disabledText,
     logoBackground,
+    highlight,
+    onHighlight,
+    highlightText,
+    highlightMuted,
   ];
 
   static AppPalette _fromList(List<Color> c) => AppPalette(
@@ -157,6 +183,10 @@ class AppPalette extends ThemeExtension<AppPalette> {
     disabledBg: c[19],
     disabledText: c[20],
     logoBackground: c[21],
+    highlight: c[22],
+    onHighlight: c[23],
+    highlightText: c[24],
+    highlightMuted: c[25],
   );
 
   // Las paletas son fijas: copyWith solo existe porque ThemeExtension lo pide.

@@ -150,7 +150,7 @@ class _CartContent extends StatelessWidget {
                     formatMoney(state.cart.total),
                     key: const Key('cart_total'),
                     style: textTheme.titleLarge?.copyWith(
-                      color: context.colors.accent,
+                      color: context.colors.highlightText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

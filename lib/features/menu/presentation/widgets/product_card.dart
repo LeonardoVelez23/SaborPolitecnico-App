@@ -62,7 +62,7 @@ class ProductCard extends StatelessWidget {
                         Text(
                           formatMoney(product.precio),
                           style: textTheme.titleMedium?.copyWith(
-                            color: context.colors.accent,
+                            color: context.colors.highlightText,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

@@ -68,10 +68,54 @@ void main() {
     expect(find.text('Credenciales inválidas'), findsOneWidget);
   });
 
+  testWidgets('marca los campos vacíos y no envía nada', (tester) async {
+    await pumpLogin(tester);
+
+    await tester.tap(find.byKey(const Key('login_submit')));
+    await tester.pump();
+
+    expect(find.text('Ingresa tu correo o identificación.'), findsOneWidget);
+    expect(find.text('Ingresa tu contraseña.'), findsOneWidget);
+    verifyNever(
+      () => login(
+        identifier: any(named: 'identifier'),
+        password: any(named: 'password'),
+      ),
+    );
+  });
+
+  testWidgets('al corregir lo escrito se quita el error', (tester) async {
+    when(
+      () => login(
+        identifier: any(named: 'identifier'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer(
+      (_) async => const Failed<AuthSession>(
+        UnauthorizedFailure('Credenciales inválidas'),
+      ),
+    );
+    await pumpLogin(tester);
+    await tester.enterText(find.byKey(const Key('login_identifier')), 'ana');
+    await tester.enterText(find.byKey(const Key('login_password')), 'mala');
+    await tester.tap(find.byKey(const Key('login_submit')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('login_error')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('login_password')), 'otra');
+    await tester.pump();
+
+    expect(find.byKey(const Key('login_error')), findsNothing);
+  });
+
   testWidgets('el ojo muestra y oculta la contraseña', (tester) async {
     await pumpLogin(tester);
-    TextField passwordField() =>
-        tester.widget<TextField>(find.byKey(const Key('login_password')));
+    TextField passwordField() => tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('login_password')),
+        matching: find.byType(TextField),
+      ),
+    );
 
     expect(passwordField().obscureText, isTrue);
     await tester.tap(find.byTooltip('Mostrar contraseña'));

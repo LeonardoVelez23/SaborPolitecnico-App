@@ -45,6 +45,8 @@ extension AppLocalizationsMessages on AppLocalizations {
     MessageCode.passwordsDontMatch => msgPasswordsDontMatch,
     MessageCode.otpSixDigits => msgOtpSixDigits,
     MessageCode.enterLoginCredentials => msgEnterLoginCredentials,
+    MessageCode.enterLoginIdentifier => msgEnterLoginIdentifier,
+    MessageCode.enterLoginPassword => msgEnterLoginPassword,
     MessageCode.mustAcceptTerms => msgMustAcceptTerms,
     MessageCode.confirmWithPassword => msgConfirmWithPassword,
     MessageCode.cartEmpty => msgCartEmpty,

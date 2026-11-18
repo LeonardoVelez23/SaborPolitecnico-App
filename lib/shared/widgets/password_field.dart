@@ -10,6 +10,7 @@ class PasswordField extends StatefulWidget {
     this.enabled = true,
     this.textInputAction = TextInputAction.next,
     this.onSubmitted,
+    this.onChanged,
     this.autofillHints = const [AutofillHints.newPassword],
     this.helperText,
     super.key,
@@ -21,6 +22,7 @@ class PasswordField extends StatefulWidget {
   final bool enabled;
   final TextInputAction textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final Iterable<String> autofillHints;
   final String? helperText;
 
@@ -41,6 +43,7 @@ class _PasswordFieldState extends State<PasswordField> {
     textInputAction: widget.textInputAction,
     autofillHints: widget.autofillHints,
     onFieldSubmitted: widget.onSubmitted,
+    onChanged: widget.onChanged,
     validator: widget.validator,
     decoration: InputDecoration(
       labelText: widget.label,

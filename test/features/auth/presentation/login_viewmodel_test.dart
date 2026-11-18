@@ -88,10 +88,25 @@ void main() {
   );
 
   blocTest<LoginViewModel, LoginState>(
-    'alterna la visibilidad de la contraseña',
+    'al corregir lo escrito se quita el error',
     build: () =>
         loginViewModelWithoutBiometric(login, session, _MockRepository()),
-    act: (vm) => vm.togglePasswordVisibility(),
-    expect: () => const [LoginState(obscurePassword: false)],
+    seed: () => const LoginState(
+      status: LoginStatus.failure,
+      error: UnauthorizedFailure('Credenciales inválidas'),
+    ),
+    act: (vm) => vm
+      ..clearError()
+      ..clearError(),
+    expect: () => const [LoginState()],
+  );
+
+  blocTest<LoginViewModel, LoginState>(
+    'mientras carga no quita nada',
+    build: () =>
+        loginViewModelWithoutBiometric(login, session, _MockRepository()),
+    seed: () => const LoginState(status: LoginStatus.loading),
+    act: (vm) => vm.clearError(),
+    expect: () => const <LoginState>[],
   );
 }

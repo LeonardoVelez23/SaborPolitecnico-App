@@ -242,6 +242,27 @@ void main() {
       await session.end();
     });
 
+    testWidgets('al abrir el login pide la huella sola una vez', (
+      tester,
+    ) async {
+      when(
+        repository.loginWithBiometric,
+      ).thenAnswer((_) async => const Success(clienteSession));
+      final viewModel = loginViewModel();
+      addTearDown(viewModel.close);
+
+      await tester.pumpWidget(
+        app(BlocProvider.value(value: viewModel, child: const LoginView())),
+      );
+      // Como en la app: la huella se revisa ya abierta la pantalla.
+      await viewModel.loadBiometric();
+      await tester.pump();
+
+      expect(authenticator.reasons, hasLength(1));
+      expect(session.state, SessionStatus.authenticated);
+      await session.end();
+    });
+
     testWidgets('sin huella activada no hay botón', (tester) async {
       when(repository.hasBiometricCredential).thenAnswer((_) async => false);
       final viewModel = loginViewModel();

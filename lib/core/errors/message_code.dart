@@ -15,6 +15,8 @@ enum MessageCode {
   passwordsDontMatch,
   otpSixDigits,
   enterLoginCredentials,
+  enterLoginIdentifier,
+  enterLoginPassword,
   mustAcceptTerms,
   confirmWithPassword,
   cartEmpty,

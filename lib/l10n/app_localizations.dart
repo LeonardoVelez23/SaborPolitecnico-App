@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'Correo electrónico o identificación'**
   String get loginIdentifier;
 
+  /// No description provided for @loginIdentifierHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: ana@correo.com o 1312345678'**
+  String get loginIdentifierHint;
+
   /// No description provided for @loginForgot.
   ///
   /// In es, this message translates to:
@@ -746,6 +752,18 @@ abstract class AppLocalizations {
   /// **'Ingresa tu correo o identificación y tu contraseña.'**
   String get msgEnterLoginCredentials;
 
+  /// No description provided for @msgEnterLoginIdentifier.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo o identificación.'**
+  String get msgEnterLoginIdentifier;
+
+  /// No description provided for @msgEnterLoginPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu contraseña.'**
+  String get msgEnterLoginPassword;
+
   /// No description provided for @msgMustAcceptTerms.
   ///
   /// In es, this message translates to:
@@ -761,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgStaffNotAllowed.
   ///
   /// In es, this message translates to:
-  /// **'Esta app es para clientes. El personal del restaurante debe usar el panel web.'**
+  /// **'Esta app es para clientes. El personal del restaurante debe usar el módulo de administración.'**
   String get msgStaffNotAllowed;
 
   /// No description provided for @msgAccountCreatedLoginManually.

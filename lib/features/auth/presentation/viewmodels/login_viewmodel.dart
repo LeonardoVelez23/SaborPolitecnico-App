@@ -20,8 +20,11 @@ class LoginViewModel extends Cubit<LoginState> {
   final GetBiometricStatusUseCase _biometricStatus;
   final LoginWithBiometricUseCase _biometricLogin;
 
-  void togglePasswordVisibility() =>
-      emit(state.copyWith(obscurePassword: !state.obscurePassword));
+  /// Quita el error anterior cuando el usuario corrige lo escrito.
+  void clearError() {
+    if (state.error == null || state.isLoading) return;
+    emit(state.copyWith(status: LoginStatus.initial, error: () => null));
+  }
 
   /// Revisa si se ofrece el ingreso con huella o rostro.
   Future<void> loadBiometric() async {

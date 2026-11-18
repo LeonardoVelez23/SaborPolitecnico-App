@@ -82,6 +82,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginIdentifier => 'Email or ID number';
 
   @override
+  String get loginIdentifierHint => 'E.g. ana@mail.com or 1312345678';
+
+  @override
   String get loginForgot => 'Forgot your password?';
 
   @override
@@ -355,6 +358,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter your email or ID number and your password.';
 
   @override
+  String get msgEnterLoginIdentifier => 'Enter your email or ID number.';
+
+  @override
+  String get msgEnterLoginPassword => 'Enter your password.';
+
+  @override
   String get msgMustAcceptTerms =>
       'You must accept the terms and conditions and the data protection policy.';
 
@@ -363,7 +372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgStaffNotAllowed =>
-      'This app is for customers. Restaurant staff must use the web panel.';
+      'This app is for customers. Restaurant staff must use the admin module.';
 
   @override
   String get msgAccountCreatedLoginManually =>

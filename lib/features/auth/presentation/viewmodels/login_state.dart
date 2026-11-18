@@ -7,13 +7,11 @@ class LoginState extends Equatable {
   const LoginState({
     this.status = LoginStatus.initial,
     this.error,
-    this.obscurePassword = true,
     this.biometricEnabled = false,
   });
 
   final LoginStatus status;
   final Failure? error;
-  final bool obscurePassword;
 
   /// Muestra "Ingresar con huella o rostro" (activado en este teléfono).
   final bool biometricEnabled;
@@ -23,15 +21,13 @@ class LoginState extends Equatable {
   LoginState copyWith({
     LoginStatus? status,
     Failure? Function()? error,
-    bool? obscurePassword,
     bool? biometricEnabled,
   }) => LoginState(
     status: status ?? this.status,
     error: error != null ? error() : this.error,
-    obscurePassword: obscurePassword ?? this.obscurePassword,
     biometricEnabled: biometricEnabled ?? this.biometricEnabled,
   );
 
   @override
-  List<Object?> get props => [status, error, obscurePassword, biometricEnabled];
+  List<Object?> get props => [status, error, biometricEnabled];
 }

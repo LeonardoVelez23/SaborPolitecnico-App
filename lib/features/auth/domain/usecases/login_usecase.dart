@@ -8,7 +8,7 @@ import 'package:sabor_politecnico/features/auth/domain/repositories/auth_reposit
 /// Inicia sesión con correo o identificación y contraseña (RF-02).
 ///
 /// La app móvil es para clientes: el personal del restaurante usa el
-/// panel web, así que una cuenta de empleado se rechaza.
+/// módulo de administración, así que una cuenta de empleado se rechaza.
 class LoginUseCase {
   const LoginUseCase(this._repository);
 

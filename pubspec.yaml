@@ -61,6 +61,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   bloc_test: ^10.0.0
   mocktail: ^1.0.5
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -110,3 +112,26 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Ícono del launcher: símbolo del logo (assets/logo/logo_icon.png).
+# Regenerar con: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/logo/logo_icon.png
+  remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/logo/logo_icon_foreground.png
+  min_sdk_android: 21
+
+# Pantalla de arranque nativa: el logo sobre blanco (el logo es un JPG con fondo blanco).
+# Regenerar con: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/logo/logo_splash.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/logo/logo_splash.png
+    icon_background_color: "#FFFFFF"
+  android: true
+  ios: true

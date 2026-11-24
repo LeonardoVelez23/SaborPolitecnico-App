@@ -144,8 +144,8 @@ View → ViewModel → UseCase → Repository (contrato) → RepositoryImpl → 
 ### Base técnica (ya implementada)
 
 - **API:** `ApiClient` (`core/network/api_client.dart`) sobre Dio. Devuelve solo el campo `data` de `{success, message, data}` (o el cuerpo completo si no trae `data`, como `auth/login` que responde `{success, message, token, user}`) y lanza `ServerException`, `NetworkException` o `UnauthorizedException`. Las rutas van sin barra inicial y relativas a `/api/v1` (ej. `productos`, `auth/login`). Las rutas públicas se llaman con `requiresAuth: false`.
-- **URL base (por ahora, backend local):** `ApiConstants.baseUrl` apunta a `logrod_backend` corriendo en el PC (`npm run dev`, puerto 3000): `10.0.2.2` en emulador Android y `localhost` en simulador iOS. En un celular físico: `flutter run --dart-define=API_BASE_URL=http://<IP-del-PC>:3000/api/v1`. Cuando el backend se publique, se compila con `--dart-define=API_BASE_URL=<url https>/api/v1`.
-- **HTTP local:** Android permite `http://` solo en debug/profile (`android/app/src/{debug,profile}/AndroidManifest.xml`); iOS tiene `NSAllowsLocalNetworking`. Release exige HTTPS.
+- **URL base (nube, sin backend local, desde el 24-11-2026):** `ApiConstants.baseUrl` apunta al backend en Railway (`https://restaurantespambackend-production.up.railway.app/api/v1`), que usa la base de Supabase. Railway está en Serverless: la primera petición tras un rato sin uso tarda unos segundos (tiempos de espera de 30 s). Otro servidor: `flutter run --dart-define=API_BASE_URL=<url https>/api/v1`.
+- **HTTP:** Android permite `http://` solo en debug/profile (`android/app/src/{debug,profile}/AndroidManifest.xml`); iOS tiene `NSAllowsLocalNetworking`. Release exige HTTPS.
 - **Datos de la API:** los importes (`precio`, `valor_total`, `subtotal`, `valor`) llegan como número y los textos tal cual, sin HTML escapado (los `Text` de Flutter no interpretan HTML). Las contraseñas deben cumplir: 8+ caracteres, una mayúscula, un número y un carácter especial (validarlas también en el formulario).
 - **Errores:** el repositorio captura `AppException` y devuelve `Failed(e.toFailure())`; en éxito devuelve `Success(valor)` (`core/utils/result.dart`).
 - **Sesión:** `SessionCubit` (`unknown` / `authenticated` / `unauthenticated` / `expired`). `start(token)` tras el login, `end()` al cerrar sesión. Un 401 en una ruta protegida llama a `end()` automáticamente (RF-04).
@@ -202,7 +202,10 @@ assets/
 - **Logo oficial:** `assets/logo/SP_logo.jpg` (JPG, 2752×1536, fondo blanco). Es el logo de la app móvil y debe usarse en splash, login y cabeceras.
 - Composición: birrete con libro abierto, tenedor y cuchara, vapor naranja y el texto "Sabor Politécnico" a la derecha.
 - Sus colores (azul #1A365D, azul claro #4A6FA5 y naranja #F6AD55) son de la paleta anterior: **pendiente** una versión en verde abeto / tomate que combine con la paleta 60/30/10.
-- Es horizontal: para el ícono del launcher (Android/iOS) hace falta una versión cuadrada solo con el símbolo, de 1024×1024 (pendiente: `logo_icon.png`).
+- Es horizontal: el ícono y el arranque usan solo el símbolo, recortado de este logo sobre blanco:
+  - `logo_icon.png` (1024×1024) e `logo_icon_foreground.png` (transparente, ícono adaptativo de Android): ícono del launcher, generado con `dart run flutter_launcher_icons`.
+  - `logo_splash.png` (768×768): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. Luego la `SplashView` de Flutter muestra el logo completo.
+  - La configuración de ambos está al final de `pubspec.yaml`. Si cambia el logo, regenerar las imágenes y volver a correr los dos comandos.
 
 - Ya registradas en `pubspec.yaml`; un archivo nuevo dentro de estas carpetas no requiere cambios en `pubspec.yaml`.
 - Nombres en `snake_case` (ej. `logo_icon.png`, `ic_cart.svg`, `empty_orders.png`).

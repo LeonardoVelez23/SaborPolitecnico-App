@@ -242,12 +242,9 @@ void main() {
       await session.end();
     });
 
-    testWidgets('al abrir el login pide la huella sola una vez', (
+    testWidgets('al abrir el login no pide la huella hasta tocar el botón', (
       tester,
     ) async {
-      when(
-        repository.loginWithBiometric,
-      ).thenAnswer((_) async => const Success(clienteSession));
       final viewModel = loginViewModel();
       addTearDown(viewModel.close);
 
@@ -258,9 +255,9 @@ void main() {
       await viewModel.loadBiometric();
       await tester.pump();
 
-      expect(authenticator.reasons, hasLength(1));
-      expect(session.state, SessionStatus.authenticated);
-      await session.end();
+      expect(find.byKey(const Key('login_biometric')), findsOneWidget);
+      expect(authenticator.reasons, isEmpty);
+      expect(session.state, isNot(SessionStatus.authenticated));
     });
 
     testWidgets('sin huella activada no hay botón', (tester) async {

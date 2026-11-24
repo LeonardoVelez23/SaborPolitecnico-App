@@ -34,9 +34,6 @@ class _LoginViewState extends State<LoginView> {
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  /// La huella se pide sola una vez al abrir; después, con el botón.
-  bool _biometricPrompted = false;
-
   @override
   void dispose() {
     _identifierController.dispose();
@@ -66,17 +63,6 @@ class _LoginViewState extends State<LoginView> {
       body: SafeArea(
         child: MultiBlocListener(
           listeners: [
-            // Al activarse la huella en este teléfono, se pide de una vez.
-            BlocListener<LoginViewModel, LoginState>(
-              listenWhen: (previous, current) =>
-                  !_biometricPrompted &&
-                  !previous.biometricEnabled &&
-                  current.biometricEnabled,
-              listener: (context, state) {
-                _biometricPrompted = true;
-                _submitBiometric();
-              },
-            ),
             // Avisa al administrador de contraseñas que guarde lo escrito.
             BlocListener<LoginViewModel, LoginState>(
               listenWhen: (previous, current) =>

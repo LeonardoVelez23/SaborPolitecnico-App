@@ -31,6 +31,7 @@ class FakeBiometricStorage implements BiometricCredentialStorage {
   FakeBiometricStorage([this.credential]);
 
   String? credential;
+  bool declined = false;
 
   @override
   Future<String?> read() async => credential;
@@ -40,6 +41,13 @@ class FakeBiometricStorage implements BiometricCredentialStorage {
 
   @override
   Future<void> clear() async => credential = null;
+
+  @override
+  Future<bool> readOfferDeclined() async => declined;
+
+  @override
+  Future<void> saveOfferDeclined(bool declined) async =>
+      this.declined = declined;
 }
 
 /// LoginViewModel con el ingreso con huella desactivado (sin credencial).

@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
@@ -52,6 +53,7 @@ class BranchesView extends StatelessWidget {
               children: [
                 for (final (restaurant, branches) in _byRestaurant(
                   state.branches,
+                  state.distances,
                 )) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
@@ -68,6 +70,7 @@ class BranchesView extends StatelessWidget {
                       child: _BranchCard(
                         branch: branch,
                         selected: branch.id == state.selected?.id,
+                        distance: state.distances[branch.id],
                         onTap: () => onSelected(branch),
                       ),
                     ),
@@ -80,10 +83,26 @@ class BranchesView extends StatelessWidget {
     ),
   );
 
-  /// Agrupadas por restaurante, en el orden en que llegan.
-  static List<(String, List<Branch>)> _byRestaurant(List<Branch> branches) {
+  /// Agrupadas por restaurante. Si se conoce la distancia, las más
+  /// cercanas primero (y el restaurante con la sucursal más cercana
+  /// primero); si no, en el orden en que llegan.
+  static List<(String, List<Branch>)> _byRestaurant(
+    List<Branch> branches,
+    Map<int, double> distances,
+  ) {
+    double distanceOf(Branch b) => distances[b.id] ?? double.infinity;
+    // `sort` de Dart no es estable: se desempata por la posición original.
+    final order = {for (final (i, b) in branches.indexed) b.id: i};
+    int byDistance(Branch a, Branch b) {
+      final cmp = distanceOf(a).compareTo(distanceOf(b));
+      return cmp != 0 ? cmp : order[a.id]!.compareTo(order[b.id]!);
+    }
+
+    final sorted = distances.isEmpty
+        ? branches
+        : ([...branches]..sort(byDistance));
     final groups = <int, (String, List<Branch>)>{};
-    for (final b in branches) {
+    for (final b in sorted) {
       groups.putIfAbsent(b.restauranteId, () => (b.restauranteNombre, []));
       groups[b.restauranteId]!.$2.add(b);
     }
@@ -96,11 +115,15 @@ class _BranchCard extends StatelessWidget {
     required this.branch,
     required this.selected,
     required this.onTap,
+    this.distance,
   });
 
   final Branch branch;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Metros desde el teléfono, si se conocen.
+  final double? distance;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +164,13 @@ class _BranchCard extends StatelessWidget {
                           ),
                         ),
                         _OpenChip(open: branch.abierta),
+                        if (distance case final meters?)
+                          Text(
+                            branchDistanceLabel(l10n, meters),
+                            style: textTheme.labelMedium?.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 4),

@@ -800,35 +800,71 @@ abstract class AppLocalizations {
   /// **'Verifica tu identidad para activar el ingreso con huella o rostro'**
   String get biometricEnableReason;
 
-  /// No description provided for @profileBiometric.
-  ///
-  /// In es, this message translates to:
-  /// **'Ingresar con huella o rostro'**
-  String get profileBiometric;
-
-  /// No description provided for @profileBiometricSubtitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Entra sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.'**
-  String get profileBiometricSubtitle;
-
-  /// No description provided for @profileBiometricUnavailable.
-  ///
-  /// In es, this message translates to:
-  /// **'Configura una huella o rostro en tu teléfono para usarlo.'**
-  String get profileBiometricUnavailable;
-
   /// No description provided for @profileBiometricEnabled.
   ///
   /// In es, this message translates to:
   /// **'Ingreso con huella o rostro activado.'**
   String get profileBiometricEnabled;
 
-  /// No description provided for @profileBiometricDisabled.
+  /// No description provided for @biometricOfferTitle.
   ///
   /// In es, this message translates to:
-  /// **'Ingreso con huella o rostro desactivado.'**
-  String get profileBiometricDisabled;
+  /// **'¿Activar el inicio con huella o rostro?'**
+  String get biometricOfferTitle;
+
+  /// No description provided for @biometricOfferMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.'**
+  String get biometricOfferMessage;
+
+  /// No description provided for @biometricOfferAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get biometricOfferAccept;
+
+  /// No description provided for @biometricOfferDecline.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get biometricOfferDecline;
+
+  /// No description provided for @profileBiometricReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer huella o rostro'**
+  String get profileBiometricReset;
+
+  /// No description provided for @profileBiometricResetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.'**
+  String get profileBiometricResetSubtitle;
+
+  /// No description provided for @profileBiometricResetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Restablecer huella o rostro?'**
+  String get profileBiometricResetTitle;
+
+  /// No description provided for @profileBiometricResetMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.'**
+  String get profileBiometricResetMessage;
+
+  /// No description provided for @profileBiometricResetConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get profileBiometricResetConfirm;
+
+  /// No description provided for @profileBiometricResetDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.'**
+  String get profileBiometricResetDone;
 
   /// No description provided for @msgNetwork.
   ///
@@ -1399,6 +1435,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar y vaciar'**
   String get branchSwitchConfirm;
+
+  /// No description provided for @branchDistanceKm.
+  ///
+  /// In es, this message translates to:
+  /// **'a {km} km'**
+  String branchDistanceKm(String km);
+
+  /// No description provided for @branchDistanceMeters.
+  ///
+  /// In es, this message translates to:
+  /// **'a {meters} m'**
+  String branchDistanceMeters(int meters);
+
+  /// No description provided for @branchNearestAssigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Te asignamos {name}, la más cercana'**
+  String branchNearestAssigned(String name);
+
+  /// No description provided for @branchNearestChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get branchNearestChange;
 
   /// No description provided for @msgOrderChangeNotAllowed.
   ///

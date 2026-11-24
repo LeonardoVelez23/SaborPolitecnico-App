@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
-import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_setting_tile.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_offer_listener.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_reset_tile.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
@@ -121,6 +123,9 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           BlocProvider(create: (_) => sl<CartViewModel>()..load()),
           BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
           BlocProvider(create: (_) => sl<ProfileViewModel>()..load()),
+          // Las pantallas del cliente se crean en cada inicio de sesión:
+          // ahí se ofrece activar la huella (RF-35).
+          BlocProvider(create: (_) => sl<BiometricOfferViewModel>()..check()),
         ],
         child: MultiBlocListener(
           listeners: [
@@ -140,23 +145,35 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
               listenWhen: (a, b) => a.status != b.status,
               listener: (context, _) => _followCart(context),
             ),
+            BlocListener<BranchViewModel, BranchState>(
+              listenWhen: (a, b) =>
+                  b.nearestAssigned != null &&
+                  a.nearestAssigned != b.nearestAssigned,
+              listener: (context, state) =>
+                  _announceNearest(context, state.nearestAssigned!),
+            ),
           ],
-          child: OrdersAutoRefresh(
-            child: Builder(
-              builder: (context) => PaymentReturnListener(
-                onReturn: () {
-                  // El enlace ya abre el resultado: no repetirlo al volver.
-                  context.read<OrdersViewModel>()
-                    ..takeAwaitedPayment()
-                    ..load();
-                },
-                onResume: () {
-                  final id = context
-                      .read<OrdersViewModel>()
-                      .takeAwaitedPayment();
-                  if (id != null) context.go(AppRoutes.paymentResult(id));
-                },
-                child: MainShell(navigationShell: shell),
+          child: BiometricOfferListener(
+            // Primero se responde el permiso de ubicación (lo pide la
+            // carga de sucursales); después, la huella.
+            waitFor: _branchesLoaded,
+            child: OrdersAutoRefresh(
+              child: Builder(
+                builder: (context) => PaymentReturnListener(
+                  onReturn: () {
+                    // El enlace ya abre el resultado: no repetirlo al volver.
+                    context.read<OrdersViewModel>()
+                      ..takeAwaitedPayment()
+                      ..load();
+                  },
+                  onResume: () {
+                    final id = context
+                        .read<OrdersViewModel>()
+                        .takeAwaitedPayment();
+                    if (id != null) context.go(AppRoutes.paymentResult(id));
+                  },
+                  child: MainShell(navigationShell: shell),
+                ),
               ),
             ),
           ),
@@ -234,7 +251,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                 // Perfil no conoce el feature auth: el router une ambos.
                 biometricTile: BlocProvider(
                   create: (_) => sl<BiometricSettingsViewModel>()..load(),
-                  child: const BiometricSettingTile(),
+                  child: const BiometricResetTile(),
                 ),
               ),
               routes: [
@@ -356,6 +373,42 @@ void _followCart(BuildContext context) {
   if (cartBranch != null && branches.state.status == BranchStatus.ready) {
     branches.selectById(cartBranch);
   }
+}
+
+/// Espera a que terminen de cargar las sucursales (y la ubicación).
+Future<void> _branchesLoaded(BuildContext context) async {
+  final branches = context.read<BranchViewModel>();
+  if (branches.state.status != BranchStatus.loading) return;
+  await branches.stream
+      .firstWhere((s) => s.status != BranchStatus.loading)
+      .timeout(const Duration(seconds: 20), onTimeout: () => branches.state);
+}
+
+/// Avisa la sucursal elegida por cercanía, salvo que el carrito tenga
+/// productos de otra: entonces manda el carrito (RF-39) y no se avisa.
+Future<void> _announceNearest(BuildContext context, Branch nearest) async {
+  final cart = context.read<CartViewModel>();
+  final router = GoRouter.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  if (cart.state.loading) {
+    await cart.stream
+        .firstWhere((s) => !s.loading)
+        .timeout(const Duration(seconds: 10), onTimeout: () => cart.state);
+  }
+  final cartBranch = cart.state.cart.sucursalId;
+  if (cartBranch != null && cartBranch != nearest.id) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.branchNearestAssigned(nearest.nombre)),
+        action: SnackBarAction(
+          label: l10n.branchNearestChange,
+          onPressed: () => router.push(AppRoutes.branches),
+        ),
+      ),
+    );
 }
 
 /// Une el menú con el carrito: copia del producto con lo que el carrito usa.

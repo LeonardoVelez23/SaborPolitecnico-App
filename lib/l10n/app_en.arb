@@ -117,11 +117,17 @@
   "loginOr": "or",
   "biometricLoginReason": "Verify your identity to sign in to SaborHub",
   "biometricEnableReason": "Verify your identity to turn on fingerprint or face sign-in",
-  "profileBiometric": "Sign in with fingerprint or face",
-  "profileBiometricSubtitle": "Sign in without typing your password. Your fingerprint or face never leave the phone.",
-  "profileBiometricUnavailable": "Set up a fingerprint or face on your phone to use it.",
   "profileBiometricEnabled": "Fingerprint or face sign-in turned on.",
-  "profileBiometricDisabled": "Fingerprint or face sign-in turned off.",
+  "biometricOfferTitle": "Turn on fingerprint or face sign-in?",
+  "biometricOfferMessage": "Next time you'll sign in without typing your password. Your fingerprint or face never leaves the phone.",
+  "biometricOfferAccept": "Turn on",
+  "biometricOfferDecline": "Not now",
+  "profileBiometricReset": "Reset fingerprint or face",
+  "profileBiometricResetSubtitle": "Removes fingerprint sign-in from this phone, for example to use it with another account.",
+  "profileBiometricResetTitle": "Reset fingerprint or face?",
+  "profileBiometricResetMessage": "Fingerprint or face sign-in will be removed from this phone. The next account that signs in with a password can turn it on.",
+  "profileBiometricResetConfirm": "Reset",
+  "profileBiometricResetDone": "Done. When you sign in with your password we'll offer to turn it on again.",
   "msgNetwork": "No connection. Check your internet and try again.",
   "msgSessionExpired": "Your session expired. Please sign in again.",
   "msgUnexpected": "Something went wrong. Please try again.",
@@ -217,6 +223,31 @@
   "branchSwitchTitle": "Change branch?",
   "branchSwitchMessage": "Your cart has items from another branch. If you switch, it will be emptied.",
   "branchSwitchConfirm": "Switch and empty",
+  "branchDistanceKm": "{km} km away",
+  "@branchDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "branchDistanceMeters": "{meters} m away",
+  "@branchDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "branchNearestAssigned": "We picked {name}, the nearest to you",
+  "@branchNearestAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "branchNearestChange": "Change",
   "msgOrderChangeNotAllowed": "You can't make this change to the order.",
   "msgPaymentReferenceRequired": "Enter the payment reference number.",
   "staffNavOrders": "Orders",

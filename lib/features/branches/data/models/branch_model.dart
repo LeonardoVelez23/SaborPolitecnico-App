@@ -3,7 +3,8 @@ import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 
 /// Sucursal de `GET /sucursales`: `{id, nombre, direccion, telefono,
-/// horario, abierta, restaurante: {id, nombre}}`.
+/// horario, abierta, latitud, longitud, restaurante: {id, nombre}}`.
+/// `latitud` y `longitud` pueden faltar o ser `null`.
 abstract final class BranchModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -32,8 +33,24 @@ abstract final class BranchModel {
         restauranteNombre: restauranteNombre,
         abierta: abierta,
         telefono: telefono is String && telefono.isNotEmpty ? telefono : null,
+        latitud: _coordinate(json['latitud'], 90),
+        longitud: _coordinate(json['longitud'], 180),
       );
     }
     throw _invalid;
+  }
+
+  /// Número (o texto numérico, como envía Postgres los decimales) dentro de
+  /// ±[limit]; cualquier otra cosa se toma como "sin coordenada".
+  static double? _coordinate(Object? value, double limit) {
+    final number = switch (value) {
+      final num n => n.toDouble(),
+      final String s => double.tryParse(s),
+      _ => null,
+    };
+    if (number == null || !number.isFinite || number.abs() > limit) {
+      return null;
+    }
+    return number;
   }
 }

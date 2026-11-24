@@ -57,23 +57,62 @@ class LoginWithBiometricUseCase {
   }
 }
 
-/// Activa o desactiva el ingreso con huella en este teléfono. Para
-/// activarlo se pide la huella (confirma que es el dueño del teléfono).
-class SetBiometricLoginUseCase {
-  const SetBiometricLoginUseCase(this._repository, this._authenticator);
+/// Activa el ingreso con huella en este teléfono. Primero se pide la
+/// huella (confirma que es el dueño del teléfono).
+class EnableBiometricLoginUseCase {
+  const EnableBiometricLoginUseCase(this._repository, this._authenticator);
 
   final AuthRepository _repository;
   final BiometricAuthenticator _authenticator;
 
-  Future<Result<void>> call({
-    required bool enabled,
-    required String reason,
-  }) async {
-    if (!enabled) return _repository.disableBiometric();
+  /// [reason] es el texto del diálogo del sistema, ya traducido.
+  Future<Result<void>> call({required String reason}) async {
     if (_checkFailure(await _authenticator.authenticate(reason))
         case final failure?) {
       return Failed(failure);
     }
-    return _repository.enableBiometric();
+    final result = await _repository.enableBiometric();
+    if (result is Success) await _repository.setBiometricOfferDeclined(false);
+    return result;
+  }
+}
+
+/// Tras ingresar con contraseña, si conviene ofrecer activar la huella:
+/// el teléfono la tiene, aún no hay una cuenta con la huella activada en
+/// este teléfono y no se respondió "Ahora no" antes. Solo para clientes.
+class ShouldOfferBiometricUseCase {
+  const ShouldOfferBiometricUseCase(this._repository, this._authenticator);
+
+  final AuthRepository _repository;
+  final BiometricAuthenticator _authenticator;
+
+  Future<bool> call() async {
+    if (await _repository.hasBiometricCredential()) return false;
+    if (await _repository.isBiometricOfferDeclined()) return false;
+    return _authenticator.isAvailable();
+  }
+}
+
+/// "Ahora no": no se vuelve a ofrecer en este teléfono (hasta restablecer).
+class DeclineBiometricOfferUseCase {
+  const DeclineBiometricOfferUseCase(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<void> call() => _repository.setBiometricOfferDeclined(true);
+}
+
+/// Perfil → Restablecer huella o rostro: quita la credencial del teléfono
+/// (y la revoca en el servidor si es de esta cuenta) y olvida el "Ahora
+/// no", así la próxima cuenta que ingrese con contraseña puede activarla.
+class ResetBiometricUseCase {
+  const ResetBiometricUseCase(this._repository);
+
+  final AuthRepository _repository;
+
+  Future<Result<void>> call() async {
+    final result = await _repository.disableBiometric();
+    await _repository.setBiometricOfferDeclined(false);
+    return result;
   }
 }

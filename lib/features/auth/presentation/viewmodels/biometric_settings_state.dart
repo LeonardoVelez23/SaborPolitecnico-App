@@ -5,10 +5,9 @@ class BiometricSettingsState extends Equatable {
   const BiometricSettingsState({
     this.loading = true,
     this.available = false,
-    this.enabled = false,
     this.busy = false,
     this.error,
-    this.changed = 0,
+    this.resets = 0,
   });
 
   final bool loading;
@@ -16,39 +15,27 @@ class BiometricSettingsState extends Equatable {
   /// El teléfono tiene huella o rostro configurados.
   final bool available;
 
-  /// El ingreso con huella está activado en este teléfono.
-  final bool enabled;
-
-  /// Activando o desactivando.
+  /// Restableciendo.
   final bool busy;
   final Failure? error;
 
-  /// Aumenta en cada cambio exitoso (para avisar en la vista).
-  final int changed;
+  /// Aumenta en cada restablecimiento exitoso (para avisar en la vista).
+  final int resets;
 
   BiometricSettingsState copyWith({
     bool? loading,
     bool? available,
-    bool? enabled,
     bool? busy,
     Failure? Function()? error,
-    int? changed,
+    int? resets,
   }) => BiometricSettingsState(
     loading: loading ?? this.loading,
     available: available ?? this.available,
-    enabled: enabled ?? this.enabled,
     busy: busy ?? this.busy,
     error: error != null ? error() : this.error,
-    changed: changed ?? this.changed,
+    resets: resets ?? this.resets,
   );
 
   @override
-  List<Object?> get props => [
-    loading,
-    available,
-    enabled,
-    busy,
-    error,
-    changed,
-  ];
+  List<Object?> get props => [loading, available, busy, error, resets];
 }

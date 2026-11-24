@@ -445,6 +445,8 @@ final _screens = <String, Widget Function()>{
         status: BranchStatus.ready,
         branches: _branches,
         selected: _branches.first,
+        // Con distancia: la etiqueta cabe junto al nombre largo.
+        distances: const {1: 1234567, 2: 350},
       ),
     ),
     child: BranchesView(onSelected: (_) {}),

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 
 /// Sucursal de un restaurante que el cliente puede elegir (DERCAS 12, RF-37).
 class Branch extends Equatable {
@@ -10,6 +11,8 @@ class Branch extends Equatable {
     required this.restauranteNombre,
     required this.abierta,
     this.telefono,
+    this.latitud,
+    this.longitud,
   });
 
   final int id;
@@ -22,6 +25,16 @@ class Branch extends Equatable {
   final bool abierta;
   final String? telefono;
 
+  /// Coordenadas del local (opcionales: el administrador puede no tenerlas).
+  final double? latitud;
+  final double? longitud;
+
+  /// Ubicación del local, si se conocen ambas coordenadas.
+  GeoPoint? get location => switch ((latitud, longitud)) {
+    (final double lat, final double lng) => GeoPoint(lat, lng),
+    _ => null,
+  };
+
   @override
   List<Object?> get props => [
     id,
@@ -31,5 +44,7 @@ class Branch extends Equatable {
     restauranteNombre,
     abierta,
     telefono,
+    latitud,
+    longitud,
   ];
 }

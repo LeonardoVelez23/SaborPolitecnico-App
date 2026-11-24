@@ -3,9 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dart';
+import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
 import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 
@@ -15,6 +22,51 @@ import '../helpers/fake_token_storage.dart';
 import '../helpers/menu_fixtures.dart';
 
 class _MockGetMenu extends Mock implements GetMenuUseCase {}
+
+/// El teléfono está junto a [_centro].
+class _NearCentro implements LocationProvider {
+  @override
+  Future<GeoPoint?> currentPosition() async => const GeoPoint(-0.8460, -80.165);
+}
+
+const _centro = Branch(
+  id: 10,
+  nombre: 'Centro',
+  direccion: 'Calle Bolívar',
+  restauranteId: 1,
+  restauranteNombre: 'Sabor Politécnico',
+  abierta: true,
+  latitud: -0.8462,
+  longitud: -80.1652,
+);
+
+const _campus = Branch(
+  id: 11,
+  nombre: 'Campus',
+  direccion: 'Campus ESPAM',
+  restauranteId: 1,
+  restauranteNombre: 'Sabor Politécnico',
+  abierta: true,
+  latitud: -0.8270,
+  longitud: -80.1860,
+);
+
+/// Carrito guardado en el servidor.
+class _FakeCartRepository implements CartRepository {
+  _FakeCartRepository([this.cart = const Cart()]);
+
+  final Cart cart;
+
+  @override
+  Future<Result<Cart>> loadCart() async => Success(cart);
+
+  @override
+  Future<Result<void>> saveCart(Cart cart) async => const Success(null);
+
+  @override
+  Future<Result<PlacedOrder>> placeOrder(Cart cart, OrderMode mode) =>
+      throw UnimplementedError();
+}
 
 /// Como [testWidgets], pero al final cierra la sesión para cancelar sus
 /// temporizadores de vencimiento e inactividad.
@@ -140,6 +192,69 @@ void main() {
     expect(find.text('Seco de pollo'), findsOneWidget);
     verify(() => getMenu(2)).called(1);
     expect(repository.savedId, 2);
+  });
+
+  Future<FakeBranchesRepository> startNearby(
+    WidgetTester tester, {
+    Cart cart = const Cart(),
+  }) async {
+    configureDependencies(
+      tokenStorage: FakeTokenStorage('jwt'),
+      biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+      biometricStorage: FakeBiometricStorage(),
+      locationProvider: _NearCentro(),
+    );
+    final repository = FakeBranchesRepository(
+      branches: [_campus, _centro],
+      savedId: 11,
+    );
+    _useFakeBranches(repository);
+    sl
+      ..unregister<CartRepository>()
+      ..registerSingleton<CartRepository>(_FakeCartRepository(cart));
+    await tester.pumpWidget(const SaborPolitecnicoApp());
+    await sl<SessionCubit>().start('jwt');
+    await tester.pumpAndSettle();
+    return repository;
+  }
+
+  appTest('al iniciar sesión asigna la sucursal más cercana y lo avisa', (
+    tester,
+  ) async {
+    final repository = await startNearby(tester);
+
+    expect(find.widgetWithText(AppBar, 'Centro'), findsOneWidget);
+    expect(repository.savedId, 10);
+    expect(find.text('Te asignamos Centro, la más cercana'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Cambiar'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Elige dónde pedir'), findsOneWidget);
+    expect(find.text('a 30 m'), findsOneWidget);
+  });
+
+  appTest('si el carrito es de otra sucursal, manda el carrito', (
+    tester,
+  ) async {
+    final repository = await startNearby(
+      tester,
+      cart: const Cart([
+        CartItem(
+          product: CartProduct(
+            id: 7,
+            nombre: 'Seco de pollo',
+            precio: 3.5,
+            stock: 10,
+            sucursalId: 11,
+          ),
+          cantidad: 1,
+        ),
+      ]),
+    );
+
+    expect(find.widgetWithText(AppBar, 'Campus'), findsOneWidget);
+    expect(repository.savedId, 11);
+    expect(find.textContaining('Te asignamos'), findsNothing);
   });
 
   appTest('agregar desde el menú suma en el carrito', (tester) async {

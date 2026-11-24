@@ -96,6 +96,14 @@ class AuthRepositoryImpl implements AuthRepository {
     return const Success(null);
   }
 
+  @override
+  Future<bool> isBiometricOfferDeclined() =>
+      _biometricStorage.readOfferDeclined();
+
+  @override
+  Future<void> setBiometricOfferDeclined(bool declined) =>
+      _biometricStorage.saveOfferDeclined(declined);
+
   static String _deviceName() =>
       Platform.isIOS ? 'iPhone' : (Platform.isAndroid ? 'Android' : 'Otro');
 

@@ -20,7 +20,10 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometri
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
-import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_setting_tile.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_state.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_offer_listener.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_reset_tile.dart';
 
 import '../../helpers/auth_fixtures.dart';
 import '../../helpers/biometric_fakes.dart';
@@ -170,21 +173,217 @@ void main() {
       expect((result as Failed).failure.code, MessageCode.staffNotAllowed);
     });
 
-    test('activar pide la huella; desactivar no', () async {
+    test('activar pide la huella y olvida un "Ahora no" anterior', () async {
       when(
         repository.enableBiometric,
       ).thenAnswer((_) async => const Success(null));
       when(
-        repository.disableBiometric,
-      ).thenAnswer((_) async => const Success(null));
-      final useCase = SetBiometricLoginUseCase(repository, authenticator);
+        () => repository.setBiometricOfferDeclined(any()),
+      ).thenAnswer((_) async {});
 
-      await useCase(enabled: false, reason: 'r');
-      expect(authenticator.reasons, isEmpty);
+      final result = await EnableBiometricLoginUseCase(
+        repository,
+        authenticator,
+      )(reason: 'Activa');
 
-      await useCase(enabled: true, reason: 'Activa');
+      expect(result, isA<Success<void>>());
       expect(authenticator.reasons, ['Activa']);
       verify(repository.enableBiometric).called(1);
+      verify(() => repository.setBiometricOfferDeclined(false)).called(1);
+    });
+
+    test('si se cancela la huella no se activa', () async {
+      authenticator.result = BiometricCheck.cancelled;
+
+      final result = await EnableBiometricLoginUseCase(
+        repository,
+        authenticator,
+      )(reason: 'r');
+
+      expect((result as Failed).failure.code, MessageCode.biometricCancelled);
+      verifyNever(repository.enableBiometric);
+    });
+
+    test(
+      'se ofrece solo con huella, sin credencial y sin "Ahora no"',
+      () async {
+        final useCase = ShouldOfferBiometricUseCase(repository, authenticator);
+        for (final (available, credential, declined, expected) in [
+          (true, false, false, true),
+          (false, false, false, false),
+          (true, true, false, false),
+          (true, false, true, false),
+        ]) {
+          authenticator.available = available;
+          when(
+            repository.hasBiometricCredential,
+          ).thenAnswer((_) async => credential);
+          when(
+            repository.isBiometricOfferDeclined,
+          ).thenAnswer((_) async => declined);
+
+          expect(await useCase(), expected, reason: '$available $credential');
+        }
+      },
+    );
+
+    test('restablecer quita la credencial y el "Ahora no"', () async {
+      when(
+        repository.disableBiometric,
+      ).thenAnswer((_) async => const Success(null));
+      when(
+        () => repository.setBiometricOfferDeclined(any()),
+      ).thenAnswer((_) async {});
+
+      final result = await ResetBiometricUseCase(repository)();
+
+      expect(result, isA<Success<void>>());
+      verify(repository.disableBiometric).called(1);
+      verify(() => repository.setBiometricOfferDeclined(false)).called(1);
+    });
+  });
+
+  group('oferta tras ingresar con contraseña', () {
+    late _MockRemote remote;
+    late FakeBiometricStorage storage;
+    late FakeBiometricAuthenticator authenticator;
+    late AuthRepositoryImpl repository;
+
+    setUp(() {
+      remote = _MockRemote();
+      storage = FakeBiometricStorage();
+      authenticator = FakeBiometricAuthenticator();
+      repository = AuthRepositoryImpl(remote, storage);
+      when(
+        () => remote.enableBiometric(device: any(named: 'device')),
+      ).thenAnswer((_) async => _credencial);
+      when(() => remote.disableBiometric(any())).thenAnswer((_) async {});
+    });
+
+    BiometricOfferViewModel offer() => BiometricOfferViewModel(
+      ShouldOfferBiometricUseCase(repository, authenticator),
+      EnableBiometricLoginUseCase(repository, authenticator),
+      DeclineBiometricOfferUseCase(repository),
+    );
+
+    BiometricSettingsViewModel settings() => BiometricSettingsViewModel(
+      GetBiometricStatusUseCase(repository, authenticator),
+      ResetBiometricUseCase(repository),
+    );
+
+    Widget shell(BiometricOfferViewModel viewModel) => MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: appLocales,
+      home: BlocProvider.value(
+        value: viewModel,
+        child: const BiometricOfferListener(child: Scaffold()),
+      ),
+    );
+
+    Future<void> login(
+      WidgetTester tester,
+      BiometricOfferViewModel viewModel,
+    ) async {
+      await tester.pumpWidget(shell(viewModel));
+      await viewModel.check();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('pregunta una vez y "Activar" guarda la credencial', (
+      tester,
+    ) async {
+      final viewModel = offer();
+      addTearDown(viewModel.close);
+      await login(tester, viewModel);
+
+      expect(find.text('¿Activar el inicio con huella o rostro?'), findsOne);
+      await tester.tap(find.byKey(const Key('biometric_offer_accept')));
+      await tester.pumpAndSettle();
+
+      expect(storage.credential, _credencial);
+      expect(viewModel.state.status, BiometricOfferStatus.enabled);
+      expect(find.text('Ingreso con huella o rostro activado.'), findsOne);
+
+      // Siguiente inicio de sesión: ya hay credencial, no se pregunta.
+      final next = offer();
+      addTearDown(next.close);
+      await login(tester, next);
+      expect(
+        find.text('¿Activar el inicio con huella o rostro?'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('"Ahora no" no vuelve a preguntar; restablecer sí', (
+      tester,
+    ) async {
+      final first = offer();
+      addTearDown(first.close);
+      await login(tester, first);
+      await tester.tap(find.byKey(const Key('biometric_offer_decline')));
+      await tester.pumpAndSettle();
+
+      expect(storage.declined, isTrue);
+      expect(storage.credential, isNull);
+      expect(authenticator.reasons, isEmpty);
+
+      final second = offer();
+      addTearDown(second.close);
+      await login(tester, second);
+      expect(second.state.status, BiometricOfferStatus.none);
+      expect(
+        find.text('¿Activar el inicio con huella o rostro?'),
+        findsNothing,
+      );
+
+      final profile = settings();
+      addTearDown(profile.close);
+      await profile.load();
+      await profile.reset();
+      expect(storage.declined, isFalse);
+
+      final third = offer();
+      addTearDown(third.close);
+      await login(tester, third);
+      expect(find.text('¿Activar el inicio con huella o rostro?'), findsOne);
+    });
+
+    testWidgets('cancelar la huella al activar vuelve a ofrecerlo después', (
+      tester,
+    ) async {
+      authenticator.result = BiometricCheck.cancelled;
+      final viewModel = offer();
+      addTearDown(viewModel.close);
+      await login(tester, viewModel);
+      await tester.tap(find.byKey(const Key('biometric_offer_accept')));
+      await tester.pumpAndSettle();
+
+      expect(
+        viewModel.state,
+        const BiometricOfferState(status: BiometricOfferStatus.none),
+      );
+      expect(storage.credential, isNull);
+      expect(storage.declined, isFalse);
+    });
+
+    test('sin huella en el teléfono no se ofrece', () async {
+      authenticator.available = false;
+      final viewModel = offer();
+      addTearDown(viewModel.close);
+
+      await viewModel.check();
+
+      expect(viewModel.state.status, BiometricOfferStatus.none);
+    });
+
+    test('con la credencial de otra cuenta no se ofrece', () async {
+      storage.credential = '9.de-otra-cuenta';
+      final viewModel = offer();
+      addTearDown(viewModel.close);
+
+      await viewModel.check();
+
+      expect(viewModel.state.status, BiometricOfferStatus.none);
     });
   });
 
@@ -300,14 +499,16 @@ void main() {
       expect(viewModel.state.error?.code, MessageCode.biometricRevoked);
     });
 
-    testWidgets('Perfil activa el ingreso con huella', (tester) async {
-      when(repository.hasBiometricCredential).thenAnswer((_) async => false);
+    testWidgets('Perfil restablece la huella tras confirmar', (tester) async {
       when(
-        repository.enableBiometric,
+        repository.disableBiometric,
       ).thenAnswer((_) async => const Success(null));
+      when(
+        () => repository.setBiometricOfferDeclined(any()),
+      ).thenAnswer((_) async {});
       final viewModel = BiometricSettingsViewModel(
         GetBiometricStatusUseCase(repository, authenticator),
-        SetBiometricLoginUseCase(repository, authenticator),
+        ResetBiometricUseCase(repository),
       );
       addTearDown(viewModel.close);
       await viewModel.load();
@@ -316,32 +517,39 @@ void main() {
         app(
           BlocProvider.value(
             value: viewModel,
-            child: const BiometricSettingTile(),
+            child: const BiometricResetTile(),
           ),
         ),
       );
-      expect(
-        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
-        isFalse,
-      );
+      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.text('Restablecer huella o rostro'), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('profile_biometric')));
+      // Cancelar no restablece.
+      await tester.tap(find.byKey(const Key('profile_biometric_reset')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      verifyNever(repository.disableBiometric);
+
+      await tester.tap(find.byKey(const Key('profile_biometric_reset')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('profile_biometric_reset_confirm')),
+      );
       await tester.pumpAndSettle();
 
-      expect(viewModel.state.enabled, isTrue);
-      expect(
-        find.text('Ingreso con huella o rostro activado.'),
-        findsOneWidget,
-      );
+      verify(repository.disableBiometric).called(1);
+      verify(() => repository.setBiometricOfferDeclined(false)).called(1);
+      expect(find.textContaining('Listo.'), findsOneWidget);
     });
 
-    testWidgets('sin huella en el teléfono el interruptor está apagado', (
+    testWidgets('sin huella en el teléfono no se muestra en Perfil', (
       tester,
     ) async {
       authenticator.available = false;
       final viewModel = BiometricSettingsViewModel(
         GetBiometricStatusUseCase(repository, authenticator),
-        SetBiometricLoginUseCase(repository, authenticator),
+        ResetBiometricUseCase(repository),
       );
       addTearDown(viewModel.close);
       await viewModel.load();
@@ -350,14 +558,12 @@ void main() {
         app(
           BlocProvider.value(
             value: viewModel,
-            child: const BiometricSettingTile(),
+            child: const BiometricResetTile(),
           ),
         ),
       );
 
-      final tile = tester.widget<SwitchListTile>(find.byType(SwitchListTile));
-      expect(tile.onChanged, isNull);
-      expect(find.textContaining('Configura una huella'), findsOneWidget);
+      expect(find.byKey(const Key('profile_biometric_reset')), findsNothing);
     });
   });
 }

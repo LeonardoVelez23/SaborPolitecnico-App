@@ -16,10 +16,13 @@ import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sabor_politecnico/core/location/device_location_provider.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
 import 'package:sabor_politecnico/core/security/local_biometric_authenticator.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/biometric_credential_storage.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/core/network/dio_factory.dart';
@@ -41,6 +44,7 @@ import 'package:sabor_politecnico/features/branches/data/datasources/branches_re
 import 'package:sabor_politecnico/features/branches/data/repositories/branches_repository_impl.dart';
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
@@ -94,6 +98,7 @@ void configureDependencies({
   TokenStorage? tokenStorage,
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
+  LocationProvider? locationProvider,
 }) {
   _registerCore(tokenStorage: tokenStorage);
   _registerAuth(
@@ -101,7 +106,7 @@ void configureDependencies({
     biometricStorage: biometricStorage,
   );
   _registerLegal();
-  _registerBranches();
+  _registerBranches(locationProvider: locationProvider);
   _registerMenu();
   _registerProfile();
   _registerCart();
@@ -130,8 +135,12 @@ void _registerAuth({
     )
     ..registerLazySingleton(() => GetBiometricStatusUseCase(sl(), sl()))
     ..registerLazySingleton(() => LoginWithBiometricUseCase(sl(), sl()))
-    ..registerLazySingleton(() => SetBiometricLoginUseCase(sl(), sl()))
+    ..registerLazySingleton(() => EnableBiometricLoginUseCase(sl(), sl()))
+    ..registerLazySingleton(() => ShouldOfferBiometricUseCase(sl(), sl()))
+    ..registerLazySingleton(() => DeclineBiometricOfferUseCase(sl()))
+    ..registerLazySingleton(() => ResetBiometricUseCase(sl()))
     ..registerFactory(() => BiometricSettingsViewModel(sl(), sl()))
+    ..registerFactory(() => BiometricOfferViewModel(sl(), sl(), sl()))
     ..registerLazySingleton(() => LoginUseCase(sl()))
     ..registerLazySingleton(() => RegisterUseCase(sl()))
     ..registerLazySingleton(() => GetLegalVersionUseCase(sl()))
@@ -155,8 +164,11 @@ void _registerLegal() {
     );
 }
 
-void _registerBranches() {
+void _registerBranches({LocationProvider? locationProvider}) {
   sl
+    ..registerLazySingleton<LocationProvider>(
+      () => locationProvider ?? DeviceLocationProvider(),
+    )
     ..registerLazySingleton<BranchesRemoteDataSource>(
       () => BranchesRemoteDataSourceImpl(sl()),
     )
@@ -168,7 +180,8 @@ void _registerBranches() {
     )
     ..registerLazySingleton(() => LoadBranchesUseCase(sl()))
     ..registerLazySingleton(() => SaveBranchUseCase(sl()))
-    ..registerFactory(() => BranchViewModel(sl(), sl()));
+    ..registerLazySingleton(() => LocateBranchesUseCase(sl()))
+    ..registerFactory(() => BranchViewModel(sl(), sl(), sl()));
 }
 
 void _registerMenu() {

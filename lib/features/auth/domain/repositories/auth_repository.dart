@@ -36,6 +36,12 @@ abstract interface class AuthRepository {
   /// Si el servidor la rechaza, se borra del teléfono.
   Future<Result<AuthSession>> loginWithBiometric();
 
-  /// Desactiva el ingreso con huella en este teléfono.
+  /// Desactiva el ingreso con huella en este teléfono: borra la credencial
+  /// y la revoca en el servidor (si el servidor falla, igual se borra).
   Future<Result<void>> disableBiometric();
+
+  /// En este teléfono se respondió "Ahora no" a activar la huella.
+  Future<bool> isBiometricOfferDeclined();
+
+  Future<void> setBiometricOfferDeclined(bool declined);
 }

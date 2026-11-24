@@ -390,23 +390,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Verify your identity to turn on fingerprint or face sign-in';
 
   @override
-  String get profileBiometric => 'Sign in with fingerprint or face';
-
-  @override
-  String get profileBiometricSubtitle =>
-      'Sign in without typing your password. Your fingerprint or face never leave the phone.';
-
-  @override
-  String get profileBiometricUnavailable =>
-      'Set up a fingerprint or face on your phone to use it.';
-
-  @override
   String get profileBiometricEnabled =>
       'Fingerprint or face sign-in turned on.';
 
   @override
-  String get profileBiometricDisabled =>
-      'Fingerprint or face sign-in turned off.';
+  String get biometricOfferTitle => 'Turn on fingerprint or face sign-in?';
+
+  @override
+  String get biometricOfferMessage =>
+      'Next time you\'ll sign in without typing your password. Your fingerprint or face never leaves the phone.';
+
+  @override
+  String get biometricOfferAccept => 'Turn on';
+
+  @override
+  String get biometricOfferDecline => 'Not now';
+
+  @override
+  String get profileBiometricReset => 'Reset fingerprint or face';
+
+  @override
+  String get profileBiometricResetSubtitle =>
+      'Removes fingerprint sign-in from this phone, for example to use it with another account.';
+
+  @override
+  String get profileBiometricResetTitle => 'Reset fingerprint or face?';
+
+  @override
+  String get profileBiometricResetMessage =>
+      'Fingerprint or face sign-in will be removed from this phone. The next account that signs in with a password can turn it on.';
+
+  @override
+  String get profileBiometricResetConfirm => 'Reset';
+
+  @override
+  String get profileBiometricResetDone =>
+      'Done. When you sign in with your password we\'ll offer to turn it on again.';
 
   @override
   String get msgNetwork => 'No connection. Check your internet and try again.';
@@ -720,6 +739,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get branchSwitchConfirm => 'Switch and empty';
+
+  @override
+  String branchDistanceKm(String km) {
+    return '$km km away';
+  }
+
+  @override
+  String branchDistanceMeters(int meters) {
+    return '$meters m away';
+  }
+
+  @override
+  String branchNearestAssigned(String name) {
+    return 'We picked $name, the nearest to you';
+  }
+
+  @override
+  String get branchNearestChange => 'Change';
 
   @override
   String get msgOrderChangeNotAllowed =>

@@ -2,19 +2,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 
 /// Sucursal elegida (RF-37). Vive mientras hay sesión: el menú muestra la
 /// de [BranchState.selected] y la lista permite cambiarla.
 class BranchViewModel extends Cubit<BranchState> {
-  BranchViewModel(this._load, this._save) : super(const BranchState());
+  BranchViewModel(this._load, this._save, [this._locate])
+    : super(const BranchState());
 
   final LoadBranchesUseCase _load;
   final SaveBranchUseCase _save;
+  final LocateBranchesUseCase? _locate;
 
-  /// Carga la lista. La primera vez elige la última usada (o la única);
-  /// después conserva la elegida, con sus datos al día.
+  /// Carga la lista. Al iniciar la sesión elige la más cercana si se sabe
+  /// dónde está el teléfono; si no, la última usada (o la única). Después
+  /// conserva la elegida, con sus datos al día.
   Future<void> load() async {
+    final first = state.branches.isEmpty && state.selected == null;
     if (state.branches.isEmpty) {
       emit(state.copyWith(status: BranchStatus.loading, error: () => null));
     }
@@ -23,14 +28,29 @@ class BranchViewModel extends Cubit<BranchState> {
     switch (result) {
       case Success(:final value):
         final current = state.selected;
-        final refreshed = current == null
+        var selected = current == null
             ? value.selected
             : value.branches.where((b) => b.id == current.id).firstOrNull;
+        var distances = state.distances;
+        Branch? nearest;
+        final locate = _locate;
+        if (first && locate != null) {
+          distances = await locate(value.branches) ?? const {};
+          if (isClosed) return;
+          nearest = nearestBranch(value.branches, distances);
+          if (nearest != null) {
+            selected = nearest;
+            await _save(nearest);
+            if (isClosed) return;
+          }
+        }
         emit(
           BranchState(
             status: BranchStatus.ready,
             branches: value.branches,
-            selected: refreshed,
+            selected: selected,
+            distances: distances,
+            nearestAssigned: nearest ?? state.nearestAssigned,
           ),
         );
       case Failed(:final failure):

@@ -155,11 +155,17 @@
   "loginOr": "o",
   "biometricLoginReason": "Verifica tu identidad para ingresar a SaborHub",
   "biometricEnableReason": "Verifica tu identidad para activar el ingreso con huella o rostro",
-  "profileBiometric": "Ingresar con huella o rostro",
-  "profileBiometricSubtitle": "Entra sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.",
-  "profileBiometricUnavailable": "Configura una huella o rostro en tu teléfono para usarlo.",
   "profileBiometricEnabled": "Ingreso con huella o rostro activado.",
-  "profileBiometricDisabled": "Ingreso con huella o rostro desactivado.",
+  "biometricOfferTitle": "¿Activar el inicio con huella o rostro?",
+  "biometricOfferMessage": "La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.",
+  "biometricOfferAccept": "Activar",
+  "biometricOfferDecline": "Ahora no",
+  "profileBiometricReset": "Restablecer huella o rostro",
+  "profileBiometricResetSubtitle": "Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.",
+  "profileBiometricResetTitle": "¿Restablecer huella o rostro?",
+  "profileBiometricResetMessage": "Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.",
+  "profileBiometricResetConfirm": "Restablecer",
+  "profileBiometricResetDone": "Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.",
   "msgNetwork": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
   "msgSessionExpired": "Tu sesión expiró. Inicia sesión nuevamente.",
   "msgUnexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
@@ -297,6 +303,31 @@
   "branchSwitchTitle": "¿Cambiar de sucursal?",
   "branchSwitchMessage": "Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.",
   "branchSwitchConfirm": "Cambiar y vaciar",
+  "branchDistanceKm": "a {km} km",
+  "@branchDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "branchDistanceMeters": "a {meters} m",
+  "@branchDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "branchNearestAssigned": "Te asignamos {name}, la más cercana",
+  "@branchNearestAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "branchNearestChange": "Cambiar",
   "msgOrderChangeNotAllowed": "No puedes hacer este cambio en el pedido.",
   "msgPaymentReferenceRequired": "Escribe el número de referencia del pago.",
   "staffNavOrders": "Pedidos",

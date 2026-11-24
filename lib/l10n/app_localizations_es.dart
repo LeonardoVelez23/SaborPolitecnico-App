@@ -394,22 +394,41 @@ class AppLocalizationsEs extends AppLocalizations {
       'Verifica tu identidad para activar el ingreso con huella o rostro';
 
   @override
-  String get profileBiometric => 'Ingresar con huella o rostro';
-
-  @override
-  String get profileBiometricSubtitle =>
-      'Entra sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.';
-
-  @override
-  String get profileBiometricUnavailable =>
-      'Configura una huella o rostro en tu teléfono para usarlo.';
-
-  @override
   String get profileBiometricEnabled => 'Ingreso con huella o rostro activado.';
 
   @override
-  String get profileBiometricDisabled =>
-      'Ingreso con huella o rostro desactivado.';
+  String get biometricOfferTitle => '¿Activar el inicio con huella o rostro?';
+
+  @override
+  String get biometricOfferMessage =>
+      'La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.';
+
+  @override
+  String get biometricOfferAccept => 'Activar';
+
+  @override
+  String get biometricOfferDecline => 'Ahora no';
+
+  @override
+  String get profileBiometricReset => 'Restablecer huella o rostro';
+
+  @override
+  String get profileBiometricResetSubtitle =>
+      'Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.';
+
+  @override
+  String get profileBiometricResetTitle => '¿Restablecer huella o rostro?';
+
+  @override
+  String get profileBiometricResetMessage =>
+      'Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.';
+
+  @override
+  String get profileBiometricResetConfirm => 'Restablecer';
+
+  @override
+  String get profileBiometricResetDone =>
+      'Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.';
 
   @override
   String get msgNetwork =>
@@ -725,6 +744,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get branchSwitchConfirm => 'Cambiar y vaciar';
+
+  @override
+  String branchDistanceKm(String km) {
+    return 'a $km km';
+  }
+
+  @override
+  String branchDistanceMeters(int meters) {
+    return 'a $meters m';
+  }
+
+  @override
+  String branchNearestAssigned(String name) {
+    return 'Te asignamos $name, la más cercana';
+  }
+
+  @override
+  String get branchNearestChange => 'Cambiar';
 
   @override
   String get msgOrderChangeNotAllowed =>

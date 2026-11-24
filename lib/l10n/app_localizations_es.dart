@@ -692,9 +692,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get paymentsEmptyMessage => 'Cuando pagues un pedido, aparecerá aquí.';
 
   @override
-  String get profileLicenses => 'Licencias y créditos';
-
-  @override
   String get branchesTitle => 'Elige dónde pedir';
 
   @override

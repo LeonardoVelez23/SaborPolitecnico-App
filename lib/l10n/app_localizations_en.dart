@@ -687,9 +687,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'When you pay for an order, it will show up here.';
 
   @override
-  String get profileLicenses => 'Licenses and credits';
-
-  @override
   String get branchesTitle => 'Choose where to order';
 
   @override

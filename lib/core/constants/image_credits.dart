@@ -3,8 +3,8 @@ import 'package:flutter/foundation.dart';
 /// Créditos de las fotos de producto (`assets/images/productos/`).
 ///
 /// Vienen de Wikimedia Commons con licencias libres; las CC BY y CC BY-SA
-/// exigen mostrar autor y licencia, por eso se registran en la página de
-/// licencias de la app (Perfil → Licencias y créditos). Las fotos se
+/// exigen mostrar autor y licencia; se registran en el `LicenseRegistry`
+/// (desde el 24-11-2026 Perfil ya no muestra la página de licencias). Las fotos se
 /// recortaron a 600×600 y se convirtieron a WebP.
 /// Lista completa: `CREDITOS_IMAGENES.md`.
 abstract final class ImageCredits {

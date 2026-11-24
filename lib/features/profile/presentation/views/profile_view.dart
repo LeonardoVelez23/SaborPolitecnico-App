@@ -130,16 +130,6 @@ class ProfileView extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.legalDocument('privacidad')),
             ),
-            ListTile(
-              key: const Key('profile_licenses'),
-              leading: const Icon(Icons.copyright_outlined),
-              title: Text(context.l10n.profileLicenses),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => showLicensePage(
-                context: context,
-                applicationName: context.l10n.appTitle,
-              ),
-            ),
             const Divider(),
             ListTile(
               key: const Key('profile_logout'),

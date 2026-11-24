@@ -296,5 +296,184 @@
   "branchClosedNotice": "Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.",
   "branchSwitchTitle": "¿Cambiar de sucursal?",
   "branchSwitchMessage": "Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.",
-  "branchSwitchConfirm": "Cambiar y vaciar"
+  "branchSwitchConfirm": "Cambiar y vaciar",
+  "msgOrderChangeNotAllowed": "No puedes hacer este cambio en el pedido.",
+  "msgPaymentReferenceRequired": "Escribe el número de referencia del pago.",
+  "staffNavOrders": "Pedidos",
+  "staffNavKitchen": "Cocina",
+  "staffNavReady": "Listos",
+  "staffNavTables": "Mesas",
+  "staffBoardTitle": "Pedidos en curso",
+  "staffBoardEmpty": "No hay pedidos en curso",
+  "staffKitchenTitle": "Cocina",
+  "staffKitchenEmpty": "No hay pedidos por preparar",
+  "staffReadyTitle": "Listos para servir",
+  "staffReadyEmpty": "No hay pedidos listos para servir",
+  "staffTablesTitle": "Mesas",
+  "staffTablesEmpty": "No hay mesas activas",
+  "staffTablesEmptyHint": "Las mesas se crean desde el panel web.",
+  "staffTableFree": "Libre",
+  "staffTableBusy": "Ocupada",
+  "staffTableOpenOrders": "{count, plural, =1{1 pedido abierto} other{{count} pedidos abiertos}}",
+  "@staffTableOpenOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTablePending": "Por cobrar: {amount}",
+  "@staffTablePending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTableEmpty": "Esta mesa no tiene pedidos abiertos",
+  "staffTableFallbackName": "Mesa {id}",
+  "@staffTableFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffNewRound": "Nueva ronda",
+  "staffTakeOrderTitle": "Nueva ronda · {table}",
+  "@staffTakeOrderTitle": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "staffMenuEmpty": "No hay productos disponibles en esta sucursal",
+  "staffSendToKitchen": "Enviar a cocina",
+  "staffRoundSummary": "{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}} · {total}",
+  "@staffRoundSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoundSent": "Ronda enviada a cocina",
+  "staffAddOne": "Agregar {product}",
+  "@staffAddOne": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRemoveOne": "Quitar {product}",
+  "@staffRemoveOne": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffQuantityOf": "{count} de {product}",
+  "@staffQuantityOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffOrderNumber": "Pedido #{id}",
+  "@staffOrderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffOnline": "En línea",
+  "staffCounter": "En caja",
+  "staffFinalConsumer": "Consumidor final",
+  "staffElapsedNow": "Ahora",
+  "staffElapsedMinutes": "{minutes} min",
+  "@staffElapsedMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffElapsedHours": "{hours} h {minutes} min",
+  "@staffElapsedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffStatusReady": "Listo",
+  "staffPaid": "Cobrado",
+  "staffUnpaid": "Por cobrar",
+  "staffActionConfirm": "Confirmar",
+  "staffActionStartPreparing": "Iniciar preparación",
+  "staffActionReady": "Marcar listo",
+  "staffActionDeliver": "Entregar",
+  "staffActionCharge": "Cobrar",
+  "staffActionCancel": "Cancelar pedido",
+  "staffCancelTitle": "¿Cancelar el pedido #{id}?",
+  "@staffCancelTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCancelMessage": "Se devuelve el stock y, si tenía un pago, se anula. No se puede deshacer.",
+  "staffCancelKeep": "Volver",
+  "staffCancelConfirm": "Sí, cancelar",
+  "staffChargeTitle": "Cobrar pedido #{id}",
+  "@staffChargeTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffChargeMethod": "Método de pago",
+  "staffChargeReference": "Número de referencia",
+  "staffChargeReferenceOptional": "Número de referencia (opcional)",
+  "staffChargeConfirm": "Registrar cobro de {amount}",
+  "@staffChargeConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCharged": "Cobro registrado",
+  "staffRoleAdmin": "Administrador",
+  "staffRoleCajero": "Cajero",
+  "staffRoleEmpleado": "Empleado",
+  "staffRoleCocinero": "Cocinero",
+  "staffRoleMesero": "Mesero",
+  "staffBranch": "Sucursal #{id}",
+  "@staffBranch": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffNoBranchTitle": "Sin sucursal asignada",
+  "staffNoBranchMessage": "Tu usuario no tiene sucursal asignada; usa el panel web.",
+  "staffProfileHint": "Para cambiar tus datos o tu contraseña, usa el panel web."
 }

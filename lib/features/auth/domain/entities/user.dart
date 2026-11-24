@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/user_role.dart';
 
 class User extends Equatable {
@@ -10,6 +11,7 @@ class User extends Equatable {
     required this.correo,
     required this.rol,
     this.telefono,
+    this.sucursalId,
   });
 
   final int id;
@@ -20,7 +22,18 @@ class User extends Equatable {
   final UserRole rol;
   final String? telefono;
 
+  /// Sucursal del empleado (`sucursal_id`); `null` en clientes.
+  final int? sucursalId;
+
   String get nombreCompleto => '$nombres $apellidos'.trim();
+
+  /// Lo que la sesión guarda del usuario (rol y sucursal, RF-54).
+  SessionUser toSessionUser() => SessionUser(
+    id: id,
+    rol: rol.name,
+    nombre: nombreCompleto,
+    sucursalId: sucursalId,
+  );
 
   @override
   List<Object?> get props => [
@@ -31,5 +44,6 @@ class User extends Equatable {
     correo,
     rol,
     telefono,
+    sucursalId,
   ];
 }

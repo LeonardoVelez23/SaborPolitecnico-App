@@ -22,6 +22,8 @@ enum MessageCode {
 
   // Reglas de la app
   staffNotAllowed,
+  orderChangeNotAllowed,
+  paymentReferenceRequired,
   accountCreatedLoginManually,
 
   // Ingreso con huella o rostro

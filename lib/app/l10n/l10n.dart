@@ -41,6 +41,8 @@ extension AppLocalizationsMessages on AppLocalizations {
     MessageCode.confirmWithPassword => msgConfirmWithPassword,
     MessageCode.cartEmpty => msgCartEmpty,
     MessageCode.staffNotAllowed => msgStaffNotAllowed,
+    MessageCode.orderChangeNotAllowed => msgOrderChangeNotAllowed,
+    MessageCode.paymentReferenceRequired => msgPaymentReferenceRequired,
     MessageCode.accountCreatedLoginManually => msgAccountCreatedLoginManually,
     MessageCode.biometricCancelled => msgBiometricCancelled,
     MessageCode.biometricFailed => msgBiometricFailed,

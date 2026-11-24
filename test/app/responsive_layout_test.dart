@@ -55,6 +55,20 @@ import 'package:sabor_politecnico/features/profile/presentation/views/privacy_vi
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/take_order_product.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_state.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_state.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_state.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_queue_views.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/table_detail_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/tables_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/take_order_view.dart';
 
 import '../helpers/menu_fixtures.dart';
 
@@ -328,6 +342,71 @@ final _legalState = LegalState(
   ),
 );
 
+class _StaffOrders extends MockCubit<StaffOrdersState>
+    implements StaffOrdersViewModel {
+  _StaffOrders(StaffOrdersState state, this.actor) {
+    whenListen(
+      this,
+      const Stream<StaffOrdersState>.empty(),
+      initialState: state,
+    );
+  }
+
+  @override
+  final StaffActor actor;
+}
+
+class _Tables extends MockCubit<TablesState> implements TablesViewModel {
+  _Tables(TablesState state) {
+    whenListen(this, const Stream<TablesState>.empty(), initialState: state);
+  }
+}
+
+class _TakeOrder extends MockCubit<TakeOrderState>
+    implements TakeOrderViewModel {
+  _TakeOrder(TakeOrderState state) {
+    whenListen(this, const Stream<TakeOrderState>.empty(), initialState: state);
+  }
+}
+
+final _staffNow = DateTime(2026, 11, 24, 13);
+
+StaffOrder _staffOrder(int id, StaffOrderStatus estado, {TableRef? mesa}) =>
+    StaffOrder(
+      id: id,
+      createdAt: _staffNow.subtract(Duration(minutes: 7 * id)),
+      estado: estado,
+      enLinea: mesa == null,
+      total: 1234.5,
+      mesa: mesa,
+      clienteNombre: mesa == null
+          ? 'María de los Ángeles Guadalupe Zambrano Vélez de la Cruz'
+          : null,
+      lines: const [
+        StaffOrderLine(nombre: 'Canastitas de Verde con Camarón', cantidad: 12),
+        StaffOrderLine(nombre: 'Limonada de Coco Frappé', cantidad: 3),
+      ],
+    );
+
+const _mesa = TableRef(id: 4, nombre: 'Mesa de la terraza 14');
+
+final _staffOrdersState = StaffOrdersState(
+  status: StaffOrdersStatus.ready,
+  paymentsKnown: true,
+  updatedAt: _staffNow,
+  orders: [
+    _staffOrder(1, StaffOrderStatus.solicitado, mesa: _mesa),
+    _staffOrder(2, StaffOrderStatus.confirmado),
+    _staffOrder(3, StaffOrderStatus.enPreparacion, mesa: _mesa),
+    _staffOrder(9, StaffOrderStatus.listo, mesa: _mesa),
+  ],
+);
+
+StaffOrdersViewModel _staffOrdersVm(StaffRole role) => _StaffOrders(
+  _staffOrdersState,
+  StaffActor(id: 1, role: role, sucursalId: 1),
+);
+
 final _screens = <String, Widget Function()>{
   'Login': () => BlocProvider<LoginViewModel>.value(
     value: _Login(const LoginState(biometricEnabled: true)),
@@ -413,6 +492,65 @@ final _screens = <String, Widget Function()>{
   'Texto legal': () => BlocProvider<LegalViewModel>.value(
     value: _Legal(_legalState),
     child: const LegalView(),
+  ),
+  'Pedidos (caja)': () => BlocProvider<StaffOrdersViewModel>.value(
+    value: _staffOrdersVm(StaffRole.cajero),
+    child: const StaffBoardView(),
+  ),
+  'Cocina': () => BlocProvider<StaffOrdersViewModel>.value(
+    value: _staffOrdersVm(StaffRole.cocinero),
+    child: const KitchenView(),
+  ),
+  'Mesas': () => BlocProvider<TablesViewModel>.value(
+    value: _Tables(
+      TablesState(
+        status: TablesStatus.ready,
+        tables: [
+          for (var i = 1; i <= 7; i++)
+            DiningTable(
+              id: i,
+              nombre: i.isEven ? 'Mesa de la terraza $i' : 'Mesa $i',
+              ocupada: i.isOdd,
+              pedidosAbiertos: i,
+              totalPendiente: 1234.5,
+            ),
+        ],
+      ),
+    ),
+    child: TablesView(onOpen: (_) {}),
+  ),
+  'Mesa (detalle)': () => BlocProvider<StaffOrdersViewModel>.value(
+    value: _staffOrdersVm(StaffRole.mesero),
+    child: TableDetailView(
+      tableId: 4,
+      tableName: _mesa.nombre,
+      onNewRound: () {},
+    ),
+  ),
+  'Nueva ronda': () => BlocProvider<TakeOrderViewModel>.value(
+    value: _TakeOrder(
+      const TakeOrderState(
+        status: TakeOrderStatus.ready,
+        quantities: {1: 12},
+        products: [
+          TakeOrderProduct(
+            id: 1,
+            nombre: 'Canastitas de Verde con Camarón y Salsa de la Casa',
+            precio: 5.5,
+            stock: 20,
+            categoria: 'Entradas',
+          ),
+          TakeOrderProduct(
+            id: 2,
+            nombre: 'Limonada de Coco Frappé',
+            precio: 3,
+            stock: 0,
+            categoria: 'Bebidas',
+          ),
+        ],
+      ),
+    ),
+    child: TakeOrderView(tableName: _mesa.nombre, onPlaced: () {}),
   ),
 };
 

@@ -2,13 +2,12 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
-import 'package:sabor_politecnico/features/auth/domain/entities/user_role.dart';
 import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
 
 /// Inicia sesión con correo o identificación y contraseña (RF-02).
 ///
-/// La app móvil es para clientes: el personal del restaurante usa el
-/// módulo de administración, así que una cuenta de empleado se rechaza.
+/// Entran clientes y personal (RF-54): el router lleva a cada uno a sus
+/// pantallas según el rol.
 class LoginUseCase {
   const LoginUseCase(this._repository);
 
@@ -23,16 +22,6 @@ class LoginUseCase {
       return Failed(ValidationFailure(MessageCode.enterLoginCredentials));
     }
 
-    final result = await _repository.login(
-      identifier: cleanIdentifier,
-      password: password,
-    );
-
-    if (result case Success(
-      :final value,
-    ) when value.user.rol != UserRole.cliente) {
-      return Failed(ForbiddenFailure(MessageCode.staffNotAllowed));
-    }
-    return result;
+    return _repository.login(identifier: cleanIdentifier, password: password);
   }
 }

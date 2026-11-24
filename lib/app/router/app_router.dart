@@ -8,6 +8,18 @@ import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
 import 'package:sabor_politecnico/app/shell/main_shell.dart';
+import 'package:sabor_politecnico/app/shell/staff_shell.dart';
+import 'package:sabor_politecnico/core/session/session_user.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_profile_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_queue_views.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/table_detail_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/tables_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/take_order_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_auto_refresh.dart';
 import 'package:sabor_politecnico/app/splash/splash_view.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -53,7 +65,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
   initialLocation: AppRoutes.splash,
   refreshListenable: StreamListenable(session.stream),
   redirect: (context, state) =>
-      redirectFor(session.state, state.matchedLocation),
+      redirectFor(session.state, state.matchedLocation, user: session.user),
   routes: [
     GoRoute(
       path: AppRoutes.splash,
@@ -93,6 +105,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
         );
       },
     ),
+    _staffShell(session),
     StatefulShellRoute.indexedStack(
       // Carrito y Mis pedidos viven mientras dura la sesión (al cerrarla se
       // descartan). El carrito se recupera del servidor. Al enviar un
@@ -350,8 +363,128 @@ CartProduct _toCartProduct(Product product) => CartProduct(
   sucursalId: product.sucursalId,
 );
 
-/// Decide a dónde redirigir según la sesión. Devuelve `null` si no hay cambio.
-String? redirectFor(SessionStatus status, String location) {
+/// Pantallas del personal (M9). Las ramas siguen el orden de [StaffTab];
+/// el redirect impide entrar a las que el rol no tiene.
+StatefulShellRoute _staffShell(
+  SessionCubit session,
+) => StatefulShellRoute.indexedStack(
+  builder: (context, state, shell) {
+    final user = session.user;
+    final role = StaffRole.fromApi(user?.rol);
+    // El redirect ya sacó a quien no es personal.
+    if (user == null || role == null) return const SizedBox.shrink();
+    final actor = StaffActor(
+      id: user.id,
+      role: role,
+      sucursalId: user.sucursalId,
+    );
+    final branchId = user.sucursalId;
+    final withTables = role.tabs.contains(StaffTab.mesas) && branchId != null;
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<StaffOrdersViewModel>(param1: actor)..start(),
+        ),
+        if (withTables)
+          BlocProvider(
+            create: (_) => sl<TablesViewModel>(param1: branchId)..start(),
+          ),
+      ],
+      child: Builder(
+        builder: (context) => StaffAutoRefresh(
+          onPause: () {
+            context.read<StaffOrdersViewModel>().pause();
+            if (withTables) context.read<TablesViewModel>().pause();
+          },
+          onResume: () {
+            context.read<StaffOrdersViewModel>().resume();
+            if (withTables) context.read<TablesViewModel>().resume();
+          },
+          child: StaffShell(navigationShell: shell, role: role),
+        ),
+      ),
+    );
+  },
+  branches: [
+    for (final tab in StaffTab.values)
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.staffTab(tab),
+            builder: (context, state) => switch (tab) {
+              StaffTab.pedidos => const StaffBoardView(),
+              StaffTab.cocina => const KitchenView(),
+              StaffTab.listos => const ReadyView(),
+              StaffTab.mesas when session.user?.sucursalId == null =>
+                NoBranchView(title: context.l10n.staffTablesTitle),
+              StaffTab.mesas => TablesView(
+                onOpen: (table) => context.push(AppRoutes.staffTable(table.id)),
+              ),
+              StaffTab.perfil => const StaffProfileView(),
+            },
+            routes: [
+              if (tab == StaffTab.mesas)
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final id = int.tryParse(state.pathParameters['id'] ?? '');
+                    if (id == null || session.user?.sucursalId == null) {
+                      return const _NotFoundView();
+                    }
+                    return TableDetailView(
+                      tableId: id,
+                      tableName: _tableName(context, id),
+                      onNewRound: () =>
+                          context.push(AppRoutes.staffTableRound(id)),
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'ronda',
+                      builder: (context, state) {
+                        final id = int.parse(state.pathParameters['id']!);
+                        final branchId = session.user?.sucursalId;
+                        if (branchId == null) return const _NotFoundView();
+                        return BlocProvider(
+                          create: (_) => sl<TakeOrderViewModel>(
+                            param1: branchId,
+                            param2: id,
+                          )..load(),
+                          child: TakeOrderView(
+                            tableName: _tableName(context, id),
+                            onPlaced: () {
+                              context.read<StaffOrdersViewModel>().load();
+                              context.read<TablesViewModel>().load();
+                              context.pop();
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+  ],
+);
+
+/// Nombre de la mesa según la lista cargada ("Mesa N" si aún no está).
+String _tableName(BuildContext context, int id) {
+  final tables = context.read<TablesViewModel>().state.tables;
+  return tables.where((t) => t.id == id).firstOrNull?.nombre ??
+      context.l10n.staffTableFallbackName(id);
+}
+
+/// Decide a dónde redirigir según la sesión y, con sesión, según el rol:
+/// el cliente no entra a las rutas del personal y el personal solo entra a
+/// las pestañas de su rol (RF-54). Devuelve `null` si no hay cambio.
+String? redirectFor(
+  SessionStatus status,
+  String location, {
+  SessionUser? user,
+}) {
   switch (status) {
     case SessionStatus.unknown:
       return location == AppRoutes.splash ? null : AppRoutes.splash;
@@ -362,7 +495,15 @@ String? redirectFor(SessionStatus status, String location) {
     case SessionStatus.authenticated:
       final isEntry =
           location == AppRoutes.splash || AppRoutes.public.contains(location);
-      return isEntry ? AppRoutes.menu : null;
+      final role = user == null ? null : StaffRole.fromApi(user.rol);
+      if (role == null) {
+        if (isEntry || AppRoutes.isStaff(location)) return AppRoutes.menu;
+        return null;
+      }
+      if (AppRoutes.isOpen(location)) return null;
+      final tab = AppRoutes.staffTabOf(location);
+      final allowed = tab != null && role.tabs.contains(tab);
+      return allowed ? null : AppRoutes.staffTab(role.home);
   }
 }
 

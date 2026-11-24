@@ -65,8 +65,9 @@ class LoginViewModel extends Cubit<LoginState> {
   Future<void> _finish(Result<AuthSession> result) async {
     switch (result) {
       case Success(:final value):
-        // Al iniciar la sesión, el router redirige al menú.
-        await _session.start(value.token);
+        // Al iniciar la sesión, el router lleva al cliente al menú y al
+        // personal a las pantallas de su rol.
+        await _session.start(value.token, user: value.user.toSessionUser());
         if (!isClosed) emit(state.copyWith(status: LoginStatus.success));
       case Failed(:final failure):
         if (!isClosed) {

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
@@ -57,15 +56,12 @@ void main() {
   });
 
   for (final rol in UserRole.values.where((r) => r != UserRole.cliente)) {
-    test('el rol ${rol.name} no puede usar la app', () async {
+    test('el rol ${rol.name} también entra a la app (RF-54)', () async {
       stubResult(Success(sessionWithRole(rol)));
 
       final result = await login(identifier: 'luis', password: 'x');
 
-      expect(
-        (result as Failed).failure,
-        ForbiddenFailure(MessageCode.staffNotAllowed),
-      );
+      expect((result as Success).value.user.rol, rol);
     });
   }
 

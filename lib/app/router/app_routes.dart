@@ -1,3 +1,5 @@
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+
 /// Rutas de la app.
 abstract final class AppRoutes {
   static const String splash = '/splash';
@@ -34,6 +36,27 @@ abstract final class AppRoutes {
   /// Términos (`terminos`) o política de datos (`privacidad`).
   static const String legal = '/legal/:tipo';
   static String legalDocument(String tipo) => '/legal/$tipo';
+
+  // Personal (RF-54): cada pestaña de [StaffTab] en `/personal/<pestaña>`.
+  static const String staff = '/personal';
+
+  static String staffTab(StaffTab tab) => '$staff/${tab.name}';
+
+  /// Pedidos abiertos de una mesa y su "Nueva ronda".
+  static String staffTable(int id) => '${staffTab(StaffTab.mesas)}/$id';
+  static String staffTableRound(int id) => '${staffTable(id)}/ronda';
+
+  static bool isStaff(String location) =>
+      location == staff || location.startsWith('$staff/');
+
+  /// Pestaña del personal de [location]; `null` si no es una ruta del
+  /// personal o la pestaña no existe.
+  static StaffTab? staffTabOf(String location) {
+    if (!isStaff(location)) return null;
+    final segments = Uri.parse(location).pathSegments;
+    if (segments.length < 2) return null;
+    return StaffTab.values.where((t) => t.name == segments[1]).firstOrNull;
+  }
 
   /// Rutas solo para quien no tiene sesión.
   static const Set<String> public = {login, register, recoverPassword};

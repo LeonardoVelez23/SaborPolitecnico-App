@@ -4,6 +4,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/core/session/jwt_expiry.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
 
 import '../../helpers/fake_token_storage.dart';
@@ -129,6 +130,23 @@ void main() {
 
       await tester.pump(const Duration(minutes: 1));
       expect(cubit.state, SessionStatus.expired);
+    });
+
+    testWidgets('el personal tiene 15 minutos sin uso (RN-41)', (tester) async {
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.start(
+        jwtWithExp(loginAt.add(const Duration(hours: 8))),
+        user: const SessionUser(id: 3, rol: 'mesero', nombre: 'Sofía Ramírez'),
+      );
+      expect(cubit.user?.isStaff, isTrue);
+
+      await tester.pump(const Duration(minutes: 14));
+      expect(cubit.state, SessionStatus.authenticated);
+
+      await tester.pump(const Duration(minutes: 1));
+      expect(cubit.state, SessionStatus.expired);
+      expect(cubit.user, isNull);
     });
 
     testWidgets('al volver de segundo plano revisa el tiempo sin uso', (

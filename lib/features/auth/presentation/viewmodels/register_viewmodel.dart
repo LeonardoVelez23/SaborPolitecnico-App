@@ -86,7 +86,7 @@ class RegisterViewModel extends Cubit<RegisterState> {
     switch (session) {
       case Success(:final value):
         // Al iniciar la sesión, el router lleva al menú.
-        await _session.start(value.token);
+        await _session.start(value.token, user: value.user.toSessionUser());
         if (!isClosed) emit(state.copyWith(status: RegisterStatus.success));
       case Failed():
         // La cuenta sí se creó: que inicie sesión a mano.

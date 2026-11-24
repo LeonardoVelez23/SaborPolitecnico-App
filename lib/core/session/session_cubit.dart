@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/session/jwt_expiry.dart';
+import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
 
 /// `expired`: sin sesión porque venció (20 minutos desde el login o
@@ -13,20 +14,32 @@ enum SessionStatus { unknown, authenticated, unauthenticated, expired }
 /// La sesión termina sola:
 /// - al vencer el token (el backend lo emite por 20 minutos, fijos desde el
 ///   login, sin renovación);
-/// - tras [inactivityTimeout] sin tocar la pantalla, también si la app
-///   estuvo en segundo plano;
+/// - tras [inactivityTimeout] sin tocar la pantalla (el personal,
+///   [staffInactivityTimeout], RN-41), también si la app estuvo en segundo
+///   plano;
 /// - al cerrar la app: al abrirla de nuevo hay que iniciar sesión.
 class SessionCubit extends Cubit<SessionStatus> {
   SessionCubit(
     this._tokenStorage, {
     this.inactivityTimeout = const Duration(minutes: 5),
+    this.staffInactivityTimeout = const Duration(minutes: 15),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
        super(SessionStatus.unknown);
 
   final TokenStorage _tokenStorage;
   final Duration inactivityTimeout;
+  final Duration staffInactivityTimeout;
   final DateTime Function() _now;
+
+  SessionUser? _user;
+
+  /// Usuario de la sesión abierta; `null` sin sesión o si el login no lo
+  /// indicó (se trata como cliente).
+  SessionUser? get user => _user;
+
+  Duration get _idleTimeout =>
+      _user?.isStaff ?? false ? staffInactivityTimeout : inactivityTimeout;
 
   DateTime? _expiresAt;
   Timer? _expiryTimer;
@@ -40,9 +53,11 @@ class SessionCubit extends Cubit<SessionStatus> {
     emit(SessionStatus.unauthenticated);
   }
 
-  /// Inicia la sesión con el JWT recibido en el login.
-  Future<void> start(String token) async {
+  /// Inicia la sesión con el JWT recibido en el login y, si se conoce, el
+  /// usuario (el router lleva al personal a sus pantallas).
+  Future<void> start(String token, {SessionUser? user}) async {
     await _tokenStorage.save(token);
+    _user = user;
     _expiresAt = jwtExpiry(token);
     emit(SessionStatus.authenticated);
     _startTimers();
@@ -58,7 +73,7 @@ class SessionCubit extends Cubit<SessionStatus> {
   void userActivity() {
     if (state != SessionStatus.authenticated) return;
     _idleTimer?.cancel();
-    _idleTimer = Timer(inactivityTimeout, expire);
+    _idleTimer = Timer(_idleTimeout, expire);
   }
 
   /// La app pasó a segundo plano: guarda el último uso (por si la cierran).
@@ -95,7 +110,7 @@ class SessionCubit extends Cubit<SessionStatus> {
   }
 
   bool _idleSince(DateTime? lastActive) =>
-      lastActive != null && _now().difference(lastActive) >= inactivityTimeout;
+      lastActive != null && _now().difference(lastActive) >= _idleTimeout;
 
   void _startTimers() {
     _expiryTimer?.cancel();
@@ -109,6 +124,7 @@ class SessionCubit extends Cubit<SessionStatus> {
     _expiryTimer?.cancel();
     _idleTimer?.cancel();
     _expiresAt = null;
+    _user = null;
     await _safeClear();
     if (!isClosed) emit(status);
   }

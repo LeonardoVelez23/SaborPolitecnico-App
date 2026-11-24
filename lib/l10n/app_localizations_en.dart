@@ -720,4 +720,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get branchSwitchConfirm => 'Switch and empty';
+
+  @override
+  String get msgOrderChangeNotAllowed =>
+      'You can\'t make this change to the order.';
+
+  @override
+  String get msgPaymentReferenceRequired =>
+      'Enter the payment reference number.';
+
+  @override
+  String get staffNavOrders => 'Orders';
+
+  @override
+  String get staffNavKitchen => 'Kitchen';
+
+  @override
+  String get staffNavReady => 'Ready';
+
+  @override
+  String get staffNavTables => 'Tables';
+
+  @override
+  String get staffBoardTitle => 'Orders in progress';
+
+  @override
+  String get staffBoardEmpty => 'No orders in progress';
+
+  @override
+  String get staffKitchenTitle => 'Kitchen';
+
+  @override
+  String get staffKitchenEmpty => 'No orders to prepare';
+
+  @override
+  String get staffReadyTitle => 'Ready to serve';
+
+  @override
+  String get staffReadyEmpty => 'No orders ready to serve';
+
+  @override
+  String get staffTablesTitle => 'Tables';
+
+  @override
+  String get staffTablesEmpty => 'No active tables';
+
+  @override
+  String get staffTablesEmptyHint => 'Tables are created from the web panel.';
+
+  @override
+  String get staffTableFree => 'Free';
+
+  @override
+  String get staffTableBusy => 'Occupied';
+
+  @override
+  String staffTableOpenOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open orders',
+      one: '1 open order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffTablePending(String amount) {
+    return 'To charge: $amount';
+  }
+
+  @override
+  String get staffTableEmpty => 'This table has no open orders';
+
+  @override
+  String staffTableFallbackName(int id) {
+    return 'Table $id';
+  }
+
+  @override
+  String get staffNewRound => 'New round';
+
+  @override
+  String staffTakeOrderTitle(String table) {
+    return 'New round · $table';
+  }
+
+  @override
+  String get staffMenuEmpty => 'No products available at this branch';
+
+  @override
+  String get staffSendToKitchen => 'Send to kitchen';
+
+  @override
+  String staffRoundSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'No items',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get staffRoundSent => 'Round sent to the kitchen';
+
+  @override
+  String staffAddOne(String product) {
+    return 'Add $product';
+  }
+
+  @override
+  String staffRemoveOne(String product) {
+    return 'Remove $product';
+  }
+
+  @override
+  String staffQuantityOf(int count, String product) {
+    return '$count of $product';
+  }
+
+  @override
+  String staffOrderNumber(int id) {
+    return 'Order #$id';
+  }
+
+  @override
+  String get staffOnline => 'Online';
+
+  @override
+  String get staffCounter => 'At the counter';
+
+  @override
+  String get staffFinalConsumer => 'Walk-in customer';
+
+  @override
+  String get staffElapsedNow => 'Now';
+
+  @override
+  String staffElapsedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String staffElapsedHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get staffStatusReady => 'Ready';
+
+  @override
+  String get staffPaid => 'Paid';
+
+  @override
+  String get staffUnpaid => 'To charge';
+
+  @override
+  String get staffActionConfirm => 'Confirm';
+
+  @override
+  String get staffActionStartPreparing => 'Start preparing';
+
+  @override
+  String get staffActionReady => 'Mark ready';
+
+  @override
+  String get staffActionDeliver => 'Deliver';
+
+  @override
+  String get staffActionCharge => 'Charge';
+
+  @override
+  String get staffActionCancel => 'Cancel order';
+
+  @override
+  String staffCancelTitle(int id) {
+    return 'Cancel order #$id?';
+  }
+
+  @override
+  String get staffCancelMessage =>
+      'Stock is returned and any payment is voided. This can\'t be undone.';
+
+  @override
+  String get staffCancelKeep => 'Go back';
+
+  @override
+  String get staffCancelConfirm => 'Yes, cancel';
+
+  @override
+  String staffChargeTitle(int id) {
+    return 'Charge order #$id';
+  }
+
+  @override
+  String get staffChargeMethod => 'Payment method';
+
+  @override
+  String get staffChargeReference => 'Reference number';
+
+  @override
+  String get staffChargeReferenceOptional => 'Reference number (optional)';
+
+  @override
+  String staffChargeConfirm(String amount) {
+    return 'Record $amount payment';
+  }
+
+  @override
+  String get staffCharged => 'Payment recorded';
+
+  @override
+  String get staffRoleAdmin => 'Administrator';
+
+  @override
+  String get staffRoleCajero => 'Cashier';
+
+  @override
+  String get staffRoleEmpleado => 'Staff';
+
+  @override
+  String get staffRoleCocinero => 'Cook';
+
+  @override
+  String get staffRoleMesero => 'Waiter';
+
+  @override
+  String staffBranch(int id) {
+    return 'Branch #$id';
+  }
+
+  @override
+  String get staffNoBranchTitle => 'No branch assigned';
+
+  @override
+  String get staffNoBranchMessage =>
+      'Your user has no branch assigned; use the web panel.';
+
+  @override
+  String get staffProfileHint =>
+      'To change your details or password, use the web panel.';
 }

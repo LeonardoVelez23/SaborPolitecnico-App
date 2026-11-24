@@ -1,4 +1,19 @@
 import 'package:dio/dio.dart';
+import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
+import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/staff_repository_impl.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/staff_menu_source.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/staff_repository.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/change_order_status_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/charge_order_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/get_staff_orders_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/get_tables_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/get_take_order_menu_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/place_table_order_usecase.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
@@ -91,6 +106,7 @@ void configureDependencies({
   _registerProfile();
   _registerCart();
   _registerOrders();
+  _registerStaff();
 }
 
 void _registerAuth({
@@ -231,4 +247,34 @@ void _registerOrders() {
     ..registerFactory(() => OrdersViewModel(sl(), sl()))
     ..registerLazySingleton(() => GetMyPaymentsUseCase(sl()))
     ..registerFactory(() => PaymentsViewModel(sl()));
+}
+
+/// Personal en la app (M9): pedidos, cocina, mesas y cobro.
+void _registerStaff() {
+  sl
+    ..registerLazySingleton<StaffRemoteDataSource>(
+      () => StaffRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<StaffRepository>(() => StaffRepositoryImpl(sl()))
+    ..registerLazySingleton<StaffMenuSource>(() => MenuForStaff(sl()))
+    ..registerLazySingleton(() => GetStaffOrdersUseCase(sl()))
+    ..registerLazySingleton(() => ChangeOrderStatusUseCase(sl()))
+    ..registerLazySingleton(() => ChargeOrderUseCase(sl()))
+    ..registerLazySingleton(() => GetTablesUseCase(sl()))
+    ..registerLazySingleton(() => GetTakeOrderMenuUseCase(sl()))
+    ..registerLazySingleton(() => PlaceTableOrderUseCase(sl()))
+    ..registerFactoryParam<StaffOrdersViewModel, StaffActor, void>(
+      (actor, _) => StaffOrdersViewModel(sl(), sl(), sl(), actor),
+    )
+    ..registerFactoryParam<TablesViewModel, int, void>(
+      (sucursalId, _) => TablesViewModel(sl(), sucursalId),
+    )
+    ..registerFactoryParam<TakeOrderViewModel, int, int>(
+      (sucursalId, tableId) => TakeOrderViewModel(
+        sl(),
+        sl(),
+        sucursalId: sucursalId,
+        tableId: tableId,
+      ),
+    );
 }

@@ -1399,6 +1399,396 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Cambiar y vaciar'**
   String get branchSwitchConfirm;
+
+  /// No description provided for @msgOrderChangeNotAllowed.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes hacer este cambio en el pedido.'**
+  String get msgOrderChangeNotAllowed;
+
+  /// No description provided for @msgPaymentReferenceRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el número de referencia del pago.'**
+  String get msgPaymentReferenceRequired;
+
+  /// No description provided for @staffNavOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get staffNavOrders;
+
+  /// No description provided for @staffNavKitchen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocina'**
+  String get staffNavKitchen;
+
+  /// No description provided for @staffNavReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos'**
+  String get staffNavReady;
+
+  /// No description provided for @staffNavTables.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesas'**
+  String get staffNavTables;
+
+  /// No description provided for @staffBoardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos en curso'**
+  String get staffBoardTitle;
+
+  /// No description provided for @staffBoardEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos en curso'**
+  String get staffBoardEmpty;
+
+  /// No description provided for @staffKitchenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocina'**
+  String get staffKitchenTitle;
+
+  /// No description provided for @staffKitchenEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos por preparar'**
+  String get staffKitchenEmpty;
+
+  /// No description provided for @staffReadyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos para servir'**
+  String get staffReadyTitle;
+
+  /// No description provided for @staffReadyEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos listos para servir'**
+  String get staffReadyEmpty;
+
+  /// No description provided for @staffTablesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesas'**
+  String get staffTablesTitle;
+
+  /// No description provided for @staffTablesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay mesas activas'**
+  String get staffTablesEmpty;
+
+  /// No description provided for @staffTablesEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las mesas se crean desde el panel web.'**
+  String get staffTablesEmptyHint;
+
+  /// No description provided for @staffTableFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Libre'**
+  String get staffTableFree;
+
+  /// No description provided for @staffTableBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocupada'**
+  String get staffTableBusy;
+
+  /// No description provided for @staffTableOpenOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pedido abierto} other{{count} pedidos abiertos}}'**
+  String staffTableOpenOrders(int count);
+
+  /// No description provided for @staffTablePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar: {amount}'**
+  String staffTablePending(String amount);
+
+  /// No description provided for @staffTableEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta mesa no tiene pedidos abiertos'**
+  String get staffTableEmpty;
+
+  /// No description provided for @staffTableFallbackName.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesa {id}'**
+  String staffTableFallbackName(int id);
+
+  /// No description provided for @staffNewRound.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva ronda'**
+  String get staffNewRound;
+
+  /// No description provided for @staffTakeOrderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva ronda · {table}'**
+  String staffTakeOrderTitle(String table);
+
+  /// No description provided for @staffMenuEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos disponibles en esta sucursal'**
+  String get staffMenuEmpty;
+
+  /// No description provided for @staffSendToKitchen.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a cocina'**
+  String get staffSendToKitchen;
+
+  /// No description provided for @staffRoundSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}} · {total}'**
+  String staffRoundSummary(int count, String total);
+
+  /// No description provided for @staffRoundSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda enviada a cocina'**
+  String get staffRoundSent;
+
+  /// No description provided for @staffAddOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar {product}'**
+  String staffAddOne(String product);
+
+  /// No description provided for @staffRemoveOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {product}'**
+  String staffRemoveOne(String product);
+
+  /// No description provided for @staffQuantityOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {product}'**
+  String staffQuantityOf(int count, String product);
+
+  /// No description provided for @staffOrderNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id}'**
+  String staffOrderNumber(int id);
+
+  /// No description provided for @staffOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'En línea'**
+  String get staffOnline;
+
+  /// No description provided for @staffCounter.
+  ///
+  /// In es, this message translates to:
+  /// **'En caja'**
+  String get staffCounter;
+
+  /// No description provided for @staffFinalConsumer.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumidor final'**
+  String get staffFinalConsumer;
+
+  /// No description provided for @staffElapsedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get staffElapsedNow;
+
+  /// No description provided for @staffElapsedMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String staffElapsedMinutes(int minutes);
+
+  /// No description provided for @staffElapsedHours.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String staffElapsedHours(int hours, int minutes);
+
+  /// No description provided for @staffStatusReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get staffStatusReady;
+
+  /// No description provided for @staffPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado'**
+  String get staffPaid;
+
+  /// No description provided for @staffUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar'**
+  String get staffUnpaid;
+
+  /// No description provided for @staffActionConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get staffActionConfirm;
+
+  /// No description provided for @staffActionStartPreparing.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar preparación'**
+  String get staffActionStartPreparing;
+
+  /// No description provided for @staffActionReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar listo'**
+  String get staffActionReady;
+
+  /// No description provided for @staffActionDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar'**
+  String get staffActionDeliver;
+
+  /// No description provided for @staffActionCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar'**
+  String get staffActionCharge;
+
+  /// No description provided for @staffActionCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar pedido'**
+  String get staffActionCancel;
+
+  /// No description provided for @staffCancelTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar el pedido #{id}?'**
+  String staffCancelTitle(int id);
+
+  /// No description provided for @staffCancelMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se devuelve el stock y, si tenía un pago, se anula. No se puede deshacer.'**
+  String get staffCancelMessage;
+
+  /// No description provided for @staffCancelKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get staffCancelKeep;
+
+  /// No description provided for @staffCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, cancelar'**
+  String get staffCancelConfirm;
+
+  /// No description provided for @staffChargeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar pedido #{id}'**
+  String staffChargeTitle(int id);
+
+  /// No description provided for @staffChargeMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago'**
+  String get staffChargeMethod;
+
+  /// No description provided for @staffChargeReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de referencia'**
+  String get staffChargeReference;
+
+  /// No description provided for @staffChargeReferenceOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de referencia (opcional)'**
+  String get staffChargeReferenceOptional;
+
+  /// No description provided for @staffChargeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar cobro de {amount}'**
+  String staffChargeConfirm(String amount);
+
+  /// No description provided for @staffCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobro registrado'**
+  String get staffCharged;
+
+  /// No description provided for @staffRoleAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador'**
+  String get staffRoleAdmin;
+
+  /// No description provided for @staffRoleCajero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero'**
+  String get staffRoleCajero;
+
+  /// No description provided for @staffRoleEmpleado.
+  ///
+  /// In es, this message translates to:
+  /// **'Empleado'**
+  String get staffRoleEmpleado;
+
+  /// No description provided for @staffRoleCocinero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocinero'**
+  String get staffRoleCocinero;
+
+  /// No description provided for @staffRoleMesero.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesero'**
+  String get staffRoleMesero;
+
+  /// No description provided for @staffBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal #{id}'**
+  String staffBranch(int id);
+
+  /// No description provided for @staffNoBranchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sucursal asignada'**
+  String get staffNoBranchTitle;
+
+  /// No description provided for @staffNoBranchMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu usuario no tiene sucursal asignada; usa el panel web.'**
+  String get staffNoBranchMessage;
+
+  /// No description provided for @staffProfileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar tus datos o tu contraseña, usa el panel web.'**
+  String get staffProfileHint;
 }
 
 class _AppLocalizationsDelegate

@@ -41,25 +41,58 @@ class TakeOrderView extends StatelessWidget {
           );
         }
       },
-      builder: (context, state) => Scaffold(
-        appBar: AppBar(title: Text(l10n.staffTakeOrderTitle(tableName))),
-        body: switch (state.status) {
-          TakeOrderStatus.loading => const LoadingView(),
-          TakeOrderStatus.failure => MessageView.error(
-            failure: state.failure,
-            onRetry: viewModel.load,
-          ),
-          _ when state.products.isEmpty => MessageView(
-            icon: Icons.no_food_outlined,
-            title: l10n.staffMenuEmpty,
-          ),
-          _ => _ProductList(state: state),
+      // Con productos cargados, salir pide confirmación: si no, la ronda se
+      // perdía sin aviso. Tras enviarla se sale sin preguntar.
+      builder: (context, state) => PopScope(
+        canPop: state.units == 0 || state.status == TakeOrderStatus.placed,
+        onPopInvokedWithResult: (didPop, _) async {
+          if (didPop) return;
+          final navigator = Navigator.of(context);
+          if (await _confirmLeave(context)) navigator.pop();
         },
-        bottomNavigationBar: state.products.isEmpty
-            ? null
-            : _SendBar(state: state, onSend: viewModel.submit),
+        child: Scaffold(
+          appBar: AppBar(title: Text(l10n.staffTakeOrderTitle(tableName))),
+          body: switch (state.status) {
+            TakeOrderStatus.loading => const LoadingView(),
+            TakeOrderStatus.failure => MessageView.error(
+              failure: state.failure,
+              onRetry: viewModel.load,
+            ),
+            _ when state.products.isEmpty => MessageView(
+              icon: Icons.no_food_outlined,
+              title: l10n.staffMenuEmpty,
+            ),
+            _ => _ProductList(state: state),
+          },
+          bottomNavigationBar: state.products.isEmpty
+              ? null
+              : _SendBar(state: state, onSend: viewModel.submit),
+        ),
       ),
     );
+  }
+
+  Future<bool> _confirmLeave(BuildContext context) async {
+    final l10n = context.l10n;
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.staffRoundLeaveTitle),
+        content: Text(l10n.staffRoundLeaveMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.staffRoundStay),
+          ),
+          TextButton(
+            key: const Key('take_order_leave'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.staffRoundLeave),
+          ),
+        ],
+      ),
+    );
+    return leave ?? false;
   }
 }
 

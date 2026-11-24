@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -386,7 +387,10 @@ void main() {
       expect(find.text('AL'), findsOneWidget);
       expect(find.text('Ana María López'), findsOneWidget);
       expect(find.text('ana@espam.edu.ec'), findsOneWidget);
-      expect(find.text('Estudiante'), findsNothing); // tipo de cliente eliminado
+      expect(
+        find.text('Estudiante'),
+        findsNothing,
+      ); // tipo de cliente eliminado
     });
 
     testWidgets('elegir una foto de la galería la sube y la muestra', (
@@ -507,6 +511,103 @@ void main() {
         ),
       ).called(1);
       expect(vm.state.status, ChangePasswordStatus.done);
+    });
+
+    Future<ChangePasswordViewModel> pumpPassword(
+      WidgetTester tester, {
+      required String correo,
+      required _MockRequestCode requestCode,
+      VoidCallback? onReloadEmail,
+    }) async {
+      final vm = ChangePasswordViewModel(requestCode, _MockChangePassword());
+      addTearDown(vm.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: vm,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: appLocales,
+            home: ChangePasswordView(
+              correo: correo,
+              onReloadEmail: onReloadEmail,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return vm;
+    }
+
+    testWidgets('reenviar el código no oculta el formulario (UX-02)', (
+      tester,
+    ) async {
+      final requestCode = _MockRequestCode();
+      when(
+        () => requestCode(any()),
+      ).thenAnswer((_) async => const Success(null));
+      await pumpPassword(
+        tester,
+        correo: 'ana@espam.edu.ec',
+        requestCode: requestCode,
+      );
+      await tester.tap(find.byKey(const Key('password_send_code')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('password_otp')), '123');
+
+      final pending = Completer<Result<void>>();
+      when(() => requestCode(any())).thenAnswer((_) => pending.future);
+      await tester.tap(find.byKey(const Key('password_resend')));
+      await tester.pump();
+
+      // Mientras se reenvía, el formulario y lo escrito siguen ahí.
+      expect(find.byKey(const Key('password_otp')), findsOneWidget);
+      expect(find.text('123'), findsOneWidget);
+      pending.complete(const Success(null));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('password_otp')), findsOneWidget);
+    });
+
+    testWidgets('sin correo no pide el código y ofrece reintentar (UX-02)', (
+      tester,
+    ) async {
+      final requestCode = _MockRequestCode();
+      var reloads = 0;
+      final vm = await pumpPassword(
+        tester,
+        correo: '',
+        requestCode: requestCode,
+        onReloadEmail: () => reloads++,
+      );
+
+      expect(find.byKey(const Key('password_no_email')), findsOneWidget);
+      expect(find.byKey(const Key('password_send_code')), findsNothing);
+      await tester.tap(find.text('Reintentar'));
+      expect(reloads, 1);
+      await vm.sendCode('');
+      verifyNever(() => requestCode(any()));
+    });
+
+    testWidgets('editar datos: si el perfil no carga, muestra Reintentar '
+        '(UX-03)', (tester) async {
+      when(
+        getProfile.call,
+      ).thenAnswer((_) async => const Failed(NetworkFailure('sin red')));
+      await pump(tester, const EditProfileView());
+
+      expect(find.byKey(const Key('edit_profile_error')), findsOneWidget);
+      when(getProfile.call).thenAnswer((_) async => Success(anaSinFoto));
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('edit_nombres')), findsOneWidget);
+    });
+
+    testWidgets('Perfil muestra Licencias y créditos (UX-09)', (tester) async {
+      await pump(tester, const ProfileView());
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('profile_licenses')),
+        200,
+      );
+      expect(find.text('Licencias y créditos'), findsOneWidget);
     });
   });
 }

@@ -480,6 +480,38 @@ void main() {
       expect(find.text('Efectivo'), findsOneWidget);
     });
 
+    testWidgets('el lector de pantalla oye si cada paso está hecho, es el '
+        'actual o falta (A11Y-03)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, [pedido(estado: 'en preparación')]);
+      await tester.tap(find.byKey(const Key('order_42')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSemantics(
+          find.byKey(const Key('order_step_semantics_confirmado')),
+        ),
+        matchesSemantics(label: 'Confirmado: completado'),
+      );
+      expect(
+        tester.getSemantics(
+          find.byKey(const Key('order_step_semantics_enPreparacion')),
+        ),
+        matchesSemantics(
+          label: 'En preparación: estado actual',
+          isSelected: true,
+          hasSelectedState: true,
+        ),
+      );
+      expect(
+        tester.getSemantics(
+          find.byKey(const Key('order_step_semantics_entregado')),
+        ),
+        matchesSemantics(label: 'Entregado: pendiente'),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('un pedido cancelado lo explica', (tester) async {
       await pump(tester, [pedido(estado: 'cancelado')]);
 

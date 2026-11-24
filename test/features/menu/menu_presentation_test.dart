@@ -153,5 +153,42 @@ void main() {
 
       expect(find.text('Bandeja paisa'), findsOneWidget);
     });
+
+    testWidgets('categoría sin productos: mensaje y Ver todos (UX-08)', (
+      tester,
+    ) async {
+      stubMenu(
+        Success(
+          Menu(
+            categories: const [almuerzos, bebidas],
+            products: [_menu.products.first],
+          ),
+        ),
+      );
+      await pump(tester);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Bebidas'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('menu_category_empty')), findsOneWidget);
+
+      await tester.tap(find.text('Ver todos'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bandeja paisa'), findsOneWidget);
+    });
+
+    testWidgets('agotado: el texto no se atenúa con Opacity (contraste)', (
+      tester,
+    ) async {
+      stubMenu(Success(_menu));
+      await pump(tester);
+
+      expect(
+        find.ancestor(
+          of: find.text('Seco de pollo'),
+          matching: find.byType(Opacity),
+        ),
+        findsNothing,
+      );
+    });
   });
 }

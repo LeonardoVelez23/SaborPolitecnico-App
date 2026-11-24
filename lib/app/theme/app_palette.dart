@@ -19,6 +19,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.textSecondary,
     required this.textMuted,
     required this.border,
+    required this.borderStrong,
+    required this.onDanger,
     required this.success,
     required this.successMuted,
     required this.warning,
@@ -48,6 +50,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textSecondary: AppColors.textSecondary,
     textMuted: AppColors.textMuted,
     border: AppColors.border,
+    borderStrong: AppColors.borderStrong,
+    onDanger: AppColors.onDanger,
     success: AppColors.success,
     successMuted: AppColors.successMuted,
     warning: AppColors.warning,
@@ -77,6 +81,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     textSecondary: AppColorsDark.textSecondary,
     textMuted: AppColorsDark.textMuted,
     border: AppColorsDark.border,
+    borderStrong: AppColorsDark.borderStrong,
+    onDanger: AppColorsDark.onDanger,
     success: AppColorsDark.success,
     successMuted: AppColorsDark.successMuted,
     warning: AppColorsDark.warning,
@@ -109,6 +115,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color textSecondary;
   final Color textMuted;
   final Color border;
+
+  /// Contorno de campos y controles: ≥3:1 sobre los fondos (WCAG 1.4.11).
+  final Color borderStrong;
+
+  /// Texto e íconos sobre [danger].
+  final Color onDanger;
   final Color success;
   final Color successMuted;
   final Color warning;
@@ -158,6 +170,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onHighlight,
     highlightText,
     highlightMuted,
+    borderStrong,
+    onDanger,
   ];
 
   static AppPalette _fromList(List<Color> c) => AppPalette(
@@ -187,6 +201,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onHighlight: c[23],
     highlightText: c[24],
     highlightMuted: c[25],
+    borderStrong: c[26],
+    onDanger: c[27],
   );
 
   // Las paletas son fijas: copyWith solo existe porque ThemeExtension lo pide.

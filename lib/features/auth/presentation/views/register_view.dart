@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
@@ -23,6 +26,7 @@ class RegisterView extends StatefulWidget {
 
 class _RegisterViewState extends State<RegisterView> {
   final _formKey = GlobalKey<FormState>();
+  final _scroll = ScrollController();
   final _identificacion = TextEditingController();
   final _nombres = TextEditingController();
   final _apellidos = TextEditingController();
@@ -44,6 +48,7 @@ class _RegisterViewState extends State<RegisterView> {
     ]) {
       c.dispose();
     }
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -60,19 +65,47 @@ class _RegisterViewState extends State<RegisterView> {
     );
   }
 
+  void _showError(BuildContext context, RegisterState state) {
+    final message = context.l10n.failure(state.error!);
+    unawaited(
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      ),
+    );
+    if (!_scroll.hasClients) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _scroll.jumpTo(0);
+    } else {
+      unawaited(
+        _scroll.animateTo(
+          0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.createAccount)),
       body: SafeArea(
-        child: BlocBuilder<RegisterViewModel, RegisterState>(
+        // El error va arriba del formulario y se envía desde abajo: al fallar
+        // se sube hasta él y se anuncia al lector de pantalla (UX-07).
+        child: BlocConsumer<RegisterViewModel, RegisterState>(
+          listenWhen: (a, b) => b.error != null && a.error != b.error,
+          listener: _showError,
           builder: (context, state) {
             final enabled = !state.isSubmitting;
             return Form(
               key: _formKey,
               child: AutofillGroup(
                 child: ListView(
+                  controller: _scroll,
                   padding: context.centered(
                     const EdgeInsets.fromLTRB(24, 16, 24, 32),
                     maxWidth: ContentWidth.form,

@@ -56,6 +56,7 @@ import 'package:sabor_politecnico/features/orders/presentation/views/payment_res
 import 'package:sabor_politecnico/features/orders/presentation/views/payments_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_state.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profile_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/change_password_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/edit_profile_view.dart';
@@ -213,7 +214,19 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           routes: [
             GoRoute(
               path: AppRoutes.cart,
-              builder: (context, state) => const CartView(),
+              builder: (context, state) => CartView(
+                branchNameOf: (id) {
+                  final branch = context
+                      .read<BranchViewModel>()
+                      .state
+                      .branches
+                      .where((b) => b.id == id)
+                      .firstOrNull;
+                  return branch == null
+                      ? null
+                      : '${branch.restauranteNombre} · ${branch.nombre}';
+                },
+              ),
             ),
           ],
         ),
@@ -263,14 +276,15 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                   path: 'contrasenia',
                   builder: (context, state) => BlocProvider(
                     create: (_) => sl<ChangePasswordViewModel>(),
-                    child: ChangePasswordView(
-                      correo:
-                          context
-                              .read<ProfileViewModel>()
-                              .state
-                              .profile
-                              ?.correo ??
-                          '',
+                    // Reactivo al perfil: si aún no cargó, la vista ofrece
+                    // reintentar y se actualiza cuando llega el correo.
+                    child: BlocBuilder<ProfileViewModel, ProfileState>(
+                      buildWhen: (a, b) =>
+                          a.profile?.correo != b.profile?.correo,
+                      builder: (context, profile) => ChangePasswordView(
+                        correo: profile.profile?.correo ?? '',
+                        onReloadEmail: context.read<ProfileViewModel>().load,
+                      ),
                     ),
                   ),
                 ),

@@ -7,16 +7,24 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/chang
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/change_password_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Cambiar la contraseña con el código enviado al correo (RF-06).
 class ChangePasswordView extends StatefulWidget {
-  const ChangePasswordView({required this.correo, super.key});
+  const ChangePasswordView({
+    required this.correo,
+    this.onReloadEmail,
+    super.key,
+  });
 
   /// Correo de la cuenta (a donde llega el código).
   final String correo;
+
+  /// Recarga el perfil cuando no se conoce el correo.
+  final VoidCallback? onReloadEmail;
 
   @override
   State<ChangePasswordView> createState() => _ChangePasswordViewState();
@@ -71,7 +79,16 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 ErrorBanner(message: l10n.failure(failure)),
                 const SizedBox(height: 16),
               ],
-              if (!state.codeSent) ...[
+              if (widget.correo.trim().isEmpty) ...[
+                MessageView(
+                  key: const Key('password_no_email'),
+                  icon: Icons.mark_email_unread_outlined,
+                  title: l10n.loadError,
+                  message: l10n.passwordNoEmail,
+                  actionLabel: l10n.retry,
+                  onAction: widget.onReloadEmail,
+                ),
+              ] else if (!state.codeSent) ...[
                 Text(l10n.profilePasswordIntro(widget.correo)),
                 const SizedBox(height: 24),
                 BusyButton(
@@ -137,10 +154,16 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 ),
                 const SizedBox(height: 8),
                 TextButton(
+                  key: const Key('password_resend'),
                   onPressed: enabled
                       ? () => viewModel.sendCode(widget.correo)
                       : null,
-                  child: Text(l10n.recoverResend),
+                  child: state.status == ChangePasswordStatus.resendingCode
+                      ? const SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.recoverResend),
                 ),
               ],
             ],

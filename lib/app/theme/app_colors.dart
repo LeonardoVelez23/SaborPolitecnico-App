@@ -22,7 +22,9 @@ abstract final class AppColors {
   static const accentMuted = Color(0x1A1B4532); // 10 %
 
   // Acento (rojo tomate, 10 %): contador del carrito, precios y totales.
-  static const highlight = Color(0xFFEE4129);
+  // Tomate algo más profundo en rellenos: el blanco encima llega a 4,67:1
+  // (con #EE4129 eran 3,87:1). El tomate puro queda en el logo.
+  static const highlight = Color(0xFFD9361F);
   static const onHighlight = Color(0xFFFFFFFF);
   // Tomate oscurecido para texto: el tomate puro no llega a 4,5:1 sobre crema.
   static const highlightText = Color(0xFFB12A16);
@@ -33,17 +35,22 @@ abstract final class AppColors {
   static const textSecondary = Color(0xFF4B5A50);
   static const textMuted = Color(0xFF5A6559);
 
-  // Bordes
+  // Bordes: `border` para divisores y tarjetas; `borderStrong` para el
+  // contorno de campos y controles (≥3:1 sobre los tres fondos).
   static const border = Color(0xFFCDBB97);
+  static const borderStrong = Color(0xFF857452);
 
-  // Estados (danger es rojo vino, distinto del tomate de acento)
-  static const success = Color(0xFF2D7A4C);
+  // Estados (danger es rojo vino, distinto del tomate de acento). El texto de
+  // success/warning/info está oscurecido para pasar 4,5:1 sobre su *Muted en
+  // los dos fondos; los *Muted conservan el tono original.
+  static const success = Color(0xFF215F3A);
   static const successMuted = Color(0x1A2D7A4C);
-  static const warning = Color(0xFF9A5B00);
+  static const warning = Color(0xFF7F4A00);
   static const warningMuted = Color(0x1A9A5B00);
   static const danger = Color(0xFF9F1D1D);
+  static const onDanger = Color(0xFFFFFFFF);
   static const dangerMuted = Color(0x1A9F1D1D);
-  static const info = Color(0xFF2A65A8);
+  static const info = Color(0xFF22558F);
   static const infoMuted = Color(0x1A2A65A8);
 
   // Deshabilitado
@@ -74,12 +81,15 @@ abstract final class AppColorsDark {
   static const textMuted = Color(0xFFA39B88);
 
   static const border = Color(0xFF35503F);
+  static const borderStrong = Color(0xFF6A8A76);
 
   static const success = Color(0xFF6CC795);
   static const successMuted = Color(0x266CC795);
   static const warning = Color(0xFFF2B65A);
   static const warningMuted = Color(0x26F2B65A);
   static const danger = Color(0xFFFF9A90);
+  // Texto sobre el rojo claro de oscuro: el blanco daba 2,04:1.
+  static const onDanger = Color(0xFF0E1C15);
   static const dangerMuted = Color(0x26FF9A90);
   static const info = Color(0xFF8BBCEB);
   static const infoMuted = Color(0x268BBCEB);

@@ -21,10 +21,20 @@ class EditProfileView extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.profileEditData)),
     body: BlocBuilder<ProfileViewModel, ProfileState>(
-      buildWhen: (a, b) => a.profile == null && b.profile != null,
-      builder: (context, state) => switch (state.profile) {
-        final profile? => _EditForm(profile: profile),
-        null => const LoadingView(),
+      // Una vez con perfil, el formulario no se reconstruye (guardaría lo
+      // escrito). Sin perfil, sí: para pasar de cargando a error y volver.
+      buildWhen: (a, b) =>
+          a.profile == null &&
+          (b.profile != null || a.status != b.status || a.error != b.error),
+      builder: (context, state) => switch (state) {
+        ProfileState(profile: final profile?) => _EditForm(profile: profile),
+        ProfileState(status: ProfileStatus.failure, :final error?) =>
+          MessageView.error(
+            key: const Key('edit_profile_error'),
+            failure: error,
+            onRetry: context.read<ProfileViewModel>().load,
+          ),
+        _ => const LoadingView(),
       },
     ),
   );

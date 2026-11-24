@@ -27,18 +27,19 @@ Decisión del 18-11-2026: la marca usa **crema clásica**, **verde abeto** y **r
 | `onAccent` | `#F8F2E6` | `#1B4532` | Texto e íconos sobre `accent` |
 | `accentLight` | `#2F6B4D` | `#A9C7B5` | Acento secundario |
 | `accentMuted` | verde 10 % | crema 16 % | Fondos suaves de acento, indicador de navegación |
-| `highlight` | `#EE4129` | `#F2553D` | Acento tomate (insignias, íconos destacados) |
+| `highlight` | `#D9361F` | `#F2553D` | Acento tomate en rellenos (insignias, íconos destacados); blanco encima 4,67:1. El tomate puro `#EE4129` queda en el logo |
 | `onHighlight` | `#FFFFFF` | `#0E1C15` | Texto sobre `highlight` (contador del carrito) |
 | `highlightText` | `#B12A16` | `#FF8470` | Precios y totales (texto en tono tomate) |
 | `highlightMuted` | tomate 12 % | tomate 18 % | Fondos suaves de acento tomate |
 | `textPrimary` | `#1F2A24` | `#F1E9DA` | Texto principal |
 | `textSecondary` | `#4B5A50` | `#C4BBA8` | Texto secundario |
 | `textMuted` | `#5A6559` | `#A39B88` | Placeholders, texto tenue |
-| `border` | `#CDBB97` | `#35503F` | Bordes y divisores |
-| `success` | `#2D7A4C` | `#6CC795` | Éxito |
-| `warning` | `#9A5B00` | `#F2B65A` | Advertencia |
+| `border` | `#CDBB97` | `#35503F` | Divisores y tarjetas |
+| `borderStrong` | `#857452` | `#6A8A76` | Contorno de campos y controles (≥3:1 sobre los fondos, WCAG 1.4.11) |
+| `success` | `#215F3A` | `#6CC795` | Éxito (≥4,5:1 sobre `successMuted`) |
+| `warning` | `#7F4A00` | `#F2B65A` | Advertencia (≥4,5:1 sobre `warningMuted`) |
 | `danger` | `#9F1D1D` | `#FF9A90` | Error / eliminar |
-| `info` | `#2A65A8` | `#8BBCEB` | Información |
+| `info` | `#22558F` | `#8BBCEB` | Información (≥4,5:1 sobre `infoMuted`) |
 | `disabledBg` / `disabledText` | `#DDD1BA` / `#625B4C` | `#2C4436` / `#9A9484` | Botón deshabilitado |
 
 Los estados tienen variante `...Muted` (≈10 % claro, ≈15 % oscuro) para fondos.

@@ -140,9 +140,9 @@
   "cartModeOnline": "Pick up",
   "cartModeInPerson": "Dine in",
   "cartTotal": "Total",
-  "cartTotalNote": "The final total is calculated by the restaurant with current prices. Payment is recorded once your order is confirmed.",
+  "cartTotalNote": "The restaurant calculates the final total with current prices. You can pay by card from the order details or at the restaurant's cashier.",
   "cartPlaceOrder": "Place order",
-  "cartOrderPlaced": "Order #{id} sent. Track it in My orders.",
+  "cartOrderPlaced": "Order #{id} sent.",
   "cartMaxReached": "Maximum {max} units",
   "cartClear": "Empty cart",
   "cartClearConfirm": "Remove all items from the cart?",
@@ -312,5 +312,46 @@
   "staffBranch": "Branch #{id}",
   "staffNoBranchTitle": "No branch assigned",
   "staffNoBranchMessage": "Your user has no branch assigned; use the web panel.",
-  "staffProfileHint": "To change your details or password, use the web panel."
+  "staffProfileHint": "To change your details or password, use the web panel.",
+  "profileLicenses": "Licenses and credits",
+  "menuCategoryEmptyTitle": "No products in this category",
+  "menuCategoryEmptyMessage": "Try another category or see the whole menu.",
+  "menuShowAll": "Show all",
+  "passwordNoEmail": "We couldn't load your email. Retry to receive the code.",
+  "orderStepDone": "{step}: done",
+  "@orderStepDone": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepCurrent": "{step}: current status",
+  "@orderStepCurrent": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepPending": "{step}: pending",
+  "@orderStepPending": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "cartBranch": "Order at {name}",
+  "@cartBranch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoundLeaveTitle": "Leave without sending the round?",
+  "staffRoundLeaveMessage": "The products you added will be lost.",
+  "staffRoundLeave": "Leave",
+  "staffRoundStay": "Stay"
 }

@@ -18,7 +18,11 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Carrito (RF-13) y envío del pedido (RF-14).
 class CartView extends StatelessWidget {
-  const CartView({super.key});
+  const CartView({this.branchNameOf, super.key});
+
+  /// Nombre "Restaurante · Sucursal" de la sucursal del carrito; lo da el
+  /// router, que conoce las sucursales (el carrito no depende de `branches`).
+  final String? Function(int sucursalId)? branchNameOf;
 
   @override
   Widget build(BuildContext context) => BlocConsumer<CartViewModel, CartState>(
@@ -30,7 +34,9 @@ class CartView extends StatelessWidget {
           content: Text(context.l10n.cartOrderPlaced(state.placedOrder!.id)),
         ),
       );
-      context.go(AppRoutes.orders);
+      // Directo al seguimiento del pedido nuevo (la pila queda Mis pedidos →
+      // detalle, así "atrás" vuelve a la lista).
+      context.go(AppRoutes.orderDetail(state.placedOrder!.id));
     },
     builder: (context, state) => Scaffold(
       appBar: AppBar(
@@ -57,7 +63,13 @@ class CartView extends StatelessWidget {
               actionLabel: context.l10n.viewMenu,
               onAction: () => context.go(AppRoutes.menu),
             )
-          : _CartContent(state: state),
+          : _CartContent(
+              state: state,
+              branchName: switch (state.cart.sucursalId) {
+                final id? => branchNameOf?.call(id),
+                null => null,
+              },
+            ),
     ),
   );
 
@@ -87,9 +99,12 @@ class CartView extends StatelessWidget {
 }
 
 class _CartContent extends StatelessWidget {
-  const _CartContent({required this.state});
+  const _CartContent({required this.state, this.branchName});
 
   final CartState state;
+
+  /// Sucursal donde se hará el pedido; `null` si no se conoce.
+  final String? branchName;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +112,29 @@ class _CartContent extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final viewModel = context.read<CartViewModel>();
     final items = [
+      if (branchName case final name?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            key: const Key('cart_branch'),
+            children: [
+              Icon(
+                Icons.storefront_outlined,
+                size: 20,
+                color: context.colors.textSecondary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.cartBranch(name),
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       for (final item in state.cart.items)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),

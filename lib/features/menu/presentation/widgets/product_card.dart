@@ -19,65 +19,72 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final canOrder = product.canOrder;
+    // Agotado: solo la foto se atenúa; los textos pasan a textSecondary y
+    // conservan ≥4,5:1 (una Opacity sobre todo bajaba a 2,5–3,4:1).
+    final mutedText = canOrder ? null : context.colors.textSecondary;
     return Card(
-      child: Opacity(
-        opacity: canOrder ? 1 : 0.55,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ProductImage(imagenCodigo: product.imagenCodigo),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.nombre,
-                      style: textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (product.descripcion case final descripcion?) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        descripcion,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: textTheme.bodySmall?.copyWith(
-                          color: context.colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    // Precio a la izquierda y stock a la derecha; con letra
-                    // grande o pantalla angosta, el stock baja de línea.
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: [
-                        Text(
-                          formatMoney(product.precio),
-                          style: textTheme.titleMedium?.copyWith(
-                            color: context.colors.highlightText,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        _StockBadge(product: product),
-                      ],
-                    ),
-                    if (action case final action? when canOrder) ...[
-                      const SizedBox(height: 8),
-                      Align(alignment: Alignment.centerRight, child: action),
-                    ],
-                  ],
-                ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (canOrder)
+              ProductImage(imagenCodigo: product.imagenCodigo)
+            else
+              Opacity(
+                opacity: 0.45,
+                child: ProductImage(imagenCodigo: product.imagenCodigo),
               ),
-            ],
-          ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.nombre,
+                    style: textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: mutedText,
+                    ),
+                  ),
+                  if (product.descripcion case final descripcion?) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      descripcion,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  // Precio a la izquierda y stock a la derecha; con letra
+                  // grande o pantalla angosta, el stock baja de línea.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        formatMoney(product.precio),
+                        style: textTheme.titleMedium?.copyWith(
+                          color: mutedText ?? context.colors.highlightText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      _StockBadge(product: product),
+                    ],
+                  ),
+                  if (action case final action? when canOrder) ...[
+                    const SizedBox(height: 8),
+                    Align(alignment: Alignment.centerRight, child: action),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

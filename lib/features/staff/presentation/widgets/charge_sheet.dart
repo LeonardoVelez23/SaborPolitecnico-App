@@ -73,81 +73,85 @@ class _ChargeSheetState extends State<_ChargeSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final required = StaffRules.referenceRequired(_method);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        24,
-        0,
-        24,
-        24 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.staffChargeTitle(widget.order.id),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.staffChargeMethod),
-          const SizedBox(height: 8),
-          SegmentedButton<StaffPaymentMethod>(
-            segments: [
-              for (final m in StaffPaymentMethod.values)
-                ButtonSegment(
-                  value: m,
-                  label: Text(context.staffMethodLabel(m)),
-                ),
-            ],
-            selected: {_method},
-            onSelectionChanged: _sending
-                ? null
-                : (value) => setState(() {
-                    _method = value.first;
-                    _showError = false;
-                  }),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            key: const Key('charge_reference'),
-            controller: _reference,
-            enabled: !_sending,
-            textInputAction: TextInputAction.done,
-            onChanged: (_) {
-              if (_showError) setState(() => _showError = false);
-            },
-            onSubmitted: (_) => _submit(),
-            decoration: InputDecoration(
-              labelText: required
-                  ? l10n.staffChargeReference
-                  : l10n.staffChargeReferenceOptional,
-              errorText: _showError && _missingReference
-                  ? l10n.message(MessageCode.paymentReferenceRequired)
-                  : null,
-            ),
-          ),
-          if (_error case final error?) ...[
-            const SizedBox(height: 12),
+    // Con letra ×2 o el teclado abierto no cabe: se desplaza (UX-22).
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          24,
+          0,
+          24,
+          24 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Text(
-              error,
-              key: const Key('charge_error'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+              l10n.staffChargeTitle(widget.order.id),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.staffChargeMethod),
+            const SizedBox(height: 8),
+            SegmentedButton<StaffPaymentMethod>(
+              segments: [
+                for (final m in StaffPaymentMethod.values)
+                  ButtonSegment(
+                    value: m,
+                    label: Text(context.staffMethodLabel(m)),
+                  ),
+              ],
+              selected: {_method},
+              onSelectionChanged: _sending
+                  ? null
+                  : (value) => setState(() {
+                      _method = value.first;
+                      _showError = false;
+                    }),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const Key('charge_reference'),
+              controller: _reference,
+              enabled: !_sending,
+              textInputAction: TextInputAction.done,
+              onChanged: (_) {
+                if (_showError) setState(() => _showError = false);
+              },
+              onSubmitted: (_) => _submit(),
+              decoration: InputDecoration(
+                labelText: required
+                    ? l10n.staffChargeReference
+                    : l10n.staffChargeReferenceOptional,
+                errorText: _showError && _missingReference
+                    ? l10n.message(MessageCode.paymentReferenceRequired)
+                    : null,
+              ),
+            ),
+            if (_error case final error?) ...[
+              const SizedBox(height: 12),
+              Text(
+                error,
+                key: const Key('charge_error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('charge_confirm'),
+              onPressed: _sending ? null : _submit,
+              child: _sending
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      l10n.staffChargeConfirm(formatMoney(widget.order.total)),
+                    ),
             ),
           ],
-          const SizedBox(height: 24),
-          FilledButton(
-            key: const Key('charge_confirm'),
-            onPressed: _sending ? null : _submit,
-            child: _sending
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(
-                    l10n.staffChargeConfirm(formatMoney(widget.order.total)),
-                  ),
-          ),
-        ],
+        ),
       ),
     );
   }

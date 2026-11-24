@@ -259,28 +259,48 @@ class _StatusSteps extends StatelessWidget {
         child: Column(
           children: [
             for (final (i, step) in OrderStatus.flow.indexed)
-              ListTile(
-                key: Key('order_step_${step.name}'),
-                dense: true,
-                leading: Icon(
-                  i < reached
-                      ? Icons.check_circle
+              // El lector de pantalla oye el paso y si está hecho, es el
+              // actual o falta; el ícono solo lo decía con color y forma.
+              MergeSemantics(
+                child: Semantics(
+                  key: Key('order_step_semantics_${step.name}'),
+                  label: i < reached
+                      ? context.l10n.orderStepDone(
+                          context.orderStatusLabel(step),
+                        )
                       : i == reached
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
-                  color: i <= reached
-                      ? context.colors.accent
-                      : context.colors.border,
-                ),
-                title: Text(
-                  context.orderStatusLabel(step),
-                  style: textTheme.bodyLarge?.copyWith(
-                    color: i <= reached
-                        ? context.colors.textPrimary
-                        : context.colors.textMuted,
-                    fontWeight: i == reached
-                        ? FontWeight.w700
-                        : FontWeight.normal,
+                      ? context.l10n.orderStepCurrent(
+                          context.orderStatusLabel(step),
+                        )
+                      : context.l10n.orderStepPending(
+                          context.orderStatusLabel(step),
+                        ),
+                  selected: i == reached ? true : null,
+                  excludeSemantics: true,
+                  child: ListTile(
+                    key: Key('order_step_${step.name}'),
+                    dense: true,
+                    leading: Icon(
+                      i < reached
+                          ? Icons.check_circle
+                          : i == reached
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color: i <= reached
+                          ? context.colors.accent
+                          : context.colors.border,
+                    ),
+                    title: Text(
+                      context.orderStatusLabel(step),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: i <= reached
+                            ? context.colors.textPrimary
+                            : context.colors.textMuted,
+                        fontWeight: i == reached
+                            ? FontWeight.w700
+                            : FontWeight.normal,
+                      ),
+                    ),
                   ),
                 ),
               ),

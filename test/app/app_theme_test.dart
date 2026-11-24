@@ -43,12 +43,25 @@ void main() {
           (p.highlightText, p.bgPrimary),
           (p.highlightText, p.bgSecondary),
           (p.danger, p.bgSecondary),
+          // Texto sobre rellenos (revisión UX 24-11-2026).
+          (p.onHighlight, p.highlight),
+          (p.onDanger, p.danger),
+          // Chips de estado: texto sobre su *Muted, encima de cada fondo.
+          for (final bg in [p.bgPrimary, p.bgSecondary]) ...[
+            (p.success, Color.alphaBlend(p.successMuted, bg)),
+            (p.warning, Color.alphaBlend(p.warningMuted, bg)),
+            (p.info, Color.alphaBlend(p.infoMuted, bg)),
+            (p.danger, Color.alphaBlend(p.dangerMuted, bg)),
+          ],
         ]) {
           expect(contrast(fg, bg), greaterThanOrEqualTo(4.5));
         }
         // Elementos de interfaz e insignias: 3:1.
         expect(contrast(p.highlight, p.bgPrimary), greaterThanOrEqualTo(3));
-        expect(contrast(p.onHighlight, p.highlight), greaterThanOrEqualTo(3));
+        // Contorno de los campos sobre los tres fondos (WCAG 1.4.11).
+        for (final bg in [p.bgPrimary, p.bgSecondary, p.bgTertiary]) {
+          expect(contrast(p.borderStrong, bg), greaterThanOrEqualTo(3));
+        }
       });
     }
   });

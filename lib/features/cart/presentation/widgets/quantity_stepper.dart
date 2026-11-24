@@ -32,7 +32,8 @@ class QuantityStepper extends StatelessWidget {
         children: [
           IconButton(
             key: const Key('cart_decrease'),
-            visualDensity: VisualDensity.compact,
+            // 48 × 48 dp: el mínimo táctil (compact dejaba 40).
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             tooltip: quantity <= 1 ? l10n.cartRemove : l10n.cartDecrease,
             onPressed: onDecrease,
             icon: Icon(quantity <= 1 ? Icons.delete_outline : Icons.remove),
@@ -50,7 +51,8 @@ class QuantityStepper extends StatelessWidget {
           ),
           IconButton(
             key: const Key('cart_increase'),
-            visualDensity: VisualDensity.compact,
+            // 48 × 48 dp: el mínimo táctil (compact dejaba 40).
+            constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             tooltip: l10n.cartIncrease,
             onPressed: onIncrease,
             icon: const Icon(Icons.add),

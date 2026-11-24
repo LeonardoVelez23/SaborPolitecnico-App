@@ -68,21 +68,38 @@ class MenuView extends StatelessWidget {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: viewModel.load,
-                  child: ListView.separated(
-                    key: const Key('menu_products'),
-                    padding: context.centered(
-                      const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    ),
-                    itemCount: state.visibleProducts.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, i) {
-                      final product = state.visibleProducts[i];
-                      return ProductCard(
-                        product: product,
-                        action: productAction?.call(product),
-                      );
-                    },
-                  ),
+                  child: state.visibleProducts.isEmpty
+                      // Categoría sin productos: decirlo y ofrecer todo el
+                      // menú, en vez de una lista en blanco (UX-08).
+                      ? ListView(
+                          children: [
+                            const SizedBox(height: 48),
+                            MessageView(
+                              key: const Key('menu_category_empty'),
+                              icon: Icons.filter_alt_off_outlined,
+                              title: context.l10n.menuCategoryEmptyTitle,
+                              message: context.l10n.menuCategoryEmptyMessage,
+                              actionLabel: context.l10n.menuShowAll,
+                              onAction: () => viewModel.selectCategory(null),
+                            ),
+                          ],
+                        )
+                      : ListView.separated(
+                          key: const Key('menu_products'),
+                          padding: context.centered(
+                            const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          ),
+                          itemCount: state.visibleProducts.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, i) {
+                            final product = state.visibleProducts[i];
+                            return ProductCard(
+                              product: product,
+                              action: productAction?.call(product),
+                            );
+                          },
+                        ),
                 ),
               ),
             ],
@@ -101,13 +118,13 @@ class _CategoryChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<MenuViewModel>();
-    return SizedBox(
-      height: 56,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: context.centered(
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        ),
+    // Sin alto fijo: la fila crece con la letra (×2 recortaba los chips).
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: context.centered(
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      ),
+      child: Row(
         children: [
           _chip(
             label: context.l10n.menuAll,

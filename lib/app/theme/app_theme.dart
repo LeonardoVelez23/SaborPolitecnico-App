@@ -27,7 +27,7 @@ abstract final class AppTheme {
       secondary: p.accentLight,
       onSecondary: p.onAccent,
       error: p.danger,
-      onError: Colors.white,
+      onError: p.onDanger,
       surface: p.bgSecondary,
       onSurface: p.textPrimary,
       onSurfaceVariant: p.textSecondary,
@@ -137,11 +137,11 @@ abstract final class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: BorderSide(color: p.border),
+          borderSide: BorderSide(color: p.borderStrong),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          borderSide: BorderSide(color: p.border),
+          borderSide: BorderSide(color: p.borderStrong),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),

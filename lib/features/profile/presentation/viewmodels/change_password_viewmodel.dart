@@ -11,9 +11,18 @@ class ChangePasswordViewModel extends Cubit<ChangePasswordState> {
   final RequestPasswordCodeUseCase _requestCode;
   final ChangePasswordUseCase _changePassword;
 
+  /// Pide el código. Sin correo (perfil sin cargar) no hace nada: nunca se
+  /// envía a un correo vacío.
   Future<void> sendCode(String correo) async {
+    if (correo.trim().isEmpty) return;
     final wasSent = state.codeSent;
-    emit(const ChangePasswordState(status: ChangePasswordStatus.sendingCode));
+    emit(
+      ChangePasswordState(
+        status: wasSent
+            ? ChangePasswordStatus.resendingCode
+            : ChangePasswordStatus.sendingCode,
+      ),
+    );
     final result = await _requestCode(correo);
     if (isClosed) return;
     emit(switch (result) {

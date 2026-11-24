@@ -941,7 +941,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartTotalNote.
   ///
   /// In es, this message translates to:
-  /// **'El total final lo calcula el restaurante con los precios vigentes. El pago se registra cuando confirmen tu pedido.'**
+  /// **'El total final lo calcula el restaurante con los precios vigentes. Puedes pagar con tarjeta desde el detalle del pedido o en la caja del restaurante.'**
   String get cartTotalNote;
 
   /// No description provided for @cartPlaceOrder.
@@ -953,7 +953,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartOrderPlaced.
   ///
   /// In es, this message translates to:
-  /// **'Pedido #{id} enviado. Síguelo en Mis pedidos.'**
+  /// **'Pedido #{id} enviado.'**
   String cartOrderPlaced(int id);
 
   /// No description provided for @cartMaxReached.
@@ -1849,6 +1849,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Para cambiar tus datos o tu contraseña, usa el panel web.'**
   String get staffProfileHint;
+
+  /// No description provided for @profileLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias y créditos'**
+  String get profileLicenses;
+
+  /// No description provided for @menuCategoryEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos en esta categoría'**
+  String get menuCategoryEmptyTitle;
+
+  /// No description provided for @menuCategoryEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otra categoría o mira todo el menú.'**
+  String get menuCategoryEmptyMessage;
+
+  /// No description provided for @menuShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get menuShowAll;
+
+  /// No description provided for @passwordNoEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tu correo. Reintenta para recibir el código.'**
+  String get passwordNoEmail;
+
+  /// No description provided for @orderStepDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: completado'**
+  String orderStepDone(String step);
+
+  /// No description provided for @orderStepCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: estado actual'**
+  String orderStepCurrent(String step);
+
+  /// No description provided for @orderStepPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: pendiente'**
+  String orderStepPending(String step);
+
+  /// No description provided for @cartBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido en {name}'**
+  String cartBranch(String name);
+
+  /// No description provided for @staffRoundLeaveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir sin enviar la ronda?'**
+  String get staffRoundLeaveTitle;
+
+  /// No description provided for @staffRoundLeaveMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se perderán los productos que agregaste.'**
+  String get staffRoundLeaveMessage;
+
+  /// No description provided for @staffRoundLeave.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get staffRoundLeave;
+
+  /// No description provided for @staffRoundStay.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir aquí'**
+  String get staffRoundStay;
 }
 
 class _AppLocalizationsDelegate

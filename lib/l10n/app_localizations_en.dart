@@ -465,14 +465,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cartTotalNote =>
-      'The final total is calculated by the restaurant with current prices. Payment is recorded once your order is confirmed.';
+      'The restaurant calculates the final total with current prices. You can pay by card from the order details or at the restaurant\'s cashier.';
 
   @override
   String get cartPlaceOrder => 'Place order';
 
   @override
   String cartOrderPlaced(int id) {
-    return 'Order #$id sent. Track it in My orders.';
+    return 'Order #$id sent.';
   }
 
   @override
@@ -1000,4 +1000,53 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffProfileHint =>
       'To change your details or password, use the web panel.';
+
+  @override
+  String get profileLicenses => 'Licenses and credits';
+
+  @override
+  String get menuCategoryEmptyTitle => 'No products in this category';
+
+  @override
+  String get menuCategoryEmptyMessage =>
+      'Try another category or see the whole menu.';
+
+  @override
+  String get menuShowAll => 'Show all';
+
+  @override
+  String get passwordNoEmail =>
+      'We couldn\'t load your email. Retry to receive the code.';
+
+  @override
+  String orderStepDone(String step) {
+    return '$step: done';
+  }
+
+  @override
+  String orderStepCurrent(String step) {
+    return '$step: current status';
+  }
+
+  @override
+  String orderStepPending(String step) {
+    return '$step: pending';
+  }
+
+  @override
+  String cartBranch(String name) {
+    return 'Order at $name';
+  }
+
+  @override
+  String get staffRoundLeaveTitle => 'Leave without sending the round?';
+
+  @override
+  String get staffRoundLeaveMessage => 'The products you added will be lost.';
+
+  @override
+  String get staffRoundLeave => 'Leave';
+
+  @override
+  String get staffRoundStay => 'Stay';
 }

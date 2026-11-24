@@ -203,9 +203,9 @@ assets/
 - **Logo oficial:** `assets/logo/SP_logo.jpg` (JPG, 2752×1536, fondo blanco). Es el logo de la app móvil y debe usarse en splash, login y cabeceras.
 - Composición: birrete con libro abierto, tenedor y cuchara, vapor naranja y el texto "Sabor Politécnico" a la derecha.
 - Sus colores (azul #1A365D, azul claro #4A6FA5 y naranja #F6AD55) son de la paleta anterior: **pendiente** una versión en verde abeto / tomate que combine con la paleta 60/30/10.
-- Es horizontal: el ícono y el arranque usan solo el símbolo, recortado de este logo sobre blanco:
-  - `logo_icon.png` (1024×1024) e `logo_icon_foreground.png` (transparente, ícono adaptativo de Android): ícono del launcher, generado con `dart run flutter_launcher_icons`.
-  - `logo_splash.png` (768×768): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. Luego la `SplashView` de Flutter muestra el logo completo.
+- **Ícono de la app (desde el 24-11-2026): el símbolo de SaborHub** (`assets/logo/saborhub_symbol.svg`, misma geometría que `SaborHubLogo`):
+  - `logo_icon.png` (1024×1024, símbolo sobre crema `#EEE2CB`, sin transparencia; iOS y Android clásico) y `logo_icon_foreground.png` (transparente, símbolo dentro de la zona segura) con fondo adaptativo `#EEE2CB`: generados con ImageMagick desde el SVG y luego `dart run flutter_launcher_icons`.
+  - `logo_splash.png` (768×768, todavía el símbolo de Sabor Politécnico sobre blanco): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. Luego la `SplashView` de Flutter muestra el logo completo.
   - La configuración de ambos está al final de `pubspec.yaml`. Si cambia el logo, regenerar las imágenes y volver a correr los dos comandos.
 
 - Ya registradas en `pubspec.yaml`; un archivo nuevo dentro de estas carpetas no requiere cambios en `pubspec.yaml`.

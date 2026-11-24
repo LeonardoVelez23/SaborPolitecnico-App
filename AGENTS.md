@@ -186,7 +186,8 @@ Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` 
 - **Tipografía:** Inter (paquete `google_fonts`).
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
 - **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) usa fondos verde abeto muy oscuros, la crema como color de marca y el tomate aclarado (ver `docs/design/paleta.md`).
-- El logo es un JPG con fondo blanco: en el splash y en el login va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
+- **Login:** logo vectorial de SaborHub (`shared/widgets/saborhub_logo.dart`, `SaborHubLogo`): campana de servir verde abeto con asa tomate y una red de tres puntos (la plataforma que une restaurantes), y el nombre "Sabor" en verde y "Hub" en tomate oscuro. Se dibuja con `context.colors`, así funciona en claro y oscuro sin fondo blanco. SVG maestro en `assets/logo/saborhub_logo.svg` (misma geometría, caja 100 × 100). Desde el 24-11-2026 el login ya no muestra `SP_logo.jpg`.
+- El splash todavía usa `SP_logo.jpg`, un JPG con fondo blanco: va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
 
 ## Assets
 

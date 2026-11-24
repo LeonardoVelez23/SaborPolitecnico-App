@@ -5,12 +5,11 @@ import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
-import 'package:sabor_politecnico/app/theme/app_theme.dart';
-import 'package:sabor_politecnico/core/constants/app_assets.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/validators.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/saborhub_logo.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
@@ -86,23 +85,12 @@ class _LoginViewState extends State<LoginView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Fondo blanco del logo (JPG): tarjeta blanca en
-                          // oscuro.
                           Center(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: context.colors.logoBackground,
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.lg,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Image.asset(
-                                  AppAssets.logo,
-                                  height: 120,
-                                  semanticLabel: context.l10n.appTitle,
-                                ),
+                            child: Semantics(
+                              label: context.l10n.appTitle,
+                              image: true,
+                              child: const ExcludeSemantics(
+                                child: SaborHubLogo(),
                               ),
                             ),
                           ),

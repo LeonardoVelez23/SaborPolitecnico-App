@@ -187,7 +187,7 @@ Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` 
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
 - **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) usa fondos verde abeto muy oscuros, la crema como color de marca y el tomate aclarado (ver `docs/design/paleta.md`).
 - **Login:** logo vectorial de SaborHub (`shared/widgets/saborhub_logo.dart`, `SaborHubLogo`): campana de servir verde abeto con asa tomate y una red de tres puntos (la plataforma que une restaurantes), y el nombre "Sabor" en verde y "Hub" en tomate oscuro. Se dibuja con `context.colors`, así funciona en claro y oscuro sin fondo blanco. SVG maestro en `assets/logo/saborhub_logo.svg` (misma geometría, caja 100 × 100). Desde el 24-11-2026 el login ya no muestra `SP_logo.jpg`.
-- El splash todavía usa `SP_logo.jpg`, un JPG con fondo blanco: va sobre fondo blanco (`colors.logoBackground`) también en oscuro.
+- **Arranque y transiciones** (24-11-2026): el splash nativo muestra el símbolo de SaborHub de 115 dp sobre crema (`#EEE2CB`; oscuro `#0E1C15`, `assets/logo/splash_symbol*.png`) y la `SplashView` de Flutter repite el mismo símbolo en el mismo lugar, hace aparecer el nombre (450 ms) y se ve al menos `splashMinimum` (650 ms, `main.dart`). Al ir al login el símbolo vuela con un `Hero` (`SaborHubLogo.symbolHeroTag`) y el resto del login entra con `Entrance` (`shared/widgets/entrance.dart`: fundido y 16 dp hacia arriba, escalonable). Entre pantallas: `FadeForwardsPageTransitionsBuilder` en Android y la de Cupertino en iOS (`pageTransitionsTheme` en `AppTheme`). **Toda animación respeta "reducir movimiento"** (`MediaQuery.disableAnimationsOf`).
 
 ## Assets
 
@@ -205,7 +205,7 @@ assets/
 - Sus colores (azul #1A365D, azul claro #4A6FA5 y naranja #F6AD55) son de la paleta anterior: **pendiente** una versión en verde abeto / tomate que combine con la paleta 60/30/10.
 - **Ícono de la app (desde el 24-11-2026): el símbolo de SaborHub** (`assets/logo/saborhub_symbol.svg`, misma geometría que `SaborHubLogo`):
   - `logo_icon.png` (1024×1024, símbolo sobre crema `#EEE2CB`, sin transparencia; iOS y Android clásico) y `logo_icon_foreground.png` (transparente, símbolo dentro de la zona segura) con fondo adaptativo `#EEE2CB`: generados con ImageMagick desde el SVG y luego `dart run flutter_launcher_icons`.
-  - `logo_splash.png` (768×768, todavía el símbolo de Sabor Politécnico sobre blanco): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. Luego la `SplashView` de Flutter muestra el logo completo.
+  - `splash_symbol.png` / `splash_symbol_dark.png` (768×768, símbolo de 460 px = 115 dp) y `splash_symbol_android12*.png` (960×960): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. `logo_splash.png` y `SP_logo.jpg` ya no se usan.
   - La configuración de ambos está al final de `pubspec.yaml`. Si cambia el logo, regenerar las imágenes y volver a correr los dos comandos.
 
 - Ya registradas en `pubspec.yaml`; un archivo nuevo dentro de estas carpetas no requiere cambios en `pubspec.yaml`.

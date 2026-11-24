@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -42,6 +43,17 @@ abstract final class AppTheme {
       extensions: [p],
       scaffoldBackgroundColor: p.bgPrimary,
       dividerColor: p.border,
+      // Transiciones propias de cada plataforma: en Android la de Material 3
+      // (fundido con desplazamiento, sobre el fondo de la app); en iOS la
+      // nativa, que permite volver deslizando desde el borde.
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(
+            backgroundColor: p.bgPrimary,
+          ),
+          TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
+        },
+      ),
     );
 
     final textTheme = GoogleFonts.interTextTheme(

@@ -7,10 +7,19 @@ import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/core/constants/image_credits.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 
+/// Tiempo mínimo del splash de Flutter, para que el paso al login se vea
+/// como una sola animación y no como un parpadeo.
+const splashMinimum = Duration(milliseconds: 650);
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   configureDependencies();
   LicenseRegistry.addLicense(imageCreditLicenses);
-  unawaited(sl<SessionCubit>().restore());
+  // El splash se ve un instante (aparece el nombre) antes de ir al login.
+  unawaited(
+    Future<void>.delayed(
+      splashMinimum,
+    ).then((_) => sl<SessionCubit>().restore()),
+  );
   runApp(const SaborPolitecnicoApp());
 }

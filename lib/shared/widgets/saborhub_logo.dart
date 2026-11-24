@@ -10,7 +10,15 @@ import 'package:sabor_politecnico/app/theme/app_palette.dart';
 /// fondo blanco. La versión SVG para otros usos está en
 /// `assets/logo/saborhub_logo.svg`.
 class SaborHubLogo extends StatelessWidget {
-  const SaborHubLogo({this.symbolSize = 88, this.showName = true, super.key});
+  const SaborHubLogo({
+    this.symbolSize = 88,
+    this.showName = true,
+    this.heroTag,
+    super.key,
+  });
+
+  /// Etiqueta del `Hero` del símbolo: une el splash con el login.
+  static const String symbolHeroTag = 'saborhub_symbol';
 
   /// Lado del símbolo, en dp.
   final double symbolSize;
@@ -18,10 +26,13 @@ class SaborHubLogo extends StatelessWidget {
   /// Muestra "SaborHub" debajo del símbolo.
   final bool showName;
 
+  /// Si no es null, el símbolo vuela entre pantallas con este `Hero`.
+  final Object? heroTag;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final symbol = CustomPaint(
+    final painted = CustomPaint(
       size: Size.square(symbolSize),
       painter: SaborHubSymbolPainter(
         dome: colors.accent,
@@ -29,34 +40,42 @@ class SaborHubLogo extends StatelessWidget {
         knob: colors.highlight,
       ),
     );
+    final tag = heroTag;
+    final symbol = tag == null ? painted : Hero(tag: tag, child: painted);
     if (!showName) return symbol;
 
-    final style = Theme.of(context).textTheme.headlineMedium?.copyWith(
-      fontWeight: FontWeight.w800,
-      letterSpacing: -0.5,
-    );
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        symbol,
-        const SizedBox(height: 8),
-        Text.rich(
+      children: [symbol, const SizedBox(height: 8), const SaborHubName()],
+    );
+  }
+}
+
+/// "SaborHub": "Sabor" en el color de marca y "Hub" en tomate.
+class SaborHubName extends StatelessWidget {
+  const SaborHubName({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Text.rich(
+      TextSpan(
+        children: [
           TextSpan(
-            children: [
-              TextSpan(
-                text: 'Sabor',
-                style: TextStyle(color: colors.accent),
-              ),
-              TextSpan(
-                text: 'Hub',
-                style: TextStyle(color: colors.highlightText),
-              ),
-            ],
+            text: 'Sabor',
+            style: TextStyle(color: colors.accent),
           ),
-          style: style,
-          textAlign: TextAlign.center,
-        ),
-      ],
+          TextSpan(
+            text: 'Hub',
+            style: TextStyle(color: colors.highlightText),
+          ),
+        ],
+      ),
+      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.5,
+      ),
+      textAlign: TextAlign.center,
     );
   }
 }

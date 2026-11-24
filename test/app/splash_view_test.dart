@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/splash/splash_view.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
-import 'package:sabor_politecnico/l10n/app_localizations.dart';
 import 'package:sabor_politecnico/shared/widgets/entrance.dart';
 import 'package:sabor_politecnico/shared/widgets/saborhub_logo.dart';
 

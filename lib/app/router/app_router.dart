@@ -69,14 +69,19 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
   routes: [
     GoRoute(
       path: AppRoutes.splash,
-      builder: (context, state) => const SplashView(),
+      pageBuilder: (context, state) => _fadePage(state, const SplashView()),
     ),
     GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) => BlocProvider(
-        create: (_) => sl<LoginViewModel>()..loadBiometric(),
-        child: LoginView(
-          sessionExpired: session.state == SessionStatus.expired,
+      // Fundido: el símbolo vuela del splash al login (Hero) sin que la
+      // pantalla se deslice.
+      pageBuilder: (context, state) => _fadePage(
+        state,
+        BlocProvider(
+          create: (_) => sl<LoginViewModel>()..loadBiometric(),
+          child: LoginView(
+            sessionExpired: session.state == SessionStatus.expired,
+          ),
         ),
       ),
     ),
@@ -476,6 +481,26 @@ String _tableName(BuildContext context, int id) {
   return tables.where((t) => t.id == id).firstOrNull?.nombre ??
       context.l10n.staffTableFallbackName(id);
 }
+
+/// Página que entra y sale con un fundido (arranque y login). Con "reducir
+/// movimiento" cambia sin animación.
+CustomTransitionPage<void> _fadePage(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 450),
+      reverseTransitionDuration: const Duration(milliseconds: 250),
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          MediaQuery.disableAnimationsOf(context)
+          ? child
+          : FadeTransition(
+              opacity: CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              ),
+              child: child,
+            ),
+    );
 
 /// Decide a dónde redirigir según la sesión y, con sesión, según el rol:
 /// el cliente no entra a las rutas del personal y el personal solo entra a

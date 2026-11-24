@@ -45,11 +45,13 @@ void main() {
     expect: () => [SessionStatus.unauthenticated],
   );
 
+  final previous = FakeTokenStorage('jwt');
   blocTest<SessionCubit, SessionStatus>(
-    'restore con token emite authenticated',
-    build: () => SessionCubit(FakeTokenStorage('jwt')),
+    'al abrir la app pide iniciar sesión aunque haya un token guardado',
+    build: () => SessionCubit(previous),
     act: (cubit) => cubit.restore(),
-    expect: () => [SessionStatus.authenticated],
+    expect: () => [SessionStatus.unauthenticated],
+    verify: (_) => expect(previous.token, isNull),
   );
 
   blocTest<SessionCubit, SessionStatus>(
@@ -145,47 +147,6 @@ void main() {
       now = now.add(const Duration(minutes: 6));
       await cubit.appResumed();
       expect(cubit.state, SessionStatus.expired);
-    });
-
-    test('al abrir la app con el token vencido pide iniciar sesión', () async {
-      storage.token = jwtWithExp(loginAt.add(const Duration(minutes: 20)));
-      now = loginAt.add(const Duration(minutes: 21));
-      final cubit = build();
-      addTearDown(cubit.close);
-
-      await cubit.restore();
-
-      expect(cubit.state, SessionStatus.expired);
-      expect(storage.token, isNull);
-    });
-
-    test(
-      'al abrir la app tras 5 minutos sin uso pide iniciar sesión',
-      () async {
-        storage
-          ..token = jwtWithExp(loginAt.add(const Duration(minutes: 20)))
-          ..lastActive = loginAt;
-        now = loginAt.add(const Duration(minutes: 6));
-        final cubit = build();
-        addTearDown(cubit.close);
-
-        await cubit.restore();
-
-        expect(cubit.state, SessionStatus.expired);
-      },
-    );
-
-    test('al abrir la app a tiempo sigue la sesión', () async {
-      storage
-        ..token = jwtWithExp(loginAt.add(const Duration(minutes: 20)))
-        ..lastActive = loginAt;
-      now = loginAt.add(const Duration(minutes: 3));
-      final cubit = build();
-      addTearDown(cubit.close);
-
-      await cubit.restore();
-
-      expect(cubit.state, SessionStatus.authenticated);
     });
   });
 }

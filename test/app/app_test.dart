@@ -35,7 +35,8 @@ void main() {
     );
     _useFakeBranches();
     await tester.pumpWidget(const SaborPolitecnicoApp());
-    await sl<SessionCubit>().restore();
+    final session = sl<SessionCubit>();
+    await (token == null ? session.restore() : session.start(token));
     await tester.pumpAndSettle();
   }
 
@@ -126,7 +127,7 @@ void main() {
       ..unregister<GetMenuUseCase>()
       ..registerSingleton<GetMenuUseCase>(getMenu);
     await tester.pumpWidget(const SaborPolitecnicoApp());
-    await sl<SessionCubit>().restore();
+    await sl<SessionCubit>().start('jwt');
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Elige dónde pedir'), findsOneWidget);
@@ -161,7 +162,7 @@ void main() {
       ..unregister<GetMenuUseCase>()
       ..registerSingleton<GetMenuUseCase>(getMenu);
     await tester.pumpWidget(const SaborPolitecnicoApp());
-    await sl<SessionCubit>().restore();
+    await sl<SessionCubit>().start('jwt');
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('add_to_cart_7')));

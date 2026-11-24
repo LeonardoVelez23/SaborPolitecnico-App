@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Guarda el JWT de la sesión y el momento del último uso de la app (para
-/// cerrar la sesión por inactividad aunque la app se haya cerrado).
+/// Guarda el JWT de la sesión y el momento en que la app pasó a segundo plano
+/// (para cerrar la sesión por inactividad al volver). Al abrir la app se borra.
 abstract interface class TokenStorage {
   Future<String?> read();
   Future<void> save(String token);

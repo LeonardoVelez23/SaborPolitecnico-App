@@ -14,7 +14,8 @@ enum SessionStatus { unknown, authenticated, unauthenticated, expired }
 /// - al vencer el token (el backend lo emite por 20 minutos, fijos desde el
 ///   login, sin renovación);
 /// - tras [inactivityTimeout] sin tocar la pantalla, también si la app
-///   estuvo en segundo plano o cerrada.
+///   estuvo en segundo plano;
+/// - al cerrar la app: al abrirla de nuevo hay que iniciar sesión.
 class SessionCubit extends Cubit<SessionStatus> {
   SessionCubit(
     this._tokenStorage, {
@@ -31,27 +32,12 @@ class SessionCubit extends Cubit<SessionStatus> {
   Timer? _expiryTimer;
   Timer? _idleTimer;
 
-  /// Revisa si hay un token guardado (al abrir la app).
+  /// Al abrir la app (arranque en frío) nunca se recupera la sesión anterior:
+  /// cerrar la app cierra la sesión y hay que volver a iniciarla (con
+  /// contraseña o, si está activado, con huella o rostro).
   Future<void> restore() async {
-    try {
-      final token = await _tokenStorage.read();
-      if (token == null || token.isEmpty) {
-        emit(SessionStatus.unauthenticated);
-        return;
-      }
-      final lastActive = await _tokenStorage.readLastActive();
-      _expiresAt = jwtExpiry(token);
-      if (_isExpired() || _idleSince(lastActive)) {
-        await expire();
-        return;
-      }
-      emit(SessionStatus.authenticated);
-      _startTimers();
-    } on Exception {
-      // Almacenamiento corrupto (p. ej. tras restaurar un backup en Android).
-      await _safeClear();
-      emit(SessionStatus.unauthenticated);
-    }
+    await _safeClear();
+    emit(SessionStatus.unauthenticated);
   }
 
   /// Inicia la sesión con el JWT recibido en el login.

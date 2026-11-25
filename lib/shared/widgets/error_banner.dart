@@ -10,6 +10,7 @@ class ErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     liveRegion: true,
     child: Container(
       padding: const EdgeInsets.all(12),

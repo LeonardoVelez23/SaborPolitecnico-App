@@ -204,7 +204,11 @@ class _LoginViewState extends State<LoginView> {
                                     onPressed: enabled
                                         ? _submitBiometric
                                         : null,
-                                    icon: const Icon(Icons.fingerprint),
+                                    icon: Icon(
+                                      state.biometricFace
+                                          ? Icons.face_outlined
+                                          : Icons.fingerprint,
+                                    ),
                                     label: Text(context.l10n.loginBiometric),
                                   ),
                                 ],

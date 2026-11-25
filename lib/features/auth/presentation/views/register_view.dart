@@ -65,6 +65,21 @@ class _RegisterViewState extends State<RegisterView> {
     );
   }
 
+  bool _canSubmit(RegisterState state) =>
+      state.acceptedTerms && state.legalStatus == LegalVersionStatus.ready;
+
+  /// Motivo por el que "Crear cuenta" está inactivo, o null si está activo.
+  String? _disabledReason(BuildContext context, RegisterState state) {
+    if (state.isSubmitting) return null;
+    return switch (state.legalStatus) {
+      LegalVersionStatus.loading => context.l10n.registerTermsLoading,
+      LegalVersionStatus.failure => context.l10n.registerTermsLoadError,
+      LegalVersionStatus.ready when !state.acceptedTerms =>
+        context.l10n.registerAcceptTermsHint,
+      LegalVersionStatus.ready => null,
+    };
+  }
+
   void _showError(BuildContext context, RegisterState state) {
     final message = context.l10n.failure(state.error!);
     unawaited(
@@ -196,6 +211,9 @@ class _RegisterViewState extends State<RegisterView> {
                       label: context.l10n.confirmPassword,
                       enabled: enabled,
                       textInputAction: TextInputAction.done,
+                      onSubmitted: (_) {
+                        if (_canSubmit(state)) _submit();
+                      },
                       validator: (v) => context.l10n.validation(
                         Validators.confirmPassword(v, _contrasenia.text),
                       ),
@@ -207,12 +225,20 @@ class _RegisterViewState extends State<RegisterView> {
                       key: const Key('register_submit'),
                       label: context.l10n.createAccount,
                       busy: state.isSubmitting,
-                      onPressed:
-                          state.acceptedTerms &&
-                              state.legalStatus == LegalVersionStatus.ready
-                          ? _submit
-                          : null,
+                      onPressed: _canSubmit(state) ? _submit : null,
                     ),
+                    // Explica por qué el botón está inactivo (UX-12).
+                    if (_disabledReason(context, state) case final reason?) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        reason,
+                        key: const Key('register_submit_hint'),
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.colors.textSecondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     Wrap(
                       alignment: WrapAlignment.center,
@@ -295,6 +321,21 @@ class _LegalConsent extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (state.legalStatus == LegalVersionStatus.loading)
+          Semantics(
+            container: true,
+            liveRegion: true,
+            child: Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(context.l10n.registerTermsLoading)),
+              ],
+            ),
+          ),
         CheckboxListTile(
           key: const Key('register_accept'),
           value: state.acceptedTerms,

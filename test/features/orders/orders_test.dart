@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -398,8 +399,9 @@ void main() {
       WidgetTester tester,
       List<Order> orders, {
       String location = '/pedidos',
+      Result<List<Order>>? answer,
     }) async {
-      when(getMyOrders.call).thenAnswer((_) async => Success(orders));
+      when(getMyOrders.call).thenAnswer((_) async => answer ?? Success(orders));
       await viewModel.load();
       viewModel.pause();
       final router = GoRouter(
@@ -607,6 +609,59 @@ void main() {
       await tester.tap(find.byKey(const Key('payment_result_view_order')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('order_total')), findsOneWidget);
+    });
+
+    testWidgets('la referencia del pago se puede copiar (UX-19)', (
+      tester,
+    ) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pump(tester, [
+        pedido(pago: pagoTarjeta),
+      ], location: '/pedidos/42/pago');
+
+      await tester.tap(find.byKey(const Key('payment_result_copy')));
+      await tester.pump();
+
+      expect(copied, ['Payphone 987654']);
+      expect(find.text('Referencia copiada'), findsOneWidget);
+    });
+
+    testWidgets('si falla la carga al volver de Payphone ofrece reintentar', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        [],
+        location: '/pedidos/42/pago',
+        answer: const Failed(NetworkFailure('Sin conexión')),
+      );
+
+      expect(find.byKey(const Key('payment_result_error')), findsOneWidget);
+      expect(find.text('No encontramos este pedido.'), findsNothing);
+
+      when(
+        getMyOrders.call,
+      ).thenAnswer((_) async => Success([pedido(pago: pagoTarjeta)]));
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+      viewModel.pause();
+
+      expect(find.text('¡Pago aprobado!'), findsOneWidget);
     });
 
     testWidgets('si no hay pago lo explica y no cobra nada', (tester) async {

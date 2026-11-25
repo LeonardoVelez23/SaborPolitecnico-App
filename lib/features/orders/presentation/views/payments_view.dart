@@ -35,15 +35,12 @@ class PaymentsView extends StatelessWidget {
           ),
           PaymentsStatus.ready when state.payments.isEmpty => RefreshIndicator(
             onRefresh: viewModel.load,
-            child: ListView(
-              children: [
-                const SizedBox(height: 120),
-                MessageView(
-                  icon: Icons.payments_outlined,
-                  title: context.l10n.paymentsEmptyTitle,
-                  message: context.l10n.paymentsEmptyMessage,
-                ),
-              ],
+            child: RefreshableMessageView(
+              child: MessageView(
+                icon: Icons.payments_outlined,
+                title: context.l10n.paymentsEmptyTitle,
+                message: context.l10n.paymentsEmptyMessage,
+              ),
             ),
           ),
           PaymentsStatus.ready => RefreshIndicator(
@@ -124,7 +121,8 @@ class _PaymentTile extends StatelessWidget {
       child: InkWell(
         key: Key('payment_${payment.id}'),
         borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: () => context.go(AppRoutes.orderDetail(payment.orderId)),
+        onTap: () =>
+            context.push(AppRoutes.paymentOrderDetail(payment.orderId)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -181,6 +179,7 @@ class _PaymentTile extends StatelessWidget {
                   Text(
                     formatMoney(payment.valor),
                     style: textTheme.titleMedium?.copyWith(
+                      color: colors.highlightText,
                       fontWeight: FontWeight.w700,
                     ),
                   ),

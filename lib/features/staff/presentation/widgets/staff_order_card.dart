@@ -82,15 +82,16 @@ class StaffOrderCard extends StatelessWidget {
             const SizedBox(height: 4),
             Wrap(
               spacing: 12,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  context.staffElapsedLabel(minutes),
-                  style: textTheme.bodySmall?.copyWith(
-                    color: order.estado.isFinal
-                        ? context.colors.textSecondary
-                        : context.staffUrgencyColor(minutes),
-                    fontWeight: FontWeight.w600,
-                  ),
+                _Elapsed(
+                  label: context.staffElapsedLabel(minutes),
+                  urgency: order.estado.isFinal
+                      ? null
+                      : context.staffUrgency(minutes),
+                  color: order.estado.isFinal
+                      ? context.colors.textSecondary
+                      : context.staffUrgencyColor(minutes),
                 ),
                 Text(
                   order.clienteNombre ?? l10n.staffFinalConsumer,
@@ -115,7 +116,8 @@ class StaffOrderCard extends StatelessWidget {
                 Text(
                   formatMoney(order.total),
                   style: textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
+                    color: context.colors.highlightText,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 if (paymentsKnown) ...[
@@ -165,6 +167,34 @@ class StaffOrderCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Tiempo de espera; si el pedido se demora suma ícono y "Demorado" o
+/// "Urgente", no solo el color (A11Y-05).
+class _Elapsed extends StatelessWidget {
+  const _Elapsed({required this.label, required this.color, this.urgency});
+
+  final String label;
+  final Color color;
+  final (IconData, String)? urgency;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600);
+    final urgency = this.urgency;
+    if (urgency == null) return Text(label, style: style);
+    final (icon, text) = urgency;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 4),
+        Flexible(child: Text('$label · $text', style: style)),
+      ],
     );
   }
 }

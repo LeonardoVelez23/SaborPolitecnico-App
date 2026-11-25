@@ -29,6 +29,10 @@ abstract final class AppRoutes {
   /// Dentro de Perfil: historial de pagos del cliente.
   static const String payments = '/perfil/pagos';
 
+  /// Detalle del pedido abierto desde Mis pagos: queda en la pestaña Perfil
+  /// para que Atrás vuelva al historial (UX-18).
+  static String paymentOrderDetail(int id) => '$payments/$id';
+
   /// Dentro de Perfil: editar datos y cambiar la contraseña (RF-06).
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/contrasenia';

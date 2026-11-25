@@ -507,6 +507,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
     });
 
+    testWidgets('con la sucursal cerrada no deja agregar (UX-15)', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(const AddToCartButton(product: jugo, closed: true)),
+      );
+
+      expect(find.text('Agregar'), findsNothing);
+      expect(find.text('Cerrado'), findsOneWidget);
+      final button = tester.widget<ButtonStyleButton>(
+        find.byKey(Key('add_to_cart_${jugo.id}')),
+      );
+      expect(button.onPressed, isNull);
+      final node = tester.getSemantics(
+        find.byKey(Key('add_to_cart_${jugo.id}')),
+      );
+      expect(node.label, contains('Cerrado'));
+      expect(
+        find.byTooltip('La sucursal está cerrada; no recibe pedidos ahora.'),
+        findsOneWidget,
+      );
+      expect(viewModel.state.cart.quantityOf(jugo.id), 0);
+      semantics.dispose();
+    });
+
     testWidgets('el carrito muestra el total y envía el pedido', (
       tester,
     ) async {

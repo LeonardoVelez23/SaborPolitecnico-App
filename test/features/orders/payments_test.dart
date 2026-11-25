@@ -129,11 +129,13 @@ void main() {
           GoRoute(
             path: '/perfil/pagos',
             builder: (_, _) => PaymentsView(now: DateTime(2026, 11, 20)),
-          ),
-          GoRoute(
-            path: '/pedidos/:id',
-            builder: (_, state) =>
-                Text('detalle ${state.pathParameters['id']}'),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    Text('detalle ${state.pathParameters['id']}'),
+              ),
+            ],
           ),
         ],
       );
@@ -179,6 +181,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('detalle 42'), findsOneWidget);
+      // Se apila sobre Mis pagos: Atrás vuelve al historial (UX-18).
+      expect(find.byType(PaymentsView, skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('sin pagos muestra el estado vacío', (tester) async {

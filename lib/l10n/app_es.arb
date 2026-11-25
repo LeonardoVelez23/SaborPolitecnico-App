@@ -21,7 +21,7 @@
   "showPassword": "Mostrar contraseña",
   "hidePassword": "Ocultar contraseña",
   "loginWelcome": "¡Bienvenido de nuevo!",
-  "loginSubtitle": "Inicia sesión para hacer tu pedido.",
+  "loginSubtitle": "Inicia sesión con tu cuenta de SaborHub.",
   "loginSessionExpired": "Tu sesión expiró por seguridad. Vuelve a iniciar sesión.",
   "loginIdentifier": "Correo electrónico o identificación",
   "loginIdentifierHint": "Ej.: ana@correo.com o 1312345678",
@@ -150,9 +150,8 @@
   "msgBiometricCancelled": "Se canceló la verificación.",
   "msgBiometricFailed": "No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.",
   "msgBiometricUnavailable": "Tu teléfono no tiene huella ni rostro configurados para desbloquear.",
-  "msgBiometricRevoked": "El ingreso con huella ya no es válido. Inicia sesión con tu contraseña y vuelve a activarlo en Perfil.",
+  "msgBiometricRevoked": "El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.",
   "loginBiometric": "Ingresar con huella o rostro",
-  "loginOr": "o",
   "biometricLoginReason": "Verifica tu identidad para ingresar a SaborHub",
   "biometricEnableReason": "Verifica tu identidad para activar el ingreso con huella o rostro",
   "profileBiometricEnabled": "Ingreso con huella o rostro activado.",
@@ -547,5 +546,22 @@
   "staffRoundLeaveTitle": "¿Salir sin enviar la ronda?",
   "staffRoundLeaveMessage": "Se perderán los productos que agregaste.",
   "staffRoundLeave": "Salir",
-  "staffRoundStay": "Seguir aquí"
+  "staffRoundStay": "Seguir aquí",
+  "loading": "Cargando",
+  "registerTermsLoading": "Cargando términos y condiciones…",
+  "registerAcceptTermsHint": "Acepta los términos y la política de datos para crear tu cuenta.",
+  "cartAddClosed": "Cerrado",
+  "cartAddClosedHint": "La sucursal está cerrada; no recibe pedidos ahora.",
+  "paymentCopyReference": "Copiar referencia",
+  "paymentReferenceCopied": "Referencia copiada",
+  "recoverResendIn": "Reenviar código en {seconds} s",
+  "@recoverResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "staffDelayed": "Demorado",
+  "staffUrgent": "Urgente"
 }

@@ -218,7 +218,12 @@ class _CartContent extends StatelessWidget {
       builder: (context, constraints) {
         // Pantalla baja (horizontal o letra grande): el resumen no cabe fijo
         // abajo, así que se desplaza junto con los productos.
-        if (constraints.maxHeight < _minHeightForFixedSummary) {
+        // El umbral crece con la letra: a ×2 el resumen ocupa el doble
+        // (A11Y-04).
+        final textScale = MediaQuery.textScalerOf(
+          context,
+        ).scale(1).clamp(1.0, 2.0);
+        if (constraints.maxHeight < _minHeightForFixedSummary * textScale) {
           return ListView(
             key: const Key('cart_items'),
             children: [

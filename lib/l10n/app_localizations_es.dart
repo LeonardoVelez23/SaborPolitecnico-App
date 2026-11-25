@@ -72,7 +72,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loginWelcome => '¡Bienvenido de nuevo!';
 
   @override
-  String get loginSubtitle => 'Inicia sesión para hacer tu pedido.';
+  String get loginSubtitle => 'Inicia sesión con tu cuenta de SaborHub.';
 
   @override
   String get loginSessionExpired =>
@@ -377,13 +377,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgBiometricRevoked =>
-      'El ingreso con huella ya no es válido. Inicia sesión con tu contraseña y vuelve a activarlo en Perfil.';
+      'El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.';
 
   @override
   String get loginBiometric => 'Ingresar con huella o rostro';
-
-  @override
-  String get loginOr => 'o';
 
   @override
   String get biometricLoginReason =>
@@ -1055,4 +1052,38 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get staffRoundStay => 'Seguir aquí';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get registerTermsLoading => 'Cargando términos y condiciones…';
+
+  @override
+  String get registerAcceptTermsHint =>
+      'Acepta los términos y la política de datos para crear tu cuenta.';
+
+  @override
+  String get cartAddClosed => 'Cerrado';
+
+  @override
+  String get cartAddClosedHint =>
+      'La sucursal está cerrada; no recibe pedidos ahora.';
+
+  @override
+  String get paymentCopyReference => 'Copiar referencia';
+
+  @override
+  String get paymentReferenceCopied => 'Referencia copiada';
+
+  @override
+  String recoverResendIn(int seconds) {
+    return 'Reenviar código en $seconds s';
+  }
+
+  @override
+  String get staffDelayed => 'Demorado';
+
+  @override
+  String get staffUrgent => 'Urgente';
 }

@@ -8,10 +8,17 @@ import 'package:sabor_politecnico/features/auth/domain/repositories/auth_reposit
 
 /// Si el teléfono puede usar huella o rostro y si ya está activado.
 class BiometricStatus {
-  const BiometricStatus({required this.available, required this.enabled});
+  const BiometricStatus({
+    required this.available,
+    required this.enabled,
+    this.face = false,
+  });
 
   final bool available;
   final bool enabled;
+
+  /// Usa el rostro (Face ID) en vez de la huella.
+  final bool face;
 }
 
 class GetBiometricStatusUseCase {
@@ -23,6 +30,7 @@ class GetBiometricStatusUseCase {
   Future<BiometricStatus> call() async => BiometricStatus(
     available: await _authenticator.isAvailable(),
     enabled: await _repository.hasBiometricCredential(),
+    face: await _authenticator.usesFace(),
   );
 }
 

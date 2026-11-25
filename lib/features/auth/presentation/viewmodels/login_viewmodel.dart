@@ -31,7 +31,10 @@ class LoginViewModel extends Cubit<LoginState> {
     final status = await _biometricStatus();
     if (!isClosed) {
       emit(
-        state.copyWith(biometricEnabled: status.available && status.enabled),
+        state.copyWith(
+          biometricEnabled: status.available && status.enabled,
+          biometricFace: status.face,
+        ),
       );
     }
   }

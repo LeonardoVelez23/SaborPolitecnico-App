@@ -22,6 +22,8 @@ class ProductImage extends StatelessWidget {
             : Image.asset(
                 path,
                 fit: BoxFit.cover,
+                // Decorativa: el nombre del producto ya está al lado (UX-30).
+                excludeFromSemantics: true,
                 cacheWidth: (size * 3).round(),
                 errorBuilder: (_, _, _) => _placeholder(context),
               ),

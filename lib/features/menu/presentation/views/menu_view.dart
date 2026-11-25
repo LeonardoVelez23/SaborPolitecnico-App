@@ -44,15 +44,12 @@ class MenuView extends StatelessWidget {
           ),
           MenuStatus.ready when state.products.isEmpty => RefreshIndicator(
             onRefresh: viewModel.load,
-            child: ListView(
-              children: [
-                SizedBox(height: 120),
-                MessageView(
-                  icon: Icons.no_food_outlined,
-                  title: context.l10n.menuEmptyTitle,
-                  message: context.l10n.menuEmptyMessage,
-                ),
-              ],
+            child: RefreshableMessageView(
+              child: MessageView(
+                icon: Icons.no_food_outlined,
+                title: context.l10n.menuEmptyTitle,
+                message: context.l10n.menuEmptyMessage,
+              ),
             ),
           ),
           MenuStatus.ready => Column(

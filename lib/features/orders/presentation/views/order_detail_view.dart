@@ -189,13 +189,20 @@ class _Detail extends StatelessWidget {
                 final Payment payment => ListTile(
                   key: const Key('order_payment'),
                   leading: const Icon(Icons.payments_outlined),
-                  title: Row(
+                  // Wrap: con letra grande el monto baja a otra línea en
+                  // vez de apretar la etiqueta (UX-18).
+                  title: Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       PaymentStatusChip(status: payment.estado),
-                      const Spacer(),
                       Text(
                         formatMoney(payment.valor),
-                        style: textTheme.titleSmall,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: context.colors.highlightText,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),

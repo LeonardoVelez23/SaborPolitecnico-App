@@ -30,15 +30,12 @@ class TablesView extends StatelessWidget {
           TablesStatus.ready => RefreshIndicator(
             onRefresh: viewModel.load,
             child: state.tables.isEmpty
-                ? ListView(
-                    children: [
-                      const SizedBox(height: 80),
-                      MessageView(
-                        icon: Icons.table_restaurant_outlined,
-                        title: context.l10n.staffTablesEmpty,
-                        message: context.l10n.staffTablesEmptyHint,
-                      ),
-                    ],
+                ? RefreshableMessageView(
+                    child: MessageView(
+                      icon: Icons.table_restaurant_outlined,
+                      title: context.l10n.staffTablesEmpty,
+                      message: context.l10n.staffTablesEmptyHint,
+                    ),
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
@@ -103,21 +100,38 @@ class _TableTile extends StatelessWidget {
             children: [
               Text(
                 table.nombre,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                busy ? l10n.staffTableBusy : l10n.staffTableFree,
-                style: textTheme.labelLarge?.copyWith(
-                  color: busy
-                      ? context.colors.textPrimary
-                      : context.colors.success,
-                  fontWeight: FontWeight.w600,
-                ),
+              // Ícono además del color para el estado (UX-29).
+              Row(
+                children: [
+                  Icon(
+                    busy
+                        ? Icons.event_seat_outlined
+                        : Icons.check_circle_outline,
+                    size: 18,
+                    color: busy
+                        ? context.colors.textPrimary
+                        : context.colors.success,
+                  ),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      busy ? l10n.staffTableBusy : l10n.staffTableFree,
+                      style: textTheme.labelLarge?.copyWith(
+                        color: busy
+                            ? context.colors.textPrimary
+                            : context.colors.success,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (busy) ...[
                 const SizedBox(height: 8),

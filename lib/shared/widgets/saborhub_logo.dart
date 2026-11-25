@@ -40,7 +40,8 @@ class SaborHubLogo extends StatelessWidget {
         knob: colors.highlight,
       ),
     );
-    final tag = heroTag;
+    // Con "reducir movimiento" el símbolo no vuela entre pantallas (A11Y-06).
+    final tag = MediaQuery.disableAnimationsOf(context) ? null : heroTag;
     final symbol = tag == null ? painted : Hero(tag: tag, child: painted);
     if (!showName) return symbol;
 

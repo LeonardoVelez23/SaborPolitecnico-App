@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
@@ -30,6 +31,11 @@ class _PaymentResultViewState extends State<PaymentResultView> {
   @override
   void initState() {
     super.initState();
+    _reload();
+  }
+
+  void _reload() {
+    setState(() => _checking = true);
     context.read<OrdersViewModel>().load().whenComplete(() {
       if (mounted) setState(() => _checking = false);
     });
@@ -48,6 +54,15 @@ class _PaymentResultViewState extends State<PaymentResultView> {
         }
         if (_checking || state.status == OrdersStatus.loading) {
           return _Checking(message: l10n.paymentResultChecking);
+        }
+        // Si falló la red al volver de Payphone, no es que el pedido no
+        // exista: se ofrece reintentar (UX-18).
+        if (state.error case final failure?) {
+          return MessageView.error(
+            key: const Key('payment_result_error'),
+            failure: failure,
+            onRetry: _reload,
+          );
         }
         if (order == null) {
           return MessageView(icon: Icons.search_off, title: l10n.orderNotFound);
@@ -123,16 +138,21 @@ class _Result extends StatelessWidget {
       fontWeight: FontWeight.w600,
     );
 
+    // Wrap: con letra grande el valor baja bajo la etiqueta (UX-18).
     Widget row(String label, Widget value) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Text(label, style: labelStyle),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Align(alignment: Alignment.centerRight, child: value),
-          ),
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 16,
+          runSpacing: 4,
+          children: [
+            Text(label, style: labelStyle),
+            value,
+          ],
+        ),
       ),
     );
 
@@ -172,20 +192,18 @@ class _Result extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               children: [
-                row(
-                  l10n.paymentAmount,
-                  Text(formatMoney(payment.valor), style: valueStyle),
-                ),
-                const Divider(height: 1),
-                row(
-                  l10n.paymentReference,
-                  Text(
-                    payment.referencia ?? l10n.paymentNoReference,
-                    key: const Key('payment_result_reference'),
-                    textAlign: TextAlign.end,
+                // El monto ya está en la cabecera (UX-19).
+                row(l10n.paymentReference, switch (payment.referencia) {
+                  final referencia? => _CopyableReference(
+                    reference: referencia,
                     style: valueStyle,
                   ),
-                ),
+                  null => Text(
+                    l10n.paymentNoReference,
+                    key: const Key('payment_result_reference'),
+                    style: valueStyle,
+                  ),
+                }),
                 const Divider(height: 1),
                 row(
                   l10n.paymentStatus,
@@ -224,4 +242,43 @@ class _Result extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Referencia de Payphone seleccionable y con botón para copiarla (UX-19):
+/// el cliente la necesita si reclama un cobro.
+class _CopyableReference extends StatelessWidget {
+  const _CopyableReference({required this.reference, this.style});
+
+  final String reference;
+  final TextStyle? style;
+
+  Future<void> _copy(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final copied = context.l10n.paymentReferenceCopied;
+    await Clipboard.setData(ClipboardData(text: reference));
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(copied)));
+  }
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(
+        child: SelectableText(
+          reference,
+          key: const Key('payment_result_reference'),
+          textAlign: TextAlign.end,
+          style: style,
+        ),
+      ),
+      IconButton(
+        key: const Key('payment_result_copy'),
+        tooltip: context.l10n.paymentCopyReference,
+        icon: const Icon(Icons.copy_outlined),
+        onPressed: () => _copy(context),
+      ),
+    ],
+  );
 }

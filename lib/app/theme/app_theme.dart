@@ -129,6 +129,8 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
+        errorMaxLines: 3,
+        helperMaxLines: 4,
         fillColor: p.bgSecondary,
         hintStyle: TextStyle(color: p.textMuted),
         contentPadding: const EdgeInsets.symmetric(

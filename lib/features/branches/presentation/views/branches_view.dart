@@ -21,7 +21,15 @@ class BranchesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.branchesTitle)),
-    body: BlocBuilder<BranchViewModel, BranchState>(
+    // Si falla al recargar con la lista ya visible, se avisa (UX-27).
+    body: BlocConsumer<BranchViewModel, BranchState>(
+      listenWhen: (previous, current) =>
+          current.status == BranchStatus.ready &&
+          current.error != null &&
+          previous.error != current.error,
+      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.failure(state.error!))),
+      ),
       builder: (context, state) {
         final viewModel = context.read<BranchViewModel>();
         return switch (state.status) {
@@ -32,15 +40,12 @@ class BranchesView extends StatelessWidget {
           ),
           BranchStatus.ready when state.branches.isEmpty => RefreshIndicator(
             onRefresh: viewModel.load,
-            child: ListView(
-              children: [
-                const SizedBox(height: 120),
-                MessageView(
-                  icon: Icons.storefront_outlined,
-                  title: context.l10n.branchesEmptyTitle,
-                  message: context.l10n.branchesEmptyMessage,
-                ),
-              ],
+            child: RefreshableMessageView(
+              child: MessageView(
+                icon: Icons.storefront_outlined,
+                title: context.l10n.branchesEmptyTitle,
+                message: context.l10n.branchesEmptyMessage,
+              ),
             ),
           ),
           BranchStatus.ready => RefreshIndicator(

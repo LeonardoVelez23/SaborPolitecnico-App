@@ -11,14 +11,19 @@ class FakeBiometricAuthenticator implements BiometricAuthenticator {
   FakeBiometricAuthenticator({
     this.available = true,
     this.result = BiometricCheck.success,
+    this.face = false,
   });
 
   bool available;
+  bool face;
   BiometricCheck result;
   final List<String> reasons = [];
 
   @override
   Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> usesFace() async => face;
 
   @override
   Future<BiometricCheck> authenticate(String reason) async {

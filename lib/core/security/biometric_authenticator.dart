@@ -8,6 +8,10 @@ abstract interface class BiometricAuthenticator {
   /// El teléfono tiene huella o rostro registrados y los puede usar la app.
   Future<bool> isAvailable();
 
+  /// El teléfono usa el rostro (Face ID): la app muestra el ícono de rostro
+  /// en vez del de huella (UX-13).
+  Future<bool> usesFace();
+
   /// Muestra el diálogo del sistema con [reason] (texto ya traducido).
   Future<BiometricCheck> authenticate(String reason);
 }

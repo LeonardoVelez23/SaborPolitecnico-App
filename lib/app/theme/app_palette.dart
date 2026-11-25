@@ -31,7 +31,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.infoMuted,
     required this.disabledBg,
     required this.disabledText,
-    required this.logoBackground,
     required this.highlight,
     required this.onHighlight,
     required this.highlightText,
@@ -62,7 +61,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     infoMuted: AppColors.infoMuted,
     disabledBg: AppColors.disabledBg,
     disabledText: AppColors.disabledText,
-    logoBackground: Colors.white,
     highlight: AppColors.highlight,
     onHighlight: AppColors.onHighlight,
     highlightText: AppColors.highlightText,
@@ -95,7 +93,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     disabledText: AppColorsDark.disabledText,
     // El logo es un JPG con fondo blanco: en oscuro va sobre una tarjeta
     // blanca.
-    logoBackground: Colors.white,
     highlight: AppColorsDark.highlight,
     onHighlight: AppColorsDark.onHighlight,
     highlightText: AppColorsDark.highlightText,
@@ -131,7 +128,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color infoMuted;
   final Color disabledBg;
   final Color disabledText;
-  final Color logoBackground;
 
   /// Acento tomate (10 %): insignias e íconos destacados, nunca texto normal.
   final Color highlight;
@@ -165,7 +161,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     infoMuted,
     disabledBg,
     disabledText,
-    logoBackground,
     highlight,
     onHighlight,
     highlightText,
@@ -196,13 +191,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
     infoMuted: c[18],
     disabledBg: c[19],
     disabledText: c[20],
-    logoBackground: c[21],
-    highlight: c[22],
-    onHighlight: c[23],
-    highlightText: c[24],
-    highlightMuted: c[25],
-    borderStrong: c[26],
-    onDanger: c[27],
+    highlight: c[21],
+    onHighlight: c[22],
+    highlightText: c[23],
+    highlightMuted: c[24],
+    borderStrong: c[25],
+    onDanger: c[26],
   );
 
   // Las paletas son fijas: copyWith solo existe porque ThemeExtension lo pide.

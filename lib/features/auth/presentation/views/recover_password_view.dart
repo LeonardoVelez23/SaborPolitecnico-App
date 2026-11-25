@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
@@ -16,6 +19,9 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 class RecoverPasswordView extends StatefulWidget {
   const RecoverPasswordView({super.key});
 
+  /// Espera antes de poder reenviar el código (UX-14).
+  static const resendCooldown = 60;
+
   @override
   State<RecoverPasswordView> createState() => _RecoverPasswordViewState();
 }
@@ -27,13 +33,32 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
   final _otp = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  Timer? _cooldown;
+  int _resendIn = 0;
 
   @override
   void dispose() {
+    _cooldown?.cancel();
     for (final c in [_email, _otp, _password, _confirm]) {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// Cuenta regresiva de "Reenviar código": evita pedir códigos seguidos.
+  void _startCooldown() {
+    _cooldown?.cancel();
+    setState(() => _resendIn = RecoverPasswordView.resendCooldown);
+    _cooldown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return timer.cancel();
+      setState(() => _resendIn--);
+      if (_resendIn <= 0) timer.cancel();
+    });
+  }
+
+  void _resend() {
+    context.read<RecoverPasswordViewModel>().resendCode();
+    _startCooldown();
   }
 
   void _requestCode() {
@@ -56,7 +81,10 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(context.l10n.recoverTitle)),
     body: SafeArea(
-      child: BlocBuilder<RecoverPasswordViewModel, RecoverPasswordState>(
+      child: BlocConsumer<RecoverPasswordViewModel, RecoverPasswordState>(
+        listenWhen: (a, b) =>
+            a.step != RecoverStep.code && b.step == RecoverStep.code,
+        listener: (context, state) => _startCooldown(),
         builder: (context, state) => ListView(
           padding: context.centered(
             const EdgeInsets.fromLTRB(24, 16, 24, 32),
@@ -151,6 +179,8 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
               enabled: enabled,
               keyboardType: TextInputType.number,
               maxLength: 6,
+              // Pegar "123-456" o "123 456" deja solo los dígitos (UX-14).
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               autofillHints: const [AutofillHints.oneTimeCode],
               textInputAction: TextInputAction.next,
               validator: (v) => context.l10n.validation(Validators.otp(v)),
@@ -193,8 +223,13 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
       ),
       const SizedBox(height: 8),
       TextButton(
-        onPressed: enabled ? viewModel.resendCode : null,
-        child: Text(context.l10n.recoverResend),
+        key: const Key('recover_resend'),
+        onPressed: enabled && _resendIn == 0 ? _resend : null,
+        child: Text(
+          _resendIn > 0
+              ? context.l10n.recoverResendIn(_resendIn)
+              : context.l10n.recoverResend,
+        ),
       ),
     ];
   }

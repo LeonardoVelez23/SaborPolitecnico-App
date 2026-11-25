@@ -20,6 +20,17 @@ class LocalBiometricAuthenticator implements BiometricAuthenticator {
   }
 
   @override
+  Future<bool> usesFace() async {
+    try {
+      return (await _auth.getAvailableBiometrics()).contains(
+        BiometricType.face,
+      );
+    } on Exception {
+      return false;
+    }
+  }
+
+  @override
   Future<BiometricCheck> authenticate(String reason) async {
     try {
       final ok = await _auth.authenticate(

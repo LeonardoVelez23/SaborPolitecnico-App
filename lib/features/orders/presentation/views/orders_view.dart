@@ -31,17 +31,14 @@ class OrdersView extends StatelessWidget {
           ),
           OrdersStatus.ready when state.orders.isEmpty => RefreshIndicator(
             onRefresh: viewModel.load,
-            child: ListView(
-              children: [
-                const SizedBox(height: 120),
-                MessageView(
-                  icon: Icons.receipt_long_outlined,
-                  title: context.l10n.ordersEmptyTitle,
-                  message: context.l10n.ordersEmptyMessage,
-                  actionLabel: context.l10n.viewMenu,
-                  onAction: () => context.go(AppRoutes.menu),
-                ),
-              ],
+            child: RefreshableMessageView(
+              child: MessageView(
+                icon: Icons.receipt_long_outlined,
+                title: context.l10n.ordersEmptyTitle,
+                message: context.l10n.ordersEmptyMessage,
+                actionLabel: context.l10n.viewMenu,
+                onAction: () => context.go(AppRoutes.menu),
+              ),
             ),
           ),
           OrdersStatus.ready => RefreshIndicator(

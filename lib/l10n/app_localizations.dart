@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Inicia sesión para hacer tu pedido.'**
+  /// **'Inicia sesión con tu cuenta de SaborHub.'**
   String get loginSubtitle;
 
   /// No description provided for @loginSessionExpired.
@@ -773,7 +773,7 @@ abstract class AppLocalizations {
   /// No description provided for @msgBiometricRevoked.
   ///
   /// In es, this message translates to:
-  /// **'El ingreso con huella ya no es válido. Inicia sesión con tu contraseña y vuelve a activarlo en Perfil.'**
+  /// **'El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.'**
   String get msgBiometricRevoked;
 
   /// No description provided for @loginBiometric.
@@ -781,12 +781,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ingresar con huella o rostro'**
   String get loginBiometric;
-
-  /// No description provided for @loginOr.
-  ///
-  /// In es, this message translates to:
-  /// **'o'**
-  String get loginOr;
 
   /// No description provided for @biometricLoginReason.
   ///
@@ -1927,6 +1921,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Seguir aquí'**
   String get staffRoundStay;
+
+  /// No description provided for @loading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando'**
+  String get loading;
+
+  /// No description provided for @registerTermsLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando términos y condiciones…'**
+  String get registerTermsLoading;
+
+  /// No description provided for @registerAcceptTermsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los términos y la política de datos para crear tu cuenta.'**
+  String get registerAcceptTermsHint;
+
+  /// No description provided for @cartAddClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get cartAddClosed;
+
+  /// No description provided for @cartAddClosedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La sucursal está cerrada; no recibe pedidos ahora.'**
+  String get cartAddClosedHint;
+
+  /// No description provided for @paymentCopyReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar referencia'**
+  String get paymentCopyReference;
+
+  /// No description provided for @paymentReferenceCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia copiada'**
+  String get paymentReferenceCopied;
+
+  /// No description provided for @recoverResendIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar código en {seconds} s'**
+  String recoverResendIn(int seconds);
+
+  /// No description provided for @staffDelayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Demorado'**
+  String get staffDelayed;
+
+  /// No description provided for @staffUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get staffUrgent;
 }
 
 class _AppLocalizationsDelegate

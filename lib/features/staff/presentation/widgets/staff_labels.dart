@@ -59,6 +59,14 @@ extension StaffLabels on BuildContext {
     StaffOrderStatus.cancelado => (colors.danger, colors.dangerMuted),
   };
 
+  /// Ícono y texto de la demora (20 y 40 min), para no depender solo del
+  /// color (A11Y-05). Null si el pedido aún va a tiempo.
+  (IconData, String)? staffUrgency(int minutes) {
+    if (minutes >= 40) return (Icons.priority_high, l10n.staffUrgent);
+    if (minutes >= 20) return (Icons.schedule, l10n.staffDelayed);
+    return null;
+  }
+
   /// Color del tiempo de espera de un pedido en curso (20 y 40 min).
   Color staffUrgencyColor(int minutes) {
     if (minutes >= 40) return colors.danger;

@@ -8,8 +8,9 @@ class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) => Center(
+    child: CircularProgressIndicator(semanticsLabel: context.l10n.loading),
+  );
 }
 
 /// Pantalla vacía o de error con ícono, título, texto y una acción opcional.
@@ -93,4 +94,24 @@ class MessageView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Vacío dentro de un `RefreshIndicator`: se puede arrastrar para recargar y
+/// [child] queda centrado en el alto disponible, también en horizontal o con
+/// letra grande, sin un espacio fijo arriba (UX-27).
+class RefreshableMessageView extends StatelessWidget {
+  const RefreshableMessageView({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: Center(child: child),
+      ),
+    ),
+  );
 }

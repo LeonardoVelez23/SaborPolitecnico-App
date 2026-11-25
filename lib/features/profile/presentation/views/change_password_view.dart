@@ -118,6 +118,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                         decoration: InputDecoration(
                           labelText: l10n.recoverCodeLabel,
                           prefixIcon: const Icon(Icons.pin_outlined),
+                          counterText: '',
                         ),
                       ),
                       const SizedBox(height: 8),

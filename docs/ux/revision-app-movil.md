@@ -52,6 +52,8 @@
 - **Verificación:** En 360×800, bajar al botón, disparar error simulado y confirmar scroll automático al banner y anuncio de lector de pantalla.
 
 #### [P2] UX-12 — Botón `Crear cuenta` deshabilitado en silencio mientras cargan términos o falta aceptar casilla
+
+> **Corregido (24-11-2026):** indicador "Cargando términos y condiciones…" mientras carga; bajo "Crear cuenta" se explica por qué está inactivo (cargando, error o falta aceptar); Enter en la confirmación envía el formulario. Prueba: `test/features/auth/presentation/register_view_test.dart`.
 - **Evidencia:** `lib/features/auth/presentation/views/register_view.dart:160-182, 261-274`.
 - **Problema:** Durante `legalStatus == loading` (frecuente en cold start de Railway), checkbox y botón quedan inactivos sin indicador de carga. Sin aceptar términos, el botón deshabilitado no explica qué falta ni con `Semantics(hint: ...)`. Además `register_confirm` (L165) carece de `onSubmitted`.
 - **Impacto:** Fricción en el alta y percepción de pantalla bloqueada.
@@ -61,6 +63,8 @@
 - **Verificación:** Retrasar `GET /legal` 3 s (feedback visible); enviar sin aceptar términos (error inline claro).
 
 #### [P2] UX-13 — Mensajes biométricos desactualizados, subtítulo solo para clientes e ícono de huella fijo en iOS
+
+> **Corregido (24-11-2026):** `msgBiometricRevoked` ya no remite a Perfil; `loginSubtitle` neutro (cliente y personal); se quitó `loginOr` sin usar; ícono de rostro (`Icons.face_outlined`) si `getAvailableBiometrics()` trae `face`, huella en los demás casos.
 - **Evidencia:** `lib/l10n/app_es.arb:24, 148, 153, 155`, `lib/l10n/app_en.arb:24, 110, 115, 117`, `lib/features/auth/presentation/views/login_view.dart:200-210`, `lib/features/auth/presentation/widgets/biometric_offer_listener.dart:51`.
 - **Problema:** `msgBiometricRevoked` remite a "activarlo en Perfil" (ya no existe interruptor en Perfil, solo "Restablecer"; se activa al iniciar con contraseña); `loginSubtitle` habla solo de clientes pese a M9; `loginOr` existe en los ARB sin usarse; `Icons.fingerprint` se muestra fijo en iPhones con Face ID (Apple HIG).
 - **Propuesta:**
@@ -72,12 +76,16 @@
 - **Verificación:** Provocar `biometricRevoked` y revisar textos e ícono en Android e iOS.
 
 #### [P2] UX-14 — Campo OTP en `RecoverPasswordView` sin filtro de dígitos y reenvío sin enfriamiento
+
+> **Corregido (24-11-2026):** `recover_otp` solo acepta dígitos; "Reenviar código" con espera de 60 s y cuenta regresiva; `counterText: ''` en `ChangePasswordView`. Prueba: `test/features/auth/presentation/recover_password_view_test.dart`.
 - **Evidencia:** `lib/features/auth/presentation/views/recover_password_view.dart:148-162, 195-198` (comparar con `lib/features/profile/presentation/views/change_password_view.dart:97-99`).
 - **Problema:** `recover_otp` no filtra solo dígitos (pegar `"123-456"` falla) y `recoverResend` no tiene cooldown visible.
 - **Propuesta:** Añadir `inputFormatters: [FilteringTextInputFormatter.digitsOnly]` en `recover_otp`, ocultar `counterText: ''` también en `ChangePasswordView:101-104`, y añadir cooldown de 30 s (`recoverResendIn`: `es` `"Reenviar código en {seconds} s"` / `en` `"Resend code in {seconds}s"`).
 - **Verificación:** Pegar código con guiones/espacios y comprobar limpieza; validar cuenta regresiva en Reenviar.
 
 #### [P3] UX-26 — Solapamiento entre `SnackBar` de sucursal cercana y diálogo biométrico en primer login
+
+> **Corregido (24-11-2026):** la oferta de huella espera a que se cierre el aviso de la sucursal cercana (`_beforeBiometricOffer` en `app_router.dart`, máximo 15 s).
 - **Evidencia:** `lib/app/router/app_router.dart:148-160, 378-412`.
 - **Problema:** `_announceNearest` y `BiometricOfferListener` se disparan a la vez en el primer login; el `SnackBar` con `"Cambiar"` queda tapado por el scrim del `AlertDialog` y expira antes de cerrarlo.
 - **Propuesta:** Diferir la oferta biométrica hasta que se cierre el aviso de sucursal o mostrar la sucursal asignada como banner descartable cuando exista oferta biométrica pendiente.
@@ -123,12 +131,16 @@
 - **Verificación:** Comprobar contraste ≥ 4.5:1 en todos los textos de un producto agotado en claro y oscuro.
 
 #### [P2] UX-15 — Sucursal cerrada permite llenar el carrito para fallar recién al enviar el pedido
+
+> **Corregido (24-11-2026):** con la sucursal cerrada, `AddToCartButton` muestra "Cerrado" deshabilitado con pista para el lector de pantalla; si ya había cantidad solo deja quitar. Pendiente: aviso en `CartView` si el carrito guardado es de una sucursal cerrada.
 - **Evidencia:** `lib/app/router/app_router.dart:323-331`, `lib/features/menu/presentation/views/menu_view.dart:60-66`.
 - **Problema:** Con `branch.abierta == false`, `AddToCartButton` sigue activo; el usuario arma todo el carrito y solo recibe error del servidor al confirmar.
 - **Propuesta:** En `app_router.dart:329-330` pasar `productAction: branch.abierta ? ... : null` y usar un banner `warning` (`warningMuted`/`warning`, `Icons.schedule_outlined`) tanto en `MenuView` como en `CartView` si el carrito guardado pertenece a una sucursal cerrada.
 - **Verificación:** Abrir una sucursal cerrada: menú en solo lectura con aviso ámbar; carrito previo de esa sucursal bloquea el envío con explicación.
 
 #### [P3] UX-27 — Pull-to-refresh silencioso en `BranchesView` y vacíos descentrados (`SizedBox(height: 120)`)
+
+> **Corregido (24-11-2026):** `BranchesView` con `BlocConsumer` (avisa si falla al recargar); `RefreshableMessageView` reemplaza los `SizedBox(height: 80/120)` en las 6 vistas vacías.
 - **Evidencia:** `lib/features/branches/presentation/views/branches_view.dart:24-45`, `menu_view.dart:49`, `orders_view.dart:36`, `payments_view.dart:40`, `tables_view.dart:35`, `staff_orders_list.dart:58`.
 - **Problema:** `BranchesView` usa `BlocBuilder` (no muestra `SnackBar` si falla un refresh) y los vacíos empujan `MessageView` con `SizedBox(height: 80/120)` fijo (se corta en horizontal `800×360`).
 - **Propuesta:** Cambiar `BranchesView` a `BlocConsumer` y crear `RefreshableMessageView` en `lib/shared/widgets/status_views.dart` usando `LayoutBuilder` + `SingleChildScrollView(AlwaysScrollableScrollPhysics)` + `ConstrainedBox(minHeight: constraints.maxHeight)` + `Center`.
@@ -168,24 +180,32 @@
 - **Verificación:** Inspección de árbol semántico en widget test de `OrderDetailView`.
 
 #### [P2] UX-18 — `Row` + `Spacer` en pago de `OrderDetailView`, `context.go` rompe Atrás en `Mis pagos`, y `PaymentResultView` sin `Reintentar`
+
+> **Corregido (24-11-2026):** `Wrap` en el pago de `OrderDetailView` y en las filas de `PaymentResultView`; "Mis pagos" abre el pedido con `context.push` en `/perfil/pagos/:id` (Atrás vuelve al historial); si falla la carga al volver de Payphone se muestra el error con "Reintentar". Pendiente: `OrderDetailView(orderId: 41)` en `responsive_layout_test.dart`.
 - **Evidencia:** `lib/features/orders/presentation/views/order_detail_view.dart:192-210`, `lib/features/orders/presentation/views/payments_view.dart:127`, `lib/features/orders/presentation/views/payment_result_view.dart:52-54, 128-136`, `test/app/responsive_layout_test.dart:462-465`.
 - **Problema:** (1) `order_detail_view.dart:192-201` incumple `AGENTS.md:103` (`Row` + `Spacer`) y no estaba probado porque `responsive_layout_test.dart` solo renderiza `orderId: 42` (sin pago); (2) `payment_result_view.dart:128-136` usa `Row` rígido que comprime etiquetas a ×2; (3) `payments_view.dart:127` usa `context.go` saltando de pestaña; (4) `payment_result_view.dart:52-54` sin botón `Reintentar` si falla la red al volver de Payphone.
 - **Propuesta:** Cambiar a `Wrap` / `Flexible` en `OrderDetailView` y `PaymentResultView`, agregar `OrderDetailView(orderId: 41)` a `responsive_layout_test.dart`, añadir `MessageView.error(..., onRetry: _reload)` en `PaymentResultView` y usar `context.push` / `context.canPop()`.
 - **Verificación:** `responsive_layout_test.dart` en verde con `orderId: 41`; simular error de red al volver de Payphone y reintentar.
 
 #### [P2] UX-19 — Monto duplicado en `PaymentResultView` y referencia Payphone no copiable
+
+> **Corregido (24-11-2026):** se quitó la fila de monto repetida; la referencia es seleccionable y tiene botón "Copiar referencia" con `SnackBar`.
 - **Evidencia:** `lib/features/orders/presentation/views/payment_result_view.dart:160-188`.
 - **Problema:** El monto aparece en cabecera y repetido en la fila 1; la referencia (`Payphone ...`) no se puede copiar ni seleccionar.
 - **Propuesta:** Envolver `_Result` en `SelectionArea` y añadir `IconButton` de 48×48 (`Icons.copy_outlined`, `paymentCopyReference` / `paymentReferenceCopied`) junto a `payment.referencia`.
 - **Verificación:** Copiar referencia y comprobar portapapeles + `SnackBar`.
 
 #### [P2] A11Y-04 — Umbral fijo de resumen en `CartView` (`520`) no escala con texto ×2
+
+> **Corregido (24-11-2026):** el umbral de 520 dp se multiplica por la escala de texto (1–2).
 - **Evidencia:** `lib/features/cart/presentation/views/cart_view.dart:183, 217`.
 - **Problema:** `_minHeightForFixedSummary = 520` es constante; en pantallas de 640–720 dp con letra ×2, el resumen fijo consume casi toda la altura dejando muy poco espacio para los productos.
 - **Propuesta:** Escalar el umbral con `520 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0)`.
 - **Verificación:** Probar `CartView` con 4 productos en 360×720 a escala ×2: el resumen pasa a ser desplazable junto con la lista.
 
 #### [P3] UX-28 — Inconsistencia de `highlightText` en importes de `PaymentsView` y `StaffOrderCard`
+
+> **Corregido (24-11-2026):** montos en `highlightText` y peso 700 en `PaymentsView`, `StaffOrderCard` y el pago de `OrderDetailView`.
 - **Evidencia:** `lib/features/orders/presentation/views/payments_view.dart:181-186`, `lib/features/staff/presentation/widgets/staff_order_card.dart:115-120`, `docs/design/paleta.md:9, 32`.
 - **Propuesta:** Aplicar `color: context.colors.highlightText` a los montos en `_PaymentTile:183` y `StaffOrderCard:117` (conservando `colors.accent` sobre `accentMuted` en `_MonthTotal`).
 
@@ -218,12 +238,16 @@
 - **Verificación:** Perfil → Créditos y licencias muestra las 22 atribuciones de Wikimedia Commons.
 
 #### [P2] UX-20 — Diálogos destructivos en verde de marca en vez de `danger` y nombre antiguo en exportación JSON
+
+> **Parcial (24-11-2026):** exportación renombrada a `mis-datos-saborhub.json`. Pendiente: `BusyButton` destructivo en `danger` y `onSubmitted` en `privacy_delete_password`.
 - **Evidencia:** `lib/features/profile/presentation/views/privacy_view.dart:67, 218-243`, `cart_view.dart:77-81`, `staff_orders_list.dart:125-129`, `busy_button.dart:17-25`.
 - **Problema:** Eliminar cuenta, vaciar carrito y cancelar pedido confirman con botones en verde abeto (`accent`) en vez de `danger`; `privacy_view.dart:67` exporta `'mis-datos-sabor-politecnico.json'`; `privacy_delete_password` no tiene `onSubmitted`.
 - **Propuesta:** Añadir `bool destructive = false` a `BusyButton` (fondo `context.colors.danger`, texto `colorScheme.onError`), renombrar el export a `'mis-datos-saborhub.json'` y conectar `onSubmitted`.
 - **Verificación:** Confirmar color `danger` con contraste ≥ 4.5:1 en claro/oscuro y nombre del archivo exportado.
 
 #### [P2] UX-21 — `BiometricResetTile` sin estado ni progreso, hoja de foto sin scroll en ×2 y error de perfil genérico
+
+> **Pendiente.**
 - **Evidencia:** `lib/features/auth/presentation/widgets/biometric_reset_tile.dart:28-39`, `profile_view.dart:161-205, 231-243, 274`.
 - **Propuesta:** Mostrar estado configurado/no configurado y spinner en `trailing` de `BiometricResetTile`; envolver la hoja de foto en `SingleChildScrollView`; mostrar `l10n.failure(state.error!)` bajo `profileLoadError`; sustituir `colorScheme.onPrimary` por `context.colors.onAccent` en `profile_view.dart:274`.
 - **Verificación:** Abrir hoja de foto en 320×568 a escala ×2 sin overflow.
@@ -257,16 +281,22 @@
 - **Verificación:** Probar `ChargeSheet` en 320×568 con teclado abierto y `TextScaler.linear(2.0)`.
 
 #### [P2] A11Y-05 — Urgencia en `StaffOrderCard` comunicada solo por color (WCAG 1.4.1)
+
+> **Corregido (24-11-2026):** a partir de 20 min se suma ícono y texto ("Demorado" / "Urgente" a 40 min), no solo color.
 - **Evidencia:** `lib/features/staff/presentation/widgets/staff_order_card.dart:86-94`, `staff_labels.dart:63-67`.
 - **Problema:** `staffUrgencyColor(minutes)` cambia a `warning` (≥ 20 min) o `danger` (≥ 40 min) sin ícono ni etiqueta textual/semántica.
 - **Propuesta:** Mostrar ícono (`Icons.schedule` / `Icons.priority_high`) y etiqueta semántica (`demorado` / `urgente`) cuando `!order.estado.isFinal && minutes >= 20`.
 - **Verificación:** Revisar tarjeta con ≥ 20 y ≥ 40 min en escala de grises y lector de pantalla.
 
 #### [P2] UX-23 — Tablero de caja sin filtros rápidos, chip con radio inconsistente y `Sucursal #id` técnico en `StaffProfileView`
+
+> **Pendiente.**
 - **Evidencia:** `lib/features/staff/presentation/views/staff_queue_views.dart:8-20`, `staff_order_card.dart:52-81, 113-133`, `staff_profile_view.dart:57-85`.
 - **Propuesta:** Añadir `ChoiceChip` locales en `StaffBoardView` (`Todos`, `Por cobrar`, `Listos`); unificar `BorderRadius.circular(AppRadius.sm)` en `StaffOrderCard:70` y usar `Wrap` en L52-81 y L113-133 para ×2; fijar `color: context.colors.accent` y `FittedBox(fit: BoxFit.scaleDown)` en el avatar de `StaffProfileView:57-61` (y `ProfileAvatar:24-25, 65-72`); mostrar nombre de sucursal en lugar de `Sucursal #id` en cuanto `SessionUser` lo exponga.
 
 #### [P3] UX-29 — Tarjetas de `TablesView` con alturas desiguales, truncamiento `maxLines: 1` y sin ícono de ocupación
+
+> **Corregido (24-11-2026):** nombre de mesa en 2 líneas con elipsis e ícono de libre/ocupada. Pendiente: alto mínimo uniforme.
 - **Evidencia:** `lib/features/staff/presentation/views/tables_view.dart:57-70, 93-139`.
 - **Propuesta:** `ConstrainedBox(minHeight: 108)` en `_TableTile`, permitir 2 líneas en nombre de mesa con texto ×2, y agregar ícono (`Icons.event_seat_outlined` / `Icons.check_circle_outline`) junto al estado.
 
@@ -275,12 +305,16 @@
 ### F. Movimiento, Transiciones y Plataformas (Android Material 3 / iOS HIG)
 
 #### [P2] A11Y-06 — `Hero` en `SaborHubLogo` y transición de `450 ms` siguen activos con "Reducir movimiento" (WCAG 2.3.3)
+
+> **Corregido (24-11-2026):** con "reducir movimiento" `SaborHubLogo` no crea el `Hero` (la transición `_fadePage` ya era instantánea). Prueba en `test/app/splash_view_test.dart`.
 - **Evidencia:** `lib/shared/widgets/saborhub_logo.dart:43-44`, `lib/app/router/app_router.dart:540-556`.
 - **Problema:** Con `MediaQuery.disableAnimationsOf(context) == true`, `SaborHubLogo` mantiene el `Hero` y `_fadePage` mantiene `transitionDuration: 450 ms`, por lo que el vuelo del logo entre Splash y Login sigue ejecutándose.
 - **Propuesta:** Omitir `Hero` en `SaborHubLogo` cuando `MediaQuery.disableAnimationsOf(context)` sea `true` y pasar `Duration.zero` a `transitionDuration` en `_fadePage`.
 - **Verificación:** Activar "Reducir movimiento" en dispositivo/test y confirmar transición instantánea sin desplazamiento Hero.
 
 #### [P2] UX-25 — Sin esqueletos para cold start Serverless, `AddToCartButton` sin micro-transición/háptica, `Entrance` lento (520 ms) y sin `.adaptive` en iOS
+
+> **Pendiente.**
 - **Evidencia:** `lib/shared/widgets/status_views.dart:7-13`, `add_to_cart_button.dart:25-41`, `entrance.dart:10`, `login_view.dart:101-103`, `menu_view.dart:69`.
 - **Propuesta:**
   - Crear `lib/shared/widgets/skeletons.dart` (bloques `bgSecondary`/`bgTertiary`, pulso suave 1000 ms estático con `disableAnimations`) para `MenuView`, `BranchesView` y `OrdersView`.
@@ -305,14 +339,20 @@
 - **Nota de coordinación:** Como estos valores afectan `docs/design/paleta.md` y los tokens `--sh-*` de `admin/`, aprobar primero con el agente `design` antes de aplicar en `frontend`.
 
 #### [P2] A11Y-07 — Formularios: `errorMaxLines` truncado a 1 línea, foco perdido tras error y live regions incompletas (WCAG 3.3.1 / 4.1.3)
+
+> **Parcial (24-11-2026):** `errorMaxLines: 3` y `helperMaxLines: 4` en el tema; `container: true` en `ErrorBanner` e `InfoBanner`. Pendiente: mover el foco al primer campo con error.
 - **Evidencia:** `lib/app/theme/app_theme.dart:130-154`, `lib/shared/widgets/error_banner.dart:12-13`, `info_banner.dart:12-13`, `login_view.dart:45-46`, `register_view.dart:51-52`, `recover_password_view.dart:40-47`.
 - **Propuesta:** Añadir `errorMaxLines: 3` y `helperMaxLines: 4` en `InputDecorationTheme`; añadir `container: true` junto a `liveRegion: true` en `ErrorBanner` e `InfoBanner`; en `_submit()` validar antes de hacer `unfocus()` y mover el foco al primer `FocusNode` con error.
 
 #### [P2] A11Y-08 — `BusyButton`, `LoadingView`, badge del carrito y botones repetidos sin etiquetas semánticas completas (WCAG 4.1.2 / 2.4.6)
+
+> **Parcial (24-11-2026):** `BusyButton` ocupado se anuncia "[etiqueta], Cargando"; `LoadingView` con `semanticsLabel`. Pendiente: badge del carrito y botones de `StaffOrderCard`.
 - **Evidencia:** `lib/shared/widgets/busy_button.dart:17-25`, `status_views.dart:11-12`, `main_shell.dart:61-66`, `staff_order_card.dart:140-162`.
 - **Propuesta:** En `BusyButton` envolver con `Semantics(label: busy ? '$label, ${context.l10n.loading}' : null, excludeSemantics: busy)`; añadir `semanticsLabel: context.l10n.loading` en `LoadingView`; añadir etiqueta descriptiva al badge del carrito (`cartBadgeLabel(count)`) y `#order.id` en `Semantics` de los botones de `StaffOrderCard`.
 
 #### [P3] UX-30 / A11Y-09 — Imágenes decorativas, encabezados semánticos, `MergeSemantics` y pruebas automatizadas de a11y
+
+> **Parcial (24-11-2026):** `excludeFromSemantics` en `ProductImage` y se eliminó `AppPalette.logoBackground`. Pendiente: avatar, encabezados `header: true`, `MergeSemantics` y pruebas `meetsGuideline`.
 - **Evidencia:** `product_image.dart:22-27`, `profile_avatar.dart:31-37`, `profile_view.dart:249-281, 314`, `saborhub_logo.dart:35-51`, `app_palette.dart:32`, `test/app/app_theme_test.dart:51`, `test/app/responsive_layout_test.dart:410-557`.
 - **Propuesta:**
   - `excludeFromSemantics: true` en `ProductImage` y `ProfileAvatar`; `excludeSemantics: true` en el avatar interactivo de `ProfileView:249` y `CustomPaint` de `SaborHubLogo` cuando `showName == true`.

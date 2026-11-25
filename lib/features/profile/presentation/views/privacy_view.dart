@@ -64,7 +64,7 @@ class _Content extends StatelessWidget {
             mimeType: 'application/json',
           ),
         ],
-        fileNameOverrides: const ['mis-datos-sabor-politecnico.json'],
+        fileNameOverrides: const ['mis-datos-saborhub.json'],
         // En iPad el menú de compartir necesita un punto de origen.
         sharePositionOrigin: box == null
             ? null

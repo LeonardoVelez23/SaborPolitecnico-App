@@ -157,7 +157,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
           child: BiometricOfferListener(
             // Primero se responde el permiso de ubicación (lo pide la
             // carga de sucursales); después, la huella.
-            waitFor: _branchesLoaded,
+            waitFor: _beforeBiometricOffer,
             child: OrdersAutoRefresh(
               child: Builder(
                 builder: (context) => PaymentReturnListener(
@@ -294,6 +294,18 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                     create: (_) => sl<PaymentsViewModel>()..load(),
                     child: const PaymentsView(),
                   ),
+                  routes: [
+                    GoRoute(
+                      path: ':id',
+                      builder: (context, state) {
+                        final id = int.tryParse(
+                          state.pathParameters['id'] ?? '',
+                        );
+                        if (id == null) return const _NotFoundView();
+                        return OrderDetailView(orderId: id);
+                      },
+                    ),
+                  ],
                 ),
                 GoRoute(
                   path: 'privacidad',
@@ -340,8 +352,10 @@ class _BranchMenu extends StatelessWidget {
               onTap: () => context.push(AppRoutes.branches),
             ),
             notice: branch.abierta ? null : context.l10n.branchClosedNotice,
-            productAction: (product) =>
-                AddToCartButton(product: _toCartProduct(product)),
+            productAction: (product) => AddToCartButton(
+              product: _toCartProduct(product),
+              closed: !branch.abierta,
+            ),
           );
         },
       );
@@ -398,9 +412,31 @@ Future<void> _branchesLoaded(BuildContext context) async {
       .timeout(const Duration(seconds: 20), onTimeout: () => branches.state);
 }
 
+/// Aviso de la sucursal cercana mientras está en pantalla. La oferta de la
+/// huella espera a que se cierre para no taparlo (UX-26).
+Future<void>? _nearestNotice;
+
+/// Antes de ofrecer la huella: que carguen las sucursales y que se cierre el
+/// aviso de la sucursal cercana, si se mostró.
+Future<void> _beforeBiometricOffer(BuildContext context) async {
+  await _branchesLoaded(context);
+  // El aviso se registra al recibir la misma carga: se le da un turno.
+  await Future<void>.delayed(Duration.zero);
+  await _nearestNotice?.timeout(const Duration(seconds: 15), onTimeout: () {});
+}
+
+Future<void> _announceNearest(BuildContext context, Branch nearest) {
+  final notice = _showNearest(context, nearest);
+  _nearestNotice = notice;
+  return notice.whenComplete(() {
+    if (identical(_nearestNotice, notice)) _nearestNotice = null;
+  });
+}
+
 /// Avisa la sucursal elegida por cercanía, salvo que el carrito tenga
 /// productos de otra: entonces manda el carrito (RF-39) y no se avisa.
-Future<void> _announceNearest(BuildContext context, Branch nearest) async {
+/// Termina cuando el aviso se cierra.
+Future<void> _showNearest(BuildContext context, Branch nearest) async {
   final cart = context.read<CartViewModel>();
   final router = GoRouter.of(context);
   final messenger = ScaffoldMessenger.of(context);
@@ -412,17 +448,18 @@ Future<void> _announceNearest(BuildContext context, Branch nearest) async {
   }
   final cartBranch = cart.state.cart.sucursalId;
   if (cartBranch != null && cartBranch != nearest.id) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(l10n.branchNearestAssigned(nearest.nombre)),
-        action: SnackBarAction(
-          label: l10n.branchNearestChange,
-          onPressed: () => router.push(AppRoutes.branches),
+  messenger.hideCurrentSnackBar();
+  await messenger
+      .showSnackBar(
+        SnackBar(
+          content: Text(l10n.branchNearestAssigned(nearest.nombre)),
+          action: SnackBarAction(
+            label: l10n.branchNearestChange,
+            onPressed: () => router.push(AppRoutes.branches),
+          ),
         ),
-      ),
-    );
+      )
+      .closed;
 }
 
 /// Une el menú con el carrito: copia del producto con lo que el carrito usa.

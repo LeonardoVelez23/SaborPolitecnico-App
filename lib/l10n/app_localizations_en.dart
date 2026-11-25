@@ -72,7 +72,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginWelcome => 'Welcome back!';
 
   @override
-  String get loginSubtitle => 'Sign in to place your order.';
+  String get loginSubtitle => 'Sign in to your SaborHub account.';
 
   @override
   String get loginSessionExpired =>
@@ -373,13 +373,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgBiometricRevoked =>
-      'Fingerprint sign-in is no longer valid. Sign in with your password and turn it on again in Profile.';
+      'Fingerprint or face sign-in is no longer valid. Sign in with your password to turn it on again.';
 
   @override
   String get loginBiometric => 'Sign in with fingerprint or face';
-
-  @override
-  String get loginOr => 'or';
 
   @override
   String get biometricLoginReason =>
@@ -1049,4 +1046,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffRoundStay => 'Stay';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get registerTermsLoading => 'Loading terms and conditions…';
+
+  @override
+  String get registerAcceptTermsHint =>
+      'Accept the terms and the data policy to create your account.';
+
+  @override
+  String get cartAddClosed => 'Closed';
+
+  @override
+  String get cartAddClosedHint =>
+      'This branch is closed and is not taking orders right now.';
+
+  @override
+  String get paymentCopyReference => 'Copy reference';
+
+  @override
+  String get paymentReferenceCopied => 'Reference copied';
+
+  @override
+  String recoverResendIn(int seconds) {
+    return 'Resend code in ${seconds}s';
+  }
+
+  @override
+  String get staffDelayed => 'Delayed';
+
+  @override
+  String get staffUrgent => 'Urgent';
 }

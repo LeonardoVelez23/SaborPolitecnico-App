@@ -53,11 +53,8 @@ class StaffOrdersList extends StatelessWidget {
             return RefreshIndicator(
               onRefresh: viewModel.load,
               child: orders.isEmpty
-                  ? ListView(
-                      children: [
-                        const SizedBox(height: 80),
-                        MessageView(icon: emptyIcon, title: emptyTitle),
-                      ],
+                  ? RefreshableMessageView(
+                      child: MessageView(icon: emptyIcon, title: emptyTitle),
                     )
                   : ListView(
                       padding: context.centered(

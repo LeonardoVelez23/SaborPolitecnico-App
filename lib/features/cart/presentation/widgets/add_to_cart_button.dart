@@ -8,10 +8,18 @@ import 'package:sabor_politecnico/features/cart/presentation/widgets/quantity_st
 
 /// "Agregar" en la tarjeta del menú; si ya está en el carrito, muestra la
 /// cantidad con − y +. Necesita un [CartViewModel] arriba en el árbol.
+///
+/// Con [closed] (sucursal cerrada) no deja agregar: el pedido fallaría al
+/// enviarlo (UX-15). Si ya había cantidad, solo deja quitar.
 class AddToCartButton extends StatelessWidget {
-  const AddToCartButton({required this.product, super.key});
+  const AddToCartButton({
+    required this.product,
+    this.closed = false,
+    super.key,
+  });
 
   final CartProduct product;
+  final bool closed;
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +30,19 @@ class AddToCartButton extends StatelessWidget {
       (vm) => vm.state.isSubmitting,
     );
     final viewModel = context.read<CartViewModel>();
+    if (quantity == 0 && closed) {
+      // El motivo va como tooltip: se lee con el lector de pantalla y se ve
+      // al mantener presionado.
+      return Tooltip(
+        message: context.l10n.cartAddClosedHint,
+        child: FilledButton.tonalIcon(
+          key: Key('add_to_cart_${product.id}'),
+          onPressed: null,
+          icon: const Icon(Icons.schedule_outlined, size: 18),
+          label: Text(context.l10n.cartAddClosed),
+        ),
+      );
+    }
     if (quantity == 0) {
       return FilledButton.tonalIcon(
         key: Key('add_to_cart_${product.id}'),
@@ -35,7 +56,7 @@ class AddToCartButton extends StatelessWidget {
       onDecrease: busy
           ? null
           : () => viewModel.setQuantity(product, quantity - 1),
-      onIncrease: busy || quantity >= Cart.topeDe(product)
+      onIncrease: busy || closed || quantity >= Cart.topeDe(product)
           ? null
           : () => viewModel.add(product),
     );

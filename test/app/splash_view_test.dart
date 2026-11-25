@@ -59,6 +59,15 @@ void main() {
     expect(_opacityOf(tester, find.byType(SaborHubName)), 1);
   });
 
+  testWidgets('con "reducir movimiento" el símbolo no vuela (A11Y-06)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(const SplashView(), reduceMotion: true));
+
+    expect(find.byType(Hero), findsNothing);
+    expect(find.byType(SaborHubLogo), findsOneWidget);
+  });
+
   testWidgets(
     'Entrance anima y, sin movimiento, muestra el contenido tal cual',
     (tester) async {

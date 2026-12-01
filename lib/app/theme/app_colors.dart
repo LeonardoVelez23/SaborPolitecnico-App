@@ -1,99 +1,94 @@
 import 'package:flutter/material.dart';
 
-/// Colores de marca de SaborHub (tema claro).
+/// Colores de marca de SaborHub (tema claro: carbón cálido y naranja brasa).
 ///
-/// Paleta 60/30/10: crema clásica (#EEE2CB) de base, verde abeto (#1B4532)
-/// de marca y rojo tomate (#EE4129) como acento escaso. Especificación,
-/// reglas de uso y contraste verificado: `docs/design/paleta.md`.
+/// Paleta 60/30/10: blanco piedra cálido (#F6F4F0 / #FFFFFF) de base para que
+/// destaquen las fotos de comida, carbón cálido (#1C1917) de estructura y
+/// naranja brasa (#C8431B) como acento gastronómico.
 ///
 /// Las vistas no usan estas constantes directamente: leen `context.colors`
 /// (`AppPalette`), que cambia entre claro y oscuro según el sistema.
 abstract final class AppColors {
-  // Fondos (crema clásica, 60 %)
-  static const bgPrimary = Color(0xFFEEE2CB);
-  static const bgSecondary = Color(0xFFF8F2E6);
-  static const bgTertiary = Color(0xFFE3D3B4);
+  // Fondos (blanco cálido / piedra suave, 60 %)
+  static const bgPrimary = Color(0xFFF6F4F0);
+  static const bgSecondary = Color(0xFFFFFFFF);
+  static const bgTertiary = Color(0xFFEBE7E0);
 
-  // Marca (verde abeto, 30 %)
-  static const accent = Color(0xFF1B4532);
-  static const onAccent = Color(0xFFF8F2E6);
-  static const accentHover = Color(0xFF12301F);
-  static const accentLight = Color(0xFF2F6B4D);
-  static const accentMuted = Color(0x1A1B4532); // 10 %
+  // Marca / estructura (carbón cálido, 30 %)
+  static const accent = Color(0xFF1C1917);
+  static const onAccent = Color(0xFFFAF9F7);
+  static const accentHover = Color(0xFF2E2926);
+  static const accentLight = Color(0xFF44403C);
+  static const accentMuted = Color(0x141C1917); // 8 %
 
-  // Acento (rojo tomate, 10 %): contador del carrito, precios y totales.
-  // Tomate algo más profundo en rellenos: el blanco encima llega a 4,67:1
-  // (con #EE4129 eran 3,87:1). El tomate puro queda en el logo.
-  static const highlight = Color(0xFFD9361F);
+  // Acento gastronómico (naranja brasa, 10 %): contador del carrito, precios y totales.
+  static const highlight = Color(0xFFC8431B);
   static const onHighlight = Color(0xFFFFFFFF);
-  // Tomate oscurecido para texto: el tomate puro no llega a 4,5:1 sobre crema.
-  static const highlightText = Color(0xFFB12A16);
-  static const highlightMuted = Color(0x1FEE4129); // 12 %
+  static const highlightText = Color(0xFFB33814);
+  static const highlightMuted = Color(0x1FD94E28); // 12 %
 
   // Texto
-  static const textPrimary = Color(0xFF1F2A24);
-  static const textSecondary = Color(0xFF4B5A50);
-  static const textMuted = Color(0xFF5A6559);
+  static const textPrimary = Color(0xFF1C1917);
+  static const textSecondary = Color(0xFF57534E);
+  static const textMuted = Color(0xFF6B6660);
 
   // Bordes: `border` para divisores y tarjetas; `borderStrong` para el
   // contorno de campos y controles (≥3:1 sobre los tres fondos).
-  static const border = Color(0xFFCDBB97);
-  static const borderStrong = Color(0xFF857452);
+  static const border = Color(0xFFE2DDD5);
+  static const borderStrong = Color(0xFF7D766D);
 
-  // Estados (danger es rojo vino, distinto del tomate de acento). El texto de
-  // success/warning/info está oscurecido para pasar 4,5:1 sobre su *Muted en
-  // los dos fondos; los *Muted conservan el tono original.
-  static const success = Color(0xFF215F3A);
-  static const successMuted = Color(0x1A2D7A4C);
-  static const warning = Color(0xFF7F4A00);
-  static const warningMuted = Color(0x1A9A5B00);
-  static const danger = Color(0xFF9F1D1D);
+  // Estados (danger en carmesí frío para distinguirse del naranja brasa;
+  // success en verde albahaca para "Abierto" / "Listo").
+  static const success = Color(0xFF1F633F);
+  static const successMuted = Color(0x1A2D6A4F);
+  static const warning = Color(0xFF8A4B08);
+  static const warningMuted = Color(0x1AB46509);
+  static const danger = Color(0xFFB41E32);
   static const onDanger = Color(0xFFFFFFFF);
-  static const dangerMuted = Color(0x1A9F1D1D);
-  static const info = Color(0xFF22558F);
-  static const infoMuted = Color(0x1A2A65A8);
+  static const dangerMuted = Color(0x1AB41E32);
+  static const info = Color(0xFF1D568C);
+  static const infoMuted = Color(0x1A2563EB);
 
   // Deshabilitado
-  static const disabledBg = Color(0xFFDDD1BA);
-  static const disabledText = Color(0xFF625B4C);
+  static const disabledBg = Color(0xFFE5E0D8);
+  static const disabledText = Color(0xFF6E6860);
 }
 
-/// Variante oscura: fondos verde abeto muy oscuros; la crema pasa a ser el
-/// color de marca y el tomate se aclara para mantener el contraste.
+/// Variante oscura: fondos carbón cálido; hueso cálido como marca y naranja
+/// brasa luminoso como acento.
 abstract final class AppColorsDark {
-  static const bgPrimary = Color(0xFF0E1C15);
-  static const bgSecondary = Color(0xFF15281E);
-  static const bgTertiary = Color(0xFF1F3629);
+  static const bgPrimary = Color(0xFF121110);
+  static const bgSecondary = Color(0xFF1C1917);
+  static const bgTertiary = Color(0xFF292524);
 
-  static const accent = Color(0xFFEEE2CB); // crema de marca
-  static const onAccent = Color(0xFF1B4532); // verde abeto
-  static const accentHover = Color(0xFFF8F2E6);
-  static const accentLight = Color(0xFFA9C7B5);
-  static const accentMuted = Color(0x29EEE2CB); // 16 %
+  static const accent = Color(0xFFF5F3EF); // hueso cálido de marca
+  static const onAccent = Color(0xFF1C1917); // carbón cálido
+  static const accentHover = Color(0xFFFFFFFF);
+  static const accentLight = Color(0xFFC7C1B8);
+  static const accentMuted = Color(0x24F5F3EF); // 14 %
 
-  static const highlight = Color(0xFFF2553D);
-  static const onHighlight = Color(0xFF0E1C15);
-  static const highlightText = Color(0xFFFF8470);
-  static const highlightMuted = Color(0x2EF2553D); // 18 %
+  static const highlight = Color(0xFFF2663B);
+  static const onHighlight = Color(0xFF121110);
+  static const highlightText = Color(0xFFFF8C66);
+  static const highlightMuted = Color(0x2EF2663B); // 18 %
 
-  static const textPrimary = Color(0xFFF1E9DA);
-  static const textSecondary = Color(0xFFC4BBA8);
-  static const textMuted = Color(0xFFA39B88);
+  static const textPrimary = Color(0xFFF5F3EF);
+  static const textSecondary = Color(0xFFC7C1B8);
+  static const textMuted = Color(0xFFA39C93);
 
-  static const border = Color(0xFF35503F);
-  static const borderStrong = Color(0xFF6A8A76);
+  static const border = Color(0xFF332E2B);
+  static const borderStrong = Color(0xFF8C857B);
 
-  static const success = Color(0xFF6CC795);
-  static const successMuted = Color(0x266CC795);
-  static const warning = Color(0xFFF2B65A);
-  static const warningMuted = Color(0x26F2B65A);
-  static const danger = Color(0xFFFF9A90);
-  // Texto sobre el rojo claro de oscuro: el blanco daba 2,04:1.
-  static const onDanger = Color(0xFF0E1C15);
-  static const dangerMuted = Color(0x26FF9A90);
-  static const info = Color(0xFF8BBCEB);
-  static const infoMuted = Color(0x268BBCEB);
+  static const success = Color(0xFF6BD19A);
+  static const successMuted = Color(0x266BD19A);
+  static const warning = Color(0xFFF4BC5E);
+  static const warningMuted = Color(0x26F4BC5E);
+  static const danger = Color(0xFFFF8FA0);
+  static const onDanger = Color(0xFF121110);
+  static const dangerMuted = Color(0x26FF8FA0);
+  static const info = Color(0xFF8BBCF0);
+  static const infoMuted = Color(0x268BBCF0);
 
-  static const disabledBg = Color(0xFF2C4436);
-  static const disabledText = Color(0xFF9A9484);
+  static const disabledBg = Color(0xFF2E2A27);
+  static const disabledText = Color(0xFF9E978E);
 }

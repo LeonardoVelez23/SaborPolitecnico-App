@@ -1,10 +1,11 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
 
 /// Sucursal de `GET /sucursales`: `{id, nombre, direccion, telefono,
 /// horario, abierta, latitud, longitud, restaurante: {id, nombre}}`.
-/// `latitud` y `longitud` pueden faltar o ser `null`.
+/// `latitud`, `longitud` y `horario` pueden faltar o ser `null`.
 abstract final class BranchModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -35,6 +36,7 @@ abstract final class BranchModel {
         telefono: telefono is String && telefono.isNotEmpty ? telefono : null,
         latitud: _coordinate(json['latitud'], 90),
         longitud: _coordinate(json['longitud'], 180),
+        horario: BranchSchedule.fromJson(json['horario']),
       );
     }
     throw _invalid;

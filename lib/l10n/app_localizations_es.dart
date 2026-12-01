@@ -1322,4 +1322,121 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get profilePasswordCreated =>
       'Contraseña creada. Ya puedes entrar con tu correo y contraseña.';
+
+  @override
+  String locationOpenUntil(String time) {
+    return 'Abierto · cierra a las $time';
+  }
+
+  @override
+  String locationClosedOpensToday(String time) {
+    return 'Cerrado · abre hoy a las $time';
+  }
+
+  @override
+  String locationClosedOpensTomorrow(String time) {
+    return 'Cerrado · abre mañana a las $time';
+  }
+
+  @override
+  String locationClosedOpensOnDay(String day, String time) {
+    return 'Cerrado · abre el $day a las $time';
+  }
+
+  @override
+  String get weekdayMonday => 'lunes';
+
+  @override
+  String get weekdayTuesday => 'martes';
+
+  @override
+  String get weekdayWednesday => 'miércoles';
+
+  @override
+  String get weekdayThursday => 'jueves';
+
+  @override
+  String get weekdayFriday => 'viernes';
+
+  @override
+  String get weekdaySaturday => 'sábado';
+
+  @override
+  String get weekdaySunday => 'domingo';
+
+  @override
+  String locationEtaWalkMinutes(int minutes) {
+    return '≈ $minutes min a pie';
+  }
+
+  @override
+  String locationEtaDriveMinutes(int minutes) {
+    return '≈ $minutes min en auto';
+  }
+
+  @override
+  String locationEtaDriveHours(int hours) {
+    return '≈ $hours h en auto';
+  }
+
+  @override
+  String locationEtaDriveHoursMinutes(int hours, int minutes) {
+    return '≈ $hours h $minutes min en auto';
+  }
+
+  @override
+  String locationsSheetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locales',
+      one: '1 local',
+      zero: 'Sin locales',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationsSheetHandleCollapsed =>
+      'Panel de locales contraído. Toca para ver más';
+
+  @override
+  String get locationsSheetHandleMedium =>
+      'Panel de locales a mitad de pantalla. Toca para expandir';
+
+  @override
+  String get locationsSheetHandleExpanded =>
+      'Panel de locales expandido. Toca para contraer';
+
+  @override
+  String get locationCardClose => 'Cerrar tarjeta del local';
+
+  @override
+  String get locationsFilterOpenNow => 'Abiertos ahora';
+
+  @override
+  String get locationsSearchHint => 'Buscar restaurante, sucursal o dirección';
+
+  @override
+  String get locationsSearchClear => 'Limpiar búsqueda';
+
+  @override
+  String get locationsFilterEmptyTitle => 'Sin resultados';
+
+  @override
+  String get locationsFilterEmptyMessage =>
+      'No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.';
+
+  @override
+  String get locationsClearFilters => 'Quitar filtros';
+
+  @override
+  String get locationsMyLocation => 'Mi ubicación';
+
+  @override
+  String get locationsFitAll => 'Ver todos';
+
+  @override
+  String get locationsLocationUnavailable =>
+      'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.';
 }

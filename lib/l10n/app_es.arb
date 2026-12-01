@@ -664,5 +664,103 @@
   "privacyDeleteWithGoogle": "Confirmar con Google",
   "profileCreatePassword": "Crear contraseña",
   "profileCreatePasswordSubtitle": "Para entrar también con tu correo, con un código enviado a tu correo",
-  "profilePasswordCreated": "Contraseña creada. Ya puedes entrar con tu correo y contraseña."
+  "profilePasswordCreated": "Contraseña creada. Ya puedes entrar con tu correo y contraseña.",
+  "locationOpenUntil": "Abierto · cierra a las {time}",
+  "@locationOpenUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensToday": "Cerrado · abre hoy a las {time}",
+  "@locationClosedOpensToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensTomorrow": "Cerrado · abre mañana a las {time}",
+  "@locationClosedOpensTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensOnDay": "Cerrado · abre el {day} a las {time}",
+  "@locationClosedOpensOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayMonday": "lunes",
+  "weekdayTuesday": "martes",
+  "weekdayWednesday": "miércoles",
+  "weekdayThursday": "jueves",
+  "weekdayFriday": "viernes",
+  "weekdaySaturday": "sábado",
+  "weekdaySunday": "domingo",
+  "locationEtaWalkMinutes": "≈ {minutes} min a pie",
+  "@locationEtaWalkMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveMinutes": "≈ {minutes} min en auto",
+  "@locationEtaDriveMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveHours": "≈ {hours} h en auto",
+  "@locationEtaDriveHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveHoursMinutes": "≈ {hours} h {minutes} min en auto",
+  "@locationEtaDriveHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsSheetCount": "{count, plural, =0{Sin locales} =1{1 local} other{{count} locales}}",
+  "@locationsSheetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsSheetHandleCollapsed": "Panel de locales contraído. Toca para ver más",
+  "locationsSheetHandleMedium": "Panel de locales a mitad de pantalla. Toca para expandir",
+  "locationsSheetHandleExpanded": "Panel de locales expandido. Toca para contraer",
+  "locationCardClose": "Cerrar tarjeta del local",
+  "locationsFilterOpenNow": "Abiertos ahora",
+  "locationsSearchHint": "Buscar restaurante, sucursal o dirección",
+  "locationsSearchClear": "Limpiar búsqueda",
+  "locationsFilterEmptyTitle": "Sin resultados",
+  "locationsFilterEmptyMessage": "No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.",
+  "locationsClearFilters": "Quitar filtros",
+  "locationsMyLocation": "Mi ubicación",
+  "locationsFitAll": "Ver todos",
+  "locationsLocationUnavailable": "Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti."
 }

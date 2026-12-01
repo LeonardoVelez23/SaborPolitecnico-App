@@ -65,6 +65,12 @@ class LocateBranchesUseCase {
   Future<LocatedBranches?> call(List<Branch> branches) async {
     final hasLocated = branches.any((b) => b.location != null);
     if (!hasLocated) return null;
+    return locateNow(branches);
+  }
+
+  /// Solicita la posición actual al usuario bajo demanda (p. ej. botón
+  /// «Mi ubicación») y recalcula las distancias a [branches].
+  Future<LocatedBranches?> locateNow(List<Branch> branches) async {
     final position = await _location.currentPosition();
     if (position == null) return null;
     return LocatedBranches(

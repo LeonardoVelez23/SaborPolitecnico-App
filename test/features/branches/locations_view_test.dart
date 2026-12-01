@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
@@ -19,7 +21,23 @@ import '../../helpers/fake_tile_provider.dart';
 
 const _phone = GeoPoint(-0.8460, -80.1650);
 
-const _centro = Branch(
+// Lunes 2026-11-30 a las 15:00
+final _mondayAfternoon = DateTime(2026, 11, 30, 15);
+
+final _centroSchedule = BranchSchedule.fromJson({
+  'lunes': [
+    ['08:00', '22:00'],
+  ],
+})!;
+
+final _campusSchedule = BranchSchedule.fromJson({
+  'lunes': [
+    ['08:00', '14:00'],
+    ['18:00', '22:00'],
+  ],
+})!;
+
+final _centro = Branch(
   id: 10,
   nombre: 'Centro',
   direccion: 'Calle Bolívar 123',
@@ -28,9 +46,10 @@ const _centro = Branch(
   abierta: true,
   latitud: -0.8462,
   longitud: -80.1652,
+  horario: _centroSchedule,
 );
 
-const _campus = Branch(
+final _campus = Branch(
   id: 11,
   nombre: 'Campus',
   direccion: 'Campus ESPAM',
@@ -39,9 +58,10 @@ const _campus = Branch(
   abierta: false,
   latitud: -0.8270,
   longitud: -80.1860,
+  horario: _campusSchedule,
 );
 
-const _sinCoordenadas = Branch(
+const _cafeteria = Branch(
   id: 12,
   nombre: 'Sin mapa',
   direccion: 'Av. Los Estudiantes',
@@ -50,13 +70,28 @@ const _sinCoordenadas = Branch(
   abierta: true,
 );
 
+const _parrilla = Branch(
+  id: 13,
+  nombre: 'Sucursal Norte Politécnica',
+  direccion: 'Av. 10 de Agosto',
+  restauranteId: 3,
+  restauranteNombre: 'La Parrilla del Campus Largo',
+  abierta: true,
+  latitud: -0.8550,
+  longitud: -80.1740,
+);
+
 class _FakeLocation implements LocationProvider {
   _FakeLocation([this.position]);
 
-  final GeoPoint? position;
+  GeoPoint? position;
+  int calls = 0;
 
   @override
-  Future<GeoPoint?> currentPosition() async => position;
+  Future<GeoPoint?> currentPosition() async {
+    calls++;
+    return position;
+  }
 }
 
 BranchViewModel _viewModel(
@@ -78,6 +113,8 @@ Widget _app({
   ThemeData? theme,
   double textScale = 1.0,
   bool disableAnimations = false,
+  MapController? mapController,
+  DateTime? now,
 }) => MaterialApp(
   theme: theme ?? AppTheme.light,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -97,14 +134,22 @@ Widget _app({
       showMapTiles: showMapTiles,
       launchUri: launchUri ?? (_) async => true,
       platform: platform,
+      mapController: mapController,
+      now: now ?? _mondayAfternoon,
     ),
   ),
 );
 
+/// Expande el panel tocando el asa (pasa de medio a expandido).
+Future<void> _expandSheet(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('locations_sheet_handle')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   group('LocationsView', () {
     testWidgets(
-      'muestra distancia, estado en texto, atribución OSM y resalta el más cercano',
+      'muestra horario útil, distancia, tiempo estimado, atribución OSM y resalta el más cercano',
       (tester) async {
         final vm = _viewModel(
           FakeBranchesRepository(branches: [_campus, _centro]),
@@ -113,46 +158,47 @@ void main() {
         addTearDown(vm.close);
         await vm.load();
 
-        final opened = <Uri>[];
-        await tester.pumpWidget(
-          _app(
-            viewModel: vm,
-            onChoose: (_) async {},
-            launchUri: (uri) async {
-              opened.add(uri);
-              return true;
-            },
-          ),
-        );
+        await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
         await tester.pumpAndSettle();
 
         expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
-        expect(find.text('Sabor Politécnico'), findsNWidgets(2));
-        expect(find.text('Centro'), findsOneWidget);
-        expect(find.text('Calle Bolívar 123'), findsOneWidget);
-        expect(find.text('Campus'), findsOneWidget);
-        expect(find.text('Campus ESPAM'), findsOneWidget);
-        expect(find.text('Abierto'), findsOneWidget);
-        expect(find.text('Cerrado'), findsOneWidget);
+        expect(find.text(MapConstants.attributionText), findsOneWidget);
+        expect(find.byKey(const Key('user_location_marker')), findsOneWidget);
+        expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
+        expect(
+          find.byKey(const Key('location_nearest_badge_10')),
+          findsOneWidget,
+        );
+
+        // Semántica resumida del mapa (sin bloquear botones ni panel).
+        final semantics = tester.widget<Semantics>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Semantics &&
+                w.properties.label == 'Mapa con 2 locales' &&
+                w.excludeSemantics,
+          ),
+        );
+        expect(semantics.properties.label, 'Mapa con 2 locales');
+
+        // Expandimos el panel para inspeccionar ambas tarjetas.
+        await _expandSheet(tester);
+
+        expect(find.text('Abierto · cierra a las 22:00'), findsOneWidget);
+        expect(find.text('Cerrado · abre hoy a las 18:00'), findsOneWidget);
         expect(find.text('Más cercano'), findsOneWidget);
         expect(find.text('a 30 m'), findsOneWidget);
+        expect(find.text('≈ 1 min a pie'), findsOneWidget);
         expect(find.text('a 3,1 km'), findsOneWidget);
-        expect(find.byKey(const Key('user_location_marker')), findsOneWidget);
-        // El mapa centra en el más cercano (Centro) y registra ambos marcadores.
-        expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
-        final allMarkerKeys = tester
-            .widgetList<MarkerLayer>(find.byType(MarkerLayer))
-            .expand((layer) => layer.markers)
-            .map((m) => m.key)
-            .toList();
-        expect(allMarkerKeys, contains(const Key('location_marker_10')));
-        expect(allMarkerKeys, contains(const Key('location_marker_11')));
-        expect(find.text(MapConstants.attributionText), findsOneWidget);
+        // Campus está a 3,1 km (> 3 km): solo tiempo en auto.
+        expect(find.text('≈ 8 min en auto'), findsOneWidget);
 
-        // El más cercano aparece antes en la lista.
+        // El abierto y más cercano aparece antes en la lista.
         expect(
-          tester.getTopLeft(find.text('Centro')).dy,
-          lessThan(tester.getTopLeft(find.text('Campus')).dy),
+          tester.getTopLeft(find.byKey(const Key('location_row_10'))).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const Key('location_row_11'))).dy,
+          ),
         );
 
         // Objetivos táctiles de al menos 48 dp.
@@ -166,50 +212,320 @@ void main() {
               .height,
           greaterThanOrEqualTo(48),
         );
-
-        // Semántica resumida del mapa.
-        final semantics = tester.widget<Semantics>(
-          find.byWidgetPredicate(
-            (w) =>
-                w is Semantics &&
-                w.properties.label == 'Mapa con 2 locales' &&
-                w.excludeSemantics,
-          ),
+        expect(
+          tester.getSize(find.byKey(const Key('locations_sheet_handle'))).height,
+          greaterThanOrEqualTo(48),
         );
-        expect(semantics.properties.label, 'Mapa con 2 locales');
       },
     );
 
-    testWidgets('sin permiso de ubicación muestra la lista sin distancias', (
-      tester,
-    ) async {
-      final vm = _viewModel(
-        FakeBranchesRepository(branches: [_campus, _centro]),
-        _FakeLocation(null),
-      );
-      addTearDown(vm.close);
-      await vm.load();
+    testWidgets(
+      'tarjeta flotante se abre al tocar marcador, etiqueta o fila y se cierra con botón o mapa',
+      (tester) async {
+        final mapController = MapController();
+        addTearDown(mapController.dispose);
 
-      await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
-      await tester.pumpAndSettle();
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
 
-      expect(find.text('Campus'), findsOneWidget);
-      expect(find.text('Centro'), findsOneWidget);
-      expect(find.text('Abierto'), findsOneWidget);
-      expect(find.text('Cerrado'), findsOneWidget);
-      expect(find.text('Más cercano'), findsNothing);
-      expect(find.textContaining(' km'), findsNothing);
-      expect(find.byKey(const Key('user_location_marker')), findsNothing);
-      expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
-      expect(find.byKey(const Key('location_marker_11')), findsOneWidget);
-    });
+        final chosen = <int>[];
+        final openedUris = <Uri>[];
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            mapController: mapController,
+            disableAnimations: true,
+            onChoose: (b) async => chosen.add(b.id),
+            launchUri: (uri) async {
+              openedUris.add(uri);
+              return true;
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const Key('location_floating_card')), findsNothing);
+
+        // 1. Tocar el marcador abre la tarjeta flotante con horario, distancia,
+        //    tiempo estimado y botones Elegir y Cómo llegar.
+        await tester.tap(find.byKey(const Key('location_pin_10')));
+        await tester.pumpAndSettle();
+
+        final card = find.byKey(const Key('location_floating_card'));
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text('Sabor Politécnico')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('Centro')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text('Abierto · cierra a las 22:00'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('a 30 m')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: card, matching: find.text('≈ 1 min a pie')),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byKey(const Key('location_floating_choose_10')));
+        await tester.pumpAndSettle();
+        expect(chosen, [10]);
+
+        await tester.tap(
+          find.byKey(const Key('location_floating_directions_10')),
+        );
+        await tester.pumpAndSettle();
+        expect(openedUris, isNotEmpty);
+
+        // 2. Botón cerrar (≥ 48 dp) cierra la tarjeta.
+        final closeBtn = find.byKey(const Key('location_floating_card_close'));
+        expect(tester.getSize(closeBtn).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(closeBtn).width, greaterThanOrEqualTo(48));
+        await tester.tap(closeBtn);
+        await tester.pumpAndSettle();
+        expect(card, findsNothing);
+
+        // 3. Tocar la etiqueta bajo el pin hace lo mismo que tocar el pin.
+        await tester.tap(find.byKey(const Key('location_label_10')));
+        await tester.pumpAndSettle();
+        expect(card, findsOneWidget);
+
+        // 4. Tocar el mapa vacío cierra la tarjeta (flutter_map espera la
+        //    ventana de doble toque antes de emitir onTap).
+        await tester.tapAt(const Offset(100, 120));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pumpAndSettle();
+        expect(card, findsNothing);
+
+        // 5. Tocar una fila de la lista centra el mapa y abre la tarjeta.
+        await _expandSheet(tester); // de contraído a medio
+        await _expandSheet(tester); // de medio a expandido
+        await tester.drag(
+          find.byKey(const Key('locations_list')),
+          const Offset(0, -260),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('location_row_11')));
+        await tester.pumpAndSettle();
+
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.text('Campus')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text('Cerrado · abre hoy a las 18:00'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          mapController.camera.center.latitude,
+          closeTo(_campus.latitud!, 0.001),
+        );
+      },
+    );
 
     testWidgets(
-      'sucursal sin coordenadas aparece en la lista pero no en el mapa',
+      'etiquetas sobre el mapa respetan el zoom, cortan a 18 caracteres y excluyen semántica',
+      (tester) async {
+        final mapController = MapController();
+        addTearDown(mapController.dispose);
+
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus, _parrilla]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
+
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            mapController: mapController,
+            disableAnimations: true,
+            onChoose: (_) async {},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Con zoom 15 se ven todas las etiquetas dentro del viewport.
+        mapController.move(const LatLng(-0.8505, -80.1695), 15);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_label_10')), findsOneWidget);
+        expect(find.byKey(const Key('location_label_13')), findsOneWidget);
+
+        // La etiqueta larga se corta a ≤ 18 caracteres con "…".
+        final longLabel = tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(const Key('location_label_13')),
+            matching: find.byType(Text),
+          ),
+        );
+        expect(longLabel.data!.length, lessThanOrEqualTo(18));
+        expect(longLabel.data!.endsWith('…'), isTrue);
+
+        // Las etiquetas están excluidas de la semántica.
+        expect(
+          find.ancestor(
+            of: find.byKey(const Key('location_label_10')),
+            matching: find.byType(ExcludeSemantics),
+          ),
+          findsWidgets,
+        );
+
+        // Al bajar el zoom por debajo de 15 con 2 locales bien separados:
+        // solo se ve la etiqueta del más cercano (10) y no la de Campus (11).
+        mapController.move(const LatLng(-0.836, -80.175), 14.2);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_label_10')), findsOneWidget);
+        expect(find.byKey(const Key('location_label_11')), findsNothing);
+
+        // Al seleccionar Campus, aparece también su etiqueta aunque zoom < 15.
+        await tester.tap(find.byKey(const Key('location_pin_11')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_label_11')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'agrupado al alejar el mapa muestra círculo con cantidad y al tocarlo acerca',
+      (tester) async {
+        final mapController = MapController();
+        addTearDown(mapController.dispose);
+
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus, _parrilla]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
+
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            mapController: mapController,
+            disableAnimations: true,
+            onChoose: (_) async {},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Alejamos a zoom 9: los 3 locales se agrupan en un solo círculo "3".
+        mapController.move(const LatLng(-0.84, -80.17), 9);
+        await tester.pumpAndSettle();
+
+        final cluster = find.byKey(const Key('location_cluster_circle'));
+        expect(cluster, findsOneWidget);
+        expect(
+          find.descendant(of: cluster, matching: find.text('3')),
+          findsOneWidget,
+        );
+
+        // Al tocar el círculo, el mapa se acerca.
+        await tester.tap(cluster);
+        await tester.pumpAndSettle();
+        expect(mapController.camera.zoom, greaterThan(9));
+      },
+    );
+
+    testWidgets(
+      'filtros rápidos, buscador y estado vacío con Quitar filtros afectan mapa y lista',
       (tester) async {
         final vm = _viewModel(
-          FakeBranchesRepository(branches: [_centro, _sinCoordenadas]),
+          FakeBranchesRepository(branches: [_centro, _campus, _cafeteria]),
           _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
+
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            disableAnimations: true,
+            onChoose: (_) async {},
+          ),
+        );
+        await tester.pumpAndSettle();
+        await _expandSheet(tester);
+
+        // Hay 2 restaurantes -> aparecen chips de restaurante y "Abiertos ahora".
+        expect(find.byKey(const Key('locations_filter_open')), findsOneWidget);
+        expect(
+          find.byKey(const Key('locations_filter_restaurant_1')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('locations_filter_restaurant_2')),
+          findsOneWidget,
+        );
+
+        // Activar "Abiertos ahora" oculta Campus (cerrado) de lista y mapa.
+        await tester.tap(find.byKey(const Key('locations_filter_open')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_row_10')), findsOneWidget);
+        expect(find.byKey(const Key('location_row_12')), findsOneWidget);
+        expect(find.byKey(const Key('location_row_11')), findsNothing);
+        expect(find.byKey(const Key('location_marker_11')), findsNothing);
+
+        // Filtrar por Cafetería Central (id 2) -> mapa sin marcadores (sin coords).
+        await tester.tap(
+          find.byKey(const Key('locations_filter_restaurant_2')),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_row_12')), findsOneWidget);
+        expect(find.byKey(const Key('location_row_10')), findsNothing);
+        expect(find.byKey(const Key('location_marker_10')), findsNothing);
+
+        // Buscar algo inexistente -> estado vacío con botón "Quitar filtros".
+        await tester.enterText(
+          find.byKey(const Key('locations_search_field')),
+          'nada que coincida',
+        );
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('locations_filter_empty')), findsOneWidget);
+        expect(find.text('Quitar filtros'), findsOneWidget);
+
+        // Quitar filtros restaura todo en lista y mapa.
+        await tester.tap(find.byKey(const Key('locations_clear_filters')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('locations_filter_empty')), findsNothing);
+        expect(find.byKey(const Key('location_row_10')), findsOneWidget);
+        expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('location_row_11')),
+          150,
+          scrollable: find
+              .descendant(
+                of: find.byKey(const Key('locations_list')),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(find.byKey(const Key('location_row_11')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'con un solo restaurante no se muestran chips de restaurante',
+      (tester) async {
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus]),
         );
         addTearDown(vm.close);
         await vm.load();
@@ -217,118 +533,206 @@ void main() {
         await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
         await tester.pumpAndSettle();
 
-        expect(find.text('Cafetería Central'), findsOneWidget);
-        expect(find.text('Sin mapa'), findsOneWidget);
-        expect(find.text('Av. Los Estudiantes'), findsOneWidget);
-        expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
-        expect(find.byKey(const Key('location_marker_12')), findsNothing);
-
-        // Tocar una fila sin coordenadas resalta sin fallar.
-        await tester.ensureVisible(find.byKey(const Key('location_row_12')));
-        await tester.tap(find.byKey(const Key('location_row_12')));
-        await tester.pumpAndSettle();
-        expect(find.text('Sin mapa'), findsOneWidget);
+        expect(find.byKey(const Key('locations_filter_open')), findsOneWidget);
+        expect(
+          find.byKey(const Key('locations_filter_restaurant_1')),
+          findsNothing,
+        );
       },
     );
 
-    testWidgets('tocar Elegir llama a onChoose con la sucursal', (
-      tester,
-    ) async {
-      final vm = _viewModel(
-        FakeBranchesRepository(branches: [_centro, _campus]),
-      );
-      addTearDown(vm.close);
-      await vm.load();
-
-      final chosen = <int>[];
-      await tester.pumpWidget(
-        _app(
-          viewModel: vm,
-          onChoose: (branch) async => chosen.add(branch.id),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      await tester.ensureVisible(find.byKey(const Key('location_choose_11')));
-      await tester.tap(find.byKey(const Key('location_choose_11')));
-      await tester.pumpAndSettle();
-
-      expect(chosen, [11]);
-    });
-
     testWidgets(
-      'Cómo llegar intenta geo: en Android con alternativa web de Google Maps',
+      'botones Mi ubicación y Ver todos funcionan y tienen tooltip/etiqueta y 48 dp',
       (tester) async {
-        final vm = _viewModel(FakeBranchesRepository(branches: [_centro]));
+        final mapController = MapController();
+        addTearDown(mapController.dispose);
+
+        final location = _FakeLocation(null);
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus]),
+          location,
+        );
         addTearDown(vm.close);
         await vm.load();
 
-        final attempts = <Uri>[];
         await tester.pumpWidget(
           _app(
             viewModel: vm,
+            mapController: mapController,
+            disableAnimations: true,
             onChoose: (_) async {},
-            platform: TargetPlatform.android,
-            launchUri: (uri) async {
-              attempts.add(uri);
-              // Simula que geo: no tiene app disponible → cae a la web.
-              return uri.scheme == 'https';
-            },
           ),
         );
         await tester.pumpAndSettle();
 
-        await tester.ensureVisible(
-          find.byKey(const Key('location_directions_10')),
-        );
-        await tester.tap(find.byKey(const Key('location_directions_10')));
-        await tester.pumpAndSettle();
-
-        expect(attempts, hasLength(2));
-        expect(attempts[0].scheme, 'geo');
-        expect(attempts[0].toString(), contains('-0.8462,-80.1652'));
+        final myLocFab = find.byKey(const Key('locations_my_location_fab'));
+        final fitAllFab = find.byKey(const Key('locations_fit_all_fab'));
+        expect(myLocFab, findsOneWidget);
+        expect(fitAllFab, findsOneWidget);
+        expect(tester.getSize(myLocFab).height, greaterThanOrEqualTo(48));
+        expect(tester.getSize(fitAllFab).height, greaterThanOrEqualTo(48));
         expect(
-          attempts[1].toString(),
-          'https://www.google.com/maps/dir/?api=1&destination=-0.8462%2C-80.1652',
+          tester.widget<FloatingActionButton>(myLocFab).tooltip,
+          'Mi ubicación',
+        );
+        expect(
+          tester.widget<FloatingActionButton>(fitAllFab).tooltip,
+          'Ver todos',
+        );
+
+        // Sin permiso: Mi ubicación muestra explicación en SnackBar.
+        await tester.tap(myLocFab);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Activa la ubicación'), findsOneWidget);
+
+        // Ahora el usuario concede el permiso: Mi ubicación centra en él.
+        location.position = _phone;
+        await tester.tap(myLocFab);
+        await tester.pumpAndSettle();
+        expect(
+          mapController.camera.center.latitude,
+          closeTo(_phone.latitude, 0.001),
+        );
+        expect(
+          mapController.camera.center.longitude,
+          closeTo(_phone.longitude, 0.001),
+        );
+
+        // Ver todos encuadra las dos sucursales visibles (centro intermedio).
+        await tester.tap(fitAllFab);
+        await tester.pumpAndSettle();
+        expect(
+          mapController.camera.center.latitude,
+          closeTo((_centro.latitud! + _campus.latitud!) / 2, 0.01),
         );
       },
     );
 
-    testWidgets('tocar fila y marcador funciona con reducir movimiento', (
-      tester,
-    ) async {
-      final vm = _viewModel(
-        FakeBranchesRepository(branches: [_centro, _campus]),
-        _FakeLocation(_phone),
-      );
-      addTearDown(vm.close);
-      await vm.load();
+    testWidgets(
+      'panel alterna estados con el asa accesible y en horizontal usa vista lado a lado',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(360, 800);
 
-      await tester.pumpWidget(
-        _app(
-          viewModel: vm,
-          onChoose: (_) async {},
-          disableAnimations: true,
-        ),
-      );
-      await tester.pumpAndSettle();
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
 
-      // Inicialmente centrado en Centro (más cercano).
-      expect(find.byKey(const Key('location_marker_10')), findsOneWidget);
-      expect(find.byKey(const Key('location_marker_11')), findsNothing);
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            disableAnimations: true,
+            onChoose: (_) async {},
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      // Tocar fila de Campus centra el mapa en Campus sin animar.
-      await tester.ensureVisible(find.byKey(const Key('location_row_11')));
-      await tester.tap(find.byKey(const Key('location_row_11')));
-      await tester.pump();
-      expect(find.byKey(const Key('location_marker_11')), findsOneWidget);
+        final surface = find.byKey(const Key('locations_sheet_surface'));
+        final handle = find.byKey(const Key('locations_sheet_handle'));
 
-      // Tocar marcador de Campus resalta y desplaza a su fila.
-      await tester.tap(find.byKey(const Key('location_marker_11')));
-      await tester.pumpAndSettle();
+        final mediumHeight = tester.getSize(surface).height;
 
-      expect(find.byKey(const Key('location_row_11')), findsOneWidget);
-    });
+        // Medio -> Expandido
+        await tester.tap(handle);
+        await tester.pumpAndSettle();
+        final expandedHeight = tester.getSize(surface).height;
+        expect(expandedHeight, greaterThan(mediumHeight));
+
+        // Expandido -> Contraído
+        await tester.tap(handle);
+        await tester.pumpAndSettle();
+        final collapsedHeight = tester.getSize(surface).height;
+        expect(collapsedHeight, lessThan(mediumHeight));
+
+        // En horizontal (800×360) mantiene vista lado a lado sin panel deslizable.
+        tester.view.physicalSize = const Size(800, 360);
+        await tester.pumpAndSettle();
+        expect(find.byType(DraggableScrollableSheet), findsNothing);
+        expect(find.byType(VerticalDivider), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'panel con letra ×2 arranca más alto y en teléfono pequeño no tiene desbordes',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(360, 800);
+
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [_centro, _campus, _cafeteria]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
+
+        // En pantalla estándar: comparamos altura inicial con letra 1.0 vs 2.0.
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            onChoose: (_) async {},
+            textScale: 1.0,
+            disableAnimations: true,
+          ),
+        );
+        await tester.pumpAndSettle();
+        final normalSheetHeight = tester
+            .getSize(find.byKey(const Key('locations_sheet_surface')))
+            .height;
+
+        final errors = <FlutterErrorDetails>[];
+        final previous = FlutterError.onError;
+        FlutterError.onError = errors.add;
+        try {
+          // Montamos una instancia nueva con letra ×2 (como al abrir la app
+          // con accesibilidad activada).
+          await tester.pumpWidget(
+            KeyedSubtree(
+              key: UniqueKey(),
+              child: _app(
+                viewModel: vm,
+                onChoose: (_) async {},
+                textScale: 2.0,
+                disableAnimations: true,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final largeSheetHeight = tester
+              .getSize(find.byKey(const Key('locations_sheet_surface')))
+              .height;
+          expect(largeSheetHeight, greaterThan(normalSheetHeight));
+
+          // En teléfono pequeño (320×568) con letra ×2 tampoco debe desbordar,
+          // ni al abrir la tarjeta flotante desde una fila.
+          tester.view.physicalSize = const Size(320, 568);
+          await tester.pumpAndSettle();
+
+          await _expandSheet(tester);
+          await tester.drag(
+            find.byKey(const Key('locations_list')),
+            const Offset(0, -350),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('location_row_10')));
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const Key('location_floating_card')),
+            findsOneWidget,
+          );
+        } finally {
+          FlutterError.onError = previous;
+        }
+        expect(errors, isEmpty);
+      },
+    );
 
     testWidgets('estados de carga, error con Reintentar y vacío', (
       tester,
@@ -347,7 +751,6 @@ void main() {
       expect(find.text('Sin conexión'), findsOneWidget);
       expect(find.text('Reintentar'), findsOneWidget);
 
-      // Reintentar con lista vacía muestra estado vacío.
       final emptyVm = _viewModel(FakeBranchesRepository(branches: const []));
       addTearDown(emptyVm.close);
       await emptyVm.load();
@@ -375,8 +778,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('locations_map_offline')), findsOneWidget);
-      expect(find.text('Centro'), findsOneWidget);
-      expect(find.text('Campus'), findsOneWidget);
+      await _expandSheet(tester);
+      expect(find.byKey(const Key('location_row_10')), findsOneWidget);
+      expect(find.byKey(const Key('location_row_11')), findsOneWidget);
     });
 
     testWidgets('modo oscuro atenúa las teselas con ColorFiltered', (
@@ -404,44 +808,40 @@ void main() {
       );
     });
 
-    testWidgets('letra grande ×2 en teléfono pequeño sin desbordes y mapa compacto', (
-      tester,
-    ) async {
-      addTearDown(tester.view.reset);
-      tester.view
-        ..devicePixelRatio = 1
-        ..physicalSize = const Size(320, 568);
+    testWidgets(
+      'Cómo llegar intenta geo: en Android con alternativa web de Google Maps',
+      (tester) async {
+        final vm = _viewModel(FakeBranchesRepository(branches: [_centro]));
+        addTearDown(vm.close);
+        await vm.load();
 
-      final vm = _viewModel(
-        FakeBranchesRepository(branches: [_centro, _campus, _sinCoordenadas]),
-        _FakeLocation(_phone),
-      );
-      addTearDown(vm.close);
-      await vm.load();
-
-      final errors = <FlutterErrorDetails>[];
-      final previous = FlutterError.onError;
-      FlutterError.onError = errors.add;
-      try {
+        final attempts = <Uri>[];
         await tester.pumpWidget(
           _app(
             viewModel: vm,
             onChoose: (_) async {},
-            textScale: 2.0,
+            platform: TargetPlatform.android,
+            launchUri: (uri) async {
+              attempts.add(uri);
+              return uri.scheme == 'https';
+            },
           ),
         );
         await tester.pumpAndSettle();
 
-        final mapBox = tester.getSize(
-          find.byKey(const Key('locations_map_box')),
+        await _expandSheet(tester);
+        await tester.tap(find.byKey(const Key('location_directions_10')));
+        await tester.pumpAndSettle();
+
+        expect(attempts, hasLength(2));
+        expect(attempts[0].scheme, 'geo');
+        expect(attempts[0].toString(), contains('-0.8462,-80.1652'));
+        expect(
+          attempts[1].toString(),
+          'https://www.google.com/maps/dir/?api=1&destination=-0.8462%2C-80.1652',
         );
-        expect(mapBox.height, lessThanOrEqualTo(200));
-        expect(find.text('Centro'), findsOneWidget);
-      } finally {
-        FlutterError.onError = previous;
-      }
-      expect(errors, isEmpty);
-    });
+      },
+    );
   });
 
   group('openBranchDirections', () {
@@ -464,10 +864,10 @@ void main() {
 
     test('sin coordenadas busca por nombre y dirección', () {
       expect(
-        directionsFallbackUri(_sinCoordenadas).toString(),
+        directionsFallbackUri(_cafeteria).toString(),
         contains('Cafeter%C3%ADa+Central'),
       );
-      expect(directionsAndroidGeoUri(_sinCoordenadas).scheme, 'geo');
+      expect(directionsAndroidGeoUri(_cafeteria).scheme, 'geo');
     });
   });
 }

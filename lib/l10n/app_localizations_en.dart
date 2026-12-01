@@ -1314,4 +1314,121 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get profilePasswordCreated =>
       'Password created. You can now sign in with your email and password.';
+
+  @override
+  String locationOpenUntil(String time) {
+    return 'Open · closes at $time';
+  }
+
+  @override
+  String locationClosedOpensToday(String time) {
+    return 'Closed · opens today at $time';
+  }
+
+  @override
+  String locationClosedOpensTomorrow(String time) {
+    return 'Closed · opens tomorrow at $time';
+  }
+
+  @override
+  String locationClosedOpensOnDay(String day, String time) {
+    return 'Closed · opens $day at $time';
+  }
+
+  @override
+  String get weekdayMonday => 'Monday';
+
+  @override
+  String get weekdayTuesday => 'Tuesday';
+
+  @override
+  String get weekdayWednesday => 'Wednesday';
+
+  @override
+  String get weekdayThursday => 'Thursday';
+
+  @override
+  String get weekdayFriday => 'Friday';
+
+  @override
+  String get weekdaySaturday => 'Saturday';
+
+  @override
+  String get weekdaySunday => 'Sunday';
+
+  @override
+  String locationEtaWalkMinutes(int minutes) {
+    return '≈ $minutes min walk';
+  }
+
+  @override
+  String locationEtaDriveMinutes(int minutes) {
+    return '≈ $minutes min drive';
+  }
+
+  @override
+  String locationEtaDriveHours(int hours) {
+    return '≈ $hours h drive';
+  }
+
+  @override
+  String locationEtaDriveHoursMinutes(int hours, int minutes) {
+    return '≈ $hours h $minutes min drive';
+  }
+
+  @override
+  String locationsSheetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locations',
+      one: '1 location',
+      zero: 'No locations',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationsSheetHandleCollapsed =>
+      'Locations panel collapsed. Tap to expand';
+
+  @override
+  String get locationsSheetHandleMedium =>
+      'Locations panel half open. Tap to expand';
+
+  @override
+  String get locationsSheetHandleExpanded =>
+      'Locations panel expanded. Tap to collapse';
+
+  @override
+  String get locationCardClose => 'Close location card';
+
+  @override
+  String get locationsFilterOpenNow => 'Open now';
+
+  @override
+  String get locationsSearchHint => 'Search restaurant, branch, or address';
+
+  @override
+  String get locationsSearchClear => 'Clear search';
+
+  @override
+  String get locationsFilterEmptyTitle => 'No matching locations';
+
+  @override
+  String get locationsFilterEmptyMessage =>
+      'We couldn\'t find locations matching these filters. Try adjusting or clearing them.';
+
+  @override
+  String get locationsClearFilters => 'Clear filters';
+
+  @override
+  String get locationsMyLocation => 'My location';
+
+  @override
+  String get locationsFitAll => 'Show all';
+
+  @override
+  String get locationsLocationUnavailable =>
+      'Turn on location or grant permission in your phone settings to center the map on you.';
 }

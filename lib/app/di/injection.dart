@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
+import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/staff_repository_impl.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
@@ -239,7 +240,13 @@ void _registerBranches({
       () => locationProvider ?? DeviceLocationProvider(),
     )
     ..registerFactory<TileProvider>(
-      () => mapTileProvider?.call() ?? NetworkTileProvider(),
+      () =>
+          mapTileProvider?.call() ??
+          NetworkTileProvider(
+            cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(
+              maxCacheSize: MapConstants.tileCacheMaxBytes,
+            ),
+          ),
     )
     ..registerLazySingleton<BranchesRemoteDataSource>(
       () => BranchesRemoteDataSourceImpl(sl()),

@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
@@ -85,5 +86,22 @@ class BranchViewModel extends Cubit<BranchState> {
     if (branch == null) return false;
     await select(branch);
     return true;
+  }
+
+  /// Obtiene o actualiza la ubicación actual del cliente para el botón
+  /// «Mi ubicación» del mapa. Devuelve `null` si no hay permiso o señal.
+  Future<GeoPoint?> locateUser() async {
+    final locate = _locate;
+    if (locate == null) return state.userLocation;
+    final located = await locate.locateNow(state.branches);
+    if (isClosed) return null;
+    if (located == null) return state.userLocation;
+    emit(
+      state.copyWith(
+        userLocation: () => located.position,
+        distances: located.distances,
+      ),
+    );
+    return located.position;
   }
 }

@@ -667,13 +667,9 @@ void main() {
       await session.close();
     });
 
-    testWidgets('Perfil muestra Licencias y créditos (UX-09)', (tester) async {
+    testWidgets('Perfil ya no muestra Licencias y créditos', (tester) async {
       await pump(tester, const ProfileView());
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('profile_licenses')),
-        200,
-      );
-      expect(find.text('Licencias y créditos'), findsOneWidget);
+      expect(find.byKey(const Key('profile_licenses')), findsNothing);
     });
   });
 }

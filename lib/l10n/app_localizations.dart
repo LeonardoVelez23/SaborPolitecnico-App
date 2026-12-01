@@ -2377,6 +2377,180 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Contraseña creada. Ya puedes entrar con tu correo y contraseña.'**
   String get profilePasswordCreated;
+
+  /// No description provided for @locationOpenUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto · cierra a las {time}'**
+  String locationOpenUntil(String time);
+
+  /// No description provided for @locationClosedOpensToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre hoy a las {time}'**
+  String locationClosedOpensToday(String time);
+
+  /// No description provided for @locationClosedOpensTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre mañana a las {time}'**
+  String locationClosedOpensTomorrow(String time);
+
+  /// No description provided for @locationClosedOpensOnDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre el {day} a las {time}'**
+  String locationClosedOpensOnDay(String day, String time);
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In es, this message translates to:
+  /// **'lunes'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In es, this message translates to:
+  /// **'martes'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In es, this message translates to:
+  /// **'miércoles'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In es, this message translates to:
+  /// **'jueves'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In es, this message translates to:
+  /// **'viernes'**
+  String get weekdayFriday;
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In es, this message translates to:
+  /// **'sábado'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In es, this message translates to:
+  /// **'domingo'**
+  String get weekdaySunday;
+
+  /// No description provided for @locationEtaWalkMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {minutes} min a pie'**
+  String locationEtaWalkMinutes(int minutes);
+
+  /// No description provided for @locationEtaDriveMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {minutes} min en auto'**
+  String locationEtaDriveMinutes(int minutes);
+
+  /// No description provided for @locationEtaDriveHours.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {hours} h en auto'**
+  String locationEtaDriveHours(int hours);
+
+  /// No description provided for @locationEtaDriveHoursMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {hours} h {minutes} min en auto'**
+  String locationEtaDriveHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @locationsSheetCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin locales} =1{1 local} other{{count} locales}}'**
+  String locationsSheetCount(int count);
+
+  /// No description provided for @locationsSheetHandleCollapsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales contraído. Toca para ver más'**
+  String get locationsSheetHandleCollapsed;
+
+  /// No description provided for @locationsSheetHandleMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales a mitad de pantalla. Toca para expandir'**
+  String get locationsSheetHandleMedium;
+
+  /// No description provided for @locationsSheetHandleExpanded.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales expandido. Toca para contraer'**
+  String get locationsSheetHandleExpanded;
+
+  /// No description provided for @locationCardClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar tarjeta del local'**
+  String get locationCardClose;
+
+  /// No description provided for @locationsFilterOpenNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Abiertos ahora'**
+  String get locationsFilterOpenNow;
+
+  /// No description provided for @locationsSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar restaurante, sucursal o dirección'**
+  String get locationsSearchHint;
+
+  /// No description provided for @locationsSearchClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get locationsSearchClear;
+
+  /// No description provided for @locationsFilterEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get locationsFilterEmptyTitle;
+
+  /// No description provided for @locationsFilterEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.'**
+  String get locationsFilterEmptyMessage;
+
+  /// No description provided for @locationsClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get locationsClearFilters;
+
+  /// No description provided for @locationsMyLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi ubicación'**
+  String get locationsMyLocation;
+
+  /// No description provided for @locationsFitAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get locationsFitAll;
+
+  /// No description provided for @locationsLocationUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.'**
+  String get locationsLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

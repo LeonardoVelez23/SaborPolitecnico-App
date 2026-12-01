@@ -32,4 +32,18 @@ abstract final class MapConstants {
   static const double fitMaxZoom = 16;
   static const double minZoom = 3;
   static const double maxZoom = 19;
+
+  /// Zoom a partir del cual se muestran todas las etiquetas de nombres sobre el mapa.
+  static const double labelZoomThreshold = 15;
+
+  /// Tamaño de celda (en píxeles) para agrupar marcadores cercanos al alejar.
+  static const double clusterCellSizePx = 56;
+
+  /// Zoom a partir del cual no se agrupan marcadores.
+  static const double clusterDisableZoom = 15;
+
+  /// Límite del caché local de teselas de `flutter_map` (50 MB).
+  /// Solo guarda teselas ya vistas, respetando las cabeceras HTTP y la política
+  /// de OpenStreetMap (sin descargas anticipadas).
+  static const int tileCacheMaxBytes = 50 * 1024 * 1024;
 }

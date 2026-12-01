@@ -18,6 +18,7 @@ import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase
 
 import '../helpers/biometric_fakes.dart';
 import '../helpers/branch_fixtures.dart';
+import '../helpers/fake_tile_provider.dart';
 import '../helpers/fake_token_storage.dart';
 import '../helpers/menu_fixtures.dart';
 
@@ -84,6 +85,7 @@ void main() {
       tokenStorage: FakeTokenStorage(token),
       biometricAuthenticator: FakeBiometricAuthenticator(available: false),
       biometricStorage: FakeBiometricStorage(),
+      mapTileProvider: FakeTileProvider.new,
     );
     _useFakeBranches();
     await tester.pumpWidget(const SaborPolitecnicoApp());
@@ -98,9 +100,22 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  appTest('con sesión abre el menú de la sucursal elegida', (tester) async {
+  appTest('con sesión abre Locales y la barra sigue el orden esperado', (
+    tester,
+  ) async {
     await startApp(tester, token: 'jwt');
 
+    expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
+    final navBar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    final labels = [
+      for (final d in navBar.destinations.cast<NavigationDestination>())
+        d.label,
+    ];
+    expect(labels, ['Locales', 'Menú', 'Carrito', 'Pedidos', 'Perfil']);
+    expect(navBar.selectedIndex, 0);
+
+    await tester.tap(find.text('Menú'));
+    await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Sabor Politécnico'), findsOneWidget);
     expect(find.widgetWithText(AppBar, 'Principal'), findsOneWidget);
   });
@@ -156,13 +171,14 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  appTest('con varias sucursales pide elegir y muestra el menú de la elegida', (
+  appTest('Elegir un local desde Locales selecciona la sucursal y abre su menú', (
     tester,
   ) async {
     configureDependencies(
       tokenStorage: FakeTokenStorage('jwt'),
       biometricAuthenticator: FakeBiometricAuthenticator(available: false),
       biometricStorage: FakeBiometricStorage(),
+      mapTileProvider: FakeTileProvider.new,
     );
     final repository = FakeBranchesRepository(branches: [principal, norte]);
     _useFakeBranches(repository);
@@ -182,8 +198,11 @@ void main() {
     await sl<SessionCubit>().start('jwt');
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Elige dónde pedir'), findsOneWidget);
-    await tester.tap(find.text('Norte'));
+    expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
+    final chooseNorte = find.byKey(const Key('location_choose_2'));
+    await tester.ensureVisible(chooseNorte);
+    await tester.pumpAndSettle();
+    await tester.tap(chooseNorte);
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(AppBar, 'Norte'), findsOneWidget);
@@ -203,6 +222,7 @@ void main() {
       biometricAuthenticator: FakeBiometricAuthenticator(available: false),
       biometricStorage: FakeBiometricStorage(),
       locationProvider: _NearCentro(),
+      mapTileProvider: FakeTileProvider.new,
     );
     final repository = FakeBranchesRepository(
       branches: [_campus, _centro],
@@ -218,22 +238,19 @@ void main() {
     return repository;
   }
 
-  appTest('al iniciar sesión asigna la sucursal más cercana y lo avisa', (
+  appTest('al iniciar sesión abre Locales con la más cercana sin SnackBar', (
     tester,
   ) async {
     final repository = await startNearby(tester);
 
-    expect(find.widgetWithText(AppBar, 'Centro'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
     expect(repository.savedId, 10);
-    expect(find.text('Te asignamos Centro, la más cercana'), findsOneWidget);
-
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Cambiar'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Elige dónde pedir'), findsOneWidget);
+    expect(find.textContaining('Te asignamos'), findsNothing);
+    expect(find.text('Más cercano'), findsOneWidget);
     expect(find.text('a 30 m'), findsOneWidget);
   });
 
-  appTest('si el carrito es de otra sucursal, manda el carrito', (
+  appTest('si el carrito es de otra sucursal, manda el carrito y confirma al cambiar', (
     tester,
   ) async {
     final repository = await startNearby(
@@ -252,9 +269,24 @@ void main() {
       ]),
     );
 
-    expect(find.widgetWithText(AppBar, 'Campus'), findsOneWidget);
     expect(repository.savedId, 11);
     expect(find.textContaining('Te asignamos'), findsNothing);
+
+    await tester.tap(find.text('Menú'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppBar, 'Campus'), findsOneWidget);
+
+    await tester.tap(find.text('Locales'));
+    await tester.pumpAndSettle();
+    final chooseCentro = find.byKey(const Key('location_choose_10'));
+    await tester.ensureVisible(chooseCentro);
+    await tester.pumpAndSettle();
+    await tester.tap(chooseCentro);
+    await tester.pumpAndSettle();
+    expect(find.text('¿Cambiar de sucursal?'), findsOneWidget);
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repository.savedId, 11);
   });
 
   appTest('agregar desde el menú suma en el carrito', (tester) async {
@@ -262,6 +294,7 @@ void main() {
       tokenStorage: FakeTokenStorage('jwt'),
       biometricAuthenticator: FakeBiometricAuthenticator(available: false),
       biometricStorage: FakeBiometricStorage(),
+      mapTileProvider: FakeTileProvider.new,
     );
     final getMenu = _MockGetMenu();
     _useFakeBranches();
@@ -278,6 +311,9 @@ void main() {
       ..registerSingleton<GetMenuUseCase>(getMenu);
     await tester.pumpWidget(const SaborPolitecnicoApp());
     await sl<SessionCubit>().start('jwt');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Menú'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const Key('add_to_cart_7')));

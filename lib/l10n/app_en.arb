@@ -2,9 +2,11 @@
   "@@locale": "en",
   "appTitle": "SaborHub",
   "pageNotFound": "Page not found",
+  "navLocations": "Locations",
   "navMenu": "Menu",
   "navCart": "Cart",
   "navOrders": "My orders",
+  "navOrdersTab": "Orders",
   "navProfile": "Profile",
   "retry": "Retry",
   "cancel": "Cancel",
@@ -238,15 +240,22 @@
       }
     }
   },
-  "branchNearestAssigned": "We picked {name}, the nearest to you",
-  "@branchNearestAssigned": {
+  "locationsTitle": "Locations",
+  "locationOpen": "Open",
+  "locationClosed": "Closed",
+  "locationNearest": "Nearest",
+  "locationChoose": "Choose",
+  "locationDirections": "Directions",
+  "locationsMapSummary": "{count, plural, =0{Map with no located branches} =1{Map with 1 location} other{Map with {count} locations}}",
+  "@locationsMapSummary": {
     "placeholders": {
-      "name": {
-        "type": "String"
+      "count": {
+        "type": "int"
       }
     }
   },
-  "branchNearestChange": "Change",
+  "locationsMapOffline": "Map unavailable offline",
+  "locationsOpenMapError": "Couldn't open the maps app.",
   "msgOrderChangeNotAllowed": "You can't make this change to the order.",
   "msgPaymentReferenceRequired": "Enter the payment reference number.",
   "staffNavOrders": "Orders",

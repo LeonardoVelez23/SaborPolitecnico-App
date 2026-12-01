@@ -23,8 +23,13 @@ class MainShell extends StatelessWidget {
       ),
       destinations: [
         NavigationDestination(
-          icon: Icon(Icons.restaurant_menu_outlined),
-          selectedIcon: Icon(Icons.restaurant_menu),
+          icon: const Icon(Icons.location_on_outlined),
+          selectedIcon: const Icon(Icons.location_on),
+          label: context.l10n.navLocations,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.restaurant_menu_outlined),
+          selectedIcon: const Icon(Icons.restaurant_menu),
           label: context.l10n.navMenu,
         ),
         NavigationDestination(
@@ -33,13 +38,13 @@ class MainShell extends StatelessWidget {
           label: context.l10n.navCart,
         ),
         NavigationDestination(
-          icon: Icon(Icons.receipt_long_outlined),
-          selectedIcon: Icon(Icons.receipt_long),
-          label: context.l10n.navOrders,
+          icon: const Icon(Icons.receipt_long_outlined),
+          selectedIcon: const Icon(Icons.receipt_long),
+          label: context.l10n.navOrdersTab,
         ),
         NavigationDestination(
-          icon: Icon(Icons.person_outline),
-          selectedIcon: Icon(Icons.person),
+          icon: const Icon(Icons.person_outline),
+          selectedIcon: const Icon(Icons.person),
           label: context.l10n.navProfile,
         ),
       ],

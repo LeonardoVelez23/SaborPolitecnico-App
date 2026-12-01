@@ -43,20 +43,33 @@ Branch? nearestBranch(List<Branch> branches, Map<int, double> distances) {
   return nearest;
 }
 
+/// Resultado de ubicar al cliente respecto a las sucursales con coordenadas.
+/// Solo vive en memoria: nunca se guarda ni se envía.
+class LocatedBranches {
+  const LocatedBranches({required this.position, required this.distances});
+
+  final GeoPoint position;
+  final Map<int, double> distances;
+}
+
 /// Distancias desde la ubicación del teléfono (RF-37). Solo pregunta la
-/// ubicación si hay al menos dos sucursales con coordenadas: con una o
-/// ninguna no hay nada que decidir. La ubicación no se guarda ni se envía.
+/// ubicación si al menos una sucursal tiene coordenadas. La ubicación no se
+/// guarda ni se envía.
 class LocateBranchesUseCase {
   const LocateBranchesUseCase(this._location);
 
   final LocationProvider _location;
 
-  /// `null` si no aplica o no se pudo saber dónde está el teléfono.
-  Future<Map<int, double>?> call(List<Branch> branches) async {
-    final located = branches.where((b) => b.location != null).length;
-    if (located < 2) return null;
+  /// `null` si ninguna sucursal tiene coordenadas o no se pudo saber dónde
+  /// está el teléfono.
+  Future<LocatedBranches?> call(List<Branch> branches) async {
+    final hasLocated = branches.any((b) => b.location != null);
+    if (!hasLocated) return null;
     final position = await _location.currentPosition();
     if (position == null) return null;
-    return distancesFrom(position, branches);
+    return LocatedBranches(
+      position: position,
+      distances: distancesFrom(position, branches),
+    );
   }
 }

@@ -23,10 +23,12 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/recover_password_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
+import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
@@ -77,6 +79,7 @@ import 'package:sabor_politecnico/features/staff/presentation/views/table_detail
 import 'package:sabor_politecnico/features/staff/presentation/views/tables_view.dart';
 import 'package:sabor_politecnico/features/staff/presentation/views/take_order_view.dart';
 
+import '../helpers/fake_tile_provider.dart';
 import '../helpers/menu_fixtures.dart';
 
 /// Comprueba que las pantallas se adaptan a teléfonos pequeños y grandes,
@@ -300,6 +303,8 @@ const _branches = [
     restauranteNombre: 'Restaurante Sabor Politécnico de Calceta',
     abierta: true,
     telefono: '0999999999',
+    latitud: -0.8462,
+    longitud: -80.1652,
   ),
   Branch(
     id: 2,
@@ -509,6 +514,21 @@ final _screens = <String, Widget Function()>{
       notice:
           'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no '
           'recibirá pedidos hasta que abra.',
+    ),
+  ),
+  'Locales': () => BlocProvider<BranchViewModel>.value(
+    value: _Branches(
+      BranchState(
+        status: BranchStatus.ready,
+        branches: _branches,
+        selected: _branches.first,
+        userLocation: const GeoPoint(-0.8460, -80.1650),
+        distances: const {1: 1234567},
+      ),
+    ),
+    child: LocationsView(
+      onChoose: (_) async {},
+      tileProvider: FakeTileProvider(),
     ),
   ),
   'Sucursales': () => BlocProvider<BranchViewModel>.value(

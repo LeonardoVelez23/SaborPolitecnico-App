@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
@@ -45,6 +46,7 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart'
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
+import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
@@ -215,13 +217,6 @@ GoRouter createRouter(
               listenWhen: (a, b) => a.status != b.status,
               listener: (context, _) => _followCart(context),
             ),
-            BlocListener<BranchViewModel, BranchState>(
-              listenWhen: (a, b) =>
-                  b.nearestAssigned != null &&
-                  a.nearestAssigned != b.nearestAssigned,
-              listener: (context, state) =>
-                  _announceNearest(context, state.nearestAssigned!),
-            ),
           ],
           child: BiometricOfferListener(
             // Primero se responde el permiso de ubicación (lo pide la
@@ -256,6 +251,21 @@ GoRouter createRouter(
         ),
       ),
       branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: AppRoutes.locations,
+              builder: (context, state) => LocationsView(
+                tileProvider: sl<TileProvider>(),
+                onChoose: (branch) async {
+                  if (await _chooseBranch(context, branch) && context.mounted) {
+                    context.go(AppRoutes.menu);
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -535,54 +545,11 @@ Future<void> _branchesLoaded(BuildContext context) async {
       .timeout(const Duration(seconds: 20), onTimeout: () => branches.state);
 }
 
-/// Aviso de la sucursal cercana mientras está en pantalla. La oferta de la
-/// huella espera a que se cierre para no taparlo (UX-26).
-Future<void>? _nearestNotice;
-
-/// Antes de ofrecer la huella: que carguen las sucursales y que se cierre el
-/// aviso de la sucursal cercana, si se mostró.
+/// Antes de ofrecer la huella: espera a que carguen las sucursales y se
+/// responda el permiso de ubicación para no encimar dos diálogos (UX-26).
 Future<void> _beforeBiometricOffer(BuildContext context) async {
   await _branchesLoaded(context);
-  // El aviso se registra al recibir la misma carga: se le da un turno.
   await Future<void>.delayed(Duration.zero);
-  await _nearestNotice?.timeout(const Duration(seconds: 15), onTimeout: () {});
-}
-
-Future<void> _announceNearest(BuildContext context, Branch nearest) {
-  final notice = _showNearest(context, nearest);
-  _nearestNotice = notice;
-  return notice.whenComplete(() {
-    if (identical(_nearestNotice, notice)) _nearestNotice = null;
-  });
-}
-
-/// Avisa la sucursal elegida por cercanía, salvo que el carrito tenga
-/// productos de otra: entonces manda el carrito (RF-39) y no se avisa.
-/// Termina cuando el aviso se cierra.
-Future<void> _showNearest(BuildContext context, Branch nearest) async {
-  final cart = context.read<CartViewModel>();
-  final router = GoRouter.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = context.l10n;
-  if (cart.state.loading) {
-    await cart.stream
-        .firstWhere((s) => !s.loading)
-        .timeout(const Duration(seconds: 10), onTimeout: () => cart.state);
-  }
-  final cartBranch = cart.state.cart.sucursalId;
-  if (cartBranch != null && cartBranch != nearest.id) return;
-  messenger.hideCurrentSnackBar();
-  await messenger
-      .showSnackBar(
-        SnackBar(
-          content: Text(l10n.branchNearestAssigned(nearest.nombre)),
-          action: SnackBarAction(
-            label: l10n.branchNearestChange,
-            onPressed: () => router.push(AppRoutes.branches),
-          ),
-        ),
-      )
-      .closed;
 }
 
 /// Une el menú con el carrito: copia del producto con lo que el carrito usa.
@@ -756,7 +723,7 @@ String? redirectFor(
           location == AppRoutes.splash || AppRoutes.public.contains(location);
       final role = user == null ? null : StaffRole.fromApi(user.rol);
       if (role == null) {
-        if (isEntry || AppRoutes.isStaff(location)) return AppRoutes.menu;
+        if (isEntry || AppRoutes.isStaff(location)) return AppRoutes.locations;
         return null;
       }
       if (AppRoutes.isOpen(location)) return null;

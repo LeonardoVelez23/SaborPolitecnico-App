@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/staff_repository_impl.dart';
@@ -127,6 +128,7 @@ void configureDependencies({
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
+  TileProvider Function()? mapTileProvider,
   SocialSignIn? socialSignIn,
 }) {
   _registerCore(tokenStorage: tokenStorage);
@@ -142,7 +144,10 @@ void configureDependencies({
   _registerSocialAuth(socialSignIn: socialSignIn);
   _registerNotifications(pushMessaging: pushMessaging);
   _registerLegal();
-  _registerBranches(locationProvider: locationProvider);
+  _registerBranches(
+    locationProvider: locationProvider,
+    mapTileProvider: mapTileProvider,
+  );
   _registerMenu();
   _registerProfile();
   _registerCart();
@@ -225,10 +230,16 @@ void _registerLegal() {
     );
 }
 
-void _registerBranches({LocationProvider? locationProvider}) {
+void _registerBranches({
+  LocationProvider? locationProvider,
+  TileProvider Function()? mapTileProvider,
+}) {
   sl
     ..registerLazySingleton<LocationProvider>(
       () => locationProvider ?? DeviceLocationProvider(),
+    )
+    ..registerFactory<TileProvider>(
+      () => mapTileProvider?.call() ?? NetworkTileProvider(),
     )
     ..registerLazySingleton<BranchesRemoteDataSource>(
       () => BranchesRemoteDataSourceImpl(sl()),

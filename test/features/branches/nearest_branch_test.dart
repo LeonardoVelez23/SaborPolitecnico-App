@@ -140,13 +140,23 @@ void main() {
   });
 
   group('LocateBranchesUseCase', () {
-    test('con menos de dos sucursales ubicadas no pide la ubicación', () async {
+    test('sin sucursales con coordenadas no pide la ubicación', () async {
       final location = _FakeLocation(_phone);
       final useCase = LocateBranchesUseCase(location);
 
-      expect(await useCase([_centro, _sinUbicacion]), isNull);
       expect(await useCase([principal, norte]), isNull);
       expect(location.calls, 0);
+    });
+
+    test('con al menos una sucursal ubicada devuelve posición y distancias', () async {
+      final location = _FakeLocation(_phone);
+      final useCase = LocateBranchesUseCase(location);
+
+      final result = await useCase([_centro, _sinUbicacion]);
+      expect(result, isNotNull);
+      expect(result!.position, _phone);
+      expect(result.distances.keys, [10]);
+      expect(location.calls, 1);
     });
 
     test('sin permiso o sin señal no hay distancias', () async {
@@ -170,6 +180,8 @@ void main() {
 
       expect(viewModel.state.selected, _centro);
       expect(viewModel.state.nearestAssigned, _centro);
+      expect(viewModel.state.userLocation, _phone);
+      expect(viewModel.state.nearest, _centro);
       expect(repository.savedId, 10);
       expect(viewModel.state.distances.keys, unorderedEquals([10, 11]));
     });

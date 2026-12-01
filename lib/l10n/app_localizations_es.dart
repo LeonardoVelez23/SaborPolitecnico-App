@@ -15,6 +15,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pageNotFound => 'Página no encontrada';
 
   @override
+  String get navLocations => 'Locales';
+
+  @override
   String get navMenu => 'Menú';
 
   @override
@@ -22,6 +25,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navOrders => 'Mis pedidos';
+
+  @override
+  String get navOrdersTab => 'Pedidos';
 
   @override
   String get navProfile => 'Perfil';
@@ -753,12 +759,41 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String branchNearestAssigned(String name) {
-    return 'Te asignamos $name, la más cercana';
+  String get locationsTitle => 'Locales';
+
+  @override
+  String get locationOpen => 'Abierto';
+
+  @override
+  String get locationClosed => 'Cerrado';
+
+  @override
+  String get locationNearest => 'Más cercano';
+
+  @override
+  String get locationChoose => 'Elegir';
+
+  @override
+  String get locationDirections => 'Cómo llegar';
+
+  @override
+  String locationsMapSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mapa con $count locales',
+      one: 'Mapa con 1 local',
+      zero: 'Mapa sin locales con ubicación',
+    );
+    return '$_temp0';
   }
 
   @override
-  String get branchNearestChange => 'Cambiar';
+  String get locationsMapOffline => 'Mapa sin conexión';
+
+  @override
+  String get locationsOpenMapError =>
+      'No se pudo abrir la aplicación de mapas.';
 
   @override
   String get msgOrderChangeNotAllowed =>

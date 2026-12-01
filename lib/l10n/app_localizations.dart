@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'Página no encontrada'**
   String get pageNotFound;
 
+  /// No description provided for @navLocations.
+  ///
+  /// In es, this message translates to:
+  /// **'Locales'**
+  String get navLocations;
+
   /// No description provided for @navMenu.
   ///
   /// In es, this message translates to:
@@ -127,6 +133,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mis pedidos'**
   String get navOrders;
+
+  /// No description provided for @navOrdersTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get navOrdersTab;
 
   /// No description provided for @navProfile.
   ///
@@ -1442,17 +1454,59 @@ abstract class AppLocalizations {
   /// **'a {meters} m'**
   String branchDistanceMeters(int meters);
 
-  /// No description provided for @branchNearestAssigned.
+  /// No description provided for @locationsTitle.
   ///
   /// In es, this message translates to:
-  /// **'Te asignamos {name}, la más cercana'**
-  String branchNearestAssigned(String name);
+  /// **'Locales'**
+  String get locationsTitle;
 
-  /// No description provided for @branchNearestChange.
+  /// No description provided for @locationOpen.
   ///
   /// In es, this message translates to:
-  /// **'Cambiar'**
-  String get branchNearestChange;
+  /// **'Abierto'**
+  String get locationOpen;
+
+  /// No description provided for @locationClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get locationClosed;
+
+  /// No description provided for @locationNearest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más cercano'**
+  String get locationNearest;
+
+  /// No description provided for @locationChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get locationChoose;
+
+  /// No description provided for @locationDirections.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get locationDirections;
+
+  /// No description provided for @locationsMapSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Mapa sin locales con ubicación} =1{Mapa con 1 local} other{Mapa con {count} locales}}'**
+  String locationsMapSummary(int count);
+
+  /// No description provided for @locationsMapOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa sin conexión'**
+  String get locationsMapOffline;
+
+  /// No description provided for @locationsOpenMapError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la aplicación de mapas.'**
+  String get locationsOpenMapError;
 
   /// No description provided for @msgOrderChangeNotAllowed.
   ///

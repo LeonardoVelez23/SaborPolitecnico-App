@@ -2,9 +2,11 @@
   "@@locale": "es",
   "appTitle": "SaborHub",
   "pageNotFound": "Página no encontrada",
+  "navLocations": "Locales",
   "navMenu": "Menú",
   "navCart": "Carrito",
   "navOrders": "Mis pedidos",
+  "navOrdersTab": "Pedidos",
   "navProfile": "Perfil",
   "retry": "Reintentar",
   "cancel": "Cancelar",
@@ -318,15 +320,22 @@
       }
     }
   },
-  "branchNearestAssigned": "Te asignamos {name}, la más cercana",
-  "@branchNearestAssigned": {
+  "locationsTitle": "Locales",
+  "locationOpen": "Abierto",
+  "locationClosed": "Cerrado",
+  "locationNearest": "Más cercano",
+  "locationChoose": "Elegir",
+  "locationDirections": "Cómo llegar",
+  "locationsMapSummary": "{count, plural, =0{Mapa sin locales con ubicación} =1{Mapa con 1 local} other{Mapa con {count} locales}}",
+  "@locationsMapSummary": {
     "placeholders": {
-      "name": {
-        "type": "String"
+      "count": {
+        "type": "int"
       }
     }
   },
-  "branchNearestChange": "Cambiar",
+  "locationsMapOffline": "Mapa sin conexión",
+  "locationsOpenMapError": "No se pudo abrir la aplicación de mapas.",
   "msgOrderChangeNotAllowed": "No puedes hacer este cambio en el pedido.",
   "msgPaymentReferenceRequired": "Escribe el número de referencia del pago.",
   "staffNavOrders": "Pedidos",

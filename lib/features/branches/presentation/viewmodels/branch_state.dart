@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 
 enum BranchStatus { loading, ready, failure }
 
@@ -11,6 +13,7 @@ class BranchState extends Equatable {
     this.selected,
     this.error,
     this.distances = const {},
+    this.userLocation,
     this.nearestAssigned,
   });
 
@@ -25,8 +28,16 @@ class BranchState extends Equatable {
   /// se conoce la ubicación (no se guarda ni se envía).
   final Map<int, double> distances;
 
-  /// La sucursal elegida por cercanía al iniciar la sesión (para avisar).
+  /// Última ubicación conocida del cliente en memoria (para el mapa de
+  /// Locales). Nunca se guarda ni se envía.
+  final GeoPoint? userLocation;
+
+  /// La sucursal elegida por cercanía al iniciar la sesión.
   final Branch? nearestAssigned;
+
+  /// Sucursal más cercana según [distances]; `null` sin ubicación o sin
+  /// sucursales con coordenadas.
+  Branch? get nearest => nearestBranch(branches, distances);
 
   BranchState copyWith({
     BranchStatus? status,
@@ -34,12 +45,14 @@ class BranchState extends Equatable {
     Branch? Function()? selected,
     Failure? Function()? error,
     Map<int, double>? distances,
+    GeoPoint? Function()? userLocation,
   }) => BranchState(
     status: status ?? this.status,
     branches: branches ?? this.branches,
     selected: selected != null ? selected() : this.selected,
     error: error != null ? error() : this.error,
     distances: distances ?? this.distances,
+    userLocation: userLocation != null ? userLocation() : this.userLocation,
     nearestAssigned: nearestAssigned,
   );
 
@@ -50,6 +63,7 @@ class BranchState extends Equatable {
     selected,
     error,
     distances,
+    userLocation,
     nearestAssigned,
   ];
 }

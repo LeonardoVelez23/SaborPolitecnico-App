@@ -32,16 +32,23 @@ class BranchViewModel extends Cubit<BranchState> {
             ? value.selected
             : value.branches.where((b) => b.id == current.id).firstOrNull;
         var distances = state.distances;
+        var userLocation = state.userLocation;
         Branch? nearest;
         final locate = _locate;
         if (first && locate != null) {
-          distances = await locate(value.branches) ?? const {};
+          final located = await locate(value.branches);
           if (isClosed) return;
-          nearest = nearestBranch(value.branches, distances);
-          if (nearest != null) {
-            selected = nearest;
-            await _save(nearest);
-            if (isClosed) return;
+          if (located != null) {
+            userLocation = located.position;
+            distances = located.distances;
+            if (distances.length >= 2) {
+              nearest = nearestBranch(value.branches, distances);
+              if (nearest != null) {
+                selected = nearest;
+                await _save(nearest);
+                if (isClosed) return;
+              }
+            }
           }
         }
         emit(
@@ -50,6 +57,7 @@ class BranchViewModel extends Cubit<BranchState> {
             branches: value.branches,
             selected: selected,
             distances: distances,
+            userLocation: userLocation,
             nearestAssigned: nearest ?? state.nearestAssigned,
           ),
         );

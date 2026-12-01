@@ -70,7 +70,10 @@ void main() {
     test('registro y recuperación son públicos', () {
       for (final ruta in [AppRoutes.register, AppRoutes.recoverPassword]) {
         expect(redirectFor(SessionStatus.unauthenticated, ruta), isNull);
-        expect(redirectFor(SessionStatus.authenticated, ruta), AppRoutes.menu);
+        expect(
+          redirectFor(SessionStatus.authenticated, ruta),
+          AppRoutes.locations,
+        );
       }
     });
 
@@ -82,6 +85,7 @@ void main() {
 
     test('las pestañas exigen sesión', () {
       for (final ruta in [
+        AppRoutes.locations,
         AppRoutes.menu,
         AppRoutes.cart,
         AppRoutes.orders,
@@ -96,16 +100,31 @@ void main() {
       }
     });
 
-    test('con sesión saca al usuario del splash y del login', () {
+    test('con sesión saca al usuario del splash y del login hacia Locales', () {
       expect(
         redirectFor(SessionStatus.authenticated, AppRoutes.login),
-        AppRoutes.menu,
+        AppRoutes.locations,
       );
       expect(
         redirectFor(SessionStatus.authenticated, AppRoutes.splash),
-        AppRoutes.menu,
+        AppRoutes.locations,
+      );
+      expect(
+        redirectFor(SessionStatus.authenticated, AppRoutes.locations),
+        isNull,
       );
       expect(redirectFor(SessionStatus.authenticated, AppRoutes.menu), isNull);
+    });
+
+    test('con sesión preserva enlaces profundos de pedidos y pago', () {
+      expect(
+        redirectFor(SessionStatus.authenticated, AppRoutes.orderDetail(42)),
+        isNull,
+      );
+      expect(
+        redirectFor(SessionStatus.authenticated, AppRoutes.paymentResult(42)),
+        isNull,
+      );
     });
   });
 
@@ -134,7 +153,12 @@ void main() {
     });
 
     test('el personal no entra a las pantallas del cliente', () {
-      for (final ruta in [AppRoutes.menu, AppRoutes.cart, AppRoutes.profile]) {
+      for (final ruta in [
+        AppRoutes.locations,
+        AppRoutes.menu,
+        AppRoutes.cart,
+        AppRoutes.profile,
+      ]) {
         expect(redirectFor(auth, ruta, user: user('mesero')), mesas);
       }
     });
@@ -154,8 +178,15 @@ void main() {
     });
 
     test('el cliente no entra a las rutas del personal', () {
-      expect(redirectFor(auth, mesas, user: user('cliente')), AppRoutes.menu);
-      expect(redirectFor(auth, cocina), AppRoutes.menu);
+      expect(
+        redirectFor(auth, mesas, user: user('cliente')),
+        AppRoutes.locations,
+      );
+      expect(redirectFor(auth, cocina), AppRoutes.locations);
+      expect(
+        redirectFor(auth, AppRoutes.locations, user: user('cliente')),
+        isNull,
+      );
       expect(redirectFor(auth, AppRoutes.menu, user: user('cliente')), isNull);
     });
 

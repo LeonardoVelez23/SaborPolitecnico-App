@@ -16,6 +16,7 @@ abstract final class AppRoutes {
   static const String update = '/actualizar';
 
   // Pestañas de la barra inferior.
+  static const String locations = '/locales';
   static const String menu = '/menu';
   static const String cart = '/carrito';
   static const String orders = '/pedidos';

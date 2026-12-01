@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "264508523090",
+    "project_id": "saborhub-74a63",
+    "storage_bucket": "saborhub-74a63.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264508523090:android:a68354c18d9f217ca8558b",
+        "android_client_info": {
+          "package_name": "app.saborhub.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRiEgaYYepldDU2nWk0KQGp86JnDDumzk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

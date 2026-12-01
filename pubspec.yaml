@@ -49,6 +49,7 @@ dependencies:
   url_launcher: ^6.3.3
   local_auth: ^3.0.2
   geolocator: ^14.1.2
+  firebase_core: ^5.2.0
 
 dev_dependencies:
   flutter_test:

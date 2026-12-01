@@ -1,4 +1,4 @@
-package com.saborpolitecnico.app
+package app.saborhub.com
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

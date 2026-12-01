@@ -19,6 +19,14 @@ import 'package:get_it/get_it.dart';
 import 'package:sabor_politecnico/core/config/app_config.dart';
 import 'package:sabor_politecnico/core/config/app_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/push/push_messaging.dart';
+import 'package:sabor_politecnico/features/notifications/data/datasources/devices_remote_datasource.dart';
+import 'package:sabor_politecnico/features/notifications/data/repositories/devices_repository_impl.dart';
+import 'package:sabor_politecnico/features/notifications/data/repositories/push_preferences_impl.dart';
+import 'package:sabor_politecnico/features/notifications/domain/repositories/devices_repository.dart';
+import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
 import 'package:sabor_politecnico/core/location/device_location_provider.dart';
@@ -98,14 +106,16 @@ final GetIt sl = GetIt.instance;
 /// Registra las dependencias. Cada feature agrega aquí su función
 /// `_register<Feature>()` (datasource → repository → use cases → viewmodel).
 ///
-/// [tokenStorage] permite inyectar un doble en los tests. [appConfig] y
-/// [crashReporter] los pasa `main` con Firebase; sin ellos (tests) se usan
-/// los valores por defecto y no se envía ningún reporte.
+/// [tokenStorage] permite inyectar un doble en los tests. [appConfig],
+/// [crashReporter] y [pushMessaging] los pasa `main` con Firebase; sin ellos
+/// (tests) se usan los valores por defecto, no se envía ningún reporte y no
+/// hay notificaciones.
 void configureDependencies({
   TokenStorage? tokenStorage,
   AppConfig? appConfig,
   CrashReporter? crashReporter,
   AppPreferences? preferences,
+  PushMessaging? pushMessaging,
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
@@ -120,6 +130,7 @@ void configureDependencies({
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
   );
+  _registerNotifications(pushMessaging: pushMessaging);
   _registerLegal();
   _registerBranches(locationProvider: locationProvider);
   _registerMenu();
@@ -249,6 +260,23 @@ void _registerAppConfig({
     ..registerFactory(() => UpdateNoticeViewModel(sl(), sl()));
 }
 
+/// Notificaciones push del pedido (RF-46, RF-47).
+void _registerNotifications({PushMessaging? pushMessaging}) {
+  sl
+    ..registerLazySingleton<PushMessaging>(
+      () => pushMessaging ?? const NoopPushMessaging(),
+    )
+    ..registerLazySingleton<DevicesRemoteDataSource>(
+      () => DevicesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<DevicesRepository>(
+      () => DevicesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton<PushPreferences>(() => PushPreferencesImpl(sl()))
+    ..registerLazySingleton(() => PushNotifications(sl(), sl(), sl()))
+    ..registerFactory(() => NotificationsSettingsViewModel(sl()));
+}
+
 void _registerProfile() {
   sl
     ..registerLazySingleton<PrivacyRemoteDataSource>(
@@ -259,7 +287,15 @@ void _registerProfile() {
     )
     ..registerLazySingleton(() => GetMyDataUseCase(sl()))
     ..registerLazySingleton(() => DeleteAccountUseCase(sl()))
-    ..registerFactory(() => PrivacyViewModel(sl(), sl(), sl()))
+    // Sin cuenta, el teléfono deja de recibir sus avisos.
+    ..registerFactory(
+      () => PrivacyViewModel(
+        sl(),
+        sl(),
+        sl(),
+        onAccountDeleted: sl<PushNotifications>().accountDeleted,
+      ),
+    )
     ..registerLazySingleton<ProfileRemoteDataSource>(
       () => ProfileRemoteDataSourceImpl(sl()),
     )

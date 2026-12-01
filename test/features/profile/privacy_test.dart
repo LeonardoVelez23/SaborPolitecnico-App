@@ -120,6 +120,28 @@ void main() {
       await vm.close();
     });
 
+    test('eliminar con éxito deja de recibir avisos en el teléfono', () async {
+      when(() => delete(any())).thenAnswer((_) async => const Success(null));
+      await session.start('jwt');
+      var cleaned = 0;
+      final vm = PrivacyViewModel(
+        getMyData,
+        delete,
+        session,
+        onAccountDeleted: () async => cleaned++,
+      );
+
+      await vm.deleteAccount('Segura#2026');
+      expect(cleaned, 1);
+
+      when(
+        () => delete(any()),
+      ).thenAnswer((_) async => const Failed(ServerFailure('error')));
+      await vm.deleteAccount('Segura#2026');
+      expect(cleaned, 1);
+      await vm.close();
+    });
+
     test('contraseña incorrecta: muestra el error y sigue la sesión', () async {
       when(() => delete(any())).thenAnswer(
         (_) async =>

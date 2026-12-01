@@ -73,6 +73,10 @@ import 'package:sabor_politecnico/features/app_update/presentation/views/update_
 import 'package:sabor_politecnico/features/app_update/presentation/widgets/remote_notices.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/widgets/crash_reports_switch.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/widgets/push_notifications_listener.dart';
 
 /// [updateRequired] dice si la versión instalada es menor que la mínima de
 /// Remote Config (RF-52); se consulta en cada redirección.
@@ -160,6 +164,16 @@ GoRouter createRouter(
                   a.placedOrder != b.placedOrder,
               listener: (context, _) => context.read<OrdersViewModel>().load(),
             ),
+            // Tras el primer pedido se ofrecen los avisos (una sola vez):
+            // así no se encima con la ubicación ni con la huella del login.
+            BlocListener<CartViewModel, CartState>(
+              listenWhen: (a, b) =>
+                  b.status == CartStatus.placed &&
+                  a.placedOrder != b.placedOrder,
+              listener: (context, _) => unawaited(
+                maybeAskForPushPermission(context, sl<PushNotifications>()),
+              ),
+            ),
             // Un carrito guardado (quizá desde otro teléfono) manda: el
             // menú muestra la sucursal de sus productos (RF-39).
             BlocListener<CartViewModel, CartState>(
@@ -197,7 +211,13 @@ GoRouter createRouter(
                         .takeAwaitedPayment();
                     if (id != null) context.go(AppRoutes.paymentResult(id));
                   },
-                  child: MainShell(navigationShell: shell),
+                  child: PushNotificationsListener(
+                    push: sl<PushNotifications>(),
+                    // Un aviso con la app abierta: Mis pedidos se recarga
+                    // (también el detalle que esté a la vista).
+                    onMessage: () => context.read<OrdersViewModel>().load(),
+                    child: MainShell(navigationShell: shell),
+                  ),
                 ),
               ),
             ),
@@ -294,6 +314,13 @@ GoRouter createRouter(
                   create: (_) => sl<BiometricSettingsViewModel>()..load(),
                   child: const BiometricResetTile(),
                 ),
+                notificationsTile: BlocProvider(
+                  create: (_) => sl<NotificationsSettingsViewModel>()..load(),
+                  child: const NotificationsSwitch(),
+                ),
+                // Con el JWT aún válido: el servidor deja de avisar a este
+                // teléfono (RF-47).
+                beforeLogout: sl<PushNotifications>().signOut,
               ),
               routes: [
                 GoRoute(

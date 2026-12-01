@@ -7,12 +7,20 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/priva
 
 /// Privacidad y datos: ver/descargar mis datos y eliminar la cuenta.
 class PrivacyViewModel extends Cubit<PrivacyState> {
-  PrivacyViewModel(this._getMyData, this._deleteAccount, this._session)
-    : super(const PrivacyState());
+  PrivacyViewModel(
+    this._getMyData,
+    this._deleteAccount,
+    this._session, {
+    this._onAccountDeleted,
+  }) : super(const PrivacyState());
 
   final GetMyDataUseCase _getMyData;
   final DeleteAccountUseCase _deleteAccount;
   final SessionCubit _session;
+
+  /// Limpieza del dispositivo tras eliminar la cuenta (p. ej. el token de
+  /// notificaciones); la arma la inyección de dependencias.
+  final Future<void> Function()? _onAccountDeleted;
 
   Future<void> load() async {
     emit(state.copyWith(status: PrivacyStatus.loading, error: () => null));
@@ -48,6 +56,7 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
     switch (result) {
       case Success():
         emit(state.copyWith(deleteStatus: DeleteStatus.deleted));
+        await _onAccountDeleted?.call();
         // Sin cuenta no hay sesión: el router vuelve al login.
         await _session.end();
       case Failed(:final failure):

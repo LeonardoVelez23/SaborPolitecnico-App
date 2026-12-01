@@ -1116,4 +1116,40 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get crashReportsSubtitle =>
       'If the app crashes, it sends a technical report without your name, email or ID, so we can fix it.';
+
+  @override
+  String get pushChannelName => 'Orders';
+
+  @override
+  String get pushChannelDescription => 'Updates on your orders and payments.';
+
+  @override
+  String get pushSettingTitle => 'Order notifications';
+
+  @override
+  String get pushSettingSubtitle =>
+      'We\'ll let you know when your order or payment changes status, even if the app is closed.';
+
+  @override
+  String get pushSettingBlocked =>
+      'They\'re blocked in your phone\'s settings. Tap to open them.';
+
+  @override
+  String get pushOrderUpdated => 'Your order status changed.';
+
+  @override
+  String get pushView => 'View';
+
+  @override
+  String get pushAskTitle => 'Want us to tell you when it\'s ready?';
+
+  @override
+  String get pushAskMessage =>
+      'Get a notification when your order is confirmed, is ready or your payment changes status, even with the app closed. You can turn it off in Profile.';
+
+  @override
+  String get pushAskDecline => 'Not now';
+
+  @override
+  String get pushAskAccept => 'Turn on notifications';
 }

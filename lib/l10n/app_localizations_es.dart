@@ -1122,4 +1122,41 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get crashReportsSubtitle =>
       'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.';
+
+  @override
+  String get pushChannelName => 'Pedidos';
+
+  @override
+  String get pushChannelDescription =>
+      'Avisos del estado de tus pedidos y pagos.';
+
+  @override
+  String get pushSettingTitle => 'Avisos de mis pedidos';
+
+  @override
+  String get pushSettingSubtitle =>
+      'Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.';
+
+  @override
+  String get pushSettingBlocked =>
+      'Están bloqueados en los ajustes del teléfono. Toca para abrirlos.';
+
+  @override
+  String get pushOrderUpdated => 'Tu pedido cambió de estado.';
+
+  @override
+  String get pushView => 'Ver';
+
+  @override
+  String get pushAskTitle => '¿Te avisamos cuando esté listo?';
+
+  @override
+  String get pushAskMessage =>
+      'Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.';
+
+  @override
+  String get pushAskDecline => 'Ahora no';
+
+  @override
+  String get pushAskAccept => 'Activar avisos';
 }

@@ -17,6 +17,8 @@ class ProfileView extends StatelessWidget {
   const ProfileView({
     this.pickPhoto = pickProfilePhoto,
     this.biometricTile,
+    this.notificationsTile,
+    this.beforeLogout,
     super.key,
   });
 
@@ -24,6 +26,13 @@ class ProfileView extends StatelessWidget {
 
   /// Interruptor del ingreso con huella o rostro (lo arma `app/router`).
   final Widget? biometricTile;
+
+  /// Interruptor de los avisos del pedido (lo arma `app/router`).
+  final Widget? notificationsTile;
+
+  /// Se ejecuta antes de cerrar la sesión, con el JWT aún válido (p. ej.
+  /// borrar el token de notificaciones del servidor).
+  final Future<void> Function()? beforeLogout;
 
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -45,7 +54,9 @@ class ProfileView extends StatelessWidget {
       ),
     );
     if ((confirmed ?? false) && context.mounted) {
-      await context.read<SessionCubit>().end();
+      final session = context.read<SessionCubit>();
+      await beforeLogout?.call();
+      await session.end();
     }
   }
 
@@ -101,6 +112,7 @@ class ProfileView extends StatelessWidget {
               onTap: () => context.push(AppRoutes.changePassword),
             ),
             ?biometricTile,
+            ?notificationsTile,
             ListTile(
               key: const Key('profile_payments'),
               leading: const Icon(Icons.receipt_outlined),

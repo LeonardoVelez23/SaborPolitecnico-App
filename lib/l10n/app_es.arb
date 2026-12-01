@@ -573,5 +573,16 @@
   "cartTotalNoteCashOnly": "El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.",
   "orderPayCashOnly": "El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.",
   "crashReportsTitle": "Enviar reportes de fallos",
-  "crashReportsSubtitle": "Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo."
+  "crashReportsSubtitle": "Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.",
+  "pushChannelName": "Pedidos",
+  "pushChannelDescription": "Avisos del estado de tus pedidos y pagos.",
+  "pushSettingTitle": "Avisos de mis pedidos",
+  "pushSettingSubtitle": "Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.",
+  "pushSettingBlocked": "Están bloqueados en los ajustes del teléfono. Toca para abrirlos.",
+  "pushOrderUpdated": "Tu pedido cambió de estado.",
+  "pushView": "Ver",
+  "pushAskTitle": "¿Te avisamos cuando esté listo?",
+  "pushAskMessage": "Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.",
+  "pushAskDecline": "Ahora no",
+  "pushAskAccept": "Activar avisos"
 }

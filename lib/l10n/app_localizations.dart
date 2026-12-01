@@ -2041,6 +2041,72 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.'**
   String get crashReportsSubtitle;
+
+  /// No description provided for @pushChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get pushChannelName;
+
+  /// No description provided for @pushChannelDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos del estado de tus pedidos y pagos.'**
+  String get pushChannelDescription;
+
+  /// No description provided for @pushSettingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de mis pedidos'**
+  String get pushSettingTitle;
+
+  /// No description provided for @pushSettingSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.'**
+  String get pushSettingSubtitle;
+
+  /// No description provided for @pushSettingBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Están bloqueados en los ajustes del teléfono. Toca para abrirlos.'**
+  String get pushSettingBlocked;
+
+  /// No description provided for @pushOrderUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu pedido cambió de estado.'**
+  String get pushOrderUpdated;
+
+  /// No description provided for @pushView.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get pushView;
+
+  /// No description provided for @pushAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Te avisamos cuando esté listo?'**
+  String get pushAskTitle;
+
+  /// No description provided for @pushAskMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.'**
+  String get pushAskMessage;
+
+  /// No description provided for @pushAskDecline.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get pushAskDecline;
+
+  /// No description provided for @pushAskAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar avisos'**
+  String get pushAskAccept;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/user_profile.dart';
@@ -28,6 +29,7 @@ import 'package:sabor_politecnico/features/profile/presentation/views/profile_vi
 import 'package:sabor_politecnico/features/profile/presentation/widgets/photo_picker.dart';
 
 import '../../helpers/api_client_stub.dart';
+import '../../helpers/fake_token_storage.dart';
 import '../../helpers/stub_adapter.dart';
 
 final fotoFecha = DateTime.utc(2026, 11, 14, 10);
@@ -599,6 +601,44 @@ void main() {
       await tester.tap(find.text('Reintentar'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('edit_nombres')), findsOneWidget);
+    });
+
+    testWidgets('cerrar sesión borra antes el token de avisos (RF-47)', (
+      tester,
+    ) async {
+      final session = SessionCubit(FakeTokenStorage());
+      await session.start('jwt');
+      final calls = <String>[];
+      session.stream.listen((status) => calls.add('session:${status.name}'));
+      await viewModel.load();
+      await tester.pumpWidget(
+        MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: viewModel),
+            BlocProvider.value(value: session),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: appLocales,
+            home: ProfileView(
+              beforeLogout: () async => calls.add('push:signOut'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('profile_logout')),
+        200,
+      );
+      await tester.tap(find.byKey(const Key('profile_logout')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile_logout_confirm')));
+      await tester.pumpAndSettle();
+
+      expect(calls, ['push:signOut', 'session:unauthenticated']);
+      await session.close();
     });
 
     testWidgets('Perfil muestra Licencias y créditos (UX-09)', (tester) async {

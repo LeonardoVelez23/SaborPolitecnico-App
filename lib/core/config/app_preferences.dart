@@ -10,6 +10,15 @@ abstract interface class AppPreferences {
   /// Última compilación recomendada cuyo aviso se cerró (0: ninguna).
   Future<int> readDismissedRecommendedBuild();
   Future<void> saveDismissedRecommendedBuild(int build);
+
+  /// Si el cliente quiere los avisos de sus pedidos (RF-47). Por defecto sí;
+  /// además hace falta el permiso del sistema.
+  Future<bool> readPushEnabled();
+  Future<void> savePushEnabled({required bool enabled});
+
+  /// Si ya se le explicó y pidió el permiso de notificaciones: no se insiste.
+  Future<bool> readPushPrompted();
+  Future<void> savePushPrompted();
 }
 
 /// En el almacenamiento seguro del sistema. Si falla al leer, usa el valor
@@ -19,6 +28,8 @@ class SecureAppPreferences implements AppPreferences {
 
   static const _crashReportsKey = 'pref_crash_reports';
   static const _dismissedUpdateKey = 'pref_dismissed_recommended_build';
+  static const _pushEnabledKey = 'pref_push_enabled';
+  static const _pushPromptedKey = 'pref_push_prompted';
 
   final FlutterSecureStorage _storage;
 
@@ -37,6 +48,21 @@ class SecureAppPreferences implements AppPreferences {
   @override
   Future<void> saveDismissedRecommendedBuild(int build) =>
       _write(_dismissedUpdateKey, '$build');
+
+  @override
+  Future<bool> readPushEnabled() async =>
+      await _read(_pushEnabledKey) != 'false';
+
+  @override
+  Future<void> savePushEnabled({required bool enabled}) =>
+      _write(_pushEnabledKey, '$enabled');
+
+  @override
+  Future<bool> readPushPrompted() async =>
+      await _read(_pushPromptedKey) == 'true';
+
+  @override
+  Future<void> savePushPrompted() => _write(_pushPromptedKey, 'true');
 
   Future<String?> _read(String key) async {
     try {
@@ -58,10 +84,17 @@ class SecureAppPreferences implements AppPreferences {
 
 /// En memoria (tests).
 class MemoryAppPreferences implements AppPreferences {
-  MemoryAppPreferences({this.crashReports = true, this.dismissedBuild = 0});
+  MemoryAppPreferences({
+    this.crashReports = true,
+    this.dismissedBuild = 0,
+    this.pushEnabled = true,
+    this.pushPrompted = false,
+  });
 
   bool crashReports;
   int dismissedBuild;
+  bool pushEnabled;
+  bool pushPrompted;
 
   @override
   Future<bool> readCrashReportsEnabled() async => crashReports;
@@ -76,4 +109,17 @@ class MemoryAppPreferences implements AppPreferences {
   @override
   Future<void> saveDismissedRecommendedBuild(int build) async =>
       dismissedBuild = build;
+
+  @override
+  Future<bool> readPushEnabled() async => pushEnabled;
+
+  @override
+  Future<void> savePushEnabled({required bool enabled}) async =>
+      pushEnabled = enabled;
+
+  @override
+  Future<bool> readPushPrompted() async => pushPrompted;
+
+  @override
+  Future<void> savePushPrompted() async => pushPrompted = true;
 }

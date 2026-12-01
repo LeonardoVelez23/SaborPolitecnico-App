@@ -53,6 +53,8 @@ dependencies:
   firebase_remote_config: ^7.1.0
   firebase_crashlytics: ^6.1.0
   package_info_plus: ^10.2.2
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^22.3.3
 
 dev_dependencies:
   flutter_test:

@@ -1898,12 +1898,6 @@ abstract class AppLocalizations {
   /// **'Para cambiar tus datos o tu contraseña, usa el panel web.'**
   String get staffProfileHint;
 
-  /// No description provided for @profileLicenses.
-  ///
-  /// In es, this message translates to:
-  /// **'Licencias y créditos'**
-  String get profileLicenses;
-
   /// No description provided for @menuCategoryEmptyTitle.
   ///
   /// In es, this message translates to:

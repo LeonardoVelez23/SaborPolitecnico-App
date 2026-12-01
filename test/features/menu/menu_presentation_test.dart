@@ -11,6 +11,8 @@ import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
 
 import '../../helpers/menu_fixtures.dart';
 
@@ -189,6 +191,137 @@ void main() {
         ),
         findsNothing,
       );
+    });
+
+    group('cuadrícula', () {
+      Future<void> pumpSized(
+        WidgetTester tester, {
+        required Size size,
+        double textScale = 1,
+        String? notice,
+        bool withAction = false,
+      }) async {
+        addTearDown(tester.view.reset);
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = size;
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: appLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: BlocProvider(
+              create: (_) => MenuViewModel(getMenu)..showBranch(1),
+              child: MenuView(
+                notice: notice,
+                productAction: withAction
+                    ? (p) => FilledButton(
+                        key: Key('add_${p.id}'),
+                        onPressed: () {},
+                        child: const Text('Agregar'),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      double left(WidgetTester tester, int id) =>
+          tester.getTopLeft(find.byKey(Key('product_grid_card_$id'))).dx;
+
+      testWidgets('2 columnas en un teléfono de 412 dp', (tester) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(412, 915));
+
+        expect(find.byType(ProductGridCard), findsNWidgets(3));
+        expect(find.byType(ProductCard), findsNothing);
+        // 1 y 2 en la misma fila; 3 baja a la siguiente, bajo la 1.
+        expect(left(tester, 2), greaterThan(left(tester, 1)));
+        expect(left(tester, 3), closeTo(left(tester, 1), 0.1));
+      });
+
+      testWidgets('4 columnas en tableta', (tester) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(800, 1280));
+
+        final dy = {
+          for (final id in [1, 2, 3])
+            tester.getTopLeft(find.byKey(Key('product_grid_card_$id'))).dy,
+        };
+        expect(dy, hasLength(1), reason: 'los 3 en la misma fila');
+      });
+
+      testWidgets('pantalla de 360 dp o menos: lista', (tester) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(360, 800));
+
+        expect(find.byType(ProductCard), findsNWidgets(3));
+        expect(find.byType(ProductGridCard), findsNothing);
+      });
+
+      testWidgets('letra grande (×1,5): lista', (tester) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(412, 915), textScale: 1.5);
+
+        expect(find.byType(ProductCard), findsWidgets);
+        expect(find.byType(ProductGridCard), findsNothing);
+      });
+
+      testWidgets('agotado y sucursal cerrada se dicen en texto', (
+        tester,
+      ) async {
+        stubMenu(Success(_menu));
+        await pumpSized(
+          tester,
+          size: const Size(412, 915),
+          notice: 'Esta sucursal está cerrada ahora.',
+        );
+
+        expect(find.text('Agotado'), findsOneWidget);
+        expect(find.text('Esta sucursal está cerrada ahora.'), findsOneWidget);
+      });
+
+      testWidgets('el botón de agregar va en la tarjeta, salvo agotados', (
+        tester,
+      ) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(412, 915), withAction: true);
+
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('product_grid_card_1')),
+            matching: find.byKey(const Key('add_1')),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('add_3')), findsNothing);
+        expect(tester.getSize(find.byKey(const Key('add_1'))).height, 48);
+      });
+
+      testWidgets('cada tarjeta se anuncia como nombre, precio y estado', (
+        tester,
+      ) async {
+        final handle = tester.ensureSemantics();
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(412, 915));
+
+        expect(
+          find.bySemanticsLabel(r'Bandeja paisa, $4.50, Disponible'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel(r'Seco de pollo, $3.50, Agotado'),
+          findsOneWidget,
+        );
+        handle.dispose();
+      });
     });
   });
 }

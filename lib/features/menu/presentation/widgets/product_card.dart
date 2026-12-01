@@ -6,6 +6,8 @@ import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 
+/// Producto en formato de lista: se usa en pantallas angostas (≤360 dp) y
+/// con letra grande, donde la cuadrícula no cabe.
 class ProductCard extends StatelessWidget {
   const ProductCard({required this.product, this.action, super.key});
 
@@ -74,7 +76,7 @@ class ProductCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      _StockBadge(product: product),
+                      StockBadge(product: product),
                     ],
                   ),
                   if (action case final action? when canOrder) ...[
@@ -91,30 +93,28 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-class _StockBadge extends StatelessWidget {
-  const _StockBadge({required this.product});
+/// Estado del producto en texto (no solo color): disponible, quedan pocos
+/// o agotado.
+class StockBadge extends StatelessWidget {
+  const StockBadge({required this.product, super.key});
 
   final Product product;
 
+  /// Texto del estado, también para el lector de pantalla.
+  static String labelOf(BuildContext context, Product product) =>
+      !product.canOrder
+      ? context.l10n.productSoldOut
+      : product.stock <= 5
+      ? context.l10n.productLeft(product.stock)
+      : context.l10n.productAvailable;
+
   @override
   Widget build(BuildContext context) {
-    final (text, color, background) = product.canOrder
-        ? (
-            product.stock <= 5
-                ? context.l10n.productLeft(product.stock)
-                : context.l10n.productAvailable,
-            product.stock <= 5
-                ? context.colors.textPrimary
-                : context.colors.success,
-            product.stock <= 5
-                ? context.colors.warningMuted
-                : context.colors.successMuted,
-          )
-        : (
-            context.l10n.productSoldOut,
-            context.colors.danger,
-            context.colors.dangerMuted,
-          );
+    final (color, background) = !product.canOrder
+        ? (context.colors.danger, context.colors.dangerMuted)
+        : product.stock <= 5
+        ? (context.colors.textPrimary, context.colors.warningMuted)
+        : (context.colors.success, context.colors.successMuted);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -122,7 +122,7 @@ class _StockBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
-        text,
+        labelOf(context, product),
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
           color: color,
           fontWeight: FontWeight.w600,

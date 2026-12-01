@@ -1033,9 +1033,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'To change your details or password, use the web panel.';
 
   @override
-  String get profileLicenses => 'Licenses and credits';
-
-  @override
   String get menuCategoryEmptyTitle => 'No products in this category';
 
   @override

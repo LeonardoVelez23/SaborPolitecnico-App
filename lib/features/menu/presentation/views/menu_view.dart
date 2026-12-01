@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_state.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
@@ -98,21 +99,9 @@ class MenuView extends StatelessWidget {
                             ),
                           ],
                         )
-                      : ListView.separated(
-                          key: const Key('menu_products'),
-                          padding: context.centered(
-                            const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                          ),
-                          itemCount: state.visibleProducts.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, i) {
-                            final product = state.visibleProducts[i];
-                            return ProductCard(
-                              product: product,
-                              action: productAction?.call(product),
-                            );
-                          },
+                      : _ProductsList(
+                          products: state.visibleProducts,
+                          productAction: productAction,
                         ),
                 ),
               ),
@@ -168,4 +157,81 @@ class _CategoryChips extends StatelessWidget {
       onSelected: (_) => onSelected(),
     ),
   );
+}
+
+/// Productos en cuadrícula (foto grande) o, con pantalla angosta o letra
+/// grande, en lista. Las columnas dependen del ancho: 2 en teléfono, hasta 4
+/// en tableta u horizontal.
+class _ProductsList extends StatelessWidget {
+  const _ProductsList({required this.products, this.productAction});
+
+  final List<Product> products;
+  final Widget Function(Product product)? productAction;
+
+  /// Ancho de pantalla desde el que se usa la cuadrícula.
+  static const double minGridScreenWidth = 361;
+
+  /// Escala de letra desde la que se vuelve a la lista.
+  static const double maxGridTextScale = 1.5;
+
+  /// Ancho aproximado de cada columna.
+  static const double cellExtent = 200;
+  static const double gap = 12;
+
+  static bool useGrid(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= minGridScreenWidth &&
+      MediaQuery.textScalerOf(context).scale(14) / 14 < maxGridTextScale;
+
+  static int columnsFor(double contentWidth) =>
+      ((contentWidth + gap) / (cellExtent + gap)).ceil().clamp(2, 4);
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = context.centered(const EdgeInsets.fromLTRB(16, 8, 16, 24));
+    if (!useGrid(context)) {
+      return ListView.separated(
+        key: const Key('menu_products'),
+        padding: padding,
+        itemCount: products.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, i) => ProductCard(
+          product: products[i],
+          action: productAction?.call(products[i]),
+        ),
+      );
+    }
+    final contentWidth = MediaQuery.sizeOf(context).width - padding.horizontal;
+    final columns = columnsFor(contentWidth);
+    final cellWidth = (contentWidth - gap * (columns - 1)) / columns;
+    final imageSize = cellWidth - ProductGridCard.padding * 2;
+    final rows = (products.length / columns).ceil();
+    return ListView.separated(
+      key: const Key('menu_products'),
+      padding: padding,
+      itemCount: rows,
+      separatorBuilder: (_, _) => const SizedBox(height: gap),
+      // Cada fila toma el alto de su tarjeta más alta: sin alto fijo, nada
+      // se corta aunque un nombre ocupe dos líneas.
+      itemBuilder: (context, row) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var col = 0; col < columns; col++) ...[
+              if (col > 0) const SizedBox(width: gap),
+              Expanded(
+                child: switch (row * columns + col) {
+                  final i when i < products.length => ProductGridCard(
+                    product: products[i],
+                    imageSize: imageSize,
+                    action: productAction?.call(products[i]),
+                  ),
+                  _ => const SizedBox.shrink(),
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }

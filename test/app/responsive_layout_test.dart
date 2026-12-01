@@ -62,7 +62,7 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/features/profile/presentation/views/edit_profile_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
-import 'package:sabor_politecnico/features/menu/presentation/widgets/product_card.dart';
+import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
@@ -692,9 +692,17 @@ void main() {
     );
     await tester.pump();
 
-    final card = tester.getRect(find.byType(ProductCard).first);
-    expect(card.width, lessThanOrEqualTo(ContentWidth.list));
-    expect(card.center.dx, closeTo(640, 1));
+    // Cuadrícula: todas las tarjetas caben en el ancho máximo centrado.
+    final cards = find.byType(ProductGridCard);
+    expect(cards, findsWidgets);
+    final rects = [
+      for (final e in cards.evaluate()) tester.getRect(find.byWidget(e.widget)),
+    ];
+    final left = rects.map((r) => r.left).reduce((a, b) => a < b ? a : b);
+    final right = rects.map((r) => r.right).reduce((a, b) => a > b ? a : b);
+    const margin = (1280 - ContentWidth.list) / 2 + 16;
+    expect(left, closeTo(margin, 1));
+    expect(right, lessThanOrEqualTo(1280 - margin + 1));
   });
 
   for (final MapEntry(key: name, value: build) in _screens.entries) {

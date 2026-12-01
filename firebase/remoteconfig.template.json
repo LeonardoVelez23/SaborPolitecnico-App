@@ -1,0 +1,44 @@
+{
+  "parameters": {
+    "version_minima_android": {
+      "defaultValue": { "value": "0" },
+      "description": "Número de compilación mínimo en Android; si la instalada es menor, la app solo muestra la pantalla de actualizar (RF-52).",
+      "valueType": "NUMBER"
+    },
+    "version_minima_ios": {
+      "defaultValue": { "value": "0" },
+      "description": "Número de compilación mínimo en iOS (RF-52).",
+      "valueType": "NUMBER"
+    },
+    "version_recomendada_android": {
+      "defaultValue": { "value": "0" },
+      "description": "Número de compilación recomendado en Android; si la instalada es menor, aviso que se puede cerrar una vez por versión (RF-52).",
+      "valueType": "NUMBER"
+    },
+    "version_recomendada_ios": {
+      "defaultValue": { "value": "0" },
+      "description": "Número de compilación recomendado en iOS (RF-52).",
+      "valueType": "NUMBER"
+    },
+    "pago_tarjeta_activo": {
+      "defaultValue": { "value": "true" },
+      "description": "Si es false, la app no ofrece pagar con tarjeta e indica pagar en caja (RF-53). El backend aplica sus propias reglas.",
+      "valueType": "BOOLEAN"
+    },
+    "aviso_activo": {
+      "defaultValue": { "value": "false" },
+      "description": "Muestra aviso_texto sobre el menú (RF-53).",
+      "valueType": "BOOLEAN"
+    },
+    "aviso_texto": {
+      "defaultValue": { "value": "" },
+      "description": "Texto del aviso del menú (RF-53).",
+      "valueType": "STRING"
+    },
+    "intervalo_pedidos_segundos": {
+      "defaultValue": { "value": "3" },
+      "description": "Intervalo de actualización de Mis pedidos en segundos; la app lo acota entre 3 y 30 (RF-27, RF-53).",
+      "valueType": "NUMBER"
+    }
+  }
+}

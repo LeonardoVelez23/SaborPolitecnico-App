@@ -5,7 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
+import 'package:sabor_politecnico/core/config/firebase_remote_values.dart';
+import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/constants/image_credits.dart';
+import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/firebase_options.dart';
 
@@ -17,13 +21,27 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Proyecto de Firebase saborhub-74a63 (generado con `flutterfire configure`).
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  configureDependencies();
+
+  // Reportes de fallos (RNF-23): la recolección empieza apagada (manifiesto)
+  // y se enciende según la preferencia del cliente, nunca en depuración.
+  final crashReporter = FirebaseCrashReporter();
+  installCrashHandlers(crashReporter);
+
+  final appConfig = RemoteAppConfig(
+    FirebaseRemoteValues(),
+    installedBuild: installedBuildNumber,
+  );
+  configureDependencies(appConfig: appConfig, crashReporter: crashReporter);
+  unawaited(sl<CrashReportingSettings>().apply());
   LicenseRegistry.addLicense(imageCreditLicenses);
-  // El splash se ve un instante (aparece el nombre) antes de ir al login.
+
+  // El splash se ve un instante (aparece el nombre) mientras se lee Remote
+  // Config (máximo 3 s, RN-35); luego se decide a dónde ir.
   unawaited(
-    Future<void>.delayed(
-      splashMinimum,
-    ).then((_) => sl<SessionCubit>().restore()),
+    Future.wait([
+      Future<void>.delayed(splashMinimum),
+      appConfig.load(),
+    ]).then((_) => sl<SessionCubit>().restore()),
   );
   runApp(const SaborPolitecnicoApp());
 }

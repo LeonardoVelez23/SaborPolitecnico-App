@@ -11,7 +11,13 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Menú de una sucursal (RF-12, RF-38): categorías y productos.
 class MenuView extends StatelessWidget {
-  const MenuView({this.productAction, this.title, this.notice, super.key});
+  const MenuView({
+    this.productAction,
+    this.title,
+    this.notice,
+    this.header,
+    super.key,
+  });
 
   /// Control de cada producto para pedirlo. Lo arma `app/router`, que une el
   /// menú con el carrito (los features no se importan entre sí).
@@ -22,6 +28,10 @@ class MenuView extends StatelessWidget {
 
   /// Aviso sobre la lista (p. ej. la sucursal está cerrada).
   final String? notice;
+
+  /// Avisos generales sobre la lista (los de Remote Config); los arma
+  /// `app/router`.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -54,6 +64,13 @@ class MenuView extends StatelessWidget {
           ),
           MenuStatus.ready => Column(
             children: [
+              if (header case final widget?)
+                Padding(
+                  padding: context.centered(
+                    const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  ),
+                  child: widget,
+                ),
               if (notice case final text?)
                 Padding(
                   padding: context.centered(

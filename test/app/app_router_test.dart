@@ -6,6 +6,43 @@ import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 
 void main() {
+  group('redirectFor con actualización obligatoria (RF-52)', () {
+    test('lleva a actualizar al salir del splash, con o sin sesión', () {
+      for (final status in [
+        SessionStatus.unauthenticated,
+        SessionStatus.authenticated,
+        SessionStatus.expired,
+      ]) {
+        expect(
+          redirectFor(status, AppRoutes.menu, updateRequired: true),
+          AppRoutes.update,
+        );
+        expect(
+          redirectFor(status, AppRoutes.update, updateRequired: true),
+          isNull,
+        );
+      }
+    });
+
+    test('mientras se lee la configuración se queda en el splash', () {
+      expect(
+        redirectFor(
+          SessionStatus.unknown,
+          AppRoutes.splash,
+          updateRequired: true,
+        ),
+        isNull,
+      );
+    });
+
+    test('sin actualización pendiente no se queda en actualizar', () {
+      expect(
+        redirectFor(SessionStatus.unauthenticated, AppRoutes.update),
+        AppRoutes.splash,
+      );
+    });
+  });
+
   group('redirectFor', () {
     test('sesión desconocida va al splash', () {
       expect(

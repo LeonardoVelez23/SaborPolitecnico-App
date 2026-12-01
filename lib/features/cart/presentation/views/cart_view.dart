@@ -18,7 +18,14 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Carrito (RF-13) y envío del pedido (RF-14).
 class CartView extends StatelessWidget {
-  const CartView({this.branchNameOf, super.key});
+  const CartView({
+    this.branchNameOf,
+    this.cardPaymentEnabled = true,
+    super.key,
+  });
+
+  /// Si es falso (Remote Config, RF-53), la nota remite solo a la caja.
+  final bool cardPaymentEnabled;
 
   /// Nombre "Restaurante · Sucursal" de la sucursal del carrito; lo da el
   /// router, que conoce las sucursales (el carrito no depende de `branches`).
@@ -64,6 +71,7 @@ class CartView extends StatelessWidget {
               onAction: () => context.go(AppRoutes.menu),
             )
           : _CartContent(
+              cardPaymentEnabled: cardPaymentEnabled,
               state: state,
               branchName: switch (state.cart.sucursalId) {
                 final id? => branchNameOf?.call(id),
@@ -99,9 +107,14 @@ class CartView extends StatelessWidget {
 }
 
 class _CartContent extends StatelessWidget {
-  const _CartContent({required this.state, this.branchName});
+  const _CartContent({
+    required this.state,
+    required this.cardPaymentEnabled,
+    this.branchName,
+  });
 
   final CartState state;
+  final bool cardPaymentEnabled;
 
   /// Sucursal donde se hará el pedido; `null` si no se conoce.
   final String? branchName;
@@ -196,7 +209,9 @@ class _CartContent extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                l10n.cartTotalNote,
+                cardPaymentEnabled
+                    ? l10n.cartTotalNote
+                    : l10n.cartTotalNoteCashOnly,
                 style: textTheme.bodySmall?.copyWith(
                   color: context.colors.textMuted,
                 ),

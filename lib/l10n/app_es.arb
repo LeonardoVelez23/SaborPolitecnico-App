@@ -563,5 +563,15 @@
     }
   },
   "staffDelayed": "Demorado",
-  "staffUrgent": "Urgente"
+  "staffUrgent": "Urgente",
+  "updateRequiredTitle": "Actualiza SaborHub",
+  "updateRequiredMessage": "Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.",
+  "updateAction": "Actualizar",
+  "updateOpenError": "No se pudo abrir la tienda. Busca SaborHub en Google Play.",
+  "updateRecommendedMessage": "Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.",
+  "updateLater": "Ahora no",
+  "cartTotalNoteCashOnly": "El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.",
+  "orderPayCashOnly": "El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.",
+  "crashReportsTitle": "Enviar reportes de fallos",
+  "crashReportsSubtitle": "Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo."
 }

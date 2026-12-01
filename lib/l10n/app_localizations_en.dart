@@ -1080,4 +1080,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffUrgent => 'Urgent';
+
+  @override
+  String get updateRequiredTitle => 'Update SaborHub';
+
+  @override
+  String get updateRequiredMessage =>
+      'This version of the app is no longer available. Install the latest version from the store to keep ordering.';
+
+  @override
+  String get updateAction => 'Update';
+
+  @override
+  String get updateOpenError =>
+      'Couldn\'t open the store. Search for SaborHub on Google Play.';
+
+  @override
+  String get updateRecommendedMessage =>
+      'A new version of SaborHub with improvements is available. We recommend updating.';
+
+  @override
+  String get updateLater => 'Not now';
+
+  @override
+  String get cartTotalNoteCashOnly =>
+      'The restaurant calculates the final total with current prices. For now, payment is made at the restaurant\'s cashier.';
+
+  @override
+  String get orderPayCashOnly =>
+      'Card payment isn\'t available right now. Pay at the restaurant\'s cashier.';
+
+  @override
+  String get crashReportsTitle => 'Send crash reports';
+
+  @override
+  String get crashReportsSubtitle =>
+      'If the app crashes, it sends a technical report without your name, email or ID, so we can fix it.';
 }

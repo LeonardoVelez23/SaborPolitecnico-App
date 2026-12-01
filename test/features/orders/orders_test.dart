@@ -400,6 +400,7 @@ void main() {
       List<Order> orders, {
       String location = '/pedidos',
       Result<List<Order>>? answer,
+      bool cardPaymentEnabled = true,
     }) async {
       when(getMyOrders.call).thenAnswer((_) async => answer ?? Success(orders));
       await viewModel.load();
@@ -415,6 +416,7 @@ void main() {
                 path: ':id',
                 builder: (_, state) => OrderDetailView(
                   orderId: int.parse(state.pathParameters['id']!),
+                  cardPaymentEnabled: cardPaymentEnabled,
                   openPage: (url) async {
                     opened.add(url);
                     return true;
@@ -523,6 +525,25 @@ void main() {
       expect(find.textContaining('canceló este pedido'), findsOneWidget);
       expect(find.byKey(const Key('order_step_solicitado')), findsNothing);
       expect(find.byKey(const Key('order_pay_card')), findsNothing);
+    });
+
+    testWidgets('con pago_tarjeta_activo en falso se paga en caja (CA-52)', (
+      tester,
+    ) async {
+      await pump(tester, [pedido()], cardPaymentEnabled: false);
+      await tester.tap(find.byKey(const Key('order_42')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('order_pay_card')), findsNothing);
+      final cashOnly = find.byKey(const Key('order_pay_cash_only'));
+      await tester.scrollUntilVisible(cashOnly, 200);
+      expect(
+        find.text(
+          'El pago con tarjeta no está disponible por ahora. '
+          'Paga en la caja del restaurante.',
+        ),
+        findsOneWidget,
+      );
     });
 
     Future<void> tapPay(WidgetTester tester) async {

@@ -16,6 +16,11 @@ import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sabor_politecnico/core/config/app_config.dart';
+import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
 import 'package:sabor_politecnico/core/location/device_location_provider.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
@@ -93,14 +98,24 @@ final GetIt sl = GetIt.instance;
 /// Registra las dependencias. Cada feature agrega aquí su función
 /// `_register<Feature>()` (datasource → repository → use cases → viewmodel).
 ///
-/// [tokenStorage] permite inyectar un doble en los tests.
+/// [tokenStorage] permite inyectar un doble en los tests. [appConfig] y
+/// [crashReporter] los pasa `main` con Firebase; sin ellos (tests) se usan
+/// los valores por defecto y no se envía ningún reporte.
 void configureDependencies({
   TokenStorage? tokenStorage,
+  AppConfig? appConfig,
+  CrashReporter? crashReporter,
+  AppPreferences? preferences,
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
 }) {
   _registerCore(tokenStorage: tokenStorage);
+  _registerAppConfig(
+    appConfig: appConfig,
+    crashReporter: crashReporter,
+    preferences: preferences,
+  );
   _registerAuth(
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
@@ -209,6 +224,31 @@ void _registerCore({TokenStorage? tokenStorage}) {
     ..registerLazySingleton<ApiClient>(() => ApiClient(sl()));
 }
 
+/// Remote Config, preferencias locales y reportes de fallos (M8).
+void _registerAppConfig({
+  AppConfig? appConfig,
+  CrashReporter? crashReporter,
+  AppPreferences? preferences,
+}) {
+  sl
+    ..registerLazySingleton<AppConfig>(() => appConfig ?? StaticAppConfig())
+    ..registerLazySingleton<CrashReporter>(
+      () => crashReporter ?? const NoopCrashReporter(),
+    )
+    ..registerLazySingleton<AppPreferences>(
+      () => preferences ?? SecureAppPreferences(const FlutterSecureStorage()),
+    )
+    ..registerLazySingleton(
+      () => CrashReportingSettings(
+        sl(),
+        sl<AppPreferences>().readCrashReportsEnabled,
+        sl<AppPreferences>().saveCrashReportsEnabled,
+      ),
+    )
+    ..registerFactory(() => CrashReportsViewModel(sl()))
+    ..registerFactory(() => UpdateNoticeViewModel(sl(), sl()));
+}
+
 void _registerProfile() {
   sl
     ..registerLazySingleton<PrivacyRemoteDataSource>(
@@ -257,7 +297,14 @@ void _registerOrders() {
     ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
     ..registerLazySingleton(() => GetMyOrdersUseCase(sl()))
     ..registerLazySingleton(() => StartCardPaymentUseCase(sl()))
-    ..registerFactory(() => OrdersViewModel(sl(), sl()))
+    // El intervalo de Mis pedidos viene de Remote Config (RF-53).
+    ..registerFactory(
+      () => OrdersViewModel(
+        sl(),
+        sl(),
+        interval: sl<AppConfig>().settings.ordersRefreshInterval,
+      ),
+    )
     ..registerLazySingleton(() => GetMyPaymentsUseCase(sl()))
     ..registerFactory(() => PaymentsViewModel(sl()));
 }

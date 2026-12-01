@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -63,13 +65,35 @@ import 'package:sabor_politecnico/features/profile/presentation/views/edit_profi
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/core/config/app_config.dart';
+import 'package:sabor_politecnico/core/config/remote_settings.dart';
+import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
+import 'package:sabor_politecnico/features/app_update/presentation/views/update_required_view.dart';
+import 'package:sabor_politecnico/features/app_update/presentation/widgets/remote_notices.dart';
+import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
+import 'package:sabor_politecnico/features/profile/presentation/widgets/crash_reports_switch.dart';
 
-GoRouter createRouter(SessionCubit session) => GoRouter(
+/// [updateRequired] dice si la versión instalada es menor que la mínima de
+/// Remote Config (RF-52); se consulta en cada redirección.
+GoRouter createRouter(
+  SessionCubit session, {
+  bool Function() updateRequired = _never,
+}) => GoRouter(
   initialLocation: AppRoutes.splash,
   refreshListenable: StreamListenable(session.stream),
-  redirect: (context, state) =>
-      redirectFor(session.state, state.matchedLocation, user: session.user),
+  redirect: (context, state) => redirectFor(
+    session.state,
+    state.matchedLocation,
+    user: session.user,
+    updateRequired: updateRequired(),
+  ),
   routes: [
+    GoRoute(
+      path: AppRoutes.update,
+      pageBuilder: (context, state) =>
+          _fadePage(state, const UpdateRequiredView()),
+    ),
     GoRoute(
       path: AppRoutes.splash,
       pageBuilder: (context, state) => _fadePage(state, const SplashView()),
@@ -215,6 +239,7 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
             GoRoute(
               path: AppRoutes.cart,
               builder: (context, state) => CartView(
+                cardPaymentEnabled: _settings.cardPaymentEnabled,
                 branchNameOf: (id) {
                   final branch = context
                       .read<BranchViewModel>()
@@ -241,7 +266,10 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                   builder: (context, state) {
                     final id = int.tryParse(state.pathParameters['id'] ?? '');
                     if (id == null) return const _NotFoundView();
-                    return OrderDetailView(orderId: id);
+                    return OrderDetailView(
+                      orderId: id,
+                      cardPaymentEnabled: _settings.cardPaymentEnabled,
+                    );
                   },
                   routes: [
                     GoRoute(
@@ -302,7 +330,10 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                           state.pathParameters['id'] ?? '',
                         );
                         if (id == null) return const _NotFoundView();
-                        return OrderDetailView(orderId: id);
+                        return OrderDetailView(
+                          orderId: id,
+                          cardPaymentEnabled: _settings.cardPaymentEnabled,
+                        );
                       },
                     ),
                   ],
@@ -311,7 +342,12 @@ GoRouter createRouter(SessionCubit session) => GoRouter(
                   path: 'privacidad',
                   builder: (context, state) => BlocProvider(
                     create: (_) => sl<PrivacyViewModel>()..load(),
-                    child: const PrivacyView(),
+                    child: PrivacyView(
+                      crashReports: BlocProvider(
+                        create: (_) => sl<CrashReportsViewModel>()..load(),
+                        child: const CrashReportsSwitch(),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -334,6 +370,8 @@ class _BranchMenu extends StatelessWidget {
         listener: (context, state) {
           if (state.selected case final branch?) {
             context.read<MenuViewModel>().showBranch(branch.id);
+            // Clave técnica de los reportes de fallos (sin datos personales).
+            unawaited(sl<CrashReporter>().setKey(CrashKeys.branch, branch.id));
           }
         },
         builder: (context, state) {
@@ -352,6 +390,10 @@ class _BranchMenu extends StatelessWidget {
               onTap: () => context.push(AppRoutes.branches),
             ),
             notice: branch.abierta ? null : context.l10n.branchClosedNotice,
+            header: BlocProvider(
+              create: (_) => sl<UpdateNoticeViewModel>()..load(),
+              child: RemoteNotices(notice: _settings.notice),
+            ),
             productAction: (product) => AddToCartButton(
               product: _toCartProduct(product),
               closed: !branch.abierta,
@@ -613,7 +655,14 @@ String? redirectFor(
   SessionStatus status,
   String location, {
   SessionUser? user,
+  bool updateRequired = false,
 }) {
+  // Versión menor que la mínima: solo la pantalla de actualizar (CA-51).
+  // Se decide al salir del splash, cuando ya se leyó Remote Config.
+  if (updateRequired && status != SessionStatus.unknown) {
+    return location == AppRoutes.update ? null : AppRoutes.update;
+  }
+  if (location == AppRoutes.update) return AppRoutes.splash;
   switch (status) {
     case SessionStatus.unknown:
       return location == AppRoutes.splash ? null : AppRoutes.splash;
@@ -635,6 +684,11 @@ String? redirectFor(
       return allowed ? null : AppRoutes.staffTab(role.home);
   }
 }
+
+bool _never() => false;
+
+/// Configuración remota activa (Remote Config, RF-53).
+RemoteSettings get _settings => sl<AppConfig>().settings;
 
 class _NotFoundView extends StatelessWidget {
   const _NotFoundView();

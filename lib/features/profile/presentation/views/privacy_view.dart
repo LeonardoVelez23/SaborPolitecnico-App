@@ -19,7 +19,10 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 /// Privacidad y datos (LOPDP): ver y descargar mis datos, y eliminar la
 /// cuenta (exigido por Google Play y App Store).
 class PrivacyView extends StatelessWidget {
-  const PrivacyView({super.key});
+  const PrivacyView({this.crashReports, super.key});
+
+  /// Interruptor de los reportes de fallos (RN-37). Lo arma `app/router`.
+  final Widget? crashReports;
 
   /// Fecha corta según el idioma (13/11/2026 en español, 11/13/2026 en
   /// inglés).
@@ -42,16 +45,20 @@ class PrivacyView extends StatelessWidget {
           failure: state.error,
           onRetry: context.read<PrivacyViewModel>().load,
         ),
-        PrivacyStatus.ready => _Content(data: state.data!),
+        PrivacyStatus.ready => _Content(
+          data: state.data!,
+          crashReports: crashReports,
+        ),
       },
     ),
   );
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.data});
+  const _Content({required this.data, this.crashReports});
 
   final MyData data;
+  final Widget? crashReports;
 
   Future<void> _download(BuildContext context) async {
     final box = context.findRenderObject() as RenderBox?;
@@ -140,6 +147,10 @@ class _Content extends StatelessWidget {
           onPressed: () => context.push(AppRoutes.legalDocument('privacidad')),
           child: Text(context.l10n.privacyViewPolicy),
         ),
+        if (crashReports case final toggle?) ...[
+          const SizedBox(height: 8),
+          Card(child: toggle),
+        ],
         const Divider(height: 40),
         Text(
           context.l10n.privacyDeleteHeader,

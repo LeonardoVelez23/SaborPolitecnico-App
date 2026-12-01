@@ -1981,6 +1981,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Urgente'**
   String get staffUrgent;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza SaborHub'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get updateAction;
+
+  /// No description provided for @updateOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la tienda. Busca SaborHub en Google Play.'**
+  String get updateOpenError;
+
+  /// No description provided for @updateRecommendedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.'**
+  String get updateRecommendedMessage;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get updateLater;
+
+  /// No description provided for @cartTotalNoteCashOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.'**
+  String get cartTotalNoteCashOnly;
+
+  /// No description provided for @orderPayCashOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.'**
+  String get orderPayCashOnly;
+
+  /// No description provided for @crashReportsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reportes de fallos'**
+  String get crashReportsTitle;
+
+  /// No description provided for @crashReportsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.'**
+  String get crashReportsSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1086,4 +1086,40 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get staffUrgent => 'Urgente';
+
+  @override
+  String get updateRequiredTitle => 'Actualiza SaborHub';
+
+  @override
+  String get updateRequiredMessage =>
+      'Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.';
+
+  @override
+  String get updateAction => 'Actualizar';
+
+  @override
+  String get updateOpenError =>
+      'No se pudo abrir la tienda. Busca SaborHub en Google Play.';
+
+  @override
+  String get updateRecommendedMessage =>
+      'Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.';
+
+  @override
+  String get updateLater => 'Ahora no';
+
+  @override
+  String get cartTotalNoteCashOnly =>
+      'El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.';
+
+  @override
+  String get orderPayCashOnly =>
+      'El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.';
+
+  @override
+  String get crashReportsTitle => 'Enviar reportes de fallos';
+
+  @override
+  String get crashReportsSubtitle =>
+      'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.';
 }

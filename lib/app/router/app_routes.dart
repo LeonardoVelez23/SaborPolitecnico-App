@@ -7,6 +7,9 @@ abstract final class AppRoutes {
   static const String register = '/registro';
   static const String recoverPassword = '/recuperar-contrasenia';
 
+  /// Actualización obligatoria (RF-52): no se puede salir de ella.
+  static const String update = '/actualizar';
+
   // Pestañas de la barra inferior.
   static const String menu = '/menu';
   static const String cart = '/carrito';

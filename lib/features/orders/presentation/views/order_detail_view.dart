@@ -25,10 +25,15 @@ class OrderDetailView extends StatelessWidget {
   const OrderDetailView({
     required this.orderId,
     this.openPage = openPaymentPage,
+    this.cardPaymentEnabled = true,
     super.key,
   });
 
   final int orderId;
+
+  /// Si es falso (Remote Config, RF-53, CA-52), no se ofrece pagar con
+  /// tarjeta y se indica pagar en caja. El backend aplica sus reglas igual.
+  final bool cardPaymentEnabled;
 
   /// Abre la página de pago de Payphone (en los tests, una función falsa).
   final OpenPaymentPage openPage;
@@ -48,6 +53,7 @@ class OrderDetailView extends StatelessWidget {
                 order: order,
                 paying: state.payingOrderId == order.id,
                 onPay: () => _pay(context, order.id),
+                cardPaymentEnabled: cardPaymentEnabled,
               ),
               (OrdersStatus.loading, _) => const LoadingView(),
               _ => MessageView(
@@ -88,11 +94,13 @@ class _Detail extends StatelessWidget {
     required this.order,
     required this.paying,
     required this.onPay,
+    required this.cardPaymentEnabled,
   });
 
   final Order order;
   final bool paying;
   final VoidCallback onPay;
+  final bool cardPaymentEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +228,13 @@ class _Detail extends StatelessWidget {
                   title: Text(l10n.orderNoPayment),
                 ),
               },
-              if (order.canPayByCard)
+              if (order.canPayByCard && !cardPaymentEnabled)
+                Padding(
+                  key: const Key('order_pay_cash_only'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: InfoBanner(message: l10n.orderPayCashOnly),
+                ),
+              if (order.canPayByCard && cardPaymentEnabled)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(

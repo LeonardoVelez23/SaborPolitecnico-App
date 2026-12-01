@@ -6,6 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/complete_social_registration_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/link_social_account_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/social_sign_in_section.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -128,6 +135,47 @@ class _Legal extends MockCubit<LegalState> implements LegalViewModel {
 class _Login extends MockCubit<LoginState> implements LoginViewModel {
   _Login(LoginState state) {
     whenListen(this, const Stream<LoginState>.empty(), initialState: state);
+  }
+}
+
+class _Social extends MockCubit<SocialLoginState>
+    implements SocialLoginViewModel {
+  _Social(SocialLoginState state) {
+    whenListen(
+      this,
+      const Stream<SocialLoginState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+Widget _social({bool dividerBelow = false}) =>
+    BlocProvider<SocialLoginViewModel>.value(
+      value: _Social(
+        const SocialLoginState(providers: [SocialProvider.google]),
+      ),
+      child: SocialSignInSection(dividerBelow: dividerBelow),
+    );
+
+class _CompleteSocial extends MockCubit<CompleteSocialRegistrationState>
+    implements CompleteSocialRegistrationViewModel {
+  _CompleteSocial(CompleteSocialRegistrationState state) {
+    whenListen(
+      this,
+      const Stream<CompleteSocialRegistrationState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+class _LinkSocial extends MockCubit<LinkSocialAccountState>
+    implements LinkSocialAccountViewModel {
+  _LinkSocial(LinkSocialAccountState state) {
+    whenListen(
+      this,
+      const Stream<LinkSocialAccountState>.empty(),
+      initialState: state,
+    );
   }
 }
 
@@ -410,7 +458,7 @@ StaffOrdersViewModel _staffOrdersVm(StaffRole role) => _StaffOrders(
 final _screens = <String, Widget Function()>{
   'Login': () => BlocProvider<LoginViewModel>.value(
     value: _Login(const LoginState(biometricEnabled: true)),
-    child: const LoginView(sessionExpired: true),
+    child: LoginView(sessionExpired: true, social: _social()),
   ),
   'Registro': () => BlocProvider<RegisterViewModel>.value(
     value: _Register(
@@ -419,8 +467,32 @@ final _screens = <String, Widget Function()>{
         legalVersion: '2026-11-16.4',
       ),
     ),
-    child: const RegisterView(),
+    child: RegisterView(social: _social(dividerBelow: true)),
   ),
+  'Completar registro con Google': () =>
+      BlocProvider<CompleteSocialRegistrationViewModel>.value(
+        value: _CompleteSocial(
+          const CompleteSocialRegistrationState(
+            legalStatus: LegalVersionStatus.ready,
+            legalVersion: '2026-12-01',
+          ),
+        ),
+        child: const CompleteSocialRegistrationView(
+          profile: SocialProfile(
+            provider: SocialProvider.google,
+            nombres: 'Ana María de los Ángeles',
+            apellidos: 'Mera Zambrano',
+            correo: 'ana.maria.de.los.angeles.mera@gmail.com',
+          ),
+        ),
+      ),
+  'Vincular cuenta con Google': () =>
+      BlocProvider<LinkSocialAccountViewModel>.value(
+        value: _LinkSocial(const LinkSocialAccountState()),
+        child: const LinkSocialAccountView(
+          email: 'ana.maria.de.los.angeles.mera@espam.edu.ec',
+        ),
+      ),
   'Recuperar contraseña': () => BlocProvider<RecoverPasswordViewModel>.value(
     value: _Recover(
       const RecoverPasswordState(

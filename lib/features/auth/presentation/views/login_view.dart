@@ -20,10 +20,13 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 /// Iniciar sesión con correo o identificación y contraseña, o con huella
 /// o rostro si está activado en el teléfono (RF-02).
 class LoginView extends StatefulWidget {
-  const LoginView({this.sessionExpired = false, super.key});
+  const LoginView({this.sessionExpired = false, this.social, super.key});
 
   /// La sesión anterior venció (tiempo o inactividad): se avisa arriba.
   final bool sessionExpired;
+
+  /// Separador "o" y "Continuar con Google" (RF-49); lo arma el router.
+  final Widget? social;
 
   @override
   State<LoginView> createState() => _LoginViewState();
@@ -211,6 +214,10 @@ class _LoginViewState extends State<LoginView> {
                                     ),
                                     label: Text(context.l10n.loginBiometric),
                                   ),
+                                ],
+                                if (widget.social case final social?) ...[
+                                  const SizedBox(height: 20),
+                                  social,
                                 ],
                                 const SizedBox(height: 16),
                                 Wrap(

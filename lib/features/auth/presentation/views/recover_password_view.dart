@@ -13,6 +13,8 @@ import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/password_field.dart';
+import 'package:sabor_politecnico/shared/widgets/field_label.dart';
+import 'package:sabor_politecnico/shared/widgets/password_requirements.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Recuperar contraseña con un código enviado al correo (RF-05).
@@ -117,7 +119,9 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
         context,
       ).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
     ),
-    const SizedBox(height: 20),
+    const SizedBox(height: 12),
+    const RequiredFieldsLegend(),
+    const SizedBox(height: 12),
     Form(
       key: _emailForm,
       child: TextFormField(
@@ -131,8 +135,8 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
         onFieldSubmitted: (_) => _requestCode(),
         validator: (v) => context.l10n.validation(Validators.email(v)),
         decoration: InputDecoration(
-          labelText: context.l10n.email,
-          prefixIcon: Icon(Icons.mail_outline),
+          label: FieldLabel(context.l10n.email, isRequired: true),
+          prefixIcon: const Icon(Icons.mail_outline),
         ),
       ),
     ),
@@ -169,9 +173,12 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
         ],
       ),
       const SizedBox(height: 12),
+      const RequiredFieldsLegend(),
+      const SizedBox(height: 12),
       Form(
         key: _codeForm,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
               key: const Key('recover_otp'),
@@ -185,8 +192,11 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
               textInputAction: TextInputAction.next,
               validator: (v) => context.l10n.validation(Validators.otp(v)),
               decoration: InputDecoration(
-                labelText: context.l10n.recoverCodeLabel,
-                prefixIcon: Icon(Icons.pin_outlined),
+                label: FieldLabel(
+                  context.l10n.recoverCodeLabel,
+                  isRequired: true,
+                ),
+                prefixIcon: const Icon(Icons.pin_outlined),
                 counterText: '',
               ),
             ),
@@ -196,15 +206,18 @@ class _RecoverPasswordViewState extends State<RecoverPasswordView> {
               controller: _password,
               label: context.l10n.recoverNewPassword,
               enabled: enabled,
-              helperText: context.l10n.msgPasswordPolicy,
-              validator: (v) => context.l10n.validation(Validators.password(v)),
+              isRequired: true,
+              validator: (v) => context.l10n.validation(newPasswordError(v)),
             ),
+            const SizedBox(height: 8),
+            PasswordRequirements(password: _password, confirmation: _confirm),
             const SizedBox(height: 16),
             PasswordField(
               key: const Key('recover_confirm'),
               controller: _confirm,
               label: context.l10n.confirmPassword,
               enabled: enabled,
+              isRequired: true,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _reset(),
               validator: (v) => context.l10n.validation(

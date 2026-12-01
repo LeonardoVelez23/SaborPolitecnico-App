@@ -3,6 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/linked_providers_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/complete_social_registration_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/views/link_social_account_view.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/linked_providers_tile.dart';
+import 'package:sabor_politecnico/features/auth/presentation/widgets/social_sign_in_section.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_offer_listener.dart';
@@ -112,6 +121,7 @@ GoRouter createRouter(
           create: (_) => sl<LoginViewModel>()..loadBiometric(),
           child: LoginView(
             sessionExpired: session.state == SessionStatus.expired,
+            social: _socialSection(),
           ),
         ),
       ),
@@ -120,7 +130,28 @@ GoRouter createRouter(
       path: AppRoutes.register,
       builder: (context, state) => BlocProvider(
         create: (_) => sl<RegisterViewModel>()..loadLegalVersion(),
-        child: const RegisterView(),
+        child: RegisterView(social: _socialSection(dividerBelow: true)),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.completeRegistration,
+      redirect: (context, state) =>
+          state.extra is SocialProfile ? null : AppRoutes.login,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            sl<CompleteSocialRegistrationViewModel>()..loadLegalVersion(),
+        child: CompleteSocialRegistrationView(
+          profile: state.extra! as SocialProfile,
+        ),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.linkAccount,
+      redirect: (context, state) =>
+          state.extra is String ? null : AppRoutes.login,
+      builder: (context, state) => BlocProvider(
+        create: (_) => sl<LinkSocialAccountViewModel>(),
+        child: LinkSocialAccountView(email: state.extra! as String),
       ),
     ),
     GoRoute(
@@ -310,6 +341,18 @@ GoRouter createRouter(
               path: AppRoutes.profile,
               builder: (context, state) => ProfileView(
                 // Perfil no conoce el feature auth: el router une ambos.
+                linkedProvidersTile: BlocProvider(
+                  create: (_) => sl<LinkedProvidersViewModel>()..load(),
+                  // Al crear una contraseña ya se puede desvincular Google.
+                  child: BlocListener<ProfileViewModel, ProfileState>(
+                    listenWhen: (a, b) =>
+                        a.profile != null &&
+                        a.profile?.hasPassword != b.profile?.hasPassword,
+                    listener: (context, _) =>
+                        context.read<LinkedProvidersViewModel>().load(),
+                    child: const LinkedProvidersTile(),
+                  ),
+                ),
                 biometricTile: BlocProvider(
                   create: (_) => sl<BiometricSettingsViewModel>()..load(),
                   child: const BiometricResetTile(),
@@ -335,10 +378,14 @@ GoRouter createRouter(
                     // reintentar y se actualiza cuando llega el correo.
                     child: BlocBuilder<ProfileViewModel, ProfileState>(
                       buildWhen: (a, b) =>
-                          a.profile?.correo != b.profile?.correo,
+                          a.profile?.correo != b.profile?.correo ||
+                          a.profile?.hasPassword != b.profile?.hasPassword,
                       builder: (context, profile) => ChangePasswordView(
                         correo: profile.profile?.correo ?? '',
                         onReloadEmail: context.read<ProfileViewModel>().load,
+                        hasPassword: profile.profile?.hasPassword ?? true,
+                        // Una cuenta de Google ya tiene contraseña propia.
+                        onDone: context.read<ProfileViewModel>().load,
                       ),
                     ),
                   ),
@@ -374,6 +421,13 @@ GoRouter createRouter(
                         create: (_) => sl<CrashReportsViewModel>()..load(),
                         child: const CrashReportsSwitch(),
                       ),
+                      hasPassword:
+                          context
+                              .read<ProfileViewModel>()
+                              .state
+                              .profile
+                              ?.hasPassword ??
+                          true,
                     ),
                   ),
                 ),
@@ -723,4 +777,14 @@ class _NotFoundView extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       MessageView(icon: Icons.help_outline, title: context.l10n.pageNotFound);
+}
+
+/// "Continuar con Google" del login y del registro (RF-49). Sin proveedores
+/// (p. ej. en los tests) no se dibuja nada.
+Widget? _socialSection({bool dividerBelow = false}) {
+  if (sl<SocialSignIn>().providers.isEmpty) return null;
+  return BlocProvider(
+    create: (_) => sl<SocialLoginViewModel>(),
+    child: SocialSignInSection(dividerBelow: dividerBelow),
+  );
 }

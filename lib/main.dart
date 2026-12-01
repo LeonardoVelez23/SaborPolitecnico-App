@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
+import 'package:sabor_politecnico/core/auth/firebase_social_sign_in.dart';
+import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
 import 'package:sabor_politecnico/core/config/firebase_remote_values.dart';
 import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/constants/image_credits.dart';
@@ -12,6 +14,7 @@ import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
 import 'package:sabor_politecnico/core/push/firebase_push_messaging.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/sign_out_social_on_session_end.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 import 'package:sabor_politecnico/firebase_options.dart';
 
@@ -41,6 +44,13 @@ Future<void> main() async {
     appConfig: appConfig,
     crashReporter: crashReporter,
     pushMessaging: pushMessaging,
+    // Ingreso con Google (RF-49) por Firebase Authentication.
+    socialSignIn: FirebaseSocialSignIn(),
+  );
+  // Al cerrar o vencer la sesión también se cierra la de Google.
+  signOutSocialOnSessionEnd(
+    sl<SessionCubit>().stream,
+    sl<SocialSignIn>().signOut,
   );
   unawaited(sl<PushNotifications>().start());
   unawaited(sl<CrashReportingSettings>().apply());

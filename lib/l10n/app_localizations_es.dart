@@ -1159,4 +1159,132 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pushAskAccept => 'Activar avisos';
+
+  @override
+  String get loginOr => 'o';
+
+  @override
+  String get socialContinueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get msgSocialSignInFailed =>
+      'No se pudo entrar con Google. Inténtalo de nuevo.';
+
+  @override
+  String get msgSocialSignInUnavailable =>
+      'El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.';
+
+  @override
+  String get msgSocialSessionLost =>
+      'Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.';
+
+  @override
+  String get socialCompleteTitle => 'Completa tu registro';
+
+  @override
+  String socialCompleteSubtitle(String email) {
+    return 'Entraste con Google como $email. Para terminar, confirma tus datos y acepta los términos.';
+  }
+
+  @override
+  String get socialCompleteNoEmail =>
+      'Entraste con Google. Para terminar, confirma tus datos y acepta los términos.';
+
+  @override
+  String get socialLinkTitle => 'Vincula tu cuenta';
+
+  @override
+  String socialLinkBody(String email) {
+    return 'Ya tienes una cuenta en SaborHub con $email. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.';
+  }
+
+  @override
+  String get socialLinkSubmit => 'Vincular y entrar';
+
+  @override
+  String get linkedProvidersTitle => 'Formas de entrar';
+
+  @override
+  String get linkedProviderGoogle => 'Google';
+
+  @override
+  String get linkedProviderLinked => 'Vinculado: puedes entrar con Google';
+
+  @override
+  String get linkedProviderUnlink => 'Desvincular';
+
+  @override
+  String get linkedProviderUnlinkTitle => '¿Desvincular Google?';
+
+  @override
+  String get linkedProviderUnlinkMessage =>
+      'Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.';
+
+  @override
+  String get linkedProviderUnlinkNeedsPassword =>
+      'Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.';
+
+  @override
+  String get linkedProviderUnlinked => 'Google desvinculado.';
+
+  @override
+  String get requiredFieldsLegend => '* Campo obligatorio';
+
+  @override
+  String fieldRequiredSemantics(String label) {
+    return '$label, obligatorio';
+  }
+
+  @override
+  String get passwordRequirementsTitle => 'Tu contraseña debe tener:';
+
+  @override
+  String get passwordReqLength => 'Al menos 8 caracteres';
+
+  @override
+  String get passwordReqUppercase => 'Una letra mayúscula (A–Z)';
+
+  @override
+  String get passwordReqNumber => 'Un número';
+
+  @override
+  String get passwordReqSpecial => 'Un carácter especial, por ejemplo # \$ ! _';
+
+  @override
+  String get passwordReqMatch => 'Las contraseñas coinciden';
+
+  @override
+  String passwordReqMet(String requirement) {
+    return '$requirement: cumplido';
+  }
+
+  @override
+  String passwordReqPending(String requirement) {
+    return '$requirement: pendiente';
+  }
+
+  @override
+  String get passwordReqAllMet => 'La contraseña cumple todos los requisitos.';
+
+  @override
+  String get msgPasswordRequirementsUnmet =>
+      'La contraseña no cumple todos los requisitos de la lista.';
+
+  @override
+  String get privacyDeleteBodyGoogle =>
+      'Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.';
+
+  @override
+  String get privacyDeleteWithGoogle => 'Confirmar con Google';
+
+  @override
+  String get profileCreatePassword => 'Crear contraseña';
+
+  @override
+  String get profileCreatePasswordSubtitle =>
+      'Para entrar también con tu correo, con un código enviado a tu correo';
+
+  @override
+  String get profilePasswordCreated =>
+      'Contraseña creada. Ya puedes entrar con tu correo y contraseña.';
 }

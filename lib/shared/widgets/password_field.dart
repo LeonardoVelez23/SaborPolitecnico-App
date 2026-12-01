@@ -1,5 +1,6 @@
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:sabor_politecnico/shared/widgets/field_label.dart';
 
 /// Campo de contraseña con botón para mostrar u ocultar el texto.
 class PasswordField extends StatefulWidget {
@@ -13,6 +14,7 @@ class PasswordField extends StatefulWidget {
     this.onChanged,
     this.autofillHints = const [AutofillHints.newPassword],
     this.helperText,
+    this.isRequired = false,
     super.key,
   });
 
@@ -25,6 +27,9 @@ class PasswordField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final Iterable<String> autofillHints;
   final String? helperText;
+
+  /// Muestra " *" y el lector dice "obligatorio" ([FieldLabel]).
+  final bool isRequired;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -46,7 +51,7 @@ class _PasswordFieldState extends State<PasswordField> {
     onChanged: widget.onChanged,
     validator: widget.validator,
     decoration: InputDecoration(
-      labelText: widget.label,
+      label: FieldLabel(widget.label, isRequired: widget.isRequired),
       helperText: widget.helperText,
       helperMaxLines: 2,
       errorMaxLines: 3,

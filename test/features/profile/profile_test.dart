@@ -540,6 +540,32 @@ void main() {
       return vm;
     }
 
+    testWidgets('cuenta de Google sin contraseña: "Crear contraseña"', (
+      tester,
+    ) async {
+      final vm = ChangePasswordViewModel(
+        _MockRequestCode(),
+        _MockChangePassword(),
+      );
+      addTearDown(vm.close);
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: vm,
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: appLocales,
+            home: const ChangePasswordView(
+              correo: 'ana@gmail.com',
+              hasPassword: false,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Crear contraseña'), findsOneWidget);
+      expect(find.text('Cambiar contraseña'), findsNothing);
+    });
+
     testWidgets('reenviar el código no oculta el formulario (UX-02)', (
       tester,
     ) async {

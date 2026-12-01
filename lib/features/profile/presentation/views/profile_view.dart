@@ -18,6 +18,7 @@ class ProfileView extends StatelessWidget {
     this.pickPhoto = pickProfilePhoto,
     this.biometricTile,
     this.notificationsTile,
+    this.linkedProvidersTile,
     this.beforeLogout,
     super.key,
   });
@@ -29,6 +30,9 @@ class ProfileView extends StatelessWidget {
 
   /// Interruptor de los avisos del pedido (lo arma `app/router`).
   final Widget? notificationsTile;
+
+  /// Formas de entrar: Google vinculado y desvincular (RF-51).
+  final Widget? linkedProvidersTile;
 
   /// Se ejecuta antes de cerrar la sesión, con el JWT aún válido (p. ej.
   /// borrar el token de notificaciones del servidor).
@@ -103,14 +107,26 @@ class ProfileView extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppRoutes.editProfile),
             ),
-            ListTile(
-              key: const Key('profile_password'),
-              leading: const Icon(Icons.lock_outline),
-              title: Text(context.l10n.profileChangePassword),
-              subtitle: Text(context.l10n.profileChangePasswordSubtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AppRoutes.changePassword),
+            BlocSelector<ProfileViewModel, ProfileState, bool>(
+              selector: (state) => state.profile?.hasPassword ?? true,
+              builder: (context, hasPassword) => ListTile(
+                key: const Key('profile_password'),
+                leading: const Icon(Icons.lock_outline),
+                title: Text(
+                  hasPassword
+                      ? context.l10n.profileChangePassword
+                      : context.l10n.profileCreatePassword,
+                ),
+                subtitle: Text(
+                  hasPassword
+                      ? context.l10n.profileChangePasswordSubtitle
+                      : context.l10n.profileCreatePasswordSubtitle,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(AppRoutes.changePassword),
+              ),
             ),
+            ?linkedProvidersTile,
             ?biometricTile,
             ?notificationsTile,
             ListTile(

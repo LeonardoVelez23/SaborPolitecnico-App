@@ -96,6 +96,14 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/features/profile/data/datasources/privacy_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/privacy_repository_impl.dart';
 import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
+import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/social_auth_remote_datasource.dart';
+import 'package:sabor_politecnico/features/auth/data/repositories/social_auth_repository_impl.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/social_auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/usecases/social_auth_usecases.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/linked_providers_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
+import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
 import 'package:sabor_politecnico/features/profile/domain/usecases/delete_account_usecase.dart';
 import 'package:sabor_politecnico/features/profile/domain/usecases/get_my_data_usecase.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/privacy_viewmodel.dart';
@@ -119,6 +127,7 @@ void configureDependencies({
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
+  SocialSignIn? socialSignIn,
 }) {
   _registerCore(tokenStorage: tokenStorage);
   _registerAppConfig(
@@ -130,6 +139,7 @@ void configureDependencies({
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
   );
+  _registerSocialAuth(socialSignIn: socialSignIn);
   _registerNotifications(pushMessaging: pushMessaging);
   _registerLegal();
   _registerBranches(locationProvider: locationProvider);
@@ -176,6 +186,31 @@ void _registerAuth({
     ..registerFactory(() => LoginViewModel(sl(), sl(), sl(), sl()))
     ..registerFactory(() => RegisterViewModel(sl(), sl(), sl(), sl()))
     ..registerFactory(() => RecoverPasswordViewModel(sl(), sl()));
+}
+
+/// Ingreso con Google (RF-49 a RF-51). Sin [socialSignIn] (tests) no hay
+/// proveedores y los botones no aparecen.
+void _registerSocialAuth({SocialSignIn? socialSignIn}) {
+  sl
+    ..registerLazySingleton<SocialSignIn>(
+      () => socialSignIn ?? const NoopSocialSignIn(),
+    )
+    ..registerLazySingleton<SocialAuthRemoteDataSource>(
+      () => SocialAuthRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<SocialAuthRepository>(
+      () => SocialAuthRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton(() => SocialLoginUseCase(sl()))
+    ..registerLazySingleton(() => CompleteSocialRegistrationUseCase(sl()))
+    ..registerLazySingleton(() => LinkSocialAccountUseCase(sl()))
+    ..registerLazySingleton(() => ManageLinkedProvidersUseCase(sl()))
+    ..registerFactory(() => SocialLoginViewModel(sl(), sl()))
+    ..registerFactory(
+      () => CompleteSocialRegistrationViewModel(sl(), sl(), sl(), sl()),
+    )
+    ..registerFactory(() => LinkSocialAccountViewModel(sl(), sl(), sl()))
+    ..registerFactory(() => LinkedProvidersViewModel(sl()));
 }
 
 void _registerLegal() {
@@ -283,7 +318,7 @@ void _registerProfile() {
       () => PrivacyRemoteDataSourceImpl(sl()),
     )
     ..registerLazySingleton<PrivacyRepository>(
-      () => PrivacyRepositoryImpl(sl()),
+      () => PrivacyRepositoryImpl(sl(), sl()),
     )
     ..registerLazySingleton(() => GetMyDataUseCase(sl()))
     ..registerLazySingleton(() => DeleteAccountUseCase(sl()))

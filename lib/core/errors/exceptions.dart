@@ -16,13 +16,29 @@ sealed class AppException implements Exception {
 
 /// El servidor respondió con error (4xx/5xx) o con `success: false`.
 final class ServerException extends AppException {
-  const ServerException(super.message, {this.statusCode, super.code});
+  const ServerException(
+    super.message, {
+    this.statusCode,
+    super.code,
+    this.apiCode,
+    this.details,
+  });
 
   /// Error sin mensaje del servidor (o respuesta que no se pudo leer).
   const ServerException.of(MessageCode code, {this.statusCode})
-    : super('', code: code);
+    : apiCode = null,
+      details = null,
+      super('', code: code);
 
   final int? statusCode;
+
+  /// Identificador estable del error que envía el backend (`codigo`), p. ej.
+  /// `completar_registro`; la app reacciona a él sin depender del texto.
+  final String? apiCode;
+
+  /// Datos que acompañan al error (`data` de la respuesta), p. ej. el correo
+  /// en `vincular_cuenta`.
+  final Map<String, dynamic>? details;
 }
 
 /// Sin conexión, tiempo de espera agotado o servidor inalcanzable.

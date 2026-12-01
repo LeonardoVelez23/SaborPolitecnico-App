@@ -1152,4 +1152,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushAskAccept => 'Turn on notifications';
+
+  @override
+  String get loginOr => 'or';
+
+  @override
+  String get socialContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get msgSocialSignInFailed =>
+      'Couldn\'t sign in with Google. Please try again.';
+
+  @override
+  String get msgSocialSignInUnavailable =>
+      'Signing in with Google isn\'t available on this phone. Use your email and password.';
+
+  @override
+  String get msgSocialSessionLost =>
+      'Your Google session ended. Sign in with Google again to continue.';
+
+  @override
+  String get socialCompleteTitle => 'Finish signing up';
+
+  @override
+  String socialCompleteSubtitle(String email) {
+    return 'You signed in with Google as $email. To finish, confirm your details and accept the terms.';
+  }
+
+  @override
+  String get socialCompleteNoEmail =>
+      'You signed in with Google. To finish, confirm your details and accept the terms.';
+
+  @override
+  String get socialLinkTitle => 'Link your account';
+
+  @override
+  String socialLinkBody(String email) {
+    return 'You already have a SaborHub account with $email. Enter your password once to link it with Google; after that you can sign in either way.';
+  }
+
+  @override
+  String get socialLinkSubmit => 'Link and sign in';
+
+  @override
+  String get linkedProvidersTitle => 'Ways to sign in';
+
+  @override
+  String get linkedProviderGoogle => 'Google';
+
+  @override
+  String get linkedProviderLinked => 'Linked: you can sign in with Google';
+
+  @override
+  String get linkedProviderUnlink => 'Unlink';
+
+  @override
+  String get linkedProviderUnlinkTitle => 'Unlink Google?';
+
+  @override
+  String get linkedProviderUnlinkMessage =>
+      'You won\'t be able to sign in with Google. You can keep signing in with your email and password.';
+
+  @override
+  String get linkedProviderUnlinkNeedsPassword =>
+      'To unlink Google, first create a password with “Forgot your password?” on the sign-in screen.';
+
+  @override
+  String get linkedProviderUnlinked => 'Google unlinked.';
+
+  @override
+  String get requiredFieldsLegend => '* Required field';
+
+  @override
+  String fieldRequiredSemantics(String label) {
+    return '$label, required';
+  }
+
+  @override
+  String get passwordRequirementsTitle => 'Your password must have:';
+
+  @override
+  String get passwordReqLength => 'At least 8 characters';
+
+  @override
+  String get passwordReqUppercase => 'An uppercase letter (A–Z)';
+
+  @override
+  String get passwordReqNumber => 'A number';
+
+  @override
+  String get passwordReqSpecial => 'A special character, for example # \$ ! _';
+
+  @override
+  String get passwordReqMatch => 'Passwords match';
+
+  @override
+  String passwordReqMet(String requirement) {
+    return '$requirement: done';
+  }
+
+  @override
+  String passwordReqPending(String requirement) {
+    return '$requirement: pending';
+  }
+
+  @override
+  String get passwordReqAllMet => 'The password meets all the requirements.';
+
+  @override
+  String get msgPasswordRequirementsUnmet =>
+      'The password doesn\'t meet all the requirements in the list.';
+
+  @override
+  String get privacyDeleteBodyGoogle =>
+      'This can\'t be undone. Your account has no password: to confirm, sign in with Google again.';
+
+  @override
+  String get privacyDeleteWithGoogle => 'Confirm with Google';
+
+  @override
+  String get profileCreatePassword => 'Create password';
+
+  @override
+  String get profileCreatePasswordSubtitle =>
+      'To also sign in with your email, using a code sent to your email';
+
+  @override
+  String get profilePasswordCreated =>
+      'Password created. You can now sign in with your email and password.';
 }

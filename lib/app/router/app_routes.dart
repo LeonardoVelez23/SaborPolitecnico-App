@@ -7,6 +7,11 @@ abstract final class AppRoutes {
   static const String register = '/registro';
   static const String recoverPassword = '/recuperar-contrasenia';
 
+  /// Tras "Continuar con Google": completar el registro (RF-50, extra
+  /// `SocialProfile`) o vincular la cuenta existente (RF-51, extra correo).
+  static const String completeRegistration = '/registro/completar';
+  static const String linkAccount = '/vincular-cuenta';
+
   /// Actualización obligatoria (RF-52): no se puede salir de ella.
   static const String update = '/actualizar';
 
@@ -66,7 +71,13 @@ abstract final class AppRoutes {
   }
 
   /// Rutas solo para quien no tiene sesión.
-  static const Set<String> public = {login, register, recoverPassword};
+  static const Set<String> public = {
+    login,
+    register,
+    recoverPassword,
+    completeRegistration,
+    linkAccount,
+  };
 
   /// Rutas que se abren con o sin sesión (textos legales).
   static bool isOpen(String location) => location.startsWith('/legal/');

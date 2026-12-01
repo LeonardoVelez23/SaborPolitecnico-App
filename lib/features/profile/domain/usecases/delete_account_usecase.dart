@@ -16,4 +16,9 @@ class DeleteAccountUseCase {
     }
     return _repository.deleteAccount(password);
   }
+
+  /// Cuenta creada con Google sin contraseña: se confirma con Google.
+  /// `false` si cerró la ventana.
+  Future<Result<bool>> withProvider() =>
+      _repository.deleteAccountReauthenticated();
 }

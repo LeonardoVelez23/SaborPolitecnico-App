@@ -17,6 +17,8 @@ abstract final class UserProfileModel {
         correo: correo,
         telefono: json['telefono'] as String?,
         fotoActualizadaEn: foto is String ? DateTime.tryParse(foto) : null,
+        // `PUT /perfil` no lo trae: sin el dato, tiene contraseña.
+        hasPassword: json['clave_propia'] != false,
       );
     }
     throw const ServerException.of(MessageCode.unexpectedResponse);

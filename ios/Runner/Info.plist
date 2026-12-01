@@ -22,7 +22,17 @@
 					<string>saborpolitecnico</string>
 				</array>
 			</dict>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.264508523090-djr5plvkuk61chs9mfu8kfhskag0nbj7</string>
+				</array>
+			</dict>
 		</array>
+		<key>GIDClientID</key>
+		<string>264508523090-djr5plvkuk61chs9mfu8kfhskag0nbj7.apps.googleusercontent.com</string>
 		<key>CFBundleLocalizations</key>
 		<array>
 			<string>es</string>

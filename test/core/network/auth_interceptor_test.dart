@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
@@ -57,6 +58,32 @@ void main() {
     await expectLater(
       client.post('auth/login', requiresAuth: false),
       throwsA(anything),
+    );
+
+    expect(unauthorizedCalls, 0);
+  });
+
+  test('401 reautenticacion_requerida no cierra la sesión', () async {
+    final client = clientWith(
+      StubAdapter(
+        statusCode: 401,
+        body: {
+          'success': false,
+          'message': 'Vuelve a entrar con Google',
+          'codigo': 'reautenticacion_requerida',
+        },
+      ),
+    );
+
+    await expectLater(
+      client.delete('auth/social/google'),
+      throwsA(
+        isA<ServerException>().having(
+          (e) => e.apiCode,
+          'apiCode',
+          'reautenticacion_requerida',
+        ),
+      ),
     );
 
     expect(unauthorizedCalls, 0);

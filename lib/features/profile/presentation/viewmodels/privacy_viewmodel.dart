@@ -51,7 +51,29 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
         deleteError: () => null,
       ),
     );
-    final result = await _deleteAccount(password);
+    await _finishDelete(await _deleteAccount(password));
+  }
+
+  /// Sin contraseña propia: confirmar volviendo a entrar con Google.
+  Future<void> deleteAccountWithProvider() async {
+    if (state.isDeleting) return;
+    emit(
+      state.copyWith(
+        deleteStatus: DeleteStatus.deleting,
+        deleteError: () => null,
+      ),
+    );
+    final result = await _deleteAccount.withProvider();
+    if (isClosed) return;
+    if (result case Success(value: false)) {
+      // Cerró la ventana de Google: no es un error.
+      emit(state.copyWith(deleteStatus: DeleteStatus.idle));
+      return;
+    }
+    await _finishDelete(result);
+  }
+
+  Future<void> _finishDelete(Result<Object?> result) async {
     if (isClosed) return;
     switch (result) {
       case Success():

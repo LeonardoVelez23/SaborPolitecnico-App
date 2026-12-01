@@ -19,7 +19,11 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 /// Privacidad y datos (LOPDP): ver y descargar mis datos, y eliminar la
 /// cuenta (exigido por Google Play y App Store).
 class PrivacyView extends StatelessWidget {
-  const PrivacyView({this.crashReports, super.key});
+  const PrivacyView({this.crashReports, this.hasPassword = true, super.key});
+
+  /// `false` si la cuenta se creó con Google y no tiene contraseña: eliminar
+  /// la cuenta se confirma volviendo a entrar con Google (RN-33).
+  final bool hasPassword;
 
   /// Interruptor de los reportes de fallos (RN-37). Lo arma `app/router`.
   final Widget? crashReports;
@@ -48,6 +52,7 @@ class PrivacyView extends StatelessWidget {
         PrivacyStatus.ready => _Content(
           data: state.data!,
           crashReports: crashReports,
+          hasPassword: hasPassword,
         ),
       },
     ),
@@ -55,7 +60,13 @@ class PrivacyView extends StatelessWidget {
 }
 
 class _Content extends StatelessWidget {
-  const _Content({required this.data, this.crashReports});
+  const _Content({
+    required this.data,
+    required this.hasPassword,
+    this.crashReports,
+  });
+
+  final bool hasPassword;
 
   final MyData data;
   final Widget? crashReports;
@@ -186,14 +197,18 @@ class _Content extends StatelessWidget {
     final viewModel = context.read<PrivacyViewModel>()..resetDelete();
     return showDialog<void>(
       context: context,
-      builder: (_) =>
-          BlocProvider.value(value: viewModel, child: const _DeleteDialog()),
+      builder: (_) => BlocProvider.value(
+        value: viewModel,
+        child: _DeleteDialog(hasPassword: hasPassword),
+      ),
     );
   }
 }
 
 class _DeleteDialog extends StatefulWidget {
-  const _DeleteDialog();
+  const _DeleteDialog({required this.hasPassword});
+
+  final bool hasPassword;
 
   @override
   State<_DeleteDialog> createState() => _DeleteDialogState();
@@ -220,20 +235,25 @@ class _DeleteDialogState extends State<_DeleteDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(context.l10n.privacyDeleteBody),
+                Text(
+                  widget.hasPassword
+                      ? context.l10n.privacyDeleteBody
+                      : context.l10n.privacyDeleteBodyGoogle,
+                ),
                 const SizedBox(height: 16),
                 if (state.deleteError case final failure?) ...[
                   ErrorBanner(message: context.l10n.failure(failure)),
                   const SizedBox(height: 12),
                 ],
-                PasswordField(
-                  key: const Key('privacy_delete_password'),
-                  controller: _password,
-                  label: context.l10n.password,
-                  enabled: !state.isDeleting,
-                  autofillHints: const [AutofillHints.password],
-                  textInputAction: TextInputAction.done,
-                ),
+                if (widget.hasPassword)
+                  PasswordField(
+                    key: const Key('privacy_delete_password'),
+                    controller: _password,
+                    label: context.l10n.password,
+                    enabled: !state.isDeleting,
+                    autofillHints: const [AutofillHints.password],
+                    textInputAction: TextInputAction.done,
+                  ),
               ],
             ),
           ),
@@ -246,11 +266,15 @@ class _DeleteDialogState extends State<_DeleteDialog> {
             ),
             BusyButton(
               key: const Key('privacy_delete_confirm'),
-              label: context.l10n.delete,
+              label: widget.hasPassword
+                  ? context.l10n.delete
+                  : context.l10n.privacyDeleteWithGoogle,
               busy: state.isDeleting,
-              onPressed: () => context.read<PrivacyViewModel>().deleteAccount(
-                _password.text,
-              ),
+              onPressed: widget.hasPassword
+                  ? () => context.read<PrivacyViewModel>().deleteAccount(
+                      _password.text,
+                    )
+                  : context.read<PrivacyViewModel>().deleteAccountWithProvider,
             ),
           ],
         ),

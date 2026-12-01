@@ -11,6 +11,7 @@ enum MessageCode {
   invalidPhone,
   enterPassword,
   passwordPolicy,
+  passwordRequirementsUnmet,
   passwordsDontMatch,
   otpSixDigits,
   enterLoginCredentials,
@@ -31,6 +32,11 @@ enum MessageCode {
   biometricFailed,
   biometricUnavailable,
   biometricRevoked,
+
+  // Ingreso con Google (RF-49 a RF-51)
+  socialSignInFailed,
+  socialSignInUnavailable,
+  socialSessionLost,
 
   // Red y servidor
   network,

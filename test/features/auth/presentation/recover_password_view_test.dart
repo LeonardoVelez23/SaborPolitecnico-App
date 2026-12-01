@@ -26,6 +26,11 @@ void main() {
   tearDown(() => viewModel.close());
 
   Future<void> toCodeStep(WidgetTester tester) async {
+    // Pantalla de teléfono alta: con la lista de requisitos de la
+    // contraseña, "Reenviar" queda más abajo.
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       BlocProvider.value(
         value: viewModel,

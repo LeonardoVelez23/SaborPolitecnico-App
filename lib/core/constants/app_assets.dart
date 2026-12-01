@@ -2,6 +2,10 @@
 abstract final class AppAssets {
   static const String logo = 'assets/logo/SP_logo.jpg';
 
+  /// Logo "G" oficial de Google para "Continuar con Google" (pautas de
+  /// marca de Google: colores sin cambiar, sobre fondo claro u oscuro).
+  static const String googleLogo = 'assets/icons/google_g.svg';
+
   /// Carpeta de las fotos de producto. El backend no envía URLs, solo el
   /// nombre del archivo (`imagen_codigo`, p. ej. `bandeja_paisa`).
   static const String productosDir = 'assets/images/productos';

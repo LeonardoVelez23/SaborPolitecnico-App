@@ -11,6 +11,7 @@ class UserProfile extends Equatable {
     required this.correo,
     this.telefono,
     this.fotoActualizadaEn,
+    this.hasPassword = true,
   });
 
   final String identificacion;
@@ -24,6 +25,11 @@ class UserProfile extends Equatable {
 
   bool get hasPhoto => fotoActualizadaEn != null;
 
+  /// `clave_propia`: false si la cuenta se creó con Google y aún no fijó
+  /// una contraseña (RN-33). Entonces "Cambiar contraseña" es "Crear
+  /// contraseña" y eliminar la cuenta se confirma con Google.
+  final bool hasPassword;
+
   /// Mismo perfil con otra fecha de foto (null: sin foto).
   UserProfile withPhotoDate(DateTime? date) => UserProfile(
     identificacion: identificacion,
@@ -32,6 +38,7 @@ class UserProfile extends Equatable {
     correo: correo,
     telefono: telefono,
     fotoActualizadaEn: date,
+    hasPassword: hasPassword,
   );
 
   String get nombreCompleto => '$nombres $apellidos'.trim();
@@ -51,6 +58,7 @@ class UserProfile extends Equatable {
     correo,
     telefono,
     fotoActualizadaEn,
+    hasPassword,
   ];
 }
 

@@ -90,10 +90,28 @@ class ApiClient {
       case DioExceptionType.badResponse:
         final status = e.response?.statusCode;
         final message = _messageOf(e.response?.data);
-        if (status == 401) {
+        final body = e.response?.data;
+        final apiCode = body is Map && body['codigo'] is String
+            ? body['codigo'] as String
+            : null;
+        // Un 401 con `codigo` no es la sesión vencida sino un paso que falta
+        // (p. ej. `reautenticacion_requerida`): se responde como los demás.
+        if (status == 401 && apiCode == null) {
           return message == null
               ? const UnauthorizedException()
               : UnauthorizedException(message);
+        }
+        if (apiCode != null) {
+          final details = body is Map && body['data'] is Map
+              ? Map<String, dynamic>.from(body['data'] as Map)
+              : null;
+          return ServerException(
+            message ?? '',
+            statusCode: status,
+            code: message == null ? MessageCode.unexpected : null,
+            apiCode: apiCode,
+            details: details,
+          );
         }
         return _serverError(message, statusCode: status);
       case DioExceptionType.unknown:

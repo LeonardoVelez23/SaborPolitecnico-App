@@ -584,5 +584,76 @@
   "pushAskTitle": "¿Te avisamos cuando esté listo?",
   "pushAskMessage": "Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.",
   "pushAskDecline": "Ahora no",
-  "pushAskAccept": "Activar avisos"
+  "pushAskAccept": "Activar avisos",
+  "loginOr": "o",
+  "socialContinueWithGoogle": "Continuar con Google",
+  "msgSocialSignInFailed": "No se pudo entrar con Google. Inténtalo de nuevo.",
+  "msgSocialSignInUnavailable": "El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.",
+  "msgSocialSessionLost": "Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.",
+  "socialCompleteTitle": "Completa tu registro",
+  "socialCompleteSubtitle": "Entraste con Google como {email}. Para terminar, confirma tus datos y acepta los términos.",
+  "@socialCompleteSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "socialCompleteNoEmail": "Entraste con Google. Para terminar, confirma tus datos y acepta los términos.",
+  "socialLinkTitle": "Vincula tu cuenta",
+  "socialLinkBody": "Ya tienes una cuenta en SaborHub con {email}. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.",
+  "@socialLinkBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "socialLinkSubmit": "Vincular y entrar",
+  "linkedProvidersTitle": "Formas de entrar",
+  "linkedProviderGoogle": "Google",
+  "linkedProviderLinked": "Vinculado: puedes entrar con Google",
+  "linkedProviderUnlink": "Desvincular",
+  "linkedProviderUnlinkTitle": "¿Desvincular Google?",
+  "linkedProviderUnlinkMessage": "Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.",
+  "linkedProviderUnlinkNeedsPassword": "Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.",
+  "linkedProviderUnlinked": "Google desvinculado.",
+  "requiredFieldsLegend": "* Campo obligatorio",
+  "fieldRequiredSemantics": "{label}, obligatorio",
+  "@fieldRequiredSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordRequirementsTitle": "Tu contraseña debe tener:",
+  "passwordReqLength": "Al menos 8 caracteres",
+  "passwordReqUppercase": "Una letra mayúscula (A–Z)",
+  "passwordReqNumber": "Un número",
+  "passwordReqSpecial": "Un carácter especial, por ejemplo # $ ! _",
+  "passwordReqMatch": "Las contraseñas coinciden",
+  "passwordReqMet": "{requirement}: cumplido",
+  "@passwordReqMet": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordReqPending": "{requirement}: pendiente",
+  "@passwordReqPending": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordReqAllMet": "La contraseña cumple todos los requisitos.",
+  "msgPasswordRequirementsUnmet": "La contraseña no cumple todos los requisitos de la lista.",
+  "privacyDeleteBodyGoogle": "Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.",
+  "privacyDeleteWithGoogle": "Confirmar con Google",
+  "profileCreatePassword": "Crear contraseña",
+  "profileCreatePasswordSubtitle": "Para entrar también con tu correo, con un código enviado a tu correo",
+  "profilePasswordCreated": "Contraseña creada. Ya puedes entrar con tu correo y contraseña."
 }

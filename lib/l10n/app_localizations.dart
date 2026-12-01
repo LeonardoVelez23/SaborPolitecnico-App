@@ -2107,6 +2107,222 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activar avisos'**
   String get pushAskAccept;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get loginOr;
+
+  /// No description provided for @socialContinueWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get socialContinueWithGoogle;
+
+  /// No description provided for @msgSocialSignInFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo entrar con Google. Inténtalo de nuevo.'**
+  String get msgSocialSignInFailed;
+
+  /// No description provided for @msgSocialSignInUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.'**
+  String get msgSocialSignInUnavailable;
+
+  /// No description provided for @msgSocialSessionLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.'**
+  String get msgSocialSessionLost;
+
+  /// No description provided for @socialCompleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa tu registro'**
+  String get socialCompleteTitle;
+
+  /// No description provided for @socialCompleteSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con Google como {email}. Para terminar, confirma tus datos y acepta los términos.'**
+  String socialCompleteSubtitle(String email);
+
+  /// No description provided for @socialCompleteNoEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con Google. Para terminar, confirma tus datos y acepta los términos.'**
+  String get socialCompleteNoEmail;
+
+  /// No description provided for @socialLinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincula tu cuenta'**
+  String get socialLinkTitle;
+
+  /// No description provided for @socialLinkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una cuenta en SaborHub con {email}. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.'**
+  String socialLinkBody(String email);
+
+  /// No description provided for @socialLinkSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular y entrar'**
+  String get socialLinkSubmit;
+
+  /// No description provided for @linkedProvidersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Formas de entrar'**
+  String get linkedProvidersTitle;
+
+  /// No description provided for @linkedProviderGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Google'**
+  String get linkedProviderGoogle;
+
+  /// No description provided for @linkedProviderLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'Vinculado: puedes entrar con Google'**
+  String get linkedProviderLinked;
+
+  /// No description provided for @linkedProviderUnlink.
+  ///
+  /// In es, this message translates to:
+  /// **'Desvincular'**
+  String get linkedProviderUnlink;
+
+  /// No description provided for @linkedProviderUnlinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desvincular Google?'**
+  String get linkedProviderUnlinkTitle;
+
+  /// No description provided for @linkedProviderUnlinkMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.'**
+  String get linkedProviderUnlinkMessage;
+
+  /// No description provided for @linkedProviderUnlinkNeedsPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.'**
+  String get linkedProviderUnlinkNeedsPassword;
+
+  /// No description provided for @linkedProviderUnlinked.
+  ///
+  /// In es, this message translates to:
+  /// **'Google desvinculado.'**
+  String get linkedProviderUnlinked;
+
+  /// No description provided for @requiredFieldsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'* Campo obligatorio'**
+  String get requiredFieldsLegend;
+
+  /// No description provided for @fieldRequiredSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}, obligatorio'**
+  String fieldRequiredSemantics(String label);
+
+  /// No description provided for @passwordRequirementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña debe tener:'**
+  String get passwordRequirementsTitle;
+
+  /// No description provided for @passwordReqLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 8 caracteres'**
+  String get passwordReqLength;
+
+  /// No description provided for @passwordReqUppercase.
+  ///
+  /// In es, this message translates to:
+  /// **'Una letra mayúscula (A–Z)'**
+  String get passwordReqUppercase;
+
+  /// No description provided for @passwordReqNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Un número'**
+  String get passwordReqNumber;
+
+  /// No description provided for @passwordReqSpecial.
+  ///
+  /// In es, this message translates to:
+  /// **'Un carácter especial, por ejemplo # \$ ! _'**
+  String get passwordReqSpecial;
+
+  /// No description provided for @passwordReqMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas coinciden'**
+  String get passwordReqMatch;
+
+  /// No description provided for @passwordReqMet.
+  ///
+  /// In es, this message translates to:
+  /// **'{requirement}: cumplido'**
+  String passwordReqMet(String requirement);
+
+  /// No description provided for @passwordReqPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{requirement}: pendiente'**
+  String passwordReqPending(String requirement);
+
+  /// No description provided for @passwordReqAllMet.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña cumple todos los requisitos.'**
+  String get passwordReqAllMet;
+
+  /// No description provided for @msgPasswordRequirementsUnmet.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no cumple todos los requisitos de la lista.'**
+  String get msgPasswordRequirementsUnmet;
+
+  /// No description provided for @privacyDeleteBodyGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.'**
+  String get privacyDeleteBodyGoogle;
+
+  /// No description provided for @privacyDeleteWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar con Google'**
+  String get privacyDeleteWithGoogle;
+
+  /// No description provided for @profileCreatePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear contraseña'**
+  String get profileCreatePassword;
+
+  /// No description provided for @profileCreatePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para entrar también con tu correo, con un código enviado a tu correo'**
+  String get profileCreatePasswordSubtitle;
+
+  /// No description provided for @profilePasswordCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña creada. Ya puedes entrar con tu correo y contraseña.'**
+  String get profilePasswordCreated;
 }
 
 class _AppLocalizationsDelegate

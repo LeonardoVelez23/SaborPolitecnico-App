@@ -6,6 +6,9 @@ abstract interface class PrivacyRemoteDataSource {
   Future<MyData> getMyData();
 
   Future<void> deleteAccount(String password);
+
+  /// Sin contraseña propia: `{id_token}` de menos de 5 minutos.
+  Future<void> deleteAccountWithToken(String idToken);
 }
 
 class PrivacyRemoteDataSourceImpl implements PrivacyRemoteDataSource {
@@ -20,4 +23,8 @@ class PrivacyRemoteDataSourceImpl implements PrivacyRemoteDataSource {
   @override
   Future<void> deleteAccount(String password) =>
       _client.delete('privacidad/mi-cuenta', data: {'contrasenia': password});
+
+  @override
+  Future<void> deleteAccountWithToken(String idToken) =>
+      _client.delete('privacidad/mi-cuenta', data: {'id_token': idToken});
 }

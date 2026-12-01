@@ -171,8 +171,9 @@ class _ProductsList extends StatelessWidget {
   /// Ancho de pantalla desde el que se usa la cuadrícula.
   static const double minGridScreenWidth = 361;
 
-  /// Escala de letra desde la que se vuelve a la lista.
-  static const double maxGridTextScale = 1.5;
+  /// Escala de letra desde la que se vuelve a la lista: con más, el botón
+  /// de la tarjeta ya no cabe a 48 dp en una columna de teléfono.
+  static const double maxGridTextScale = 1.3;
 
   /// Ancho aproximado de cada columna.
   static const double cellExtent = 200;

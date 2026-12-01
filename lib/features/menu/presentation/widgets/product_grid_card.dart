@@ -83,10 +83,9 @@ class ProductGridCard extends StatelessWidget {
             const Spacer(),
             if (action case final action? when canOrder) ...[
               const SizedBox(height: 8),
-              // Si con letra algo mayor no cabe, se reduce en vez de cortarse.
-              Center(
-                child: FittedBox(fit: BoxFit.scaleDown, child: action),
-              ),
+              // A todo el ancho y sin escalar: conserva los 48 dp táctiles.
+              // Con letra de ×1,3 o más el menú ya usa la lista.
+              action,
             ],
           ],
         ),

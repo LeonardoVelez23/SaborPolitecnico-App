@@ -200,6 +200,7 @@ void main() {
         double textScale = 1,
         String? notice,
         bool withAction = false,
+        bool realAction = false,
       }) async {
         addTearDown(tester.view.reset);
         tester.view
@@ -219,7 +220,40 @@ void main() {
               create: (_) => MenuViewModel(getMenu)..showBranch(1),
               child: MenuView(
                 notice: notice,
-                productAction: withAction
+                productAction: realAction
+                    ? (p) => p.id == 2
+                          // Como el QuantityStepper: − cantidad +.
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                  key: const Key('less_2'),
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 48,
+                                    height: 48,
+                                  ),
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.remove),
+                                ),
+                                const Text('12'),
+                                IconButton(
+                                  key: const Key('more_2'),
+                                  constraints: const BoxConstraints.tightFor(
+                                    width: 48,
+                                    height: 48,
+                                  ),
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.add),
+                                ),
+                              ],
+                            )
+                          : FilledButton.tonalIcon(
+                              key: Key('add_${p.id}'),
+                              onPressed: () {},
+                              icon: const Icon(Icons.add_shopping_cart),
+                              label: const Text('Agregar'),
+                            )
+                    : withAction
                     ? (p) => FilledButton(
                         key: Key('add_${p.id}'),
                         onPressed: () {},
@@ -273,6 +307,38 @@ void main() {
         expect(find.byType(ProductCard), findsWidgets);
         expect(find.byType(ProductGridCard), findsNothing);
       });
+
+      testWidgets('letra ×1,3: lista', (tester) async {
+        stubMenu(Success(_menu));
+        await pumpSized(tester, size: const Size(412, 915), textScale: 1.3);
+
+        expect(find.byType(ProductGridCard), findsNothing);
+      });
+
+      for (final width in [412.0, 800.0]) {
+        for (final scale in [1.0, 1.2, 1.29]) {
+          testWidgets(
+            'botón de la tarjeta ≥ 48 dp y sin desbordes ($width dp, ×$scale)',
+            (tester) async {
+              stubMenu(Success(_menu));
+              await pumpSized(
+                tester,
+                size: Size(width, 1280),
+                textScale: scale,
+                realAction: true,
+              );
+
+              expect(find.byType(ProductGridCard), findsWidgets);
+              for (final key in ['add_1', 'less_2', 'more_2']) {
+                final size = tester.getSize(find.byKey(Key(key)));
+                expect(size.width, greaterThanOrEqualTo(48), reason: key);
+                expect(size.height, greaterThanOrEqualTo(48), reason: key);
+              }
+              expect(tester.takeException(), isNull);
+            },
+          );
+        }
+      }
 
       testWidgets('agotado y sucursal cerrada se dicen en texto', (
         tester,

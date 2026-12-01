@@ -55,6 +55,76 @@ void main() {
     verify: (_) => expect(previous.token, isNull),
   );
 
+  group('restore tras un cierre de Android en segundo plano', () {
+    final now = DateTime.utc(2026, 12, 1, 12);
+    String token({
+      String rol = 'cliente',
+      Duration vence = const Duration(minutes: 10),
+    }) {
+      String part(Map<String, Object> json) =>
+          base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+      final exp = now.add(vence).millisecondsSinceEpoch ~/ 1000;
+      return '${part({'alg': 'HS256'})}.'
+          '${part({'id': 7, 'rol': rol, 'nombres': 'Diego', 'exp': exp})}.firma';
+    }
+
+    SessionCubit build(FakeTokenStorage storage) =>
+        SessionCubit(storage, now: () => now);
+
+    test(
+      'recupera la sesión del cliente con token vigente y uso reciente',
+      () async {
+        final storage = FakeTokenStorage(token())
+          ..lastActive = now.subtract(const Duration(minutes: 3));
+        final cubit = build(storage);
+        await cubit.restore();
+        expect(cubit.state, SessionStatus.authenticated);
+        expect(
+          cubit.user,
+          const SessionUser(id: 7, rol: 'cliente', nombre: 'Diego'),
+        );
+        expect(storage.token, isNotNull);
+        await cubit.close();
+      },
+    );
+
+    test('pide iniciar sesión si pasó el tiempo de inactividad', () async {
+      final storage = FakeTokenStorage(token())
+        ..lastActive = now.subtract(const Duration(minutes: 11));
+      final cubit = build(storage);
+      await cubit.restore();
+      expect(cubit.state, SessionStatus.unauthenticated);
+      expect(storage.token, isNull);
+      await cubit.close();
+    });
+
+    test('pide iniciar sesión si el token venció', () async {
+      final storage = FakeTokenStorage(
+        token(vence: const Duration(minutes: -1)),
+      )..lastActive = now.subtract(const Duration(minutes: 1));
+      final cubit = build(storage);
+      await cubit.restore();
+      expect(cubit.state, SessionStatus.unauthenticated);
+      await cubit.close();
+    });
+
+    test('el personal siempre vuelve a iniciar sesión', () async {
+      final storage = FakeTokenStorage(token(rol: 'cajero'))
+        ..lastActive = now.subtract(const Duration(minutes: 1));
+      final cubit = build(storage);
+      await cubit.restore();
+      expect(cubit.state, SessionStatus.unauthenticated);
+      await cubit.close();
+    });
+
+    test('sin registro del último uso pide iniciar sesión', () async {
+      final cubit = build(FakeTokenStorage(token()));
+      await cubit.restore();
+      expect(cubit.state, SessionStatus.unauthenticated);
+      await cubit.close();
+    });
+  });
+
   blocTest<SessionCubit, SessionStatus>(
     'restore con almacenamiento roto emite unauthenticated',
     build: () => SessionCubit(_BrokenTokenStorage()),

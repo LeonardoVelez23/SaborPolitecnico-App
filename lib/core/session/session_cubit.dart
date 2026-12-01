@@ -21,7 +21,7 @@ enum SessionStatus { unknown, authenticated, unauthenticated, expired }
 class SessionCubit extends Cubit<SessionStatus> {
   SessionCubit(
     this._tokenStorage, {
-    this.inactivityTimeout = const Duration(minutes: 5),
+    this.inactivityTimeout = const Duration(minutes: 10),
     this.staffInactivityTimeout = const Duration(minutes: 15),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now,
@@ -45,12 +45,45 @@ class SessionCubit extends Cubit<SessionStatus> {
   Timer? _expiryTimer;
   Timer? _idleTimer;
 
-  /// Al abrir la app (arranque en frío) nunca se recupera la sesión anterior:
-  /// cerrar la app cierra la sesión y hay que volver a iniciarla (con
-  /// contraseña o, si está activado, con huella o rostro).
+  /// Al abrir la app (arranque en frío) se recupera la sesión del cliente
+  /// solo si el token sigue vigente y la app pasó a segundo plano hace menos
+  /// de [inactivityTimeout]: así no se pierde la sesión cuando Android cierra
+  /// la app en segundo plano para liberar memoria. En otro caso (o si es
+  /// personal, que necesita su sucursal) hay que volver a iniciarla.
   Future<void> restore() async {
+    try {
+      final token = await _tokenStorage.read();
+      final lastActive = await _tokenStorage.readLastActive();
+      final user = token == null ? null : _clientFrom(token);
+      if (token != null && user != null && lastActive != null) {
+        _expiresAt = jwtExpiry(token);
+        if (_expiresAt != null && !_isExpired() && !_idleSince(lastActive)) {
+          _user = user;
+          emit(SessionStatus.authenticated);
+          _startTimers();
+          return;
+        }
+      }
+    } on Exception {
+      // Almacenamiento ilegible: se pide iniciar sesión.
+    }
+    _expiresAt = null;
     await _safeClear();
     emit(SessionStatus.unauthenticated);
+  }
+
+  /// Cliente del token, o null si es personal o el token no lo indica.
+  static SessionUser? _clientFrom(String token) {
+    final claims = jwtClaims(token);
+    if (claims case {'id': final int id, 'rol': 'cliente'}) {
+      final nombres = claims['nombres'];
+      return SessionUser(
+        id: id,
+        rol: 'cliente',
+        nombre: nombres is String ? nombres : '',
+      );
+    }
+    return null;
   }
 
   /// Inicia la sesión con el JWT recibido en el login y, si se conoce, el

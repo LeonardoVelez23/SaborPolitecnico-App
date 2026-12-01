@@ -165,7 +165,7 @@ abstract final class AppTheme {
           ),
         ),
       ),
-      // Contador del carrito: acento tomate (10 % de la paleta).
+      // Contador del carrito: acento naranja brasa (10 % de la paleta).
       badgeTheme: BadgeThemeData(
         backgroundColor: p.highlight,
         textColor: p.onHighlight,

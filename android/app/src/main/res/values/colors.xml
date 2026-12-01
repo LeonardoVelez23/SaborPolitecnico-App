@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#EEE2CB</color>
-    <!-- Verde abeto de marca: color del ícono de notificación. -->
-    <color name="notification_accent">#1B4532</color>
+    <color name="ic_launcher_background">#F6F4F0</color>
+    <!-- Naranja brasa de acento: color del ícono de notificación. -->
+    <color name="notification_accent">#C8431B</color>
 </resources>

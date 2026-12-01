@@ -52,7 +52,7 @@ class SaborHubLogo extends StatelessWidget {
   }
 }
 
-/// "SaborHub": "Sabor" en el color de marca y "Hub" en tomate.
+/// "SaborHub": "Sabor" en el color de marca y "Hub" en naranja brasa.
 class SaborHubName extends StatelessWidget {
   const SaborHubName({super.key});
 
@@ -124,7 +124,7 @@ class SaborHubSymbolPainter extends CustomPainter {
         RRect.fromLTRBR(10, 68, 90, 76, const Radius.circular(4)),
         domePaint,
       )
-      // Asa de la campana (el acento tomate).
+      // Asa de la campana (el acento naranja brasa).
       ..drawCircle(const Offset(50, 28), 6, Paint()..color = knob);
 
     // Red de tres puntos: los restaurantes unidos por la plataforma.

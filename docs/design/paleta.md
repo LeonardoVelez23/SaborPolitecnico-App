@@ -1,66 +1,67 @@
 # Paleta de color — SaborHub (app móvil)
 
-Decisión del 18-11-2026: la marca usa **crema clásica**, **verde abeto** y **rojo tomate** con la regla **60 / 30 / 10**.
+Actualización del 01-12-2026 (antes crema clásica / verde abeto / rojo tomate): la marca usa **blanco piedra cálido**, **carbón cálido** y **naranja brasa** con la regla **60 / 30 / 10**, pensada para una app multi-restaurante donde las fotos de la comida son las protagonistas.
 
 | Rol | Color | Hex | Proporción | Dónde |
 |---|---|---|---|---|
-| Principal | Crema clásica | `#EEE2CB` | 60 % | Fondos de pantalla y superficies |
-| Secundario | Verde abeto | `#1B4532` | 30 % | Botones principales, foco, navegación seleccionada, enlaces, títulos destacados |
-| Acento | Rojo tomate | `#EE4129` | 10 % | Solo lo que debe llamar la atención: contador del carrito, precios y totales |
+| Principal | Blanco piedra cálido | `#F6F4F0` / `#FFFFFF` | 60 % | Fondos de pantalla y tarjetas limpias para destacar fotos de platos |
+| Secundario | Carbón cálido | `#1C1917` | 30 % | Botones principales, foco, navegación seleccionada, enlaces, títulos destacados |
+| Acento | Naranja brasa | `#C8431B` | 10 % | Solo lo que debe llamar la atención: contador del carrito, precios, totales e íconos destacados |
 
 ## Reglas de uso
 
-- **El tomate es escaso.** Solo va en el contador del carrito (`highlight`) y en los precios y totales (`highlightText`). No se usa en botones, fondos grandes ni para errores.
-- **Los errores no son tomate.** `danger` es un rojo vino (`#9F1D1D`) para que "comprar" no se confunda con "algo salió mal".
-- **Texto en tomate**: el tomate puro da 3,0:1 sobre crema (sirve para íconos, insignias y texto grande, no para texto normal). Para precios y montos se usa `highlightText` `#B12A16` (5,1:1).
-- **Tomate y verde no van juntos** (2,8:1): nunca texto tomate sobre verde ni al revés.
-- **Botón principal**: fondo verde abeto con texto crema claro (9,7:1).
+- **El naranja brasa es escaso.** Solo va en el contador del carrito (`highlight`), en el asa del logo y en precios/totales (`highlightText`). No se usa en botones secundarios, fondos grandes ni para errores.
+- **Los errores no son naranja brasa.** `danger` es un carmesí frío (`#B41E32`) para que "comprar" no se confunda con "algo salió mal".
+- **Texto en naranja brasa**: para precios y montos se usa `highlightText` `#B33814` (6,0:1 sobre tarjetas blancas y 5,5:1 sobre fondo piedra).
+- **Éxito en verde albahaca**: `#1F633F` en claro (`#6BD19A` en oscuro) para estados como «Abierto» o «Listo».
+- **Botón principal**: fondo carbón cálido con texto blanco cálido (16,6:1).
 
 ## Tokens (`AppPalette`)
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `bgPrimary` | `#EEE2CB` | `#0E1C15` | Fondo de pantallas (Scaffold) |
-| `bgSecondary` | `#F8F2E6` | `#15281E` | Tarjetas, AppBar, inputs, barra de navegación |
-| `bgTertiary` | `#E3D3B4` | `#1F3629` | Fondos alternos, chips |
-| `accent` | `#1B4532` | `#EEE2CB` | Color de marca: botones, foco, enlaces, ítem activo |
-| `onAccent` | `#F8F2E6` | `#1B4532` | Texto e íconos sobre `accent` |
-| `accentLight` | `#2F6B4D` | `#A9C7B5` | Acento secundario |
-| `accentMuted` | verde 10 % | crema 16 % | Fondos suaves de acento, indicador de navegación |
-| `highlight` | `#D9361F` | `#F2553D` | Acento tomate en rellenos (insignias, íconos destacados); blanco encima 4,67:1. El tomate puro `#EE4129` queda en el logo |
-| `onHighlight` | `#FFFFFF` | `#0E1C15` | Texto sobre `highlight` (contador del carrito) |
-| `highlightText` | `#B12A16` | `#FF8470` | Precios y totales (texto en tono tomate) |
-| `highlightMuted` | tomate 12 % | tomate 18 % | Fondos suaves de acento tomate |
-| `textPrimary` | `#1F2A24` | `#F1E9DA` | Texto principal |
-| `textSecondary` | `#4B5A50` | `#C4BBA8` | Texto secundario |
-| `textMuted` | `#5A6559` | `#A39B88` | Placeholders, texto tenue |
-| `border` | `#CDBB97` | `#35503F` | Divisores y tarjetas |
-| `borderStrong` | `#857452` | `#6A8A76` | Contorno de campos y controles (≥3:1 sobre los fondos, WCAG 1.4.11) |
-| `success` | `#215F3A` | `#6CC795` | Éxito (≥4,5:1 sobre `successMuted`) |
-| `warning` | `#7F4A00` | `#F2B65A` | Advertencia (≥4,5:1 sobre `warningMuted`) |
-| `danger` | `#9F1D1D` | `#FF9A90` | Error / eliminar |
-| `info` | `#22558F` | `#8BBCEB` | Información (≥4,5:1 sobre `infoMuted`) |
-| `disabledBg` / `disabledText` | `#DDD1BA` / `#625B4C` | `#2C4436` / `#9A9484` | Botón deshabilitado |
+| `bgPrimary` | `#F6F4F0` | `#121110` | Fondo de pantallas (Scaffold) |
+| `bgSecondary` | `#FFFFFF` | `#1C1917` | Tarjetas, AppBar, inputs, barra de navegación |
+| `bgTertiary` | `#EBE7E0` | `#292524` | Fondos alternos, chips |
+| `accent` | `#1C1917` | `#F5F3EF` | Color de marca: botones, foco, enlaces, ítem activo |
+| `onAccent` | `#FAF9F7` | `#1C1917` | Texto e íconos sobre `accent` |
+| `accentLight` | `#44403C` | `#C7C1B8` | Acento secundario |
+| `accentMuted` | carbón 8 % | hueso 14 % | Fondos suaves de acento, indicador de navegación |
+| `highlight` | `#C8431B` | `#F2663B` | Acento naranja brasa en rellenos (insignias, íconos destacados, asa del logo); blanco encima 4,91:1 |
+| `onHighlight` | `#FFFFFF` | `#121110` | Texto sobre `highlight` (contador del carrito) |
+| `highlightText` | `#B33814` | `#FF8C66` | Precios y totales (texto en tono brasa) |
+| `highlightMuted` | brasa 12 % | brasa 18 % | Fondos suaves de acento |
+| `textPrimary` | `#1C1917` | `#F5F3EF` | Texto principal |
+| `textSecondary` | `#57534E` | `#C7C1B8` | Texto secundario |
+| `textMuted` | `#6B6660` | `#A39C93` | Placeholders, texto tenue |
+| `border` | `#E2DDD5` | `#332E2B` | Divisores y tarjetas |
+| `borderStrong` | `#7D766D` | `#8C857B` | Contorno de campos y controles (≥3:1 sobre los fondos, WCAG 1.4.11) |
+| `success` | `#1F633F` | `#6BD19A` | Éxito / «Abierto» (≥4,5:1 sobre `successMuted`) |
+| `warning` | `#8A4B08` | `#F4BC5E` | Advertencia (≥4,5:1 sobre `warningMuted`) |
+| `danger` | `#B41E32` | `#FF8FA0` | Error / eliminar (carmesí frío) |
+| `onDanger` | `#FFFFFF` | `#121110` | Texto sobre `danger` |
+| `info` | `#1D568C` | `#8BBCF0` | Información (≥4,5:1 sobre `infoMuted`) |
+| `disabledBg` / `disabledText` | `#E5E0D8` / `#6E6860` | `#2E2A27` / `#9E978E` | Botón deshabilitado |
 
 Los estados tienen variante `...Muted` (≈10 % claro, ≈15 % oscuro) para fondos.
 
-**Tema oscuro**: fondos verde abeto muy oscuros; la crema pasa a ser el color de marca (`accent`) y el tomate se aclara un poco para mantener el contraste.
+**Tema oscuro**: fondos carbón cálido / obsidiana; hueso cálido pasa a ser el color de marca (`accent`) y el naranja brasa se ilumina para mantener el contraste.
 
 ## Contraste verificado (WCAG 2.2)
 
 | Par | Claro | Oscuro | Mínimo |
 |---|---|---|---|
-| `textPrimary` / `bgPrimary` | 11,6 | 14,6 | 4,5 |
-| `textSecondary` / `bgPrimary` | 5,7 | 9,2 | 4,5 |
-| `textMuted` / `bgPrimary` | 4,8 | 6,4 | 4,5 |
-| `accent` / `bgPrimary` | 8,4 | 13,7 | 4,5 |
-| `onAccent` / `accent` | 9,7 | 8,4 | 4,5 |
-| `highlightText` / `bgSecondary` | 5,9 | 6,5 | 4,5 |
-| `highlight` / `bgPrimary` (no texto) | 3,0 | 5,1 | 3,0 |
-| `onHighlight` / `highlight` (contador, texto pequeño en negrita) | 3,9 | 5,1 | 3,0 |
-| `danger` / `bgSecondary` | 7,1 | 7,6 | 4,5 |
+| `textPrimary` / `bgPrimary` | 15,9 | 17,0 | 4,5 |
+| `textSecondary` / `bgPrimary` | 7,0 | 10,6 | 4,5 |
+| `textMuted` / `bgPrimary` | 5,2 | 7,0 | 4,5 |
+| `accent` / `bgPrimary` | 15,9 | 17,0 | 4,5 |
+| `onAccent` / `accent` | 16,6 | 15,8 | 4,5 |
+| `highlightText` / `bgSecondary` | 6,0 | 7,7 | 4,5 |
+| `highlight` / `bgPrimary` (no texto) | 4,5 | 6,1 | 3,0 |
+| `onHighlight` / `highlight` (contador) | 4,9 | 6,1 | 4,5 |
+| `danger` / `bgSecondary` | 6,6 | 8,1 | 4,5 |
+| `onDanger` / `danger` | 6,6 | 8,7 | 4,5 |
 
 ## Pendiente
 
-- El logo (`SP_logo.jpg`) sigue en azul y naranja: no combina con la paleta nueva. Hace falta una versión del logo en verde abeto / tomate.
-- El módulo de administración (`admin/`) debe usar estos mismos tokens cuando se construya.
+- El módulo de administración (`admin/`) debe usar estos mismos tokens cuando se alinee el tema.

@@ -129,13 +129,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color disabledBg;
   final Color disabledText;
 
-  /// Acento tomate (10 %): insignias e íconos destacados, nunca texto normal.
+  /// Acento naranja brasa (10 %): insignias e íconos destacados, nunca texto normal.
   final Color highlight;
 
   /// Texto e íconos sobre [highlight].
   final Color onHighlight;
 
-  /// Tomate oscurecido para texto (precios y totales); cumple 4,5:1.
+  /// Naranja brasa oscurecido para texto (precios y totales); cumple 4,5:1.
   final Color highlightText;
   final Color highlightMuted;
 

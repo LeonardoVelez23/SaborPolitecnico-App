@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-label="SaborHub">
-  <!-- Logo de SaborHub (paleta clara: verde abeto #1B4532, crema #F8F2E6, tomate #EE4129, tomate texto #B12A16).
+  <!-- Logo de SaborHub (paleta clara: carbón cálido #1C1917, blanco cálido #FAF9F7, naranja brasa #C8431B, texto brasa #B33814).
        El símbolo usa la misma geometría que SaborHubSymbolPainter (caja 100 × 100). -->
   <g transform="translate(10 20)">
-    <path d="M18 64 A32 32 0 0 1 82 64 Z" fill="#1B4532"/>
-    <rect x="10" y="68" width="80" height="8" rx="4" fill="#1B4532"/>
-    <circle cx="50" cy="28" r="6" fill="#EE4129"/>
-    <path d="M36 56 L50 44 L64 56 Z" fill="none" stroke="#F8F2E6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="36" cy="56" r="4.5" fill="#F8F2E6"/>
-    <circle cx="50" cy="44" r="4.5" fill="#F8F2E6"/>
-    <circle cx="64" cy="56" r="4.5" fill="#F8F2E6"/>
+    <path d="M18 64 A32 32 0 0 1 82 64 Z" fill="#1C1917"/>
+    <rect x="10" y="68" width="80" height="8" rx="4" fill="#1C1917"/>
+    <circle cx="50" cy="28" r="6" fill="#C8431B"/>
+    <path d="M36 56 L50 44 L64 56 Z" fill="none" stroke="#FAF9F7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="36" cy="56" r="4.5" fill="#FAF9F7"/>
+    <circle cx="50" cy="44" r="4.5" fill="#FAF9F7"/>
+    <circle cx="64" cy="56" r="4.5" fill="#FAF9F7"/>
   </g>
   <text x="118" y="86" font-family="Inter, 'Segoe UI', Roboto, sans-serif" font-size="40" font-weight="800" letter-spacing="-1">
-    <tspan fill="#1B4532">Sabor</tspan><tspan fill="#B12A16">Hub</tspan>
+    <tspan fill="#1C1917">Sabor</tspan><tspan fill="#B33814">Hub</tspan>
   </text>
 </svg>

@@ -132,23 +132,23 @@ flutter_launcher_icons:
   ios: true
   image_path: assets/logo/logo_icon.png
   remove_alpha_ios: true
-  adaptive_icon_background: "#EEE2CB"
+  adaptive_icon_background: "#F6F4F0"
   adaptive_icon_foreground: assets/logo/logo_icon_foreground.png
   min_sdk_android: 21
 
-# Pantalla de arranque nativa: el símbolo de SaborHub (115 dp) sobre crema, y en
-# oscuro sobre verde abeto muy oscuro; la SplashView de Flutter repite el mismo
-# símbolo en el mismo lugar para que el paso no se note.
+# Pantalla de arranque nativa: el símbolo de SaborHub (115 dp) sobre piedra
+# cálido, y en oscuro sobre obsidiana cálida; la SplashView de Flutter repite
+# el mismo símbolo en el mismo lugar para que el paso no se note.
 # Regenerar con: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#EEE2CB"
+  color: "#F6F4F0"
   image: assets/logo/splash_symbol.png
-  color_dark: "#0E1C15"
+  color_dark: "#121110"
   image_dark: assets/logo/splash_symbol_dark.png
   android_12:
-    color: "#EEE2CB"
+    color: "#F6F4F0"
     image: assets/logo/splash_symbol_android12.png
-    color_dark: "#0E1C15"
+    color_dark: "#121110"
     image_dark: assets/logo/splash_symbol_android12_dark.png
   android: true
   ios: true

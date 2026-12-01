@@ -165,49 +165,46 @@ Paleta definida el 18-11-2026 (antes se tomaba de `logrod_frontend`, web descont
 - **No usar colores hardcodeados** (`Color(0x...)`, `Colors.blue`) ni `AppColors` en vistas o widgets: usar `context.colors` (`AppPalette`, `app/theme/app_palette.dart`), que cambia entre claro y oscuro, o `Theme.of(context).colorScheme`.
 - Si cambia un color de marca, actualizar `app_colors.dart`, esta tabla y el módulo de administración.
 
-Paleta **60 / 30 / 10**: crema clásica de base, verde abeto de marca y rojo tomate como acento escaso. Especificación completa, tema oscuro y contraste verificado: `docs/design/paleta.md`.
+Paleta **60 / 30 / 10** (actualizada el 01-12-2026): blanco piedra cálido de base, carbón cálido de estructura/marca y naranja brasa como acento gastronómico escaso. Especificación completa, tema oscuro y contraste verificado: `docs/design/paleta.md`.
 
 | Token | Hex (claro) | Uso | `AppColors` |
 |---|---|---|---|
-| Crema clásica (60 %) | `#EEE2CB` | Fondo de pantallas (Scaffold) | `bgPrimary` |
-| — | `#F8F2E6` | Tarjetas, AppBar, inputs, barra de navegación | `bgSecondary` |
-| — | `#E3D3B4` | Fondos alternos, chips | `bgTertiary` |
-| Verde abeto (30 %) | `#1B4532` | Color de marca: botones, foco, enlaces, ítem activo | `accent` |
-| — | `#F8F2E6` | Texto e íconos sobre `accent` | `onAccent` |
-| — | `#2F6B4D` / verde 10 % | Acento secundario / fondos suaves de acento | `accentLight` / `accentMuted` |
-| Rojo tomate (10 %) | `#EE4129` | Solo el contador del carrito e íconos destacados | `highlight` (`onHighlight` `#FFFFFF`) |
-| — | `#B12A16` | Precios y totales (tomate oscurecido, 4,5:1) | `highlightText` |
-| — | `#1F2A24` / `#4B5A50` / `#5A6559` | Texto principal / secundario / tenue | `textPrimary` / `textSecondary` / `textMuted` |
-| — | `#CDBB97` | Bordes y divisores | `border` |
-| — | `#2D7A4C` / `#9A5B00` / `#9F1D1D` / `#2A65A8` | Éxito / advertencia / error (rojo vino, no tomate) / información | `success` / `warning` / `danger` / `info` |
-| — | `#DDD1BA` / `#625B4C` | Botón deshabilitado (fondo / texto) | `disabledBg` / `disabledText` |
+| Piedra cálido (60 %) | `#F6F4F0` | Fondo de pantallas (Scaffold) | `bgPrimary` |
+| — | `#FFFFFF` | Tarjetas, AppBar, inputs, barra de navegación | `bgSecondary` |
+| — | `#EBE7E0` | Fondos alternos, chips | `bgTertiary` |
+| Carbón cálido (30 %) | `#1C1917` | Color de marca: botones, foco, enlaces, ítem activo | `accent` |
+| — | `#FAF9F7` | Texto e íconos sobre `accent` | `onAccent` |
+| — | `#44403C` / carbón 8 % | Acento secundario / fondos suaves de acento | `accentLight` / `accentMuted` |
+| Naranja brasa (10 %) | `#C8431B` | Solo el contador del carrito e íconos destacados | `highlight` (`onHighlight` `#FFFFFF`) |
+| — | `#B33814` | Precios y totales (brasa oscurecido, ≥4,5:1) | `highlightText` |
+| — | `#1C1917` / `#57534E` / `#6B6660` | Texto principal / secundario / tenue | `textPrimary` / `textSecondary` / `textMuted` |
+| — | `#E2DDD5` / `#7D766D` | Bordes y divisores / contorno de campos | `border` / `borderStrong` |
+| — | `#1F633F` / `#8A4B08` / `#B41E32` / `#1D568C` | Éxito (albahaca) / advertencia / error (carmesí frío) / información | `success` / `warning` / `danger` / `info` |
+| — | `#E5E0D8` / `#6E6860` | Botón deshabilitado (fondo / texto) | `disabledBg` / `disabledText` |
 
-- **El tomate es escaso**: no va en botones, fondos grandes ni errores. Nunca tomate sobre verde ni al revés (2,8:1).
+- **El naranja brasa es escaso**: no va en botones secundarios, fondos grandes ni errores (para errores se usa carmesí frío `#B41E32`).
 
 Los estados (`success`, `warning`, `danger`, `info`) tienen variante `...Muted` al 10% de opacidad para fondos.
 
 - **Tipografía:** Inter (paquete `google_fonts`).
 - **Radios de borde** (`AppRadius`): `sm` 8, `md` 12, `lg` 16.
-- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) usa fondos verde abeto muy oscuros, la crema como color de marca y el tomate aclarado (ver `docs/design/paleta.md`).
-- **Login:** logo vectorial de SaborHub (`shared/widgets/saborhub_logo.dart`, `SaborHubLogo`): campana de servir verde abeto con asa tomate y una red de tres puntos (la plataforma que une restaurantes), y el nombre "Sabor" en verde y "Hub" en tomate oscuro. Se dibuja con `context.colors`, así funciona en claro y oscuro sin fondo blanco. SVG maestro en `assets/logo/saborhub_logo.svg` (misma geometría, caja 100 × 100). Desde el 24-11-2026 el login ya no muestra `SP_logo.jpg`.
-- **Arranque y transiciones** (24-11-2026): el splash nativo muestra el símbolo de SaborHub de 115 dp sobre crema (`#EEE2CB`; oscuro `#0E1C15`, `assets/logo/splash_symbol*.png`) y la `SplashView` de Flutter repite el mismo símbolo en el mismo lugar, hace aparecer el nombre (450 ms) y se ve al menos `splashMinimum` (650 ms, `main.dart`). Al ir al login el símbolo vuela con un `Hero` (`SaborHubLogo.symbolHeroTag`) y el resto del login entra con `Entrance` (`shared/widgets/entrance.dart`: fundido y 16 dp hacia arriba, escalonable). Entre pantallas: `FadeForwardsPageTransitionsBuilder` en Android y la de Cupertino en iOS (`pageTransitionsTheme` en `AppTheme`). **Toda animación respeta "reducir movimiento"** (`MediaQuery.disableAnimationsOf`).
+- **Tema claro y oscuro según el sistema** (`themeMode: ThemeMode.system`). La paleta oscura (`AppColorsDark`) usa fondos carbón cálido / obsidiana (`#121110` / `#1C1917`), hueso cálido como marca y naranja brasa luminoso (ver `docs/design/paleta.md`).
+- **Login:** logo vectorial de SaborHub (`shared/widgets/saborhub_logo.dart`, `SaborHubLogo`): campana de servir carbón cálido con asa naranja brasa y una red de tres puntos (la plataforma que une restaurantes), y el nombre "Sabor" en carbón y "Hub" en naranja brasa oscuro. Se dibuja con `context.colors`, así funciona en claro y oscuro sin fondo blanco. SVG maestro en `assets/logo/saborhub_logo.svg` (misma geometría, caja 100 × 100). Desde el 24-11-2026 el login ya no muestra `SP_logo.jpg`.
+- **Arranque y transiciones** (24-11-2026): el splash nativo muestra el símbolo de SaborHub de 115 dp sobre piedra cálido (`#F6F4F0`; oscuro `#121110`, `assets/logo/splash_symbol*.png`) y la `SplashView` de Flutter repite el mismo símbolo en el mismo lugar, hace aparecer el nombre (450 ms) y se ve al menos `splashMinimum` (650 ms, `main.dart`). Al ir al login el símbolo vuela con un `Hero` (`SaborHubLogo.symbolHeroTag`) y el resto del login entra con `Entrance` (`shared/widgets/entrance.dart`: fundido y 16 dp hacia arriba, escalonable). Entre pantallas: `FadeForwardsPageTransitionsBuilder` en Android y la de Cupertino en iOS (`pageTransitionsTheme` en `AppTheme`). **Toda animación respeta "reducir movimiento"** (`MediaQuery.disableAnimationsOf`).
 
 ## Assets
 
 ```
 assets/
-├── logo/    # Logo oficial de la app (SP_logo.jpg)
+├── logo/    # Logo y símbolo vectorial de SaborHub
 ├── icons/   # Íconos propios (SVG/PNG)
 └── images/  # Imágenes, ilustraciones, placeholders
 ```
 
 ### Logo del aplicativo
 
-- **Logo oficial:** `assets/logo/SP_logo.jpg` (JPG, 2752×1536, fondo blanco). Es el logo de la app móvil y debe usarse en splash, login y cabeceras.
-- Composición: birrete con libro abierto, tenedor y cuchara, vapor naranja y el texto "Sabor Politécnico" a la derecha.
-- Sus colores (azul #1A365D, azul claro #4A6FA5 y naranja #F6AD55) son de la paleta anterior: **pendiente** una versión en verde abeto / tomate que combine con la paleta 60/30/10.
 - **Ícono de la app (desde el 24-11-2026): el símbolo de SaborHub** (`assets/logo/saborhub_symbol.svg`, misma geometría que `SaborHubLogo`):
-  - `logo_icon.png` (1024×1024, símbolo sobre crema `#EEE2CB`, sin transparencia; iOS y Android clásico) y `logo_icon_foreground.png` (transparente, símbolo dentro de la zona segura) con fondo adaptativo `#EEE2CB`: generados con ImageMagick desde el SVG y luego `dart run flutter_launcher_icons`.
+  - `logo_icon.png` (1024×1024, símbolo sobre piedra cálido `#F6F4F0`, sin transparencia; iOS y Android clásico) y `logo_icon_foreground.png` (transparente, símbolo dentro de la zona segura) con fondo adaptativo `#F6F4F0`: generados con ImageMagick desde el SVG y luego `dart run flutter_launcher_icons`.
   - `splash_symbol.png` / `splash_symbol_dark.png` (768×768, símbolo de 460 px = 115 dp) y `splash_symbol_android12*.png` (960×960): pantalla de arranque nativa (Android, incluido Android 12+, e iOS), generada con `dart run flutter_native_splash:create`. `logo_splash.png` y `SP_logo.jpg` ya no se usan.
   - La configuración de ambos está al final de `pubspec.yaml`. Si cambia el logo, regenerar las imágenes y volver a correr los dos comandos.
 

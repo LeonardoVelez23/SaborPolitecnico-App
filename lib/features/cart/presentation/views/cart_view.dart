@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
@@ -284,53 +285,99 @@ class _CartItemTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final viewModel = context.read<CartViewModel>();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            ProductImage(imagenCodigo: item.product.imagenCodigo, size: 56),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.product.nombre,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${item.cantidad} × ${formatMoney(item.product.precio)}'
-                    ' = ${formatMoney(item.subtotal)}',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: context.colors.textSecondary,
-                    ),
-                  ),
-                  if (!item.canIncrease)
-                    Text(
-                      context.l10n.cartMaxReached(item.maxCantidad),
-                      style: textTheme.bodySmall?.copyWith(
-                        color: context.colors.textMuted,
-                      ),
-                    ),
-                ],
+    final colors = context.colors;
+    final l10n = context.l10n;
+    return Dismissible(
+      key: ValueKey('cart_item_${item.product.id}'),
+      direction: busy ? DismissDirection.none : DismissDirection.startToEnd,
+      background: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.danger,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline, color: colors.onDanger),
+              const SizedBox(width: 8),
+              Text(
+                l10n.cartRemove,
+                style: textTheme.labelLarge?.copyWith(
+                  color: colors.onDanger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      onDismissed: (_) {
+        final removedProduct = item.product;
+        final removedQuantity = item.cantidad;
+        final messenger = ScaffoldMessenger.of(context);
+        viewModel.remove(removedProduct.id);
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(l10n.cartItemRemoved(removedProduct.nombre)),
+              action: SnackBarAction(
+                label: l10n.undo,
+                onPressed: () =>
+                    viewModel.setQuantity(removedProduct, removedQuantity),
               ),
             ),
-            const SizedBox(width: 8),
-            QuantityStepper(
-              quantity: item.cantidad,
-              onDecrease: busy
-                  ? null
-                  : () =>
-                        viewModel.setQuantity(item.product, item.cantidad - 1),
-              onIncrease: busy || !item.canIncrease
-                  ? null
-                  : () => viewModel.add(item.product),
-            ),
-          ],
+          );
+      },
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              ProductImage(imagenCodigo: item.product.imagenCodigo, size: 56),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.product.nombre,
+                      style: textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${item.cantidad} × ${formatMoney(item.product.precio)}'
+                      ' = ${formatMoney(item.subtotal)}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                    if (!item.canIncrease)
+                      Text(
+                        l10n.cartMaxReached(item.maxCantidad),
+                        style: textTheme.bodySmall?.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              QuantityStepper(
+                quantity: item.cantidad,
+                onDecrease: busy
+                    ? null
+                    : () =>
+                          viewModel.setQuantity(item.product, item.cantidad - 1),
+                onIncrease: busy || !item.canIncrease
+                    ? null
+                    : () => viewModel.add(item.product),
+              ),
+            ],
+          ),
         ),
       ),
     );

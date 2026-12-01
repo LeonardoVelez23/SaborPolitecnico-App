@@ -457,5 +457,14 @@
   "locationsClearFilters": "Clear filters",
   "locationsMyLocation": "My location",
   "locationsFitAll": "Show all",
-  "locationsLocationUnavailable": "Turn on location or grant permission in your phone settings to center the map on you."
+  "locationsLocationUnavailable": "Turn on location or grant permission in your phone settings to center the map on you.",
+  "cartItemRemoved": "Removed {name} from cart",
+  "@cartItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo"
 }

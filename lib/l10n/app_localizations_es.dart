@@ -1439,4 +1439,12 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get locationsLocationUnavailable =>
       'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.';
+
+  @override
+  String cartItemRemoved(String name) {
+    return 'Se quitó $name del carrito';
+  }
+
+  @override
+  String get undo => 'Deshacer';
 }

@@ -2551,6 +2551,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.'**
   String get locationsLocationUnavailable;
+
+  /// No description provided for @cartItemRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó {name} del carrito'**
+  String cartItemRemoved(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

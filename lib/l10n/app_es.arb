@@ -762,5 +762,14 @@
   "locationsClearFilters": "Quitar filtros",
   "locationsMyLocation": "Mi ubicación",
   "locationsFitAll": "Ver todos",
-  "locationsLocationUnavailable": "Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti."
+  "locationsLocationUnavailable": "Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.",
+  "cartItemRemoved": "Se quitó {name} del carrito",
+  "@cartItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Deshacer"
 }

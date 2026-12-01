@@ -559,5 +559,45 @@ void main() {
       expect(enviado[1], OrderMode.presencial);
       expect(find.text('Stock insuficiente'), findsOneWidget);
     });
+
+    testWidgets(
+      'deslizar a la derecha elimina el producto completo y permite deshacer',
+      (tester) async {
+        viewModel
+          ..setQuantity(almuerzo, 5)
+          ..add(jugo);
+        await tester.pumpWidget(app(const CartView()));
+
+        expect(find.text('\$13.50'), findsOneWidget);
+
+        // Deslizar a la izquierda no elimina.
+        await tester.drag(
+          find.byKey(ValueKey('cart_item_${almuerzo.id}')),
+          const Offset(-500, 0),
+        );
+        await tester.pumpAndSettle();
+        expect(viewModel.state.cart.quantityOf(almuerzo.id), 5);
+
+        // Deslizar de izquierda a derecha quita las 5 unidades de golpe.
+        await tester.drag(
+          find.byKey(ValueKey('cart_item_${almuerzo.id}')),
+          const Offset(500, 0),
+        );
+        await tester.pumpAndSettle();
+
+        expect(viewModel.state.cart.quantityOf(almuerzo.id), 0);
+        expect(find.text('Almuerzo'), findsNothing);
+        expect(find.text('\$1.00'), findsOneWidget);
+        expect(find.text('Se quitó Almuerzo del carrito'), findsOneWidget);
+
+        // «Deshacer» devuelve el producto con su cantidad original (5).
+        await tester.tap(find.text('Deshacer'));
+        await tester.pumpAndSettle();
+
+        expect(viewModel.state.cart.quantityOf(almuerzo.id), 5);
+        expect(find.text('Almuerzo'), findsOneWidget);
+        expect(find.text('\$13.50'), findsOneWidget);
+      },
+    );
   });
 }

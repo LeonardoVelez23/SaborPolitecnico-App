@@ -1431,4 +1431,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationsLocationUnavailable =>
       'Turn on location or grant permission in your phone settings to center the map on you.';
+
+  @override
+  String cartItemRemoved(String name) {
+    return 'Removed $name from cart';
+  }
+
+  @override
+  String get undo => 'Undo';
 }

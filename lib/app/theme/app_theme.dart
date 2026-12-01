@@ -174,6 +174,9 @@ abstract final class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: p.textPrimary,
         contentTextStyle: TextStyle(color: p.bgSecondary),
+        actionTextColor: brightness == Brightness.light
+            ? AppPalette.dark.highlightText
+            : AppPalette.light.highlightText,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),

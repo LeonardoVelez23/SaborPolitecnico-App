@@ -12,7 +12,20 @@
           "package_name": "app.saborhub.com"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "264508523090-grl32adk6j5pu16nhpjsm88k8bjkvq7h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.saborhub.com",
+            "certificate_hash": "6bddd4acf17f10e51efedbcca6b6f5562dd8fe5c"
+          }
+        },
+        {
+          "client_id": "264508523090-ea3jhfbg3urp4obrkfbr7aoo0quh2qo1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCRiEgaYYepldDU2nWk0KQGp86JnDDumzk"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264508523090-ea3jhfbg3urp4obrkfbr7aoo0quh2qo1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "264508523090-djr5plvkuk61chs9mfu8kfhskag0nbj7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.saborhub.com"
+              }
+            }
+          ]
         }
       }
     }

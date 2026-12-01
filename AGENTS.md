@@ -271,3 +271,17 @@ Antes de dar una tarea por terminada: `flutter analyze` sin errores y `flutter t
 
 
 
+
+### Firma para Google Play
+
+- La versión release se firma con la **clave de subida** definida en `android/key.properties` (ignorado por git, igual que `*.jks`):
+  ```
+  storeFile=/ruta/fuera/del/repo/saborhub-upload.jks
+  storePassword=...
+  keyAlias=upload
+  keyPassword=...
+  ```
+- Crear la clave una sola vez y respaldarla fuera del repo (si se pierde, hay que pedir a Google un reinicio de la clave de subida):
+  `keytool -genkey -v -keystore ~/saborhub-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`
+- Sin `key.properties` la release se firma con la clave de depuración (solo para pruebas; Play la rechaza).
+- Google Play firma la app final con su propia clave (Play App Signing): sus SHA-1 y SHA-256 (Play Console → Integridad de la app) van en Firebase para que funcione el ingreso con Google.

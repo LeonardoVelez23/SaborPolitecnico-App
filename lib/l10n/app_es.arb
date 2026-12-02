@@ -1,0 +1,777 @@
+{
+  "@@locale": "es",
+  "appTitle": "SaborHub",
+  "pageNotFound": "Página no encontrada",
+  "navLocations": "Locales",
+  "navMenu": "Menú",
+  "navCart": "Carrito",
+  "navOrders": "Mis pedidos",
+  "navOrdersTab": "Pedidos",
+  "navProfile": "Perfil",
+  "retry": "Reintentar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "loadError": "No se pudo cargar",
+  "viewMenu": "Ver menú",
+  "login": "Iniciar sesión",
+  "logout": "Cerrar sesión",
+  "logoutConfirm": "¿Quieres cerrar tu sesión en este dispositivo?",
+  "createAccount": "Crear cuenta",
+  "password": "Contraseña",
+  "confirmPassword": "Confirmar contraseña",
+  "email": "Correo electrónico",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "loginWelcome": "¡Bienvenido de nuevo!",
+  "loginSubtitle": "Inicia sesión con tu cuenta de SaborHub.",
+  "loginSessionExpired": "Tu sesión expiró por seguridad. Vuelve a iniciar sesión.",
+  "loginIdentifier": "Correo electrónico o identificación",
+  "loginIdentifierHint": "Ej.: ana@correo.com o 1312345678",
+  "loginForgot": "¿Olvidaste tu contraseña?",
+  "loginNoAccount": "¿No tienes cuenta?",
+  "registerSubtitle": "Regístrate para pedir desde la app.",
+  "registerIdentification": "Identificación (cédula o pasaporte)",
+  "registerNames": "Nombres",
+  "registerSurnames": "Apellidos",
+  "registerPhone": "Teléfono (opcional)",
+  "registerHaveAccount": "¿Ya tienes cuenta?",
+  "registerSignIn": "Inicia sesión",
+  "registerTermsLoadError": "No se pudieron cargar los términos y condiciones.",
+  "registerAccept": "Leí y acepto los términos y condiciones y la política de protección de datos personales.",
+  "registerViewTerms": "Ver términos",
+  "registerViewPrivacy": "Ver política de datos",
+  "recoverTitle": "Recuperar contraseña",
+  "recoverIntro": "Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.",
+  "recoverSendCode": "Enviar código",
+  "recoverCodeSentTo": "Código enviado a {email}",
+  "@recoverCodeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverChangeEmail": "Cambiar correo",
+  "recoverCodeLabel": "Código de 6 dígitos",
+  "recoverNewPassword": "Contraseña nueva",
+  "recoverChangePassword": "Cambiar contraseña",
+  "recoverResend": "Reenviar código",
+  "recoverDoneTitle": "Tu contraseña se cambió",
+  "recoverDoneMessage": "Ya puedes iniciar sesión con tu contraseña nueva.",
+  "recoverCodeSent": "Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.",
+  "menuEmptyTitle": "El menú está vacío",
+  "menuEmptyMessage": "Vuelve más tarde para ver los productos del día.",
+  "menuAll": "Todos",
+  "productLeft": "Quedan {count}",
+  "@productLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productAvailable": "Disponible",
+  "productSoldOut": "Agotado",
+  "cartEmptyTitle": "Tu carrito está vacío",
+  "cartEmptyMessage": "Agrega productos desde el menú para hacer tu pedido.",
+  "ordersEmptyTitle": "Aún no tienes pedidos",
+  "ordersEmptyMessage": "Cuando hagas un pedido podrás seguir aquí su estado.",
+  "profileYourAccount": "Tu cuenta",
+  "profilePrivacy": "Privacidad y datos",
+  "profilePrivacySubtitle": "Descargar mis datos o eliminar la cuenta",
+  "profileLegalInfo": "Información legal",
+  "legalTerms": "Términos y condiciones",
+  "legalPrivacy": "Política de protección de datos",
+  "legalPrivacyShort": "Protección de datos",
+  "legalVersion": "Versión del {version}",
+  "@legalVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "legalSpanishOnly": "",
+  "privacyDataHeader": "Datos que guardamos de ti",
+  "privacyName": "Nombre",
+  "privacyIdentification": "Identificación",
+  "privacyEmail": "Correo",
+  "privacyPhone": "Teléfono",
+  "privacyClientType": "Tipo de cliente",
+  "privacyCreated": "Cuenta creada",
+  "privacyOrders": "Pedidos registrados",
+  "privacyTerms": "Términos aceptados",
+  "privacyNotRegistered": "No registrado",
+  "privacyNoRecord": "Sin registro",
+  "privacyTermsVersion": "Versión {version}",
+  "@privacyTermsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyTermsVersionOn": "Versión {version}, el {date}",
+  "@privacyTermsVersionOn": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyContact": "Para corregir algún dato o ejercer otro de tus derechos, escríbenos (ver la política de protección de datos).",
+  "privacyDownload": "Descargar mis datos",
+  "privacyShareSubject": "Mis datos de SaborHub",
+  "privacyViewPolicy": "Ver política de protección de datos",
+  "privacyDeleteHeader": "Eliminar cuenta",
+  "privacyDeleteExplain": "Se borran tu identificación, nombres, correo, teléfono y contraseña, y no podrás volver a entrar con esta cuenta. Tus pedidos se conservan sin datos que te identifiquen. No se puede deshacer.",
+  "privacyDeleteButton": "Eliminar mi cuenta",
+  "privacyDeleteTitle": "¿Eliminar tu cuenta?",
+  "privacyDeleteBody": "Esta acción no se puede deshacer. Escribe tu contraseña para confirmar.",
+  "privacyDeleted": "Tu cuenta y tus datos personales se eliminaron.",
+  "msgEnterIdentification": "Ingresa tu identificación.",
+  "msgEnterNames": "Ingresa tus nombres.",
+  "msgEnterSurnames": "Ingresa tus apellidos.",
+  "msgEnterEmail": "Ingresa tu correo electrónico.",
+  "msgInvalidEmail": "Ingresa un correo electrónico válido.",
+  "msgInvalidPhone": "Ingresa un teléfono válido.",
+  "msgEnterPassword": "Ingresa una contraseña.",
+  "msgPasswordPolicy": "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.",
+  "msgPasswordsDontMatch": "Las contraseñas no coinciden.",
+  "msgOtpSixDigits": "El código tiene 6 dígitos.",
+  "msgEnterLoginCredentials": "Ingresa tu correo o identificación y tu contraseña.",
+  "msgEnterLoginIdentifier": "Ingresa tu correo o identificación.",
+  "msgEnterLoginPassword": "Ingresa tu contraseña.",
+  "msgMustAcceptTerms": "Debes aceptar los términos y condiciones y la política de protección de datos.",
+  "msgConfirmWithPassword": "Ingresa tu contraseña para confirmar.",
+  "msgStaffNotAllowed": "Esta app es para clientes. El personal del restaurante debe usar el módulo de administración.",
+  "msgAccountCreatedLoginManually": "Tu cuenta se creó. Inicia sesión con tu correo y contraseña.",
+  "msgBiometricCancelled": "Se canceló la verificación.",
+  "msgBiometricFailed": "No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.",
+  "msgBiometricUnavailable": "Tu teléfono no tiene huella ni rostro configurados para desbloquear.",
+  "msgBiometricRevoked": "El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.",
+  "loginBiometric": "Ingresar con huella o rostro",
+  "biometricLoginReason": "Verifica tu identidad para ingresar a SaborHub",
+  "biometricEnableReason": "Verifica tu identidad para activar el ingreso con huella o rostro",
+  "profileBiometricEnabled": "Ingreso con huella o rostro activado.",
+  "biometricOfferTitle": "¿Activar el inicio con huella o rostro?",
+  "biometricOfferMessage": "La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.",
+  "biometricOfferAccept": "Activar",
+  "biometricOfferDecline": "Ahora no",
+  "profileBiometricReset": "Restablecer huella o rostro",
+  "profileBiometricResetSubtitle": "Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.",
+  "profileBiometricResetTitle": "¿Restablecer huella o rostro?",
+  "profileBiometricResetMessage": "Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.",
+  "profileBiometricResetConfirm": "Restablecer",
+  "profileBiometricResetDone": "Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.",
+  "msgNetwork": "Sin conexión. Revisa tu internet e inténtalo de nuevo.",
+  "msgSessionExpired": "Tu sesión expiró. Inicia sesión nuevamente.",
+  "msgUnexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+  "msgUnexpectedResponse": "Respuesta inesperada del servidor.",
+  "cartAdd": "Agregar",
+  "cartIncrease": "Agregar uno",
+  "cartDecrease": "Quitar uno",
+  "cartRemove": "Quitar del carrito",
+  "cartModeTitle": "Modalidad",
+  "cartModeOnline": "Para retirar",
+  "cartModeInPerson": "Consumir aquí",
+  "cartTotal": "Total",
+  "cartTotalNote": "El total final lo calcula el restaurante con los precios vigentes. Puedes pagar con tarjeta desde el detalle del pedido o en la caja del restaurante.",
+  "cartPlaceOrder": "Hacer pedido",
+  "cartOrderPlaced": "Pedido #{id} enviado.",
+  "@cartOrderPlaced": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "cartMaxReached": "Máximo {max} unidades",
+  "@cartMaxReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cartClear": "Vaciar carrito",
+  "cartClearConfirm": "¿Quitar todos los productos del carrito?",
+  "msgCartEmpty": "Tu carrito está vacío.",
+  "orderNumber": "Pedido #{id}",
+  "@orderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "orderItems": "{count, plural, =1{1 producto} other{{count} productos}}",
+  "@orderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderStatusSolicitado": "Solicitado",
+  "orderStatusConfirmado": "Confirmado",
+  "orderStatusEnPreparacion": "En preparación",
+  "orderStatusListo": "Listo para retirar",
+  "orderStatusEntregado": "Entregado",
+  "orderStatusCancelado": "Cancelado",
+  "orderInProgress": "En curso",
+  "orderHistory": "Anteriores",
+  "orderProducts": "Productos",
+  "orderPayment": "Pago",
+  "orderNoPayment": "Aún no hay un pago registrado.",
+  "orderPayCard": "Pagar {amount} con tarjeta",
+  "@orderPayCard": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPayCardHint": "Pagas en la página segura de Payphone: la app no ve los datos de tu tarjeta.",
+  "orderPayOpenError": "No se pudo abrir la página de pago.",
+  "paymentPendiente": "Pendiente",
+  "paymentAprobado": "Aprobado",
+  "paymentRechazado": "Rechazado",
+  "paymentReembolsado": "Reembolsado",
+  "paymentEfectivo": "Efectivo",
+  "paymentTarjeta": "Tarjeta",
+  "paymentTransferencia": "Transferencia",
+  "paymentResultTitle": "Resultado del pago",
+  "paymentResultChecking": "Verificando el pago…",
+  "paymentResultApproved": "¡Pago aprobado!",
+  "paymentResultPending": "Pago pendiente",
+  "paymentResultRejected": "Pago rechazado",
+  "paymentResultRefunded": "Pago reembolsado",
+  "paymentResultNone": "No se registró el pago",
+  "paymentResultNoneMessage": "Si cancelaste o cerraste la página de Payphone antes de terminar, no se hizo ningún cobro. Puedes intentarlo de nuevo desde el pedido.",
+  "paymentResultViewOrder": "Ver pedido",
+  "paymentAmount": "Monto",
+  "paymentReference": "Referencia",
+  "paymentNoReference": "Sin referencia",
+  "paymentStatus": "Estado",
+  "paymentMethod": "Método",
+  "paymentDate": "Fecha",
+  "paymentOrder": "Pedido",
+  "orderCancelledInfo": "El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.",
+  "orderChangesHint": "Para cambiar o cancelar el pedido, acércate a la caja del restaurante.",
+  "orderLiveHint": "Se actualiza automáticamente.",
+  "orderNotFound": "No encontramos este pedido.",
+  "profileEditData": "Editar mis datos",
+  "profileEditSubtitle": "Nombres, apellidos y teléfono",
+  "profileChangePassword": "Cambiar contraseña",
+  "profileChangePasswordSubtitle": "Con un código enviado a tu correo",
+  "profileChangePhoto": "Cambiar foto de perfil",
+  "profilePhotoTake": "Tomar foto",
+  "profilePhotoChoose": "Elegir de la galería",
+  "profilePhotoRemove": "Quitar foto",
+  "profilePhotoUpdated": "Foto de perfil actualizada",
+  "profilePhotoRemoved": "Foto de perfil eliminada",
+  "profilePhotoHint": "Solo tú ves tu foto en la app. Puedes quitarla cuando quieras.",
+  "profileSave": "Guardar cambios",
+  "profileSaved": "Datos guardados",
+  "profileFixedFields": "La identificación y el correo identifican tu cuenta y no se pueden cambiar.",
+  "profilePasswordIntro": "Te enviaremos un código de 6 dígitos a {email} para confirmar que eres tú.",
+  "@profilePasswordIntro": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "profilePasswordChanged": "Contraseña actualizada",
+  "profileLoadError": "No se pudo cargar tu perfil",
+  "paymentsTitle": "Mis pagos",
+  "profilePaymentsSubtitle": "Historial de pagos de tus pedidos",
+  "paymentsMonthTotal": "Pagado este mes",
+  "paymentsEmptyTitle": "Aún no tienes pagos",
+  "paymentsEmptyMessage": "Cuando pagues un pedido, aparecerá aquí.",
+  "branchesTitle": "Elige dónde pedir",
+  "branchOpen": "Abierta",
+  "branchClosed": "Cerrada",
+  "branchSelected": "Elegida",
+  "branchesEmptyTitle": "Aún no hay restaurantes disponibles",
+  "branchesEmptyMessage": "Vuelve a intentarlo más tarde.",
+  "branchChange": "Cambiar de sucursal",
+  "branchClosedNotice": "Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.",
+  "branchSwitchTitle": "¿Cambiar de sucursal?",
+  "branchSwitchMessage": "Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.",
+  "branchSwitchConfirm": "Cambiar y vaciar",
+  "branchDistanceKm": "a {km} km",
+  "@branchDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "branchDistanceMeters": "a {meters} m",
+  "@branchDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsTitle": "Locales",
+  "locationOpen": "Abierto",
+  "locationClosed": "Cerrado",
+  "locationNearest": "Más cercano",
+  "locationChoose": "Elegir",
+  "locationDirections": "Cómo llegar",
+  "locationsMapSummary": "{count, plural, =0{Mapa sin locales con ubicación} =1{Mapa con 1 local} other{Mapa con {count} locales}}",
+  "@locationsMapSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsMapOffline": "Mapa sin conexión",
+  "locationsOpenMapError": "No se pudo abrir la aplicación de mapas.",
+  "msgOrderChangeNotAllowed": "No puedes hacer este cambio en el pedido.",
+  "msgPaymentReferenceRequired": "Escribe el número de referencia del pago.",
+  "staffNavOrders": "Pedidos",
+  "staffNavKitchen": "Cocina",
+  "staffNavReady": "Listos",
+  "staffNavTables": "Mesas",
+  "staffBoardTitle": "Pedidos en curso",
+  "staffBoardEmpty": "No hay pedidos en curso",
+  "staffKitchenTitle": "Cocina",
+  "staffKitchenEmpty": "No hay pedidos por preparar",
+  "staffReadyTitle": "Listos para servir",
+  "staffReadyEmpty": "No hay pedidos listos para servir",
+  "staffTablesTitle": "Mesas",
+  "staffTablesEmpty": "No hay mesas activas",
+  "staffTablesEmptyHint": "Las mesas se crean desde el panel web.",
+  "staffTableFree": "Libre",
+  "staffTableBusy": "Ocupada",
+  "staffTableOpenOrders": "{count, plural, =1{1 pedido abierto} other{{count} pedidos abiertos}}",
+  "@staffTableOpenOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffTablePending": "Por cobrar: {amount}",
+  "@staffTablePending": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffTableEmpty": "Esta mesa no tiene pedidos abiertos",
+  "staffTableFallbackName": "Mesa {id}",
+  "@staffTableFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffNewRound": "Nueva ronda",
+  "staffTakeOrderTitle": "Nueva ronda · {table}",
+  "@staffTakeOrderTitle": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "staffMenuEmpty": "No hay productos disponibles en esta sucursal",
+  "staffSendToKitchen": "Enviar a cocina",
+  "staffRoundSummary": "{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}} · {total}",
+  "@staffRoundSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoundSent": "Ronda enviada a cocina",
+  "staffAddOne": "Agregar {product}",
+  "@staffAddOne": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRemoveOne": "Quitar {product}",
+  "@staffRemoveOne": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffQuantityOf": "{count} de {product}",
+  "@staffQuantityOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "staffOrderNumber": "Pedido #{id}",
+  "@staffOrderNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffOnline": "En línea",
+  "staffCounter": "En caja",
+  "staffFinalConsumer": "Consumidor final",
+  "staffElapsedNow": "Ahora",
+  "staffElapsedMinutes": "{minutes} min",
+  "@staffElapsedMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffElapsedHours": "{hours} h {minutes} min",
+  "@staffElapsedHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffStatusReady": "Listo",
+  "staffPaid": "Cobrado",
+  "staffUnpaid": "Por cobrar",
+  "staffActionConfirm": "Confirmar",
+  "staffActionStartPreparing": "Iniciar preparación",
+  "staffActionReady": "Marcar listo",
+  "staffActionDeliver": "Entregar",
+  "staffActionCharge": "Cobrar",
+  "staffActionCancel": "Cancelar pedido",
+  "staffCancelTitle": "¿Cancelar el pedido #{id}?",
+  "@staffCancelTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffCancelMessage": "Se devuelve el stock y, si tenía un pago, se anula. No se puede deshacer.",
+  "staffCancelKeep": "Volver",
+  "staffCancelConfirm": "Sí, cancelar",
+  "staffChargeTitle": "Cobrar pedido #{id}",
+  "@staffChargeTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffChargeMethod": "Método de pago",
+  "staffChargeReference": "Número de referencia",
+  "staffChargeReferenceOptional": "Número de referencia (opcional)",
+  "staffChargeConfirm": "Registrar cobro de {amount}",
+  "@staffChargeConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "staffCharged": "Cobro registrado",
+  "staffRoleAdmin": "Administrador",
+  "staffRoleCajero": "Cajero",
+  "staffRoleEmpleado": "Empleado",
+  "staffRoleCocinero": "Cocinero",
+  "staffRoleMesero": "Mesero",
+  "staffBranch": "Sucursal #{id}",
+  "@staffBranch": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffNoBranchTitle": "Sin sucursal asignada",
+  "staffNoBranchMessage": "Tu usuario no tiene sucursal asignada; usa el panel web.",
+  "staffProfileHint": "Para cambiar tus datos o tu contraseña, usa el panel web.",
+  "menuCategoryEmptyTitle": "Sin productos en esta categoría",
+  "menuCategoryEmptyMessage": "Prueba con otra categoría o mira todo el menú.",
+  "menuShowAll": "Ver todos",
+  "passwordNoEmail": "No pudimos cargar tu correo. Reintenta para recibir el código.",
+  "orderStepDone": "{step}: completado",
+  "@orderStepDone": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepCurrent": "{step}: estado actual",
+  "@orderStepCurrent": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "orderStepPending": "{step}: pendiente",
+  "@orderStepPending": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "cartBranch": "Pedido en {name}",
+  "@cartBranch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffRoundLeaveTitle": "¿Salir sin enviar la ronda?",
+  "staffRoundLeaveMessage": "Se perderán los productos que agregaste.",
+  "staffRoundLeave": "Salir",
+  "staffRoundStay": "Seguir aquí",
+  "loading": "Cargando",
+  "registerTermsLoading": "Cargando términos y condiciones…",
+  "registerAcceptTermsHint": "Acepta los términos y la política de datos para crear tu cuenta.",
+  "cartAddClosed": "Cerrado",
+  "cartAddClosedHint": "La sucursal está cerrada; no recibe pedidos ahora.",
+  "paymentCopyReference": "Copiar referencia",
+  "paymentReferenceCopied": "Referencia copiada",
+  "recoverResendIn": "Reenviar código en {seconds} s",
+  "@recoverResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "staffDelayed": "Demorado",
+  "staffUrgent": "Urgente",
+  "updateRequiredTitle": "Actualiza SaborHub",
+  "updateRequiredMessage": "Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.",
+  "updateAction": "Actualizar",
+  "updateOpenError": "No se pudo abrir la tienda. Busca SaborHub en Google Play.",
+  "updateRecommendedMessage": "Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.",
+  "updateLater": "Ahora no",
+  "cartTotalNoteCashOnly": "El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.",
+  "orderPayCashOnly": "El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.",
+  "crashReportsTitle": "Enviar reportes de fallos",
+  "crashReportsSubtitle": "Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.",
+  "pushChannelName": "Pedidos",
+  "pushChannelDescription": "Avisos del estado de tus pedidos y pagos.",
+  "pushSettingTitle": "Avisos de mis pedidos",
+  "pushSettingSubtitle": "Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.",
+  "pushSettingBlocked": "Están bloqueados en los ajustes del teléfono. Toca para abrirlos.",
+  "pushOrderUpdated": "Tu pedido cambió de estado.",
+  "pushView": "Ver",
+  "pushAskTitle": "¿Te avisamos cuando esté listo?",
+  "pushAskMessage": "Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.",
+  "pushAskDecline": "Ahora no",
+  "pushAskAccept": "Activar avisos",
+  "loginOr": "o",
+  "socialContinueWithGoogle": "Continuar con Google",
+  "msgSocialSignInFailed": "No se pudo entrar con Google. Inténtalo de nuevo.",
+  "msgSocialSignInUnavailable": "El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.",
+  "msgSocialSessionLost": "Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.",
+  "socialCompleteTitle": "Completa tu registro",
+  "socialCompleteSubtitle": "Entraste con Google como {email}. Para terminar, confirma tus datos y acepta los términos.",
+  "@socialCompleteSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "socialCompleteNoEmail": "Entraste con Google. Para terminar, confirma tus datos y acepta los términos.",
+  "socialLinkTitle": "Vincula tu cuenta",
+  "socialLinkBody": "Ya tienes una cuenta en SaborHub con {email}. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.",
+  "@socialLinkBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "socialLinkSubmit": "Vincular y entrar",
+  "linkedProvidersTitle": "Formas de entrar",
+  "linkedProviderGoogle": "Google",
+  "linkedProviderLinked": "Vinculado: puedes entrar con Google",
+  "linkedProviderUnlink": "Desvincular",
+  "linkedProviderUnlinkTitle": "¿Desvincular Google?",
+  "linkedProviderUnlinkMessage": "Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.",
+  "linkedProviderUnlinkNeedsPassword": "Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.",
+  "linkedProviderUnlinked": "Google desvinculado.",
+  "requiredFieldsLegend": "* Campo obligatorio",
+  "fieldRequiredSemantics": "{label}, obligatorio",
+  "@fieldRequiredSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordRequirementsTitle": "Tu contraseña debe tener:",
+  "passwordReqLength": "Al menos 8 caracteres",
+  "passwordReqUppercase": "Una letra mayúscula (A–Z)",
+  "passwordReqNumber": "Un número",
+  "passwordReqSpecial": "Un carácter especial, por ejemplo # $ ! _",
+  "passwordReqMatch": "Las contraseñas coinciden",
+  "passwordReqMet": "{requirement}: cumplido",
+  "@passwordReqMet": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordReqPending": "{requirement}: pendiente",
+  "@passwordReqPending": {
+    "placeholders": {
+      "requirement": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordReqAllMet": "La contraseña cumple todos los requisitos.",
+  "msgPasswordRequirementsUnmet": "La contraseña no cumple todos los requisitos de la lista.",
+  "privacyDeleteBodyGoogle": "Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.",
+  "privacyDeleteWithGoogle": "Confirmar con Google",
+  "profileCreatePassword": "Crear contraseña",
+  "profileCreatePasswordSubtitle": "Para entrar también con tu correo, con un código enviado a tu correo",
+  "profilePasswordCreated": "Contraseña creada. Ya puedes entrar con tu correo y contraseña.",
+  "locationOpenUntil": "Abierto · cierra a las {time}",
+  "@locationOpenUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensToday": "Cerrado · abre hoy a las {time}",
+  "@locationClosedOpensToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensTomorrow": "Cerrado · abre mañana a las {time}",
+  "@locationClosedOpensTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "locationClosedOpensOnDay": "Cerrado · abre el {day} a las {time}",
+  "@locationClosedOpensOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "weekdayMonday": "lunes",
+  "weekdayTuesday": "martes",
+  "weekdayWednesday": "miércoles",
+  "weekdayThursday": "jueves",
+  "weekdayFriday": "viernes",
+  "weekdaySaturday": "sábado",
+  "weekdaySunday": "domingo",
+  "locationEtaWalkMinutes": "≈ {minutes} min a pie",
+  "@locationEtaWalkMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveMinutes": "≈ {minutes} min en auto",
+  "@locationEtaDriveMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveHours": "≈ {hours} h en auto",
+  "@locationEtaDriveHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "locationEtaDriveHoursMinutes": "≈ {hours} h {minutes} min en auto",
+  "@locationEtaDriveHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsSheetCount": "{count, plural, =0{Sin locales} =1{1 local} other{{count} locales}}",
+  "@locationsSheetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locationsSheetHandleCollapsed": "Panel de locales contraído. Toca para ver más",
+  "locationsSheetHandleMedium": "Panel de locales a mitad de pantalla. Toca para expandir",
+  "locationsSheetHandleExpanded": "Panel de locales expandido. Toca para contraer",
+  "locationCardClose": "Cerrar tarjeta del local",
+  "locationsFilterOpenNow": "Abiertos ahora",
+  "locationsSearchHint": "Buscar restaurante, sucursal o dirección",
+  "locationsSearchClear": "Limpiar búsqueda",
+  "locationsFilterEmptyTitle": "Sin resultados",
+  "locationsFilterEmptyMessage": "No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.",
+  "locationsClearFilters": "Quitar filtros",
+  "locationsMyLocation": "Mi ubicación",
+  "locationsFitAll": "Ver todos",
+  "locationsLocationUnavailable": "Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.",
+  "cartItemRemoved": "Se quitó {name} del carrito",
+  "@cartItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Deshacer",
+  "menuOfflineNotice": "Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.",
+  "cartAddOffline": "Sin conexión",
+  "cartAddOfflineHint": "Sin conexión; reconéctate para pedir con precios vigentes."
+}

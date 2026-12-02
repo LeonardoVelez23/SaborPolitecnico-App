@@ -1,0 +1,1458 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'SaborHub';
+
+  @override
+  String get pageNotFound => 'Página no encontrada';
+
+  @override
+  String get navLocations => 'Locales';
+
+  @override
+  String get navMenu => 'Menú';
+
+  @override
+  String get navCart => 'Carrito';
+
+  @override
+  String get navOrders => 'Mis pedidos';
+
+  @override
+  String get navOrdersTab => 'Pedidos';
+
+  @override
+  String get navProfile => 'Perfil';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get loadError => 'No se pudo cargar';
+
+  @override
+  String get viewMenu => 'Ver menú';
+
+  @override
+  String get login => 'Iniciar sesión';
+
+  @override
+  String get logout => 'Cerrar sesión';
+
+  @override
+  String get logoutConfirm => '¿Quieres cerrar tu sesión en este dispositivo?';
+
+  @override
+  String get createAccount => 'Crear cuenta';
+
+  @override
+  String get password => 'Contraseña';
+
+  @override
+  String get confirmPassword => 'Confirmar contraseña';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get loginWelcome => '¡Bienvenido de nuevo!';
+
+  @override
+  String get loginSubtitle => 'Inicia sesión con tu cuenta de SaborHub.';
+
+  @override
+  String get loginSessionExpired =>
+      'Tu sesión expiró por seguridad. Vuelve a iniciar sesión.';
+
+  @override
+  String get loginIdentifier => 'Correo electrónico o identificación';
+
+  @override
+  String get loginIdentifierHint => 'Ej.: ana@correo.com o 1312345678';
+
+  @override
+  String get loginForgot => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get loginNoAccount => '¿No tienes cuenta?';
+
+  @override
+  String get registerSubtitle => 'Regístrate para pedir desde la app.';
+
+  @override
+  String get registerIdentification => 'Identificación (cédula o pasaporte)';
+
+  @override
+  String get registerNames => 'Nombres';
+
+  @override
+  String get registerSurnames => 'Apellidos';
+
+  @override
+  String get registerPhone => 'Teléfono (opcional)';
+
+  @override
+  String get registerHaveAccount => '¿Ya tienes cuenta?';
+
+  @override
+  String get registerSignIn => 'Inicia sesión';
+
+  @override
+  String get registerTermsLoadError =>
+      'No se pudieron cargar los términos y condiciones.';
+
+  @override
+  String get registerAccept =>
+      'Leí y acepto los términos y condiciones y la política de protección de datos personales.';
+
+  @override
+  String get registerViewTerms => 'Ver términos';
+
+  @override
+  String get registerViewPrivacy => 'Ver política de datos';
+
+  @override
+  String get recoverTitle => 'Recuperar contraseña';
+
+  @override
+  String get recoverIntro =>
+      'Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.';
+
+  @override
+  String get recoverSendCode => 'Enviar código';
+
+  @override
+  String recoverCodeSentTo(String email) {
+    return 'Código enviado a $email';
+  }
+
+  @override
+  String get recoverChangeEmail => 'Cambiar correo';
+
+  @override
+  String get recoverCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get recoverNewPassword => 'Contraseña nueva';
+
+  @override
+  String get recoverChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get recoverResend => 'Reenviar código';
+
+  @override
+  String get recoverDoneTitle => 'Tu contraseña se cambió';
+
+  @override
+  String get recoverDoneMessage =>
+      'Ya puedes iniciar sesión con tu contraseña nueva.';
+
+  @override
+  String get recoverCodeSent =>
+      'Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.';
+
+  @override
+  String get menuEmptyTitle => 'El menú está vacío';
+
+  @override
+  String get menuEmptyMessage =>
+      'Vuelve más tarde para ver los productos del día.';
+
+  @override
+  String get menuAll => 'Todos';
+
+  @override
+  String productLeft(int count) {
+    return 'Quedan $count';
+  }
+
+  @override
+  String get productAvailable => 'Disponible';
+
+  @override
+  String get productSoldOut => 'Agotado';
+
+  @override
+  String get cartEmptyTitle => 'Tu carrito está vacío';
+
+  @override
+  String get cartEmptyMessage =>
+      'Agrega productos desde el menú para hacer tu pedido.';
+
+  @override
+  String get ordersEmptyTitle => 'Aún no tienes pedidos';
+
+  @override
+  String get ordersEmptyMessage =>
+      'Cuando hagas un pedido podrás seguir aquí su estado.';
+
+  @override
+  String get profileYourAccount => 'Tu cuenta';
+
+  @override
+  String get profilePrivacy => 'Privacidad y datos';
+
+  @override
+  String get profilePrivacySubtitle =>
+      'Descargar mis datos o eliminar la cuenta';
+
+  @override
+  String get profileLegalInfo => 'Información legal';
+
+  @override
+  String get legalTerms => 'Términos y condiciones';
+
+  @override
+  String get legalPrivacy => 'Política de protección de datos';
+
+  @override
+  String get legalPrivacyShort => 'Protección de datos';
+
+  @override
+  String legalVersion(String version) {
+    return 'Versión del $version';
+  }
+
+  @override
+  String get legalSpanishOnly => '';
+
+  @override
+  String get privacyDataHeader => 'Datos que guardamos de ti';
+
+  @override
+  String get privacyName => 'Nombre';
+
+  @override
+  String get privacyIdentification => 'Identificación';
+
+  @override
+  String get privacyEmail => 'Correo';
+
+  @override
+  String get privacyPhone => 'Teléfono';
+
+  @override
+  String get privacyClientType => 'Tipo de cliente';
+
+  @override
+  String get privacyCreated => 'Cuenta creada';
+
+  @override
+  String get privacyOrders => 'Pedidos registrados';
+
+  @override
+  String get privacyTerms => 'Términos aceptados';
+
+  @override
+  String get privacyNotRegistered => 'No registrado';
+
+  @override
+  String get privacyNoRecord => 'Sin registro';
+
+  @override
+  String privacyTermsVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String privacyTermsVersionOn(String version, String date) {
+    return 'Versión $version, el $date';
+  }
+
+  @override
+  String get privacyContact =>
+      'Para corregir algún dato o ejercer otro de tus derechos, escríbenos (ver la política de protección de datos).';
+
+  @override
+  String get privacyDownload => 'Descargar mis datos';
+
+  @override
+  String get privacyShareSubject => 'Mis datos de SaborHub';
+
+  @override
+  String get privacyViewPolicy => 'Ver política de protección de datos';
+
+  @override
+  String get privacyDeleteHeader => 'Eliminar cuenta';
+
+  @override
+  String get privacyDeleteExplain =>
+      'Se borran tu identificación, nombres, correo, teléfono y contraseña, y no podrás volver a entrar con esta cuenta. Tus pedidos se conservan sin datos que te identifiquen. No se puede deshacer.';
+
+  @override
+  String get privacyDeleteButton => 'Eliminar mi cuenta';
+
+  @override
+  String get privacyDeleteTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get privacyDeleteBody =>
+      'Esta acción no se puede deshacer. Escribe tu contraseña para confirmar.';
+
+  @override
+  String get privacyDeleted =>
+      'Tu cuenta y tus datos personales se eliminaron.';
+
+  @override
+  String get msgEnterIdentification => 'Ingresa tu identificación.';
+
+  @override
+  String get msgEnterNames => 'Ingresa tus nombres.';
+
+  @override
+  String get msgEnterSurnames => 'Ingresa tus apellidos.';
+
+  @override
+  String get msgEnterEmail => 'Ingresa tu correo electrónico.';
+
+  @override
+  String get msgInvalidEmail => 'Ingresa un correo electrónico válido.';
+
+  @override
+  String get msgInvalidPhone => 'Ingresa un teléfono válido.';
+
+  @override
+  String get msgEnterPassword => 'Ingresa una contraseña.';
+
+  @override
+  String get msgPasswordPolicy =>
+      'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.';
+
+  @override
+  String get msgPasswordsDontMatch => 'Las contraseñas no coinciden.';
+
+  @override
+  String get msgOtpSixDigits => 'El código tiene 6 dígitos.';
+
+  @override
+  String get msgEnterLoginCredentials =>
+      'Ingresa tu correo o identificación y tu contraseña.';
+
+  @override
+  String get msgEnterLoginIdentifier => 'Ingresa tu correo o identificación.';
+
+  @override
+  String get msgEnterLoginPassword => 'Ingresa tu contraseña.';
+
+  @override
+  String get msgMustAcceptTerms =>
+      'Debes aceptar los términos y condiciones y la política de protección de datos.';
+
+  @override
+  String get msgConfirmWithPassword => 'Ingresa tu contraseña para confirmar.';
+
+  @override
+  String get msgStaffNotAllowed =>
+      'Esta app es para clientes. El personal del restaurante debe usar el módulo de administración.';
+
+  @override
+  String get msgAccountCreatedLoginManually =>
+      'Tu cuenta se creó. Inicia sesión con tu correo y contraseña.';
+
+  @override
+  String get msgBiometricCancelled => 'Se canceló la verificación.';
+
+  @override
+  String get msgBiometricFailed =>
+      'No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.';
+
+  @override
+  String get msgBiometricUnavailable =>
+      'Tu teléfono no tiene huella ni rostro configurados para desbloquear.';
+
+  @override
+  String get msgBiometricRevoked =>
+      'El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.';
+
+  @override
+  String get loginBiometric => 'Ingresar con huella o rostro';
+
+  @override
+  String get biometricLoginReason =>
+      'Verifica tu identidad para ingresar a SaborHub';
+
+  @override
+  String get biometricEnableReason =>
+      'Verifica tu identidad para activar el ingreso con huella o rostro';
+
+  @override
+  String get profileBiometricEnabled => 'Ingreso con huella o rostro activado.';
+
+  @override
+  String get biometricOfferTitle => '¿Activar el inicio con huella o rostro?';
+
+  @override
+  String get biometricOfferMessage =>
+      'La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.';
+
+  @override
+  String get biometricOfferAccept => 'Activar';
+
+  @override
+  String get biometricOfferDecline => 'Ahora no';
+
+  @override
+  String get profileBiometricReset => 'Restablecer huella o rostro';
+
+  @override
+  String get profileBiometricResetSubtitle =>
+      'Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.';
+
+  @override
+  String get profileBiometricResetTitle => '¿Restablecer huella o rostro?';
+
+  @override
+  String get profileBiometricResetMessage =>
+      'Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.';
+
+  @override
+  String get profileBiometricResetConfirm => 'Restablecer';
+
+  @override
+  String get profileBiometricResetDone =>
+      'Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.';
+
+  @override
+  String get msgNetwork =>
+      'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
+
+  @override
+  String get msgSessionExpired => 'Tu sesión expiró. Inicia sesión nuevamente.';
+
+  @override
+  String get msgUnexpected =>
+      'Ocurrió un error inesperado. Inténtalo de nuevo.';
+
+  @override
+  String get msgUnexpectedResponse => 'Respuesta inesperada del servidor.';
+
+  @override
+  String get cartAdd => 'Agregar';
+
+  @override
+  String get cartIncrease => 'Agregar uno';
+
+  @override
+  String get cartDecrease => 'Quitar uno';
+
+  @override
+  String get cartRemove => 'Quitar del carrito';
+
+  @override
+  String get cartModeTitle => 'Modalidad';
+
+  @override
+  String get cartModeOnline => 'Para retirar';
+
+  @override
+  String get cartModeInPerson => 'Consumir aquí';
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get cartTotalNote =>
+      'El total final lo calcula el restaurante con los precios vigentes. Puedes pagar con tarjeta desde el detalle del pedido o en la caja del restaurante.';
+
+  @override
+  String get cartPlaceOrder => 'Hacer pedido';
+
+  @override
+  String cartOrderPlaced(int id) {
+    return 'Pedido #$id enviado.';
+  }
+
+  @override
+  String cartMaxReached(int max) {
+    return 'Máximo $max unidades';
+  }
+
+  @override
+  String get cartClear => 'Vaciar carrito';
+
+  @override
+  String get cartClearConfirm => '¿Quitar todos los productos del carrito?';
+
+  @override
+  String get msgCartEmpty => 'Tu carrito está vacío.';
+
+  @override
+  String orderNumber(int id) {
+    return 'Pedido #$id';
+  }
+
+  @override
+  String orderItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orderStatusSolicitado => 'Solicitado';
+
+  @override
+  String get orderStatusConfirmado => 'Confirmado';
+
+  @override
+  String get orderStatusEnPreparacion => 'En preparación';
+
+  @override
+  String get orderStatusListo => 'Listo para retirar';
+
+  @override
+  String get orderStatusEntregado => 'Entregado';
+
+  @override
+  String get orderStatusCancelado => 'Cancelado';
+
+  @override
+  String get orderInProgress => 'En curso';
+
+  @override
+  String get orderHistory => 'Anteriores';
+
+  @override
+  String get orderProducts => 'Productos';
+
+  @override
+  String get orderPayment => 'Pago';
+
+  @override
+  String get orderNoPayment => 'Aún no hay un pago registrado.';
+
+  @override
+  String orderPayCard(String amount) {
+    return 'Pagar $amount con tarjeta';
+  }
+
+  @override
+  String get orderPayCardHint =>
+      'Pagas en la página segura de Payphone: la app no ve los datos de tu tarjeta.';
+
+  @override
+  String get orderPayOpenError => 'No se pudo abrir la página de pago.';
+
+  @override
+  String get paymentPendiente => 'Pendiente';
+
+  @override
+  String get paymentAprobado => 'Aprobado';
+
+  @override
+  String get paymentRechazado => 'Rechazado';
+
+  @override
+  String get paymentReembolsado => 'Reembolsado';
+
+  @override
+  String get paymentEfectivo => 'Efectivo';
+
+  @override
+  String get paymentTarjeta => 'Tarjeta';
+
+  @override
+  String get paymentTransferencia => 'Transferencia';
+
+  @override
+  String get paymentResultTitle => 'Resultado del pago';
+
+  @override
+  String get paymentResultChecking => 'Verificando el pago…';
+
+  @override
+  String get paymentResultApproved => '¡Pago aprobado!';
+
+  @override
+  String get paymentResultPending => 'Pago pendiente';
+
+  @override
+  String get paymentResultRejected => 'Pago rechazado';
+
+  @override
+  String get paymentResultRefunded => 'Pago reembolsado';
+
+  @override
+  String get paymentResultNone => 'No se registró el pago';
+
+  @override
+  String get paymentResultNoneMessage =>
+      'Si cancelaste o cerraste la página de Payphone antes de terminar, no se hizo ningún cobro. Puedes intentarlo de nuevo desde el pedido.';
+
+  @override
+  String get paymentResultViewOrder => 'Ver pedido';
+
+  @override
+  String get paymentAmount => 'Monto';
+
+  @override
+  String get paymentReference => 'Referencia';
+
+  @override
+  String get paymentNoReference => 'Sin referencia';
+
+  @override
+  String get paymentStatus => 'Estado';
+
+  @override
+  String get paymentMethod => 'Método';
+
+  @override
+  String get paymentDate => 'Fecha';
+
+  @override
+  String get paymentOrder => 'Pedido';
+
+  @override
+  String get orderCancelledInfo =>
+      'El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.';
+
+  @override
+  String get orderChangesHint =>
+      'Para cambiar o cancelar el pedido, acércate a la caja del restaurante.';
+
+  @override
+  String get orderLiveHint => 'Se actualiza automáticamente.';
+
+  @override
+  String get orderNotFound => 'No encontramos este pedido.';
+
+  @override
+  String get profileEditData => 'Editar mis datos';
+
+  @override
+  String get profileEditSubtitle => 'Nombres, apellidos y teléfono';
+
+  @override
+  String get profileChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get profileChangePasswordSubtitle =>
+      'Con un código enviado a tu correo';
+
+  @override
+  String get profileChangePhoto => 'Cambiar foto de perfil';
+
+  @override
+  String get profilePhotoTake => 'Tomar foto';
+
+  @override
+  String get profilePhotoChoose => 'Elegir de la galería';
+
+  @override
+  String get profilePhotoRemove => 'Quitar foto';
+
+  @override
+  String get profilePhotoUpdated => 'Foto de perfil actualizada';
+
+  @override
+  String get profilePhotoRemoved => 'Foto de perfil eliminada';
+
+  @override
+  String get profilePhotoHint =>
+      'Solo tú ves tu foto en la app. Puedes quitarla cuando quieras.';
+
+  @override
+  String get profileSave => 'Guardar cambios';
+
+  @override
+  String get profileSaved => 'Datos guardados';
+
+  @override
+  String get profileFixedFields =>
+      'La identificación y el correo identifican tu cuenta y no se pueden cambiar.';
+
+  @override
+  String profilePasswordIntro(String email) {
+    return 'Te enviaremos un código de 6 dígitos a $email para confirmar que eres tú.';
+  }
+
+  @override
+  String get profilePasswordChanged => 'Contraseña actualizada';
+
+  @override
+  String get profileLoadError => 'No se pudo cargar tu perfil';
+
+  @override
+  String get paymentsTitle => 'Mis pagos';
+
+  @override
+  String get profilePaymentsSubtitle => 'Historial de pagos de tus pedidos';
+
+  @override
+  String get paymentsMonthTotal => 'Pagado este mes';
+
+  @override
+  String get paymentsEmptyTitle => 'Aún no tienes pagos';
+
+  @override
+  String get paymentsEmptyMessage => 'Cuando pagues un pedido, aparecerá aquí.';
+
+  @override
+  String get branchesTitle => 'Elige dónde pedir';
+
+  @override
+  String get branchOpen => 'Abierta';
+
+  @override
+  String get branchClosed => 'Cerrada';
+
+  @override
+  String get branchSelected => 'Elegida';
+
+  @override
+  String get branchesEmptyTitle => 'Aún no hay restaurantes disponibles';
+
+  @override
+  String get branchesEmptyMessage => 'Vuelve a intentarlo más tarde.';
+
+  @override
+  String get branchChange => 'Cambiar de sucursal';
+
+  @override
+  String get branchClosedNotice =>
+      'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.';
+
+  @override
+  String get branchSwitchTitle => '¿Cambiar de sucursal?';
+
+  @override
+  String get branchSwitchMessage =>
+      'Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.';
+
+  @override
+  String get branchSwitchConfirm => 'Cambiar y vaciar';
+
+  @override
+  String branchDistanceKm(String km) {
+    return 'a $km km';
+  }
+
+  @override
+  String branchDistanceMeters(int meters) {
+    return 'a $meters m';
+  }
+
+  @override
+  String get locationsTitle => 'Locales';
+
+  @override
+  String get locationOpen => 'Abierto';
+
+  @override
+  String get locationClosed => 'Cerrado';
+
+  @override
+  String get locationNearest => 'Más cercano';
+
+  @override
+  String get locationChoose => 'Elegir';
+
+  @override
+  String get locationDirections => 'Cómo llegar';
+
+  @override
+  String locationsMapSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mapa con $count locales',
+      one: 'Mapa con 1 local',
+      zero: 'Mapa sin locales con ubicación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationsMapOffline => 'Mapa sin conexión';
+
+  @override
+  String get locationsOpenMapError =>
+      'No se pudo abrir la aplicación de mapas.';
+
+  @override
+  String get msgOrderChangeNotAllowed =>
+      'No puedes hacer este cambio en el pedido.';
+
+  @override
+  String get msgPaymentReferenceRequired =>
+      'Escribe el número de referencia del pago.';
+
+  @override
+  String get staffNavOrders => 'Pedidos';
+
+  @override
+  String get staffNavKitchen => 'Cocina';
+
+  @override
+  String get staffNavReady => 'Listos';
+
+  @override
+  String get staffNavTables => 'Mesas';
+
+  @override
+  String get staffBoardTitle => 'Pedidos en curso';
+
+  @override
+  String get staffBoardEmpty => 'No hay pedidos en curso';
+
+  @override
+  String get staffKitchenTitle => 'Cocina';
+
+  @override
+  String get staffKitchenEmpty => 'No hay pedidos por preparar';
+
+  @override
+  String get staffReadyTitle => 'Listos para servir';
+
+  @override
+  String get staffReadyEmpty => 'No hay pedidos listos para servir';
+
+  @override
+  String get staffTablesTitle => 'Mesas';
+
+  @override
+  String get staffTablesEmpty => 'No hay mesas activas';
+
+  @override
+  String get staffTablesEmptyHint => 'Las mesas se crean desde el panel web.';
+
+  @override
+  String get staffTableFree => 'Libre';
+
+  @override
+  String get staffTableBusy => 'Ocupada';
+
+  @override
+  String staffTableOpenOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos abiertos',
+      one: '1 pedido abierto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String staffTablePending(String amount) {
+    return 'Por cobrar: $amount';
+  }
+
+  @override
+  String get staffTableEmpty => 'Esta mesa no tiene pedidos abiertos';
+
+  @override
+  String staffTableFallbackName(int id) {
+    return 'Mesa $id';
+  }
+
+  @override
+  String get staffNewRound => 'Nueva ronda';
+
+  @override
+  String staffTakeOrderTitle(String table) {
+    return 'Nueva ronda · $table';
+  }
+
+  @override
+  String get staffMenuEmpty => 'No hay productos disponibles en esta sucursal';
+
+  @override
+  String get staffSendToKitchen => 'Enviar a cocina';
+
+  @override
+  String staffRoundSummary(int count, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count productos',
+      one: '1 producto',
+      zero: 'Sin productos',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get staffRoundSent => 'Ronda enviada a cocina';
+
+  @override
+  String staffAddOne(String product) {
+    return 'Agregar $product';
+  }
+
+  @override
+  String staffRemoveOne(String product) {
+    return 'Quitar $product';
+  }
+
+  @override
+  String staffQuantityOf(int count, String product) {
+    return '$count de $product';
+  }
+
+  @override
+  String staffOrderNumber(int id) {
+    return 'Pedido #$id';
+  }
+
+  @override
+  String get staffOnline => 'En línea';
+
+  @override
+  String get staffCounter => 'En caja';
+
+  @override
+  String get staffFinalConsumer => 'Consumidor final';
+
+  @override
+  String get staffElapsedNow => 'Ahora';
+
+  @override
+  String staffElapsedMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String staffElapsedHours(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get staffStatusReady => 'Listo';
+
+  @override
+  String get staffPaid => 'Cobrado';
+
+  @override
+  String get staffUnpaid => 'Por cobrar';
+
+  @override
+  String get staffActionConfirm => 'Confirmar';
+
+  @override
+  String get staffActionStartPreparing => 'Iniciar preparación';
+
+  @override
+  String get staffActionReady => 'Marcar listo';
+
+  @override
+  String get staffActionDeliver => 'Entregar';
+
+  @override
+  String get staffActionCharge => 'Cobrar';
+
+  @override
+  String get staffActionCancel => 'Cancelar pedido';
+
+  @override
+  String staffCancelTitle(int id) {
+    return '¿Cancelar el pedido #$id?';
+  }
+
+  @override
+  String get staffCancelMessage =>
+      'Se devuelve el stock y, si tenía un pago, se anula. No se puede deshacer.';
+
+  @override
+  String get staffCancelKeep => 'Volver';
+
+  @override
+  String get staffCancelConfirm => 'Sí, cancelar';
+
+  @override
+  String staffChargeTitle(int id) {
+    return 'Cobrar pedido #$id';
+  }
+
+  @override
+  String get staffChargeMethod => 'Método de pago';
+
+  @override
+  String get staffChargeReference => 'Número de referencia';
+
+  @override
+  String get staffChargeReferenceOptional => 'Número de referencia (opcional)';
+
+  @override
+  String staffChargeConfirm(String amount) {
+    return 'Registrar cobro de $amount';
+  }
+
+  @override
+  String get staffCharged => 'Cobro registrado';
+
+  @override
+  String get staffRoleAdmin => 'Administrador';
+
+  @override
+  String get staffRoleCajero => 'Cajero';
+
+  @override
+  String get staffRoleEmpleado => 'Empleado';
+
+  @override
+  String get staffRoleCocinero => 'Cocinero';
+
+  @override
+  String get staffRoleMesero => 'Mesero';
+
+  @override
+  String staffBranch(int id) {
+    return 'Sucursal #$id';
+  }
+
+  @override
+  String get staffNoBranchTitle => 'Sin sucursal asignada';
+
+  @override
+  String get staffNoBranchMessage =>
+      'Tu usuario no tiene sucursal asignada; usa el panel web.';
+
+  @override
+  String get staffProfileHint =>
+      'Para cambiar tus datos o tu contraseña, usa el panel web.';
+
+  @override
+  String get menuCategoryEmptyTitle => 'Sin productos en esta categoría';
+
+  @override
+  String get menuCategoryEmptyMessage =>
+      'Prueba con otra categoría o mira todo el menú.';
+
+  @override
+  String get menuShowAll => 'Ver todos';
+
+  @override
+  String get passwordNoEmail =>
+      'No pudimos cargar tu correo. Reintenta para recibir el código.';
+
+  @override
+  String orderStepDone(String step) {
+    return '$step: completado';
+  }
+
+  @override
+  String orderStepCurrent(String step) {
+    return '$step: estado actual';
+  }
+
+  @override
+  String orderStepPending(String step) {
+    return '$step: pendiente';
+  }
+
+  @override
+  String cartBranch(String name) {
+    return 'Pedido en $name';
+  }
+
+  @override
+  String get staffRoundLeaveTitle => '¿Salir sin enviar la ronda?';
+
+  @override
+  String get staffRoundLeaveMessage =>
+      'Se perderán los productos que agregaste.';
+
+  @override
+  String get staffRoundLeave => 'Salir';
+
+  @override
+  String get staffRoundStay => 'Seguir aquí';
+
+  @override
+  String get loading => 'Cargando';
+
+  @override
+  String get registerTermsLoading => 'Cargando términos y condiciones…';
+
+  @override
+  String get registerAcceptTermsHint =>
+      'Acepta los términos y la política de datos para crear tu cuenta.';
+
+  @override
+  String get cartAddClosed => 'Cerrado';
+
+  @override
+  String get cartAddClosedHint =>
+      'La sucursal está cerrada; no recibe pedidos ahora.';
+
+  @override
+  String get paymentCopyReference => 'Copiar referencia';
+
+  @override
+  String get paymentReferenceCopied => 'Referencia copiada';
+
+  @override
+  String recoverResendIn(int seconds) {
+    return 'Reenviar código en $seconds s';
+  }
+
+  @override
+  String get staffDelayed => 'Demorado';
+
+  @override
+  String get staffUrgent => 'Urgente';
+
+  @override
+  String get updateRequiredTitle => 'Actualiza SaborHub';
+
+  @override
+  String get updateRequiredMessage =>
+      'Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.';
+
+  @override
+  String get updateAction => 'Actualizar';
+
+  @override
+  String get updateOpenError =>
+      'No se pudo abrir la tienda. Busca SaborHub en Google Play.';
+
+  @override
+  String get updateRecommendedMessage =>
+      'Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.';
+
+  @override
+  String get updateLater => 'Ahora no';
+
+  @override
+  String get cartTotalNoteCashOnly =>
+      'El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.';
+
+  @override
+  String get orderPayCashOnly =>
+      'El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.';
+
+  @override
+  String get crashReportsTitle => 'Enviar reportes de fallos';
+
+  @override
+  String get crashReportsSubtitle =>
+      'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.';
+
+  @override
+  String get pushChannelName => 'Pedidos';
+
+  @override
+  String get pushChannelDescription =>
+      'Avisos del estado de tus pedidos y pagos.';
+
+  @override
+  String get pushSettingTitle => 'Avisos de mis pedidos';
+
+  @override
+  String get pushSettingSubtitle =>
+      'Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.';
+
+  @override
+  String get pushSettingBlocked =>
+      'Están bloqueados en los ajustes del teléfono. Toca para abrirlos.';
+
+  @override
+  String get pushOrderUpdated => 'Tu pedido cambió de estado.';
+
+  @override
+  String get pushView => 'Ver';
+
+  @override
+  String get pushAskTitle => '¿Te avisamos cuando esté listo?';
+
+  @override
+  String get pushAskMessage =>
+      'Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.';
+
+  @override
+  String get pushAskDecline => 'Ahora no';
+
+  @override
+  String get pushAskAccept => 'Activar avisos';
+
+  @override
+  String get loginOr => 'o';
+
+  @override
+  String get socialContinueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get msgSocialSignInFailed =>
+      'No se pudo entrar con Google. Inténtalo de nuevo.';
+
+  @override
+  String get msgSocialSignInUnavailable =>
+      'El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.';
+
+  @override
+  String get msgSocialSessionLost =>
+      'Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.';
+
+  @override
+  String get socialCompleteTitle => 'Completa tu registro';
+
+  @override
+  String socialCompleteSubtitle(String email) {
+    return 'Entraste con Google como $email. Para terminar, confirma tus datos y acepta los términos.';
+  }
+
+  @override
+  String get socialCompleteNoEmail =>
+      'Entraste con Google. Para terminar, confirma tus datos y acepta los términos.';
+
+  @override
+  String get socialLinkTitle => 'Vincula tu cuenta';
+
+  @override
+  String socialLinkBody(String email) {
+    return 'Ya tienes una cuenta en SaborHub con $email. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.';
+  }
+
+  @override
+  String get socialLinkSubmit => 'Vincular y entrar';
+
+  @override
+  String get linkedProvidersTitle => 'Formas de entrar';
+
+  @override
+  String get linkedProviderGoogle => 'Google';
+
+  @override
+  String get linkedProviderLinked => 'Vinculado: puedes entrar con Google';
+
+  @override
+  String get linkedProviderUnlink => 'Desvincular';
+
+  @override
+  String get linkedProviderUnlinkTitle => '¿Desvincular Google?';
+
+  @override
+  String get linkedProviderUnlinkMessage =>
+      'Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.';
+
+  @override
+  String get linkedProviderUnlinkNeedsPassword =>
+      'Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.';
+
+  @override
+  String get linkedProviderUnlinked => 'Google desvinculado.';
+
+  @override
+  String get requiredFieldsLegend => '* Campo obligatorio';
+
+  @override
+  String fieldRequiredSemantics(String label) {
+    return '$label, obligatorio';
+  }
+
+  @override
+  String get passwordRequirementsTitle => 'Tu contraseña debe tener:';
+
+  @override
+  String get passwordReqLength => 'Al menos 8 caracteres';
+
+  @override
+  String get passwordReqUppercase => 'Una letra mayúscula (A–Z)';
+
+  @override
+  String get passwordReqNumber => 'Un número';
+
+  @override
+  String get passwordReqSpecial => 'Un carácter especial, por ejemplo # \$ ! _';
+
+  @override
+  String get passwordReqMatch => 'Las contraseñas coinciden';
+
+  @override
+  String passwordReqMet(String requirement) {
+    return '$requirement: cumplido';
+  }
+
+  @override
+  String passwordReqPending(String requirement) {
+    return '$requirement: pendiente';
+  }
+
+  @override
+  String get passwordReqAllMet => 'La contraseña cumple todos los requisitos.';
+
+  @override
+  String get msgPasswordRequirementsUnmet =>
+      'La contraseña no cumple todos los requisitos de la lista.';
+
+  @override
+  String get privacyDeleteBodyGoogle =>
+      'Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.';
+
+  @override
+  String get privacyDeleteWithGoogle => 'Confirmar con Google';
+
+  @override
+  String get profileCreatePassword => 'Crear contraseña';
+
+  @override
+  String get profileCreatePasswordSubtitle =>
+      'Para entrar también con tu correo, con un código enviado a tu correo';
+
+  @override
+  String get profilePasswordCreated =>
+      'Contraseña creada. Ya puedes entrar con tu correo y contraseña.';
+
+  @override
+  String locationOpenUntil(String time) {
+    return 'Abierto · cierra a las $time';
+  }
+
+  @override
+  String locationClosedOpensToday(String time) {
+    return 'Cerrado · abre hoy a las $time';
+  }
+
+  @override
+  String locationClosedOpensTomorrow(String time) {
+    return 'Cerrado · abre mañana a las $time';
+  }
+
+  @override
+  String locationClosedOpensOnDay(String day, String time) {
+    return 'Cerrado · abre el $day a las $time';
+  }
+
+  @override
+  String get weekdayMonday => 'lunes';
+
+  @override
+  String get weekdayTuesday => 'martes';
+
+  @override
+  String get weekdayWednesday => 'miércoles';
+
+  @override
+  String get weekdayThursday => 'jueves';
+
+  @override
+  String get weekdayFriday => 'viernes';
+
+  @override
+  String get weekdaySaturday => 'sábado';
+
+  @override
+  String get weekdaySunday => 'domingo';
+
+  @override
+  String locationEtaWalkMinutes(int minutes) {
+    return '≈ $minutes min a pie';
+  }
+
+  @override
+  String locationEtaDriveMinutes(int minutes) {
+    return '≈ $minutes min en auto';
+  }
+
+  @override
+  String locationEtaDriveHours(int hours) {
+    return '≈ $hours h en auto';
+  }
+
+  @override
+  String locationEtaDriveHoursMinutes(int hours, int minutes) {
+    return '≈ $hours h $minutes min en auto';
+  }
+
+  @override
+  String locationsSheetCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count locales',
+      one: '1 local',
+      zero: 'Sin locales',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get locationsSheetHandleCollapsed =>
+      'Panel de locales contraído. Toca para ver más';
+
+  @override
+  String get locationsSheetHandleMedium =>
+      'Panel de locales a mitad de pantalla. Toca para expandir';
+
+  @override
+  String get locationsSheetHandleExpanded =>
+      'Panel de locales expandido. Toca para contraer';
+
+  @override
+  String get locationCardClose => 'Cerrar tarjeta del local';
+
+  @override
+  String get locationsFilterOpenNow => 'Abiertos ahora';
+
+  @override
+  String get locationsSearchHint => 'Buscar restaurante, sucursal o dirección';
+
+  @override
+  String get locationsSearchClear => 'Limpiar búsqueda';
+
+  @override
+  String get locationsFilterEmptyTitle => 'Sin resultados';
+
+  @override
+  String get locationsFilterEmptyMessage =>
+      'No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.';
+
+  @override
+  String get locationsClearFilters => 'Quitar filtros';
+
+  @override
+  String get locationsMyLocation => 'Mi ubicación';
+
+  @override
+  String get locationsFitAll => 'Ver todos';
+
+  @override
+  String get locationsLocationUnavailable =>
+      'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.';
+
+  @override
+  String cartItemRemoved(String name) {
+    return 'Se quitó $name del carrito';
+  }
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get menuOfflineNotice =>
+      'Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.';
+
+  @override
+  String get cartAddOffline => 'Sin conexión';
+
+  @override
+  String get cartAddOfflineHint =>
+      'Sin conexión; reconéctate para pedir con precios vigentes.';
+}

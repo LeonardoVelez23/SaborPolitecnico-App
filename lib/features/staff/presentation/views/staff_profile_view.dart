@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_labels.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+
+/// Perfil del personal: quién es, su rol y su sucursal, y cerrar sesión.
+class StaffProfileView extends StatelessWidget {
+  const StaffProfileView({super.key});
+
+  Future<void> _logout(BuildContext context) async {
+    final session = context.read<SessionCubit>();
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.logout),
+        content: Text(l10n.logoutConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('staff_logout_confirm'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.logout),
+          ),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await session.end();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final user = context.read<SessionCubit>().user;
+    final role = StaffRole.fromApi(user?.rol);
+    final name = user?.nombre ?? '';
+    final initials = name
+        .split(' ')
+        .where((w) => w.isNotEmpty)
+        .take(2)
+        .map((w) => w[0].toUpperCase())
+        .join();
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.navProfile)),
+      body: ListView(
+        padding: context.centered(const EdgeInsets.all(24)),
+        children: [
+          Center(
+            child: CircleAvatar(
+              radius: 40,
+              backgroundColor: context.colors.accentMuted,
+              child: Text(initials, style: textTheme.headlineSmall),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          if (role != null)
+            Text(
+              context.staffRoleLabel(role),
+              textAlign: TextAlign.center,
+              style: textTheme.bodyLarge,
+            ),
+          const SizedBox(height: 4),
+          Text(
+            switch (user?.sucursalId) {
+              final int id => l10n.staffBranch(id),
+              null => l10n.staffNoBranchTitle,
+            },
+            textAlign: TextAlign.center,
+            style: textTheme.bodyMedium?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            l10n.staffProfileHint,
+            textAlign: TextAlign.center,
+            style: textTheme.bodySmall?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Divider(),
+          ListTile(
+            key: const Key('staff_logout'),
+            leading: Icon(Icons.logout, color: context.colors.danger),
+            title: Text(
+              l10n.logout,
+              style: TextStyle(color: context.colors.danger),
+            ),
+            onTap: () => _logout(context),
+          ),
+        ],
+      ),
+    );
+  }
+}

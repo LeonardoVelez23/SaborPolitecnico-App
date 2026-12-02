@@ -1,0 +1,2612 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'SaborHub'**
+  String get appTitle;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Página no encontrada'**
+  String get pageNotFound;
+
+  /// No description provided for @navLocations.
+  ///
+  /// In es, this message translates to:
+  /// **'Locales'**
+  String get navLocations;
+
+  /// No description provided for @navMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Menú'**
+  String get navMenu;
+
+  /// No description provided for @navCart.
+  ///
+  /// In es, this message translates to:
+  /// **'Carrito'**
+  String get navCart;
+
+  /// No description provided for @navOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pedidos'**
+  String get navOrders;
+
+  /// No description provided for @navOrdersTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get navOrdersTab;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get navProfile;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
+  /// No description provided for @cancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get delete;
+
+  /// No description provided for @loadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar'**
+  String get loadError;
+
+  /// No description provided for @viewMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver menú'**
+  String get viewMenu;
+
+  /// No description provided for @login.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar sesión'**
+  String get login;
+
+  /// No description provided for @logout.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get logout;
+
+  /// No description provided for @logoutConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quieres cerrar tu sesión en este dispositivo?'**
+  String get logoutConfirm;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear cuenta'**
+  String get createAccount;
+
+  /// No description provided for @password.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña'**
+  String get password;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar contraseña'**
+  String get confirmPassword;
+
+  /// No description provided for @email.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get email;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Mostrar contraseña'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar contraseña'**
+  String get hidePassword;
+
+  /// No description provided for @loginWelcome.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Bienvenido de nuevo!'**
+  String get loginWelcome;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión con tu cuenta de SaborHub.'**
+  String get loginSubtitle;
+
+  /// No description provided for @loginSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión expiró por seguridad. Vuelve a iniciar sesión.'**
+  String get loginSessionExpired;
+
+  /// No description provided for @loginIdentifier.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico o identificación'**
+  String get loginIdentifier;
+
+  /// No description provided for @loginIdentifierHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: ana@correo.com o 1312345678'**
+  String get loginIdentifierHint;
+
+  /// No description provided for @loginForgot.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidaste tu contraseña?'**
+  String get loginForgot;
+
+  /// No description provided for @loginNoAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No tienes cuenta?'**
+  String get loginNoAccount;
+
+  /// No description provided for @registerSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Regístrate para pedir desde la app.'**
+  String get registerSubtitle;
+
+  /// No description provided for @registerIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación (cédula o pasaporte)'**
+  String get registerIdentification;
+
+  /// No description provided for @registerNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres'**
+  String get registerNames;
+
+  /// No description provided for @registerSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellidos'**
+  String get registerSurnames;
+
+  /// No description provided for @registerPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get registerPhone;
+
+  /// No description provided for @registerHaveAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Ya tienes cuenta?'**
+  String get registerHaveAccount;
+
+  /// No description provided for @registerSignIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicia sesión'**
+  String get registerSignIn;
+
+  /// No description provided for @registerTermsLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los términos y condiciones.'**
+  String get registerTermsLoadError;
+
+  /// No description provided for @registerAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Leí y acepto los términos y condiciones y la política de protección de datos personales.'**
+  String get registerAccept;
+
+  /// No description provided for @registerViewTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver términos'**
+  String get registerViewTerms;
+
+  /// No description provided for @registerViewPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver política de datos'**
+  String get registerViewPrivacy;
+
+  /// No description provided for @recoverTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar contraseña'**
+  String get recoverTitle;
+
+  /// No description provided for @recoverIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el correo de tu cuenta y te enviaremos un código para crear una contraseña nueva.'**
+  String get recoverIntro;
+
+  /// No description provided for @recoverSendCode.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar código'**
+  String get recoverSendCode;
+
+  /// No description provided for @recoverCodeSentTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Código enviado a {email}'**
+  String recoverCodeSentTo(String email);
+
+  /// No description provided for @recoverChangeEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar correo'**
+  String get recoverChangeEmail;
+
+  /// No description provided for @recoverCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 6 dígitos'**
+  String get recoverCodeLabel;
+
+  /// No description provided for @recoverNewPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña nueva'**
+  String get recoverNewPassword;
+
+  /// No description provided for @recoverChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get recoverChangePassword;
+
+  /// No description provided for @recoverResend.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar código'**
+  String get recoverResend;
+
+  /// No description provided for @recoverDoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña se cambió'**
+  String get recoverDoneTitle;
+
+  /// No description provided for @recoverDoneMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya puedes iniciar sesión con tu contraseña nueva.'**
+  String get recoverDoneMessage;
+
+  /// No description provided for @recoverCodeSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Si el correo está registrado, te enviamos un código de 6 dígitos. Vence en 15 minutos.'**
+  String get recoverCodeSent;
+
+  /// No description provided for @menuEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El menú está vacío'**
+  String get menuEmptyTitle;
+
+  /// No description provided for @menuEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve más tarde para ver los productos del día.'**
+  String get menuEmptyMessage;
+
+  /// No description provided for @menuAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get menuAll;
+
+  /// No description provided for @productLeft.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {count}'**
+  String productLeft(int count);
+
+  /// No description provided for @productAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get productAvailable;
+
+  /// No description provided for @productSoldOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get productSoldOut;
+
+  /// No description provided for @cartEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito está vacío'**
+  String get cartEmptyTitle;
+
+  /// No description provided for @cartEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega productos desde el menú para hacer tu pedido.'**
+  String get cartEmptyMessage;
+
+  /// No description provided for @ordersEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes pedidos'**
+  String get ordersEmptyTitle;
+
+  /// No description provided for @ordersEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando hagas un pedido podrás seguir aquí su estado.'**
+  String get ordersEmptyMessage;
+
+  /// No description provided for @profileYourAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta'**
+  String get profileYourAccount;
+
+  /// No description provided for @profilePrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad y datos'**
+  String get profilePrivacy;
+
+  /// No description provided for @profilePrivacySubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos o eliminar la cuenta'**
+  String get profilePrivacySubtitle;
+
+  /// No description provided for @profileLegalInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Información legal'**
+  String get profileLegalInfo;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Política de protección de datos'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalPrivacyShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Protección de datos'**
+  String get legalPrivacyShort;
+
+  /// No description provided for @legalVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión del {version}'**
+  String legalVersion(String version);
+
+  /// No description provided for @legalSpanishOnly.
+  ///
+  /// In es, this message translates to:
+  /// **''**
+  String get legalSpanishOnly;
+
+  /// No description provided for @privacyDataHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos que guardamos de ti'**
+  String get privacyDataHeader;
+
+  /// No description provided for @privacyName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get privacyName;
+
+  /// No description provided for @privacyIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación'**
+  String get privacyIdentification;
+
+  /// No description provided for @privacyEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get privacyEmail;
+
+  /// No description provided for @privacyPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get privacyPhone;
+
+  /// No description provided for @privacyClientType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo de cliente'**
+  String get privacyClientType;
+
+  /// No description provided for @privacyCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta creada'**
+  String get privacyCreated;
+
+  /// No description provided for @privacyOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos registrados'**
+  String get privacyOrders;
+
+  /// No description provided for @privacyTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos aceptados'**
+  String get privacyTerms;
+
+  /// No description provided for @privacyNotRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'No registrado'**
+  String get privacyNotRegistered;
+
+  /// No description provided for @privacyNoRecord.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin registro'**
+  String get privacyNoRecord;
+
+  /// No description provided for @privacyTermsVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String privacyTermsVersion(String version);
+
+  /// No description provided for @privacyTermsVersionOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}, el {date}'**
+  String privacyTermsVersionOn(String version, String date);
+
+  /// No description provided for @privacyContact.
+  ///
+  /// In es, this message translates to:
+  /// **'Para corregir algún dato o ejercer otro de tus derechos, escríbenos (ver la política de protección de datos).'**
+  String get privacyContact;
+
+  /// No description provided for @privacyDownload.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar mis datos'**
+  String get privacyDownload;
+
+  /// No description provided for @privacyShareSubject.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis datos de SaborHub'**
+  String get privacyShareSubject;
+
+  /// No description provided for @privacyViewPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver política de protección de datos'**
+  String get privacyViewPolicy;
+
+  /// No description provided for @privacyDeleteHeader.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar cuenta'**
+  String get privacyDeleteHeader;
+
+  /// No description provided for @privacyDeleteExplain.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borran tu identificación, nombres, correo, teléfono y contraseña, y no podrás volver a entrar con esta cuenta. Tus pedidos se conservan sin datos que te identifiquen. No se puede deshacer.'**
+  String get privacyDeleteExplain;
+
+  /// No description provided for @privacyDeleteButton.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar mi cuenta'**
+  String get privacyDeleteButton;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar tu cuenta?'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer. Escribe tu contraseña para confirmar.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta y tus datos personales se eliminaron.'**
+  String get privacyDeleted;
+
+  /// No description provided for @msgEnterIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu identificación.'**
+  String get msgEnterIdentification;
+
+  /// No description provided for @msgEnterNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tus nombres.'**
+  String get msgEnterNames;
+
+  /// No description provided for @msgEnterSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tus apellidos.'**
+  String get msgEnterSurnames;
+
+  /// No description provided for @msgEnterEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo electrónico.'**
+  String get msgEnterEmail;
+
+  /// No description provided for @msgInvalidEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un correo electrónico válido.'**
+  String get msgInvalidEmail;
+
+  /// No description provided for @msgInvalidPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un teléfono válido.'**
+  String get msgInvalidPhone;
+
+  /// No description provided for @msgEnterPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa una contraseña.'**
+  String get msgEnterPassword;
+
+  /// No description provided for @msgPasswordPolicy.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.'**
+  String get msgPasswordPolicy;
+
+  /// No description provided for @msgPasswordsDontMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden.'**
+  String get msgPasswordsDontMatch;
+
+  /// No description provided for @msgOtpSixDigits.
+  ///
+  /// In es, this message translates to:
+  /// **'El código tiene 6 dígitos.'**
+  String get msgOtpSixDigits;
+
+  /// No description provided for @msgEnterLoginCredentials.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo o identificación y tu contraseña.'**
+  String get msgEnterLoginCredentials;
+
+  /// No description provided for @msgEnterLoginIdentifier.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu correo o identificación.'**
+  String get msgEnterLoginIdentifier;
+
+  /// No description provided for @msgEnterLoginPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu contraseña.'**
+  String get msgEnterLoginPassword;
+
+  /// No description provided for @msgMustAcceptTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Debes aceptar los términos y condiciones y la política de protección de datos.'**
+  String get msgMustAcceptTerms;
+
+  /// No description provided for @msgConfirmWithPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa tu contraseña para confirmar.'**
+  String get msgConfirmWithPassword;
+
+  /// No description provided for @msgStaffNotAllowed.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta app es para clientes. El personal del restaurante debe usar el módulo de administración.'**
+  String get msgStaffNotAllowed;
+
+  /// No description provided for @msgAccountCreatedLoginManually.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se creó. Inicia sesión con tu correo y contraseña.'**
+  String get msgAccountCreatedLoginManually;
+
+  /// No description provided for @msgBiometricCancelled.
+  ///
+  /// In es, this message translates to:
+  /// **'Se canceló la verificación.'**
+  String get msgBiometricCancelled;
+
+  /// No description provided for @msgBiometricFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos verificar tu huella o rostro. Inténtalo de nuevo o usa tu contraseña.'**
+  String get msgBiometricFailed;
+
+  /// No description provided for @msgBiometricUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu teléfono no tiene huella ni rostro configurados para desbloquear.'**
+  String get msgBiometricUnavailable;
+
+  /// No description provided for @msgBiometricRevoked.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con huella o rostro ya no es válido. Inicia sesión con tu contraseña para volver a activarlo.'**
+  String get msgBiometricRevoked;
+
+  /// No description provided for @loginBiometric.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresar con huella o rostro'**
+  String get loginBiometric;
+
+  /// No description provided for @biometricLoginReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para ingresar a SaborHub'**
+  String get biometricLoginReason;
+
+  /// No description provided for @biometricEnableReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Verifica tu identidad para activar el ingreso con huella o rostro'**
+  String get biometricEnableReason;
+
+  /// No description provided for @profileBiometricEnabled.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso con huella o rostro activado.'**
+  String get profileBiometricEnabled;
+
+  /// No description provided for @biometricOfferTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Activar el inicio con huella o rostro?'**
+  String get biometricOfferTitle;
+
+  /// No description provided for @biometricOfferMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'La próxima vez entrarás sin escribir tu contraseña. Tu huella o rostro no salen del teléfono.'**
+  String get biometricOfferMessage;
+
+  /// No description provided for @biometricOfferAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar'**
+  String get biometricOfferAccept;
+
+  /// No description provided for @biometricOfferDecline.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get biometricOfferDecline;
+
+  /// No description provided for @profileBiometricReset.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer huella o rostro'**
+  String get profileBiometricReset;
+
+  /// No description provided for @profileBiometricResetSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quita el ingreso con huella de este teléfono, por ejemplo para usarlo con otra cuenta.'**
+  String get profileBiometricResetSubtitle;
+
+  /// No description provided for @profileBiometricResetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Restablecer huella o rostro?'**
+  String get profileBiometricResetTitle;
+
+  /// No description provided for @profileBiometricResetMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitará el ingreso con huella o rostro de este teléfono. La próxima cuenta que ingrese con contraseña podrá activarlo.'**
+  String get profileBiometricResetMessage;
+
+  /// No description provided for @profileBiometricResetConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Restablecer'**
+  String get profileBiometricResetConfirm;
+
+  /// No description provided for @profileBiometricResetDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo. Al ingresar con contraseña te ofreceremos activarlo de nuevo.'**
+  String get profileBiometricResetDone;
+
+  /// No description provided for @msgNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e inténtalo de nuevo.'**
+  String get msgNetwork;
+
+  /// No description provided for @msgSessionExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu sesión expiró. Inicia sesión nuevamente.'**
+  String get msgSessionExpired;
+
+  /// No description provided for @msgUnexpected.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocurrió un error inesperado. Inténtalo de nuevo.'**
+  String get msgUnexpected;
+
+  /// No description provided for @msgUnexpectedResponse.
+  ///
+  /// In es, this message translates to:
+  /// **'Respuesta inesperada del servidor.'**
+  String get msgUnexpectedResponse;
+
+  /// No description provided for @cartAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get cartAdd;
+
+  /// No description provided for @cartIncrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar uno'**
+  String get cartIncrease;
+
+  /// No description provided for @cartDecrease.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar uno'**
+  String get cartDecrease;
+
+  /// No description provided for @cartRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar del carrito'**
+  String get cartRemove;
+
+  /// No description provided for @cartModeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Modalidad'**
+  String get cartModeTitle;
+
+  /// No description provided for @cartModeOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'Para retirar'**
+  String get cartModeOnline;
+
+  /// No description provided for @cartModeInPerson.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumir aquí'**
+  String get cartModeInPerson;
+
+  /// No description provided for @cartTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get cartTotal;
+
+  /// No description provided for @cartTotalNote.
+  ///
+  /// In es, this message translates to:
+  /// **'El total final lo calcula el restaurante con los precios vigentes. Puedes pagar con tarjeta desde el detalle del pedido o en la caja del restaurante.'**
+  String get cartTotalNote;
+
+  /// No description provided for @cartPlaceOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Hacer pedido'**
+  String get cartPlaceOrder;
+
+  /// No description provided for @cartOrderPlaced.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id} enviado.'**
+  String cartOrderPlaced(int id);
+
+  /// No description provided for @cartMaxReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} unidades'**
+  String cartMaxReached(int max);
+
+  /// No description provided for @cartClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Vaciar carrito'**
+  String get cartClear;
+
+  /// No description provided for @cartClearConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar todos los productos del carrito?'**
+  String get cartClearConfirm;
+
+  /// No description provided for @msgCartEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito está vacío.'**
+  String get msgCartEmpty;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id}'**
+  String orderNumber(int id);
+
+  /// No description provided for @orderItems.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 producto} other{{count} productos}}'**
+  String orderItems(int count);
+
+  /// No description provided for @orderStatusSolicitado.
+  ///
+  /// In es, this message translates to:
+  /// **'Solicitado'**
+  String get orderStatusSolicitado;
+
+  /// No description provided for @orderStatusConfirmado.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmado'**
+  String get orderStatusConfirmado;
+
+  /// No description provided for @orderStatusEnPreparacion.
+  ///
+  /// In es, this message translates to:
+  /// **'En preparación'**
+  String get orderStatusEnPreparacion;
+
+  /// No description provided for @orderStatusListo.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo para retirar'**
+  String get orderStatusListo;
+
+  /// No description provided for @orderStatusEntregado.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregado'**
+  String get orderStatusEntregado;
+
+  /// No description provided for @orderStatusCancelado.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelado'**
+  String get orderStatusCancelado;
+
+  /// No description provided for @orderInProgress.
+  ///
+  /// In es, this message translates to:
+  /// **'En curso'**
+  String get orderInProgress;
+
+  /// No description provided for @orderHistory.
+  ///
+  /// In es, this message translates to:
+  /// **'Anteriores'**
+  String get orderHistory;
+
+  /// No description provided for @orderProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get orderProducts;
+
+  /// No description provided for @orderPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago'**
+  String get orderPayment;
+
+  /// No description provided for @orderNoPayment.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay un pago registrado.'**
+  String get orderNoPayment;
+
+  /// No description provided for @orderPayCard.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagar {amount} con tarjeta'**
+  String orderPayCard(String amount);
+
+  /// No description provided for @orderPayCardHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas en la página segura de Payphone: la app no ve los datos de tu tarjeta.'**
+  String get orderPayCardHint;
+
+  /// No description provided for @orderPayOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la página de pago.'**
+  String get orderPayOpenError;
+
+  /// No description provided for @paymentPendiente.
+  ///
+  /// In es, this message translates to:
+  /// **'Pendiente'**
+  String get paymentPendiente;
+
+  /// No description provided for @paymentAprobado.
+  ///
+  /// In es, this message translates to:
+  /// **'Aprobado'**
+  String get paymentAprobado;
+
+  /// No description provided for @paymentRechazado.
+  ///
+  /// In es, this message translates to:
+  /// **'Rechazado'**
+  String get paymentRechazado;
+
+  /// No description provided for @paymentReembolsado.
+  ///
+  /// In es, this message translates to:
+  /// **'Reembolsado'**
+  String get paymentReembolsado;
+
+  /// No description provided for @paymentEfectivo.
+  ///
+  /// In es, this message translates to:
+  /// **'Efectivo'**
+  String get paymentEfectivo;
+
+  /// No description provided for @paymentTarjeta.
+  ///
+  /// In es, this message translates to:
+  /// **'Tarjeta'**
+  String get paymentTarjeta;
+
+  /// No description provided for @paymentTransferencia.
+  ///
+  /// In es, this message translates to:
+  /// **'Transferencia'**
+  String get paymentTransferencia;
+
+  /// No description provided for @paymentResultTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultado del pago'**
+  String get paymentResultTitle;
+
+  /// No description provided for @paymentResultChecking.
+  ///
+  /// In es, this message translates to:
+  /// **'Verificando el pago…'**
+  String get paymentResultChecking;
+
+  /// No description provided for @paymentResultApproved.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Pago aprobado!'**
+  String get paymentResultApproved;
+
+  /// No description provided for @paymentResultPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago pendiente'**
+  String get paymentResultPending;
+
+  /// No description provided for @paymentResultRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago rechazado'**
+  String get paymentResultRejected;
+
+  /// No description provided for @paymentResultRefunded.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago reembolsado'**
+  String get paymentResultRefunded;
+
+  /// No description provided for @paymentResultNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No se registró el pago'**
+  String get paymentResultNone;
+
+  /// No description provided for @paymentResultNoneMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si cancelaste o cerraste la página de Payphone antes de terminar, no se hizo ningún cobro. Puedes intentarlo de nuevo desde el pedido.'**
+  String get paymentResultNoneMessage;
+
+  /// No description provided for @paymentResultViewOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver pedido'**
+  String get paymentResultViewOrder;
+
+  /// No description provided for @paymentAmount.
+  ///
+  /// In es, this message translates to:
+  /// **'Monto'**
+  String get paymentAmount;
+
+  /// No description provided for @paymentReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia'**
+  String get paymentReference;
+
+  /// No description provided for @paymentNoReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin referencia'**
+  String get paymentNoReference;
+
+  /// No description provided for @paymentStatus.
+  ///
+  /// In es, this message translates to:
+  /// **'Estado'**
+  String get paymentStatus;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método'**
+  String get paymentMethod;
+
+  /// No description provided for @paymentDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get paymentDate;
+
+  /// No description provided for @paymentOrder.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido'**
+  String get paymentOrder;
+
+  /// No description provided for @orderCancelledInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'El restaurante canceló este pedido. Si ya estaba pagado, el pago se marca como reembolsado.'**
+  String get orderCancelledInfo;
+
+  /// No description provided for @orderChangesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar o cancelar el pedido, acércate a la caja del restaurante.'**
+  String get orderChangesHint;
+
+  /// No description provided for @orderLiveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se actualiza automáticamente.'**
+  String get orderLiveHint;
+
+  /// No description provided for @orderNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este pedido.'**
+  String get orderNotFound;
+
+  /// No description provided for @profileEditData.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar mis datos'**
+  String get profileEditData;
+
+  /// No description provided for @profileEditSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres, apellidos y teléfono'**
+  String get profileEditSubtitle;
+
+  /// No description provided for @profileChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar contraseña'**
+  String get profileChangePassword;
+
+  /// No description provided for @profileChangePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con un código enviado a tu correo'**
+  String get profileChangePasswordSubtitle;
+
+  /// No description provided for @profileChangePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar foto de perfil'**
+  String get profileChangePhoto;
+
+  /// No description provided for @profilePhotoTake.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get profilePhotoTake;
+
+  /// No description provided for @profilePhotoChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de la galería'**
+  String get profilePhotoChoose;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar foto'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profilePhotoUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil actualizada'**
+  String get profilePhotoUpdated;
+
+  /// No description provided for @profilePhotoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto de perfil eliminada'**
+  String get profilePhotoRemoved;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo tú ves tu foto en la app. Puedes quitarla cuando quieras.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos guardados'**
+  String get profileSaved;
+
+  /// No description provided for @profileFixedFields.
+  ///
+  /// In es, this message translates to:
+  /// **'La identificación y el correo identifican tu cuenta y no se pueden cambiar.'**
+  String get profileFixedFields;
+
+  /// No description provided for @profilePasswordIntro.
+  ///
+  /// In es, this message translates to:
+  /// **'Te enviaremos un código de 6 dígitos a {email} para confirmar que eres tú.'**
+  String profilePasswordIntro(String email);
+
+  /// No description provided for @profilePasswordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña actualizada'**
+  String get profilePasswordChanged;
+
+  /// No description provided for @profileLoadError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar tu perfil'**
+  String get profileLoadError;
+
+  /// No description provided for @paymentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis pagos'**
+  String get paymentsTitle;
+
+  /// No description provided for @profilePaymentsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Historial de pagos de tus pedidos'**
+  String get profilePaymentsSubtitle;
+
+  /// No description provided for @paymentsMonthTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagado este mes'**
+  String get paymentsMonthTotal;
+
+  /// No description provided for @paymentsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes pagos'**
+  String get paymentsEmptyTitle;
+
+  /// No description provided for @paymentsEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando pagues un pedido, aparecerá aquí.'**
+  String get paymentsEmptyMessage;
+
+  /// No description provided for @branchesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige dónde pedir'**
+  String get branchesTitle;
+
+  /// No description provided for @branchOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierta'**
+  String get branchOpen;
+
+  /// No description provided for @branchClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrada'**
+  String get branchClosed;
+
+  /// No description provided for @branchSelected.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegida'**
+  String get branchSelected;
+
+  /// No description provided for @branchesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay restaurantes disponibles'**
+  String get branchesEmptyTitle;
+
+  /// No description provided for @branchesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Vuelve a intentarlo más tarde.'**
+  String get branchesEmptyMessage;
+
+  /// No description provided for @branchChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar de sucursal'**
+  String get branchChange;
+
+  /// No description provided for @branchClosedNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no recibirá pedidos hasta que abra.'**
+  String get branchClosedNotice;
+
+  /// No description provided for @branchSwitchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cambiar de sucursal?'**
+  String get branchSwitchTitle;
+
+  /// No description provided for @branchSwitchMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu carrito tiene productos de otra sucursal. Si cambias, se vaciará.'**
+  String get branchSwitchMessage;
+
+  /// No description provided for @branchSwitchConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar y vaciar'**
+  String get branchSwitchConfirm;
+
+  /// No description provided for @branchDistanceKm.
+  ///
+  /// In es, this message translates to:
+  /// **'a {km} km'**
+  String branchDistanceKm(String km);
+
+  /// No description provided for @branchDistanceMeters.
+  ///
+  /// In es, this message translates to:
+  /// **'a {meters} m'**
+  String branchDistanceMeters(int meters);
+
+  /// No description provided for @locationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Locales'**
+  String get locationsTitle;
+
+  /// No description provided for @locationOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto'**
+  String get locationOpen;
+
+  /// No description provided for @locationClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get locationClosed;
+
+  /// No description provided for @locationNearest.
+  ///
+  /// In es, this message translates to:
+  /// **'Más cercano'**
+  String get locationNearest;
+
+  /// No description provided for @locationChoose.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get locationChoose;
+
+  /// No description provided for @locationDirections.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get locationDirections;
+
+  /// No description provided for @locationsMapSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Mapa sin locales con ubicación} =1{Mapa con 1 local} other{Mapa con {count} locales}}'**
+  String locationsMapSummary(int count);
+
+  /// No description provided for @locationsMapOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa sin conexión'**
+  String get locationsMapOffline;
+
+  /// No description provided for @locationsOpenMapError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la aplicación de mapas.'**
+  String get locationsOpenMapError;
+
+  /// No description provided for @msgOrderChangeNotAllowed.
+  ///
+  /// In es, this message translates to:
+  /// **'No puedes hacer este cambio en el pedido.'**
+  String get msgOrderChangeNotAllowed;
+
+  /// No description provided for @msgPaymentReferenceRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el número de referencia del pago.'**
+  String get msgPaymentReferenceRequired;
+
+  /// No description provided for @staffNavOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get staffNavOrders;
+
+  /// No description provided for @staffNavKitchen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocina'**
+  String get staffNavKitchen;
+
+  /// No description provided for @staffNavReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos'**
+  String get staffNavReady;
+
+  /// No description provided for @staffNavTables.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesas'**
+  String get staffNavTables;
+
+  /// No description provided for @staffBoardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos en curso'**
+  String get staffBoardTitle;
+
+  /// No description provided for @staffBoardEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos en curso'**
+  String get staffBoardEmpty;
+
+  /// No description provided for @staffKitchenTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocina'**
+  String get staffKitchenTitle;
+
+  /// No description provided for @staffKitchenEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos por preparar'**
+  String get staffKitchenEmpty;
+
+  /// No description provided for @staffReadyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Listos para servir'**
+  String get staffReadyTitle;
+
+  /// No description provided for @staffReadyEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay pedidos listos para servir'**
+  String get staffReadyEmpty;
+
+  /// No description provided for @staffTablesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesas'**
+  String get staffTablesTitle;
+
+  /// No description provided for @staffTablesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay mesas activas'**
+  String get staffTablesEmpty;
+
+  /// No description provided for @staffTablesEmptyHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Las mesas se crean desde el panel web.'**
+  String get staffTablesEmptyHint;
+
+  /// No description provided for @staffTableFree.
+  ///
+  /// In es, this message translates to:
+  /// **'Libre'**
+  String get staffTableFree;
+
+  /// No description provided for @staffTableBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocupada'**
+  String get staffTableBusy;
+
+  /// No description provided for @staffTableOpenOrders.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 pedido abierto} other{{count} pedidos abiertos}}'**
+  String staffTableOpenOrders(int count);
+
+  /// No description provided for @staffTablePending.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar: {amount}'**
+  String staffTablePending(String amount);
+
+  /// No description provided for @staffTableEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta mesa no tiene pedidos abiertos'**
+  String get staffTableEmpty;
+
+  /// No description provided for @staffTableFallbackName.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesa {id}'**
+  String staffTableFallbackName(int id);
+
+  /// No description provided for @staffNewRound.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva ronda'**
+  String get staffNewRound;
+
+  /// No description provided for @staffTakeOrderTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva ronda · {table}'**
+  String staffTakeOrderTitle(String table);
+
+  /// No description provided for @staffMenuEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay productos disponibles en esta sucursal'**
+  String get staffMenuEmpty;
+
+  /// No description provided for @staffSendToKitchen.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar a cocina'**
+  String get staffSendToKitchen;
+
+  /// No description provided for @staffRoundSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin productos} =1{1 producto} other{{count} productos}} · {total}'**
+  String staffRoundSummary(int count, String total);
+
+  /// No description provided for @staffRoundSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Ronda enviada a cocina'**
+  String get staffRoundSent;
+
+  /// No description provided for @staffAddOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar {product}'**
+  String staffAddOne(String product);
+
+  /// No description provided for @staffRemoveOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {product}'**
+  String staffRemoveOne(String product);
+
+  /// No description provided for @staffQuantityOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {product}'**
+  String staffQuantityOf(int count, String product);
+
+  /// No description provided for @staffOrderNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido #{id}'**
+  String staffOrderNumber(int id);
+
+  /// No description provided for @staffOnline.
+  ///
+  /// In es, this message translates to:
+  /// **'En línea'**
+  String get staffOnline;
+
+  /// No description provided for @staffCounter.
+  ///
+  /// In es, this message translates to:
+  /// **'En caja'**
+  String get staffCounter;
+
+  /// No description provided for @staffFinalConsumer.
+  ///
+  /// In es, this message translates to:
+  /// **'Consumidor final'**
+  String get staffFinalConsumer;
+
+  /// No description provided for @staffElapsedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora'**
+  String get staffElapsedNow;
+
+  /// No description provided for @staffElapsedMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String staffElapsedMinutes(int minutes);
+
+  /// No description provided for @staffElapsedHours.
+  ///
+  /// In es, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String staffElapsedHours(int hours, int minutes);
+
+  /// No description provided for @staffStatusReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get staffStatusReady;
+
+  /// No description provided for @staffPaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrado'**
+  String get staffPaid;
+
+  /// No description provided for @staffUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Por cobrar'**
+  String get staffUnpaid;
+
+  /// No description provided for @staffActionConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get staffActionConfirm;
+
+  /// No description provided for @staffActionStartPreparing.
+  ///
+  /// In es, this message translates to:
+  /// **'Iniciar preparación'**
+  String get staffActionStartPreparing;
+
+  /// No description provided for @staffActionReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar listo'**
+  String get staffActionReady;
+
+  /// No description provided for @staffActionDeliver.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar'**
+  String get staffActionDeliver;
+
+  /// No description provided for @staffActionCharge.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar'**
+  String get staffActionCharge;
+
+  /// No description provided for @staffActionCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar pedido'**
+  String get staffActionCancel;
+
+  /// No description provided for @staffCancelTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cancelar el pedido #{id}?'**
+  String staffCancelTitle(int id);
+
+  /// No description provided for @staffCancelMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se devuelve el stock y, si tenía un pago, se anula. No se puede deshacer.'**
+  String get staffCancelMessage;
+
+  /// No description provided for @staffCancelKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Volver'**
+  String get staffCancelKeep;
+
+  /// No description provided for @staffCancelConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, cancelar'**
+  String get staffCancelConfirm;
+
+  /// No description provided for @staffChargeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar pedido #{id}'**
+  String staffChargeTitle(int id);
+
+  /// No description provided for @staffChargeMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'Método de pago'**
+  String get staffChargeMethod;
+
+  /// No description provided for @staffChargeReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de referencia'**
+  String get staffChargeReference;
+
+  /// No description provided for @staffChargeReferenceOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Número de referencia (opcional)'**
+  String get staffChargeReferenceOptional;
+
+  /// No description provided for @staffChargeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Registrar cobro de {amount}'**
+  String staffChargeConfirm(String amount);
+
+  /// No description provided for @staffCharged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobro registrado'**
+  String get staffCharged;
+
+  /// No description provided for @staffRoleAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador'**
+  String get staffRoleAdmin;
+
+  /// No description provided for @staffRoleCajero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cajero'**
+  String get staffRoleCajero;
+
+  /// No description provided for @staffRoleEmpleado.
+  ///
+  /// In es, this message translates to:
+  /// **'Empleado'**
+  String get staffRoleEmpleado;
+
+  /// No description provided for @staffRoleCocinero.
+  ///
+  /// In es, this message translates to:
+  /// **'Cocinero'**
+  String get staffRoleCocinero;
+
+  /// No description provided for @staffRoleMesero.
+  ///
+  /// In es, this message translates to:
+  /// **'Mesero'**
+  String get staffRoleMesero;
+
+  /// No description provided for @staffBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursal #{id}'**
+  String staffBranch(int id);
+
+  /// No description provided for @staffNoBranchTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sucursal asignada'**
+  String get staffNoBranchTitle;
+
+  /// No description provided for @staffNoBranchMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu usuario no tiene sucursal asignada; usa el panel web.'**
+  String get staffNoBranchMessage;
+
+  /// No description provided for @staffProfileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para cambiar tus datos o tu contraseña, usa el panel web.'**
+  String get staffProfileHint;
+
+  /// No description provided for @menuCategoryEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin productos en esta categoría'**
+  String get menuCategoryEmptyTitle;
+
+  /// No description provided for @menuCategoryEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otra categoría o mira todo el menú.'**
+  String get menuCategoryEmptyMessage;
+
+  /// No description provided for @menuShowAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get menuShowAll;
+
+  /// No description provided for @passwordNoEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar tu correo. Reintenta para recibir el código.'**
+  String get passwordNoEmail;
+
+  /// No description provided for @orderStepDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: completado'**
+  String orderStepDone(String step);
+
+  /// No description provided for @orderStepCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: estado actual'**
+  String orderStepCurrent(String step);
+
+  /// No description provided for @orderStepPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{step}: pendiente'**
+  String orderStepPending(String step);
+
+  /// No description provided for @cartBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido en {name}'**
+  String cartBranch(String name);
+
+  /// No description provided for @staffRoundLeaveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir sin enviar la ronda?'**
+  String get staffRoundLeaveTitle;
+
+  /// No description provided for @staffRoundLeaveMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se perderán los productos que agregaste.'**
+  String get staffRoundLeaveMessage;
+
+  /// No description provided for @staffRoundLeave.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir'**
+  String get staffRoundLeave;
+
+  /// No description provided for @staffRoundStay.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir aquí'**
+  String get staffRoundStay;
+
+  /// No description provided for @loading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando'**
+  String get loading;
+
+  /// No description provided for @registerTermsLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando términos y condiciones…'**
+  String get registerTermsLoading;
+
+  /// No description provided for @registerAcceptTermsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Acepta los términos y la política de datos para crear tu cuenta.'**
+  String get registerAcceptTermsHint;
+
+  /// No description provided for @cartAddClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado'**
+  String get cartAddClosed;
+
+  /// No description provided for @cartAddClosedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La sucursal está cerrada; no recibe pedidos ahora.'**
+  String get cartAddClosedHint;
+
+  /// No description provided for @paymentCopyReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar referencia'**
+  String get paymentCopyReference;
+
+  /// No description provided for @paymentReferenceCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia copiada'**
+  String get paymentReferenceCopied;
+
+  /// No description provided for @recoverResendIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Reenviar código en {seconds} s'**
+  String recoverResendIn(int seconds);
+
+  /// No description provided for @staffDelayed.
+  ///
+  /// In es, this message translates to:
+  /// **'Demorado'**
+  String get staffDelayed;
+
+  /// No description provided for @staffUrgent.
+  ///
+  /// In es, this message translates to:
+  /// **'Urgente'**
+  String get staffUrgent;
+
+  /// No description provided for @updateRequiredTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualiza SaborHub'**
+  String get updateRequiredTitle;
+
+  /// No description provided for @updateRequiredMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta versión de la app ya no está disponible. Instala la última versión desde la tienda para seguir pidiendo.'**
+  String get updateRequiredMessage;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get updateAction;
+
+  /// No description provided for @updateOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la tienda. Busca SaborHub en Google Play.'**
+  String get updateOpenError;
+
+  /// No description provided for @updateRecommendedMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva de SaborHub con mejoras. Te recomendamos actualizar.'**
+  String get updateRecommendedMessage;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get updateLater;
+
+  /// No description provided for @cartTotalNoteCashOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El total final lo calcula el restaurante con los precios vigentes. Por ahora el pago se hace en la caja del restaurante.'**
+  String get cartTotalNoteCashOnly;
+
+  /// No description provided for @orderPayCashOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago con tarjeta no está disponible por ahora. Paga en la caja del restaurante.'**
+  String get orderPayCashOnly;
+
+  /// No description provided for @crashReportsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar reportes de fallos'**
+  String get crashReportsTitle;
+
+  /// No description provided for @crashReportsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Si la app falla, envía un reporte técnico sin tu nombre, correo ni identificación, para corregirlo.'**
+  String get crashReportsSubtitle;
+
+  /// No description provided for @pushChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos'**
+  String get pushChannelName;
+
+  /// No description provided for @pushChannelDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos del estado de tus pedidos y pagos.'**
+  String get pushChannelDescription;
+
+  /// No description provided for @pushSettingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de mis pedidos'**
+  String get pushSettingTitle;
+
+  /// No description provided for @pushSettingSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos cuando tu pedido o tu pago cambie de estado, aunque la app esté cerrada.'**
+  String get pushSettingSubtitle;
+
+  /// No description provided for @pushSettingBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Están bloqueados en los ajustes del teléfono. Toca para abrirlos.'**
+  String get pushSettingBlocked;
+
+  /// No description provided for @pushOrderUpdated.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu pedido cambió de estado.'**
+  String get pushOrderUpdated;
+
+  /// No description provided for @pushView.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get pushView;
+
+  /// No description provided for @pushAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Te avisamos cuando esté listo?'**
+  String get pushAskTitle;
+
+  /// No description provided for @pushAskMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe un aviso cuando tu pedido se confirme, esté listo o cambie el estado de tu pago, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.'**
+  String get pushAskMessage;
+
+  /// No description provided for @pushAskDecline.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get pushAskDecline;
+
+  /// No description provided for @pushAskAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Activar avisos'**
+  String get pushAskAccept;
+
+  /// No description provided for @loginOr.
+  ///
+  /// In es, this message translates to:
+  /// **'o'**
+  String get loginOr;
+
+  /// No description provided for @socialContinueWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar con Google'**
+  String get socialContinueWithGoogle;
+
+  /// No description provided for @msgSocialSignInFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo entrar con Google. Inténtalo de nuevo.'**
+  String get msgSocialSignInFailed;
+
+  /// No description provided for @msgSocialSignInUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El ingreso con Google no está disponible en este teléfono. Entra con tu correo y contraseña.'**
+  String get msgSocialSignInUnavailable;
+
+  /// No description provided for @msgSocialSessionLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cerró la sesión de Google. Vuelve a entrar con Google para continuar.'**
+  String get msgSocialSessionLost;
+
+  /// No description provided for @socialCompleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Completa tu registro'**
+  String get socialCompleteTitle;
+
+  /// No description provided for @socialCompleteSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con Google como {email}. Para terminar, confirma tus datos y acepta los términos.'**
+  String socialCompleteSubtitle(String email);
+
+  /// No description provided for @socialCompleteNoEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Entraste con Google. Para terminar, confirma tus datos y acepta los términos.'**
+  String get socialCompleteNoEmail;
+
+  /// No description provided for @socialLinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincula tu cuenta'**
+  String get socialLinkTitle;
+
+  /// No description provided for @socialLinkBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes una cuenta en SaborHub con {email}. Escribe tu contraseña una sola vez para vincularla con Google; después podrás entrar de las dos formas.'**
+  String socialLinkBody(String email);
+
+  /// No description provided for @socialLinkSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Vincular y entrar'**
+  String get socialLinkSubmit;
+
+  /// No description provided for @linkedProvidersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Formas de entrar'**
+  String get linkedProvidersTitle;
+
+  /// No description provided for @linkedProviderGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Google'**
+  String get linkedProviderGoogle;
+
+  /// No description provided for @linkedProviderLinked.
+  ///
+  /// In es, this message translates to:
+  /// **'Vinculado: puedes entrar con Google'**
+  String get linkedProviderLinked;
+
+  /// No description provided for @linkedProviderUnlink.
+  ///
+  /// In es, this message translates to:
+  /// **'Desvincular'**
+  String get linkedProviderUnlink;
+
+  /// No description provided for @linkedProviderUnlinkTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Desvincular Google?'**
+  String get linkedProviderUnlinkTitle;
+
+  /// No description provided for @linkedProviderUnlinkMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya no podrás entrar con Google. Seguirás entrando con tu correo y contraseña.'**
+  String get linkedProviderUnlinkMessage;
+
+  /// No description provided for @linkedProviderUnlinkNeedsPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Para desvincular Google primero crea una contraseña con «¿Olvidaste tu contraseña?» en el inicio de sesión.'**
+  String get linkedProviderUnlinkNeedsPassword;
+
+  /// No description provided for @linkedProviderUnlinked.
+  ///
+  /// In es, this message translates to:
+  /// **'Google desvinculado.'**
+  String get linkedProviderUnlinked;
+
+  /// No description provided for @requiredFieldsLegend.
+  ///
+  /// In es, this message translates to:
+  /// **'* Campo obligatorio'**
+  String get requiredFieldsLegend;
+
+  /// No description provided for @fieldRequiredSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{label}, obligatorio'**
+  String fieldRequiredSemantics(String label);
+
+  /// No description provided for @passwordRequirementsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu contraseña debe tener:'**
+  String get passwordRequirementsTitle;
+
+  /// No description provided for @passwordReqLength.
+  ///
+  /// In es, this message translates to:
+  /// **'Al menos 8 caracteres'**
+  String get passwordReqLength;
+
+  /// No description provided for @passwordReqUppercase.
+  ///
+  /// In es, this message translates to:
+  /// **'Una letra mayúscula (A–Z)'**
+  String get passwordReqUppercase;
+
+  /// No description provided for @passwordReqNumber.
+  ///
+  /// In es, this message translates to:
+  /// **'Un número'**
+  String get passwordReqNumber;
+
+  /// No description provided for @passwordReqSpecial.
+  ///
+  /// In es, this message translates to:
+  /// **'Un carácter especial, por ejemplo # \$ ! _'**
+  String get passwordReqSpecial;
+
+  /// No description provided for @passwordReqMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas coinciden'**
+  String get passwordReqMatch;
+
+  /// No description provided for @passwordReqMet.
+  ///
+  /// In es, this message translates to:
+  /// **'{requirement}: cumplido'**
+  String passwordReqMet(String requirement);
+
+  /// No description provided for @passwordReqPending.
+  ///
+  /// In es, this message translates to:
+  /// **'{requirement}: pendiente'**
+  String passwordReqPending(String requirement);
+
+  /// No description provided for @passwordReqAllMet.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña cumple todos los requisitos.'**
+  String get passwordReqAllMet;
+
+  /// No description provided for @msgPasswordRequirementsUnmet.
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña no cumple todos los requisitos de la lista.'**
+  String get msgPasswordRequirementsUnmet;
+
+  /// No description provided for @privacyDeleteBodyGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta acción no se puede deshacer. Tu cuenta no tiene contraseña: para confirmar, vuelve a entrar con Google.'**
+  String get privacyDeleteBodyGoogle;
+
+  /// No description provided for @privacyDeleteWithGoogle.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar con Google'**
+  String get privacyDeleteWithGoogle;
+
+  /// No description provided for @profileCreatePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear contraseña'**
+  String get profileCreatePassword;
+
+  /// No description provided for @profileCreatePasswordSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para entrar también con tu correo, con un código enviado a tu correo'**
+  String get profileCreatePasswordSubtitle;
+
+  /// No description provided for @profilePasswordCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña creada. Ya puedes entrar con tu correo y contraseña.'**
+  String get profilePasswordCreated;
+
+  /// No description provided for @locationOpenUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'Abierto · cierra a las {time}'**
+  String locationOpenUntil(String time);
+
+  /// No description provided for @locationClosedOpensToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre hoy a las {time}'**
+  String locationClosedOpensToday(String time);
+
+  /// No description provided for @locationClosedOpensTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre mañana a las {time}'**
+  String locationClosedOpensTomorrow(String time);
+
+  /// No description provided for @locationClosedOpensOnDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrado · abre el {day} a las {time}'**
+  String locationClosedOpensOnDay(String day, String time);
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In es, this message translates to:
+  /// **'lunes'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In es, this message translates to:
+  /// **'martes'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In es, this message translates to:
+  /// **'miércoles'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In es, this message translates to:
+  /// **'jueves'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In es, this message translates to:
+  /// **'viernes'**
+  String get weekdayFriday;
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In es, this message translates to:
+  /// **'sábado'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In es, this message translates to:
+  /// **'domingo'**
+  String get weekdaySunday;
+
+  /// No description provided for @locationEtaWalkMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {minutes} min a pie'**
+  String locationEtaWalkMinutes(int minutes);
+
+  /// No description provided for @locationEtaDriveMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {minutes} min en auto'**
+  String locationEtaDriveMinutes(int minutes);
+
+  /// No description provided for @locationEtaDriveHours.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {hours} h en auto'**
+  String locationEtaDriveHours(int hours);
+
+  /// No description provided for @locationEtaDriveHoursMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'≈ {hours} h {minutes} min en auto'**
+  String locationEtaDriveHoursMinutes(int hours, int minutes);
+
+  /// No description provided for @locationsSheetCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin locales} =1{1 local} other{{count} locales}}'**
+  String locationsSheetCount(int count);
+
+  /// No description provided for @locationsSheetHandleCollapsed.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales contraído. Toca para ver más'**
+  String get locationsSheetHandleCollapsed;
+
+  /// No description provided for @locationsSheetHandleMedium.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales a mitad de pantalla. Toca para expandir'**
+  String get locationsSheetHandleMedium;
+
+  /// No description provided for @locationsSheetHandleExpanded.
+  ///
+  /// In es, this message translates to:
+  /// **'Panel de locales expandido. Toca para contraer'**
+  String get locationsSheetHandleExpanded;
+
+  /// No description provided for @locationCardClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar tarjeta del local'**
+  String get locationCardClose;
+
+  /// No description provided for @locationsFilterOpenNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Abiertos ahora'**
+  String get locationsFilterOpenNow;
+
+  /// No description provided for @locationsSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar restaurante, sucursal o dirección'**
+  String get locationsSearchHint;
+
+  /// No description provided for @locationsSearchClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get locationsSearchClear;
+
+  /// No description provided for @locationsFilterEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get locationsFilterEmptyTitle;
+
+  /// No description provided for @locationsFilterEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos locales con esos filtros. Prueba ajustarlos o quitarlos.'**
+  String get locationsFilterEmptyMessage;
+
+  /// No description provided for @locationsClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get locationsClearFilters;
+
+  /// No description provided for @locationsMyLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi ubicación'**
+  String get locationsMyLocation;
+
+  /// No description provided for @locationsFitAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todos'**
+  String get locationsFitAll;
+
+  /// No description provided for @locationsLocationUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.'**
+  String get locationsLocationUnavailable;
+
+  /// No description provided for @cartItemRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó {name} del carrito'**
+  String cartItemRemoved(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get undo;
+
+  /// No description provided for @menuOfflineNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.'**
+  String get menuOfflineNotice;
+
+  /// No description provided for @cartAddOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get cartAddOffline;
+
+  /// No description provided for @cartAddOfflineHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión; reconéctate para pedir con precios vigentes.'**
+  String get cartAddOfflineHint;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

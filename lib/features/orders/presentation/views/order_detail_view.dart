@@ -1,0 +1,362 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/router/app_routes.dart';
+import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/utils/money.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
+import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
+import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/product_image.dart';
+import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+
+/// Detalle de un pedido (RF-28): avance del estado, productos, total y
+/// pago. Usa los datos de Mis pedidos, así que también se actualiza solo.
+class OrderDetailView extends StatelessWidget {
+  const OrderDetailView({
+    required this.orderId,
+    this.openPage = openPaymentPage,
+    this.cardPaymentEnabled = true,
+    super.key,
+  });
+
+  final int orderId;
+
+  /// Si es falso (Remote Config, RF-53, CA-52), no se ofrece pagar con
+  /// tarjeta y se indica pagar en caja. El backend aplica sus reglas igual.
+  final bool cardPaymentEnabled;
+
+  /// Abre la página de pago de Payphone (en los tests, una función falsa).
+  final OpenPaymentPage openPage;
+
+  void _pay(BuildContext context, int id) =>
+      unawaited(_payImpl(context, id, openPage));
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<OrdersViewModel, OrdersState>(
+        builder: (context, state) {
+          final order = state.byId(orderId);
+          return Scaffold(
+            appBar: AppBar(title: Text(context.l10n.orderNumber(orderId))),
+            body: switch ((state.status, order)) {
+              (_, final Order order) => _Detail(
+                order: order,
+                paying: state.payingOrderId == order.id,
+                onPay: () => _pay(context, order.id),
+                cardPaymentEnabled: cardPaymentEnabled,
+              ),
+              (OrdersStatus.loading, _) => const LoadingView(),
+              _ => MessageView(
+                icon: Icons.search_off,
+                title: context.l10n.orderNotFound,
+              ),
+            },
+          );
+        },
+      );
+}
+
+Future<void> _payImpl(
+  BuildContext context,
+  int orderId,
+  OpenPaymentPage openPage,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final viewModel = context.read<OrdersViewModel>();
+  final result = await viewModel.startCardPayment(orderId);
+  final message = switch (result) {
+    Success(:final value) =>
+      await openPage(value) ? null : l10n.orderPayOpenError,
+    Failed(:final failure) => l10n.failure(failure),
+  };
+  if (result is Success<Uri> && message == null) {
+    viewModel.awaitPaymentReturn(orderId);
+  }
+  if (message == null) return;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+class _Detail extends StatelessWidget {
+  const _Detail({
+    required this.order,
+    required this.paying,
+    required this.onPay,
+    required this.cardPaymentEnabled,
+  });
+
+  final Order order;
+  final bool paying;
+  final VoidCallback onPay;
+  final bool cardPaymentEnabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final sectionStyle = textTheme.titleSmall?.copyWith(
+      color: context.colors.textSecondary,
+      fontWeight: FontWeight.w600,
+    );
+    return ListView(
+      padding: context.centered(const EdgeInsets.fromLTRB(16, 16, 16, 32)),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${context.orderDateTime(order.createdAt)} · '
+                '${context.orderModalityLabel(order.modalidad)}',
+                style: textTheme.bodyMedium?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ),
+            OrderStatusChip(status: order.estado),
+          ],
+        ),
+        if (order.place case final place?) ...[
+          const SizedBox(height: 8),
+          _PlaceLine(place: place),
+        ],
+        const SizedBox(height: 16),
+        if (order.estado == OrderStatus.cancelado)
+          InfoBanner(message: l10n.orderCancelledInfo)
+        else
+          _StatusSteps(current: order.estado),
+        if (order.isActive) ...[
+          const SizedBox(height: 12),
+          Text(
+            l10n.orderChangesHint,
+            style: textTheme.bodySmall?.copyWith(
+              color: context.colors.textMuted,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        Text(l10n.orderProducts, style: sectionStyle),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            children: [
+              for (final line in order.lines)
+                ListTile(
+                  leading: ProductImage(
+                    imagenCodigo: line.imagenCodigo,
+                    imageUrl: line.imageUrl,
+                    size: 44,
+                    semanticLabel: line.nombre,
+                  ),
+                  title: Text(line.nombre),
+                  subtitle: Text(
+                    '${line.cantidad} × ${formatMoney(line.precioUnitario)}',
+                  ),
+                  trailing: Text(
+                    formatMoney(line.subtotal),
+                    style: textTheme.titleSmall,
+                  ),
+                ),
+              const Divider(height: 1),
+              ListTile(
+                title: Text(
+                  l10n.cartTotal,
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                trailing: Text(
+                  formatMoney(order.total),
+                  key: const Key('order_total'),
+                  style: textTheme.titleLarge?.copyWith(
+                    color: context.colors.highlightText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Text(l10n.orderPayment, style: sectionStyle),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              switch (order.payment) {
+                final Payment payment => ListTile(
+                  key: const Key('order_payment'),
+                  leading: const Icon(Icons.payments_outlined),
+                  // Wrap: con letra grande el monto baja a otra línea en
+                  // vez de apretar la etiqueta (UX-18).
+                  title: Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      PaymentStatusChip(status: payment.estado),
+                      Text(
+                        formatMoney(payment.valor),
+                        style: textTheme.titleSmall?.copyWith(
+                          color: context.colors.highlightText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                  subtitle: Text(
+                    [
+                      context.paymentMethodLabel(payment.metodo),
+                      ?payment.referencia,
+                    ].join(' · '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.go(AppRoutes.paymentResult(order.id)),
+                ),
+                null => ListTile(
+                  leading: const Icon(Icons.payments_outlined),
+                  title: Text(l10n.orderNoPayment),
+                ),
+              },
+              if (order.canPayByCard && !cardPaymentEnabled)
+                Padding(
+                  key: const Key('order_pay_cash_only'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: InfoBanner(message: l10n.orderPayCashOnly),
+                ),
+              if (order.canPayByCard && cardPaymentEnabled)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l10n.orderPayCardHint,
+                        style: textTheme.bodySmall?.copyWith(
+                          color: context.colors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      BusyButton(
+                        key: const Key('order_pay_card'),
+                        label: l10n.orderPayCard(formatMoney(order.total)),
+                        busy: paying,
+                        onPressed: onPay,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Solicitado → Confirmado → En preparación → Listo → Entregado.
+class _StatusSteps extends StatelessWidget {
+  const _StatusSteps({required this.current});
+
+  final OrderStatus current;
+
+  @override
+  Widget build(BuildContext context) {
+    final reached = OrderStatus.flow.indexOf(current);
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            for (final (i, step) in OrderStatus.flow.indexed)
+              // El lector de pantalla oye el paso y si está hecho, es el
+              // actual o falta; el ícono solo lo decía con color y forma.
+              MergeSemantics(
+                child: Semantics(
+                  key: Key('order_step_semantics_${step.name}'),
+                  label: i < reached
+                      ? context.l10n.orderStepDone(
+                          context.orderStatusLabel(step),
+                        )
+                      : i == reached
+                      ? context.l10n.orderStepCurrent(
+                          context.orderStatusLabel(step),
+                        )
+                      : context.l10n.orderStepPending(
+                          context.orderStatusLabel(step),
+                        ),
+                  selected: i == reached ? true : null,
+                  excludeSemantics: true,
+                  child: ListTile(
+                    key: Key('order_step_${step.name}'),
+                    dense: true,
+                    leading: Icon(
+                      i < reached
+                          ? Icons.check_circle
+                          : i == reached
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_unchecked,
+                      color: i <= reached
+                          ? context.colors.accent
+                          : context.colors.border,
+                    ),
+                    title: Text(
+                      context.orderStatusLabel(step),
+                      style: textTheme.bodyLarge?.copyWith(
+                        color: i <= reached
+                            ? context.colors.textPrimary
+                            : context.colors.textMuted,
+                        fontWeight: i == reached
+                            ? FontWeight.w700
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Restaurante y sucursal del pedido.
+class _PlaceLine extends StatelessWidget {
+  const _PlaceLine({required this.place});
+
+  final OrderPlace place;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(
+        Icons.storefront_outlined,
+        size: 18,
+        color: context.colors.textMuted,
+      ),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          place.label,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyMedium?.copyWith(color: context.colors.textSecondary),
+        ),
+      ),
+    ],
+  );
+}

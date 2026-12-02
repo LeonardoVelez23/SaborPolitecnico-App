@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "264508523090",
+    "project_id": "saborhub-74a63",
+    "storage_bucket": "saborhub-74a63.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:264508523090:android:a68354c18d9f217ca8558b",
+        "android_client_info": {
+          "package_name": "app.saborhub.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "264508523090-grl32adk6j5pu16nhpjsm88k8bjkvq7h.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.saborhub.com",
+            "certificate_hash": "6bddd4acf17f10e51efedbcca6b6f5562dd8fe5c"
+          }
+        },
+        {
+          "client_id": "264508523090-ea3jhfbg3urp4obrkfbr7aoo0quh2qo1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRiEgaYYepldDU2nWk0KQGp86JnDDumzk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "264508523090-ea3jhfbg3urp4obrkfbr7aoo0quh2qo1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "264508523090-djr5plvkuk61chs9mfu8kfhskag0nbj7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "app.saborhub.com"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,56 @@
+import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
+
+/// Sucursal de un restaurante que el cliente puede elegir (DERCAS 12, RF-37).
+class Branch extends Equatable {
+  const Branch({
+    required this.id,
+    required this.nombre,
+    required this.direccion,
+    required this.restauranteId,
+    required this.restauranteNombre,
+    required this.abierta,
+    this.telefono,
+    this.latitud,
+    this.longitud,
+    this.horario,
+  });
+
+  final int id;
+  final String nombre;
+  final String direccion;
+  final int restauranteId;
+  final String restauranteNombre;
+
+  /// Atiende ahora según su horario (lo calcula el servidor).
+  final bool abierta;
+  final String? telefono;
+
+  /// Coordenadas del local (opcionales: el administrador puede no tenerlas).
+  final double? latitud;
+  final double? longitud;
+
+  /// Horario semanal del local (`null` = sin restricción de horario).
+  final BranchSchedule? horario;
+
+  /// Ubicación del local, si se conocen ambas coordenadas.
+  GeoPoint? get location => switch ((latitud, longitud)) {
+    (final double lat, final double lng) => GeoPoint(lat, lng),
+    _ => null,
+  };
+
+  @override
+  List<Object?> get props => [
+    id,
+    nombre,
+    direccion,
+    restauranteId,
+    restauranteNombre,
+    abierta,
+    telefono,
+    latitud,
+    longitud,
+    horario,
+  ];
+}

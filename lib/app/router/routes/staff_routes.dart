@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/router/app_routes.dart';
+import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_profile_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_queue_views.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/table_detail_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/tables_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/take_order_view.dart';
+
+/// Fábricas de ViewModels para el shell y las rutas del personal (M9).
+/// Se componen exclusivamente en `lib/app/di/injection.dart`.
+class StaffRouteFactories {
+  const StaffRouteFactories({
+    required this.createOrders,
+    required this.createTables,
+    required this.createTakeOrder,
+  });
+
+  final StaffOrdersViewModel Function(StaffActor actor) createOrders;
+  final TablesViewModel Function(int sucursalId) createTables;
+  final TakeOrderViewModel Function(int sucursalId, int tableId)
+  createTakeOrder;
+}
+
+/// Ramas del shell del personal siguiendo el orden de [StaffTab].
+List<StatefulShellBranch> staffBranches({
+  required SessionCubit session,
+  required StaffRouteFactories factories,
+}) => [
+  for (final tab in StaffTab.values)
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.staffTab(tab),
+          builder: (context, state) => switch (tab) {
+            StaffTab.pedidos => const StaffBoardView(),
+            StaffTab.cocina => const KitchenView(),
+            StaffTab.listos => const ReadyView(),
+            StaffTab.mesas when session.user?.sucursalId == null =>
+              NoBranchView(title: context.l10n.staffTablesTitle),
+            StaffTab.mesas => TablesView(
+              onOpen: (table) => context.push(AppRoutes.staffTable(table.id)),
+            ),
+            StaffTab.perfil => const StaffProfileView(),
+          },
+          routes: [
+            if (tab == StaffTab.mesas)
+              GoRoute(
+                path: ':id',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '');
+                  if (id == null || session.user?.sucursalId == null) {
+                    return const NotFoundView();
+                  }
+                  return TableDetailView(
+                    tableId: id,
+                    tableName: _tableName(context, id),
+                    onNewRound: () =>
+                        context.push(AppRoutes.staffTableRound(id)),
+                  );
+                },
+                routes: [
+                  GoRoute(
+                    path: 'ronda',
+                    builder: (context, state) {
+                      final id = int.parse(state.pathParameters['id']!);
+                      final branchId = session.user?.sucursalId;
+                      if (branchId == null) return const NotFoundView();
+                      return BlocProvider(
+                        create: (_) =>
+                            factories.createTakeOrder(branchId, id)..load(),
+                        child: TakeOrderView(
+                          tableName: _tableName(context, id),
+                          onPlaced: () {
+                            context.read<StaffOrdersViewModel>().load();
+                            context.read<TablesViewModel>().load();
+                            context.pop();
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    ),
+];
+
+/// Nombre de la mesa según la lista cargada ("Mesa N" si aún no está).
+String _tableName(BuildContext context, int id) {
+  final tables = context.read<TablesViewModel>().state.tables;
+  return tables.where((t) => t.id == id).firstOrNull?.nombre ??
+      context.l10n.staffTableFallbackName(id);
+}

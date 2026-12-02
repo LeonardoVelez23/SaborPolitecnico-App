@@ -24,6 +24,7 @@ class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
   late final SessionCubit _session = sl<SessionCubit>();
   late final GoRouter _router = createRouter(
     _session,
+    dependencies: sl<AppRouterDependencies>(),
     updateRequired: () => sl<AppConfig>().update == UpdateRequirement.required,
   )..routerDelegate.addListener(_reportRoute);
 

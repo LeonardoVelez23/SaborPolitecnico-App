@@ -1,6 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
+import 'package:sabor_politecnico/app/router/app_router.dart';
+import 'package:sabor_politecnico/app/router/routes/auth_routes.dart';
+import 'package:sabor_politecnico/app/router/routes/client_routes.dart';
+import 'package:sabor_politecnico/app/router/routes/staff_routes.dart';
 import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/staff_repository_impl.dart';
@@ -62,6 +67,7 @@ import 'package:sabor_politecnico/features/branches/data/repositories/branches_r
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
@@ -158,6 +164,7 @@ void configureDependencies({
   _registerCart();
   _registerOrders();
   _registerStaff();
+  _registerRouter();
 }
 
 void _registerAuth({
@@ -265,6 +272,7 @@ void _registerBranches({
     ..registerLazySingleton(() => LoadBranchesUseCase(sl()))
     ..registerLazySingleton(() => SaveBranchUseCase(sl()))
     ..registerLazySingleton(() => LocateBranchesUseCase(sl()))
+    ..registerLazySingleton(SwitchBranchUseCase.new)
     ..registerFactory(() => BranchViewModel(sl(), sl(), sl()));
 }
 
@@ -438,5 +446,63 @@ void _registerStaff() {
         sucursalId: sucursalId,
         tableId: tableId,
       ),
+    );
+}
+
+/// Coordinadores entre features y fábricas de rutas (punto único de composición).
+void _registerRouter() {
+  sl
+    ..registerLazySingleton(
+      () => ClientCoordinator(
+        switchBranch: sl(),
+        catalogSync: sl(),
+        crashReporter: sl(),
+        pushNotifications: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => AuthRouteFactories(
+        createLogin: () => sl<LoginViewModel>(),
+        createRegister: () => sl<RegisterViewModel>(),
+        createCompleteSocialRegistration: () =>
+            sl<CompleteSocialRegistrationViewModel>(),
+        createLinkSocialAccount: () => sl<LinkSocialAccountViewModel>(),
+        createRecoverPassword: () => sl<RecoverPasswordViewModel>(),
+        createLegal: (type) => sl<LegalViewModel>(param1: type),
+        createSocialLogin: () => sl<SocialLoginViewModel>(),
+        hasSocialProviders: () => sl<SocialSignIn>().providers.isNotEmpty,
+      ),
+    )
+    ..registerFactory(
+      () => ClientRouteFactories(
+        createBranch: () => sl<BranchViewModel>(),
+        createMenu: () => sl<MenuViewModel>(),
+        createCart: () => sl<CartViewModel>(),
+        createOrders: () => sl<OrdersViewModel>(),
+        createProfile: () => sl<ProfileViewModel>(),
+        createBiometricOffer: () => sl<BiometricOfferViewModel>(),
+        createTileProvider: () => sl<TileProvider>(),
+        createLinkedProviders: () => sl<LinkedProvidersViewModel>(),
+        createBiometricSettings: () => sl<BiometricSettingsViewModel>(),
+        createNotificationsSettings: () => sl<NotificationsSettingsViewModel>(),
+        createChangePassword: () => sl<ChangePasswordViewModel>(),
+        createPayments: () => sl<PaymentsViewModel>(),
+        createPrivacy: () => sl<PrivacyViewModel>(),
+        createCrashReports: () => sl<CrashReportsViewModel>(),
+        createUpdateNotice: () => sl<UpdateNoticeViewModel>(),
+        settings: () => sl<AppConfig>().settings,
+        coordinator: sl(),
+      ),
+    )
+    ..registerFactory(
+      () => StaffRouteFactories(
+        createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
+        createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
+        createTakeOrder: (branchId, tableId) =>
+            sl<TakeOrderViewModel>(param1: branchId, param2: tableId),
+      ),
+    )
+    ..registerFactory(
+      () => AppRouterDependencies(auth: sl(), client: sl(), staff: sl()),
     );
 }

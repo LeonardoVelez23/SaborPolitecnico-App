@@ -66,7 +66,9 @@ import 'package:sabor_politecnico/features/profile/presentation/views/profile_vi
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/restaurant_status.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/restaurant_suspended_banner.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/take_order_product.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_state.dart';
@@ -618,6 +620,21 @@ final _screens = <String, Widget Function()>{
       ),
     ),
     child: TablesView(onOpen: (_) {}),
+  ),
+  'Aviso de restaurante suspendido': () => Scaffold(
+    body: SafeArea(
+      child: RestaurantSuspendedBanner(
+        status: RestaurantStatus(
+          id: 1,
+          nombre: 'Sabor',
+          suspendido: true,
+          motivo:
+              'Falta el pago de la mensualidad de diciembre; escribe a la '
+              'plataforma para reactivar el restaurante.',
+          suspendidoEn: DateTime(2026, 12, 2),
+        ),
+      ),
+    ),
   ),
   'Mesa (detalle)': () => BlocProvider<StaffOrdersViewModel>.value(
     value: _staffOrdersVm(StaffRole.mesero),

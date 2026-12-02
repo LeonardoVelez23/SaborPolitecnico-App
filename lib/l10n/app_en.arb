@@ -468,5 +468,22 @@
   "undo": "Undo",
   "menuOfflineNotice": "Offline. You're viewing the saved menu; reconnect to order.",
   "cartAddOffline": "Offline",
-  "cartAddOfflineHint": "Offline; reconnect to order with current prices."
+  "cartAddOfflineHint": "Offline; reconnect to order with current prices.",
+  "staffSuspendedTitle": "Your restaurant is suspended. Customers cannot place orders.",
+  "staffSuspendedReason": "Message from the platform: {reason}",
+  "@staffSuspendedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSuspendedSince": "Suspended since {date}",
+  "@staffSuspendedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

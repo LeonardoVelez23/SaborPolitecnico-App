@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/restaurant_suspended_banner.dart';
 
 /// Pantallas del personal con la barra inferior de su rol (RF-54). Las
 /// ramas del shell siguen el orden de [StaffTab]; la barra muestra solo las
@@ -22,7 +23,7 @@ class StaffShell extends StatelessWidget {
     final current = StaffTab.values[navigationShell.currentIndex];
     final selected = tabs.indexOf(current);
     return Scaffold(
-      body: navigationShell,
+      body: RestaurantSuspendedGate(child: navigationShell),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (index) {

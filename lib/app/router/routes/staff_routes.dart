@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
@@ -22,12 +23,14 @@ class StaffRouteFactories {
     required this.createOrders,
     required this.createTables,
     required this.createTakeOrder,
+    required this.createRestaurantStatus,
   });
 
   final StaffOrdersViewModel Function(StaffActor actor) createOrders;
   final TablesViewModel Function(int sucursalId) createTables;
   final TakeOrderViewModel Function(int sucursalId, int tableId)
   createTakeOrder;
+  final RestaurantStatusViewModel Function() createRestaurantStatus;
 }
 
 /// Ramas del shell del personal siguiendo el orden de [StaffTab].

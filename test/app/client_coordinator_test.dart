@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
 import 'package:sabor_politecnico/app/coordinators/menu_cart_mapper.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
+import 'package:sabor_politecnico/core/push/catalog_topic_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/push/catalog_sync.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -84,7 +85,7 @@ void main() {
     setUp(() async {
       push = FakePushMessaging();
       crashReporter = _RecordingCrashReporter();
-      final prefs = MemoryAppPreferences();
+      final prefs = StoreCatalogTopicPreferences(MemoryKeyValueStore());
       final catalogSync = CatalogSync(push, prefs);
       final pushNotifications = PushNotifications(
         push,

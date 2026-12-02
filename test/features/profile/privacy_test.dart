@@ -19,6 +19,7 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/priva
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 
 import '../../helpers/api_client_stub.dart';
+import '../../helpers/fake_session_controller.dart';
 import '../../helpers/fake_token_storage.dart';
 import '../../helpers/stub_adapter.dart';
 
@@ -92,7 +93,7 @@ void main() {
     setUp(() {
       getMyData = _MockGetMyData();
       delete = _MockDelete();
-      session = SessionCubit(FakeTokenStorage('jwt'));
+      session = createTestSessionCubit(FakeTokenStorage('jwt'));
       when(() => getMyData()).thenAnswer((_) async => Success(datos));
     });
 
@@ -167,7 +168,7 @@ void main() {
     setUp(() {
       getMyData = _MockGetMyData();
       delete = _MockDelete();
-      session = SessionCubit(FakeTokenStorage('jwt'));
+      session = createTestSessionCubit(FakeTokenStorage('jwt'));
       when(() => getMyData()).thenAnswer((_) async => Success(datos));
     });
 

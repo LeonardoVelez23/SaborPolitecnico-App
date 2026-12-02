@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/social_auth_usecases.dart';
@@ -49,7 +49,7 @@ class SocialLoginViewModel extends Cubit<SocialLoginState> {
     : super(SocialLoginState(providers: _login.providers));
 
   final SocialLoginUseCase _login;
-  final SessionCubit _session;
+  final SessionController _session;
 
   Future<void> signIn(SocialProvider provider) async {
     if (state.isBusy) return;

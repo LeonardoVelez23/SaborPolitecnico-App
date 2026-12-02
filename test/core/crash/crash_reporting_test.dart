@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
+import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/widgets/crash_reports_switch.dart';
@@ -17,18 +18,14 @@ class _RecordingReporter extends NoopCrashReporter {
 }
 
 void main() {
-  late MemoryAppPreferences preferences;
+  late CrashPreferences preferences;
   late _RecordingReporter reporter;
   late CrashReportingSettings settings;
 
   setUp(() {
-    preferences = MemoryAppPreferences();
+    preferences = StoreCrashPreferences(MemoryKeyValueStore());
     reporter = _RecordingReporter();
-    settings = CrashReportingSettings(
-      reporter,
-      preferences.readCrashReportsEnabled,
-      preferences.saveCrashReportsEnabled,
-    );
+    settings = CrashReportingSettings(reporter, preferences);
   });
 
   test('en depuración nunca se activa la recolección (RN-37)', () async {
@@ -46,7 +43,8 @@ void main() {
       await viewModel.setEnabled(enabled: false);
     },
     expect: () => [true, false],
-    verify: (_) => expect(preferences.crashReports, isFalse),
+    verify: (_) async =>
+        expect(await preferences.readCrashReportsEnabled(), isFalse),
   );
 
   testWidgets('el interruptor de Privacidad apaga los reportes', (
@@ -76,6 +74,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
-    expect(preferences.crashReports, isFalse);
+    expect(await preferences.readCrashReportsEnabled(), isFalse);
   });
 }

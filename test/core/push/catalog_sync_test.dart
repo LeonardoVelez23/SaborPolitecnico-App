@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
 import 'package:sabor_politecnico/core/push/catalog_sync.dart';
+import 'package:sabor_politecnico/core/push/catalog_topic_preferences.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 
@@ -8,16 +9,20 @@ import '../../helpers/push_fakes.dart';
 
 void main() {
   late FakePushMessaging messaging;
-  late MemoryAppPreferences preferences;
+  late CatalogTopicPreferences preferences;
   late CatalogSync sync;
 
   setUp(() {
     messaging = FakePushMessaging();
-    preferences = MemoryAppPreferences();
+    preferences = StoreCatalogTopicPreferences(MemoryKeyValueStore());
     sync = CatalogSync(messaging, preferences);
   });
 
   group('PushMessage catálogo', () {
+    test('NoopPushMessaging reporta plataforma none', () {
+      expect(const NoopPushMessaging().platform, 'none');
+    });
+
     test('reconoce {tipo: catalogo, sucursal_id}', () {
       final msg = PushMessage.fromData({
         'tipo': 'catalogo',
@@ -43,7 +48,7 @@ void main() {
 
         expect(messaging.subscribedTopics, ['sucursal_3']);
         expect(messaging.unsubscribedTopics, isEmpty);
-        expect(preferences.catalogTopicBranchId, 3);
+        expect(await preferences.readCatalogTopicBranchId(), 3);
       },
     );
 
@@ -63,14 +68,14 @@ void main() {
     test(
       'tras reiniciar la app da de baja el topic guardado si cambia la sucursal',
       () async {
-        preferences.catalogTopicBranchId = 5;
+        await preferences.saveCatalogTopicBranchId(5);
         final restarted = CatalogSync(messaging, preferences);
 
         await restarted.selectBranch(8);
 
         expect(messaging.unsubscribedTopics, ['sucursal_5']);
         expect(messaging.subscribedTopics, ['sucursal_8']);
-        expect(preferences.catalogTopicBranchId, 8);
+        expect(await preferences.readCatalogTopicBranchId(), 8);
       },
     );
 

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/coordinators/menu_cart_mapper.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
+import 'package:sabor_politecnico/features/app_update/presentation/widgets/open_store.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/widgets/remote_notices.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
@@ -23,6 +24,7 @@ class BranchMenuView extends StatefulWidget {
     required this.onOpenBranches,
     required this.createUpdateNotice,
     required this.notice,
+    required this.openStore,
     super.key,
   });
 
@@ -31,6 +33,7 @@ class BranchMenuView extends StatefulWidget {
   final VoidCallback onOpenBranches;
   final UpdateNoticeViewModel Function() createUpdateNotice;
   final String? Function() notice;
+  final OpenStore openStore;
 
   @override
   State<BranchMenuView> createState() => _BranchMenuViewState();
@@ -77,7 +80,10 @@ class _BranchMenuViewState extends State<BranchMenuView> {
                 : null,
             header: BlocProvider(
               create: (_) => widget.createUpdateNotice()..load(),
-              child: RemoteNotices(notice: widget.notice()),
+              child: RemoteNotices(
+                notice: widget.notice(),
+                open: widget.openStore,
+              ),
             ),
             productAction: (product) => AddToCartButton(
               product: toCartProduct(product),

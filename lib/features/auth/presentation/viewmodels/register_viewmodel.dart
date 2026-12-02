@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/registration.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/get_legal_version_usecase.dart';
@@ -22,7 +22,7 @@ class RegisterViewModel extends Cubit<RegisterState> {
   final RegisterUseCase _register;
   final GetLegalVersionUseCase _getLegalVersion;
   final LoginUseCase _login;
-  final SessionCubit _session;
+  final SessionController _session;
 
   Future<void> loadLegalVersion() async {
     emit(state.copyWith(legalStatus: LegalVersionStatus.loading));

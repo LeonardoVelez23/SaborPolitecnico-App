@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:sabor_politecnico/core/platform/app_settings_opener.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/devices_repository.dart';
@@ -21,7 +22,6 @@ class FakePushMessaging implements PushMessaging {
   PushMessage? initial;
   int permissionRequests = 0;
   int deletedTokens = 0;
-  int settingsOpened = 0;
   final subscribedTopics = <String>[];
   final unsubscribedTopics = <String>[];
   final activeTopics = <String>{};
@@ -62,9 +62,6 @@ class FakePushMessaging implements PushMessaging {
 
   @override
   Future<PushMessage?> initialMessage() async => initial;
-
-  @override
-  Future<void> openSettings() async => settingsOpened++;
 
   @override
   Future<void> subscribeToTopic(String topic) async {
@@ -120,4 +117,11 @@ class MemoryPushPreferences implements PushPreferences {
 
   @override
   Future<void> savePrompted() async => prompted = true;
+}
+
+class FakeAppSettingsOpener implements AppSettingsOpener {
+  int opened = 0;
+
+  @override
+  Future<void> openAppSettings() async => opened++;
 }

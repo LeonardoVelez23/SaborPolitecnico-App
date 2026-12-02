@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/auth_remote_datasource.dart';
 
 import '../../../helpers/api_client_stub.dart';
@@ -33,31 +32,6 @@ void main() {
       'version_legal': '2026-11-13',
     });
     expect(request.headers.containsKey('Authorization'), isFalse);
-  });
-
-  test('getLegalVersion lee data.version', () async {
-    final adapter = StubAdapter(
-      body: {
-        'success': true,
-        'data': {'version': '2026-11-13', 'documentos': []},
-      },
-    );
-
-    final version = await AuthRemoteDataSourceImpl(
-      apiClientWith(adapter),
-    ).getLegalVersion();
-
-    expect(version, '2026-11-13');
-    expect(adapter.lastRequest!.path, 'legal');
-  });
-
-  test('getLegalVersion sin versión lanza ServerException', () async {
-    final adapter = StubAdapter(body: {'success': true, 'data': {}});
-
-    expect(
-      AuthRemoteDataSourceImpl(apiClientWith(adapter)).getLegalVersion(),
-      throwsA(isA<ServerException>()),
-    );
   });
 
   test('resetPassword usa los nombres de campo del backend', () async {

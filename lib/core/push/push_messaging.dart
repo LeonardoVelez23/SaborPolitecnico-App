@@ -80,9 +80,6 @@ abstract interface class PushMessaging {
   /// Aviso que abrió la app desde cerrada (una sola vez).
   Future<PushMessage?> initialMessage();
 
-  /// Abre los ajustes de la app en el sistema.
-  Future<void> openSettings();
-
   /// Suscribe el dispositivo a un topic de FCM (p. ej. `sucursal_<id>`).
   Future<void> subscribeToTopic(String topic);
 
@@ -95,7 +92,7 @@ class NoopPushMessaging implements PushMessaging {
   const NoopPushMessaging();
 
   @override
-  String get platform => 'android';
+  String get platform => 'none';
 
   @override
   Future<PushPermission> permission() async => PushPermission.denied;
@@ -120,9 +117,6 @@ class NoopPushMessaging implements PushMessaging {
 
   @override
   Future<PushMessage?> initialMessage() async => null;
-
-  @override
-  Future<void> openSettings() async {}
 
   @override
   Future<void> subscribeToTopic(String topic) async {}

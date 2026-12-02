@@ -5,9 +5,10 @@ import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/config/app_config.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/app_update/data/repositories/update_preferences_impl.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/views/update_required_view.dart';
 
@@ -29,7 +30,7 @@ void main() {
           settings: const RemoteSettings(minimumBuild: 5),
           installedBuild: 3,
         ),
-        preferences: MemoryAppPreferences(),
+        keyValueStore: MemoryKeyValueStore(),
       );
       await tester.pumpWidget(const SaborPolitecnicoApp());
       await sl<SessionCubit>().restore();
@@ -99,7 +100,10 @@ void main() {
 
     blocTest<UpdateNoticeViewModel, bool>(
       'avisa la versión recomendada y recuerda que se cerró',
-      build: () => UpdateNoticeViewModel(recommended(), MemoryAppPreferences()),
+      build: () => UpdateNoticeViewModel(
+        recommended(),
+        UpdatePreferencesImpl(MemoryKeyValueStore()),
+      ),
       act: (viewModel) async {
         await viewModel.load();
         await viewModel.dismiss();
@@ -111,7 +115,9 @@ void main() {
       'no vuelve a avisar la misma versión',
       build: () => UpdateNoticeViewModel(
         recommended(),
-        MemoryAppPreferences(dismissedBuild: 9),
+        UpdatePreferencesImpl(
+          MemoryKeyValueStore({'pref_dismissed_recommended_build': '9'}),
+        ),
       ),
       act: (viewModel) => viewModel.load(),
       expect: () => [false],
@@ -119,8 +125,10 @@ void main() {
 
     blocTest<UpdateNoticeViewModel, bool>(
       'sin versión recomendada no avisa',
-      build: () =>
-          UpdateNoticeViewModel(StaticAppConfig(), MemoryAppPreferences()),
+      build: () => UpdateNoticeViewModel(
+        StaticAppConfig(),
+        UpdatePreferencesImpl(MemoryKeyValueStore()),
+      ),
       act: (viewModel) => viewModel.load(),
       expect: () => <bool>[],
     );

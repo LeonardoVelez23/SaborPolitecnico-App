@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_interceptor.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 
@@ -62,12 +63,14 @@ class _ScriptedAdapter implements HttpClientAdapter {
 ApiClient _cachedClient(HttpClientAdapter adapter, HttpCacheStore store) {
   final dio = Dio(BaseOptions(baseUrl: 'https://api.test/api/v1/'))
     ..httpClientAdapter = adapter
-    ..interceptors.add(HttpCacheInterceptor(store));
+    ..interceptors.add(HttpCacheInterceptor(store, publicCatalogCachePolicy()));
   return ApiClient(dio, cacheStore: store);
 }
 
 void main() {
-  group('isHttpCacheableRequest', () {
+  group('CachePolicy', () {
+    final policy = publicCatalogCachePolicy();
+
     RequestOptions req(String method, String path) => RequestOptions(
       method: method,
       baseUrl: 'https://api.test/api/v1/',
@@ -86,7 +89,7 @@ void main() {
         'productos',
         'productos/42',
       ]) {
-        expect(isHttpCacheableRequest(req('GET', path)), isTrue, reason: path);
+        expect(policy.isCacheable(req('GET', path)), isTrue, reason: path);
       }
     });
 
@@ -99,11 +102,11 @@ void main() {
         'pagos/mios',
         'clientes',
       ]) {
-        expect(isHttpCacheableRequest(req('GET', path)), isFalse, reason: path);
+        expect(policy.isCacheable(req('GET', path)), isFalse, reason: path);
       }
-      expect(isHttpCacheableRequest(req('POST', 'productos')), isFalse);
-      expect(isHttpCacheableRequest(req('PUT', 'productos/1')), isFalse);
-      expect(isHttpCacheableRequest(req('DELETE', 'productos/1')), isFalse);
+      expect(policy.isCacheable(req('POST', 'productos')), isFalse);
+      expect(policy.isCacheable(req('PUT', 'productos/1')), isFalse);
+      expect(policy.isCacheable(req('DELETE', 'productos/1')), isFalse);
     });
   });
 

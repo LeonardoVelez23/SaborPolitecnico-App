@@ -4,19 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/views/login_view.dart';
 
 import '../../../helpers/biometric_fakes.dart';
-import '../../../helpers/fake_token_storage.dart';
+import '../../../helpers/fake_session_controller.dart';
 
 class _MockLoginUseCase extends Mock implements LoginUseCase {}
 
-class _MockRepository extends Mock implements AuthRepository {}
+class _MockRepository extends Mock implements BiometricRepository {}
 
 void main() {
   late _MockLoginUseCase login;
@@ -31,7 +30,7 @@ void main() {
           home: BlocProvider(
             create: (_) => loginViewModelWithoutBiometric(
               login,
-              SessionCubit(FakeTokenStorage()),
+              FakeSessionController(),
               _MockRepository(),
             ),
             child: LoginView(sessionExpired: expired),

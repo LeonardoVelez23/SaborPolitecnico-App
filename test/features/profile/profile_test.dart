@@ -10,7 +10,6 @@ import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/domain/entities/user_profile.dart';
@@ -29,6 +28,7 @@ import 'package:sabor_politecnico/features/profile/presentation/views/profile_vi
 import 'package:sabor_politecnico/features/profile/presentation/widgets/photo_picker.dart';
 
 import '../../helpers/api_client_stub.dart';
+import '../../helpers/fake_session_controller.dart';
 import '../../helpers/fake_token_storage.dart';
 import '../../helpers/stub_adapter.dart';
 
@@ -632,7 +632,7 @@ void main() {
     testWidgets('cerrar sesión borra antes el token de avisos (RF-47)', (
       tester,
     ) async {
-      final session = SessionCubit(FakeTokenStorage());
+      final session = createTestSessionCubit(FakeTokenStorage());
       await session.start('jwt');
       final calls = <String>[];
       session.stream.listen((status) => calls.add('session:${status.name}'));

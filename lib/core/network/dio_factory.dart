@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sabor_politecnico/core/constants/api_constants.dart';
 import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_interceptor.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
@@ -10,6 +11,7 @@ Dio createDio({
   required TokenStorage tokenStorage,
   required void Function() onUnauthorized,
   HttpCacheStore? cacheStore,
+  CachePolicy? cachePolicy,
   String? baseUrl,
 }) {
   final url = baseUrl ?? ApiConstants.baseUrl;
@@ -28,8 +30,8 @@ Dio createDio({
     AuthInterceptor(tokenStorage: tokenStorage, onUnauthorized: onUnauthorized),
   );
 
-  if (cacheStore != null) {
-    dio.interceptors.add(HttpCacheInterceptor(cacheStore));
+  if (cacheStore != null && cachePolicy != null) {
+    dio.interceptors.add(HttpCacheInterceptor(cacheStore, cachePolicy));
   }
 
   if (kDebugMode) {

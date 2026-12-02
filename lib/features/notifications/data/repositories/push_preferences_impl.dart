@@ -1,22 +1,27 @@
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
 
-/// [PushPreferences] sobre las preferencias locales de la app.
+/// [PushPreferences] sobre [KeyValueStore].
 class PushPreferencesImpl implements PushPreferences {
-  const PushPreferencesImpl(this._preferences);
+  const PushPreferencesImpl(this._store);
 
-  final AppPreferences _preferences;
+  static const _pushEnabledKey = 'pref_push_enabled';
+  static const _pushPromptedKey = 'pref_push_prompted';
+
+  final KeyValueStore _store;
 
   @override
-  Future<bool> readEnabled() => _preferences.readPushEnabled();
+  Future<bool> readEnabled() async =>
+      await _store.read(_pushEnabledKey) != 'false';
 
   @override
   Future<void> saveEnabled({required bool enabled}) =>
-      _preferences.savePushEnabled(enabled: enabled);
+      _store.write(_pushEnabledKey, '$enabled');
 
   @override
-  Future<bool> readPrompted() => _preferences.readPushPrompted();
+  Future<bool> readPrompted() async =>
+      await _store.read(_pushPromptedKey) == 'true';
 
   @override
-  Future<void> savePrompted() => _preferences.savePushPrompted();
+  Future<void> savePrompted() => _store.write(_pushPromptedKey, 'true');
 }

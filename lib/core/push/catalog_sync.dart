@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/push/catalog_topic_preferences.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 
 /// Suscripción al topic FCM del catálogo (`sucursal_<id>`) y recepción de
@@ -14,7 +14,7 @@ class CatalogSync {
   CatalogSync(this._messaging, this._preferences);
 
   final PushMessaging _messaging;
-  final AppPreferences _preferences;
+  final CatalogTopicPreferences _preferences;
 
   int? _subscribedBranchId;
   Future<void> _queue = Future<void>.value();

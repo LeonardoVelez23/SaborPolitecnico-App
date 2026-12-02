@@ -273,10 +273,14 @@ void main() {
   });
 
   group('interruptor de Perfil', () {
+    late FakeAppSettingsOpener settingsOpener;
+
+    setUp(() => settingsOpener = FakeAppSettingsOpener());
+
     Future<NotificationsSettingsViewModel> pumpSwitch(
       WidgetTester tester,
     ) async {
-      final viewModel = NotificationsSettingsViewModel(push);
+      final viewModel = NotificationsSettingsViewModel(push, settingsOpener);
       await viewModel.load();
       await tester.pumpWidget(
         MaterialApp(
@@ -328,7 +332,7 @@ void main() {
 
       await tester.tap(find.byKey(const Key('notifications_switch')));
       await tester.pumpAndSettle();
-      expect(messaging.settingsOpened, 1);
+      expect(settingsOpener.opened, 1);
       await viewModel.close();
     });
 

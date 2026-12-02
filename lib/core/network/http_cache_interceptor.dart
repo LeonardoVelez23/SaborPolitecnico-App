@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 
 /// Clave en `Response.extra`: `true` cuando no hubo conexión y se devolvió
@@ -10,8 +11,6 @@ const String fromOfflineCacheKey = 'fromOfflineCache';
 
 const String _cacheKeyExtra = '_httpCacheKey';
 const String _cacheEntryExtra = '_httpCacheEntry';
-
-final RegExp _numericId = RegExp(r'^\d+$');
 
 /// Clave canónica de caché para un `GET`: origen + ruta + parámetros ordenados.
 String httpCacheKeyFor(Uri uri) {
@@ -36,33 +35,10 @@ String httpCacheKeyFor(Uri uri) {
       : 'GET $origin$path?${query.join('&')}';
 }
 
-/// Solo las rutas públicas del catálogo y textos legales que el backend marca
-/// con `Cache-Control: no-cache` + `ETag`. Todo lo demás es `no-store`.
-bool isHttpCacheableRequest(RequestOptions options) {
-  if (options.method.toUpperCase() != 'GET') return false;
-  var path = options.uri.path;
-  const apiPrefix = '/api/v1/';
-  final prefixIndex = path.indexOf(apiPrefix);
-  if (prefixIndex != -1) {
-    path = path.substring(prefixIndex + apiPrefix.length);
-  }
-  final segments = path.split('/').where((s) => s.isNotEmpty).toList();
-  return switch (segments) {
-    ['legal'] => true,
-    ['legal', final tipo] when tipo.isNotEmpty => true,
-    ['sucursales'] => true,
-    ['sucursales', final id] when _numericId.hasMatch(id) => true,
-    ['categorias'] => true,
-    ['categorias', final id] when _numericId.hasMatch(id) => true,
-    ['productos'] => true,
-    ['productos', final id] when _numericId.hasMatch(id) => true,
-    _ => false,
-  };
-}
-
 /// Interceptor de Dio para caché HTTP con revalidación `ETag` / `If-None-Match`.
 ///
-/// - En rutas públicas permitidas envía `If-None-Match` con el `ETag` guardado.
+/// - En rutas permitidas por [_policy] envía `If-None-Match` con el `ETag`
+///   guardado.
 /// - Ante un `304 Not Modified` devuelve el cuerpo guardado como `200` (ya
 ///   revalidado: `fromOfflineCache` es `false`).
 /// - Ante un fallo de red devuelve el cuerpo guardado marcado con
@@ -71,16 +47,17 @@ bool isHttpCacheableRequest(RequestOptions options) {
 /// - Respeta `Cache-Control: no-store`: nunca guarda respuestas con esa
 ///   directiva.
 class HttpCacheInterceptor extends Interceptor {
-  HttpCacheInterceptor(this._store);
+  HttpCacheInterceptor(this._store, this._policy);
 
   final HttpCacheStore _store;
+  final CachePolicy _policy;
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    if (!isHttpCacheableRequest(options)) {
+    if (!_policy.isCacheable(options)) {
       handler.next(options);
       return;
     }

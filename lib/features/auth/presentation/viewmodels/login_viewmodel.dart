@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
@@ -16,7 +16,7 @@ class LoginViewModel extends Cubit<LoginState> {
   ) : super(const LoginState());
 
   final LoginUseCase _login;
-  final SessionCubit _session;
+  final SessionController _session;
   final GetBiometricStatusUseCase _biometricStatus;
   final LoginWithBiometricUseCase _biometricLogin;
 

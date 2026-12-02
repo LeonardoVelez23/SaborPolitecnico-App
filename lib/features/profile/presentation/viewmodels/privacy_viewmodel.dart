@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/profile/domain/usecases/delete_account_usecase.dart';
 import 'package:sabor_politecnico/features/profile/domain/usecases/get_my_data_usecase.dart';
@@ -16,7 +16,7 @@ class PrivacyViewModel extends Cubit<PrivacyState> {
 
   final GetMyDataUseCase _getMyData;
   final DeleteAccountUseCase _deleteAccount;
-  final SessionCubit _session;
+  final SessionController _session;
 
   /// Limpieza del dispositivo tras eliminar la cuenta (p. ej. el token de
   /// notificaciones); la arma la inyección de dependencias.

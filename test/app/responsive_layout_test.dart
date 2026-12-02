@@ -27,6 +27,7 @@ import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
@@ -516,16 +517,21 @@ final _screens = <String, Widget Function()>{
           'recibirá pedidos hasta que abra.',
     ),
   ),
-  'Locales': () => BlocProvider<BranchViewModel>.value(
-    value: _Branches(
-      BranchState(
-        status: BranchStatus.ready,
-        branches: _branches,
-        selected: _branches.first,
-        userLocation: const GeoPoint(-0.8460, -80.1650),
-        distances: const {1: 1234567},
+  'Locales': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<BranchViewModel>.value(
+        value: _Branches(
+          BranchState(
+            status: BranchStatus.ready,
+            branches: _branches,
+            selected: _branches.first,
+            userLocation: const GeoPoint(-0.8460, -80.1650),
+            distances: const {1: 1234567},
+          ),
+        ),
       ),
-    ),
+      BlocProvider(create: (_) => LocationsViewModel()),
+    ],
     child: LocationsView(
       onChoose: (_) async {},
       tileProvider: FakeTileProvider(),

@@ -15,6 +15,15 @@ class LegalRepositoryImpl implements LegalRepository {
       _remote.getCachedDocument(type);
 
   @override
+  Future<Result<String>> getVersion() async {
+    try {
+      return Success(await _remote.getVersion());
+    } on AppException catch (e) {
+      return Failed(e.toFailure());
+    }
+  }
+
+  @override
   Future<Result<LegalDocument>> getDocument(LegalDocumentType type) async {
     try {
       final cached = await _remote.getCachedDocument(type);

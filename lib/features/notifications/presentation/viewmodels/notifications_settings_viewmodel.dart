@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/platform/app_settings_opener.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 
@@ -45,10 +46,11 @@ class NotificationsSettingsState extends Equatable {
 
 /// Interruptor "Avisos de mis pedidos" de Perfil (RF-47).
 class NotificationsSettingsViewModel extends Cubit<NotificationsSettingsState> {
-  NotificationsSettingsViewModel(this._push)
+  NotificationsSettingsViewModel(this._push, this._settingsOpener)
     : super(const NotificationsSettingsState());
 
   final PushNotifications _push;
+  final AppSettingsOpener _settingsOpener;
 
   /// Lee la preferencia y el permiso (también al volver de los ajustes).
   Future<void> load() async {
@@ -66,7 +68,9 @@ class NotificationsSettingsViewModel extends Cubit<NotificationsSettingsState> {
     if (enabled) {
       final permission = await _push.enable();
       // El sistema ya no muestra su diálogo: se activa en los ajustes.
-      if (permission == PushPermission.denied) await _push.openSettings();
+      if (permission == PushPermission.denied) {
+        await _settingsOpener.openAppSettings();
+      }
       if (isClosed) return;
       emit(state.copyWith(enabled: true, permission: permission, busy: false));
     } else {
@@ -76,5 +80,5 @@ class NotificationsSettingsViewModel extends Cubit<NotificationsSettingsState> {
     }
   }
 
-  Future<void> openSettings() => _push.openSettings();
+  Future<void> openSettings() => _settingsOpener.openAppSettings();
 }

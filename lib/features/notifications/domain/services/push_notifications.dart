@@ -136,8 +136,6 @@ class PushNotifications {
     await _messaging.deleteToken();
   }
 
-  Future<void> openSettings() => _messaging.openSettings();
-
   Future<void> _register() async {
     final token = await _messaging.token();
     if (token == null) return;

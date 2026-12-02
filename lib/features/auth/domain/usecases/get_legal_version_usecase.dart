@@ -1,11 +1,11 @@
 import 'package:sabor_politecnico/core/utils/result.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/legal_version_source.dart';
 
 /// Versión vigente de los textos legales que se acepta al registrarse.
 class GetLegalVersionUseCase {
-  const GetLegalVersionUseCase(this._repository);
+  const GetLegalVersionUseCase(this._source);
 
-  final AuthRepository _repository;
+  final LegalVersionSource _source;
 
-  Future<Result<String>> call() => _repository.getLegalVersion();
+  Future<Result<String>> call() => _source.getVersion();
 }

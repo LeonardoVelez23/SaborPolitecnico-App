@@ -1,17 +1,14 @@
 import 'package:flutter/foundation.dart';
+import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Abre un enlace externo; inyectable en pruebas.
 typedef ExternalUriLauncher = Future<bool> Function(Uri url);
 
-Future<bool> defaultExternalLauncher(Uri url) async {
-  try {
-    return await launchUrl(url, mode: LaunchMode.externalApplication);
-  } on Exception {
-    return false;
-  }
-}
+const UrlLauncher _defaultUrlLauncher = DeviceUrlLauncher();
+
+Future<bool> defaultExternalLauncher(Uri url) =>
+    _defaultUrlLauncher.openExternal(url);
 
 /// URI de Google Maps web para indicaciones hacia [branch] (sin clave API).
 Uri directionsFallbackUri(Branch branch) {

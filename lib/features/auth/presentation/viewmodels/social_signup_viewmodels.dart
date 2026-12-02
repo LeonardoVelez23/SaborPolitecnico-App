@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
@@ -66,7 +66,7 @@ class CompleteSocialRegistrationViewModel
   final CompleteSocialRegistrationUseCase _complete;
   final GetLegalVersionUseCase _getLegalVersion;
   final SocialLoginUseCase _login;
-  final SessionCubit _session;
+  final SessionController _session;
 
   Future<void> loadLegalVersion() async {
     emit(state.copyWith(legalStatus: LegalVersionStatus.loading));
@@ -156,7 +156,7 @@ class LinkSocialAccountViewModel extends Cubit<LinkSocialAccountState> {
 
   final LinkSocialAccountUseCase _link;
   final SocialLoginUseCase _login;
-  final SessionCubit _session;
+  final SessionController _session;
 
   void clearError() {
     if (state.error != null && !state.isSubmitting) {

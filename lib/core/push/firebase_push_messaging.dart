@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/l10n/app_localizations.dart';
 
@@ -124,11 +123,6 @@ class FirebasePushMessaging implements PushMessaging {
     title: message.notification?.title,
     body: message.notification?.body,
   );
-
-  @override
-  Future<void> openSettings() async {
-    await Geolocator.openAppSettings();
-  }
 
   @override
   Future<void> subscribeToTopic(String topic) async {

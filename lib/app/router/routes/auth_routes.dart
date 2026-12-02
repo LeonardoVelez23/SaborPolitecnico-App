@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/app/splash/splash_view.dart';
+import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/views/update_required_view.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
@@ -34,6 +35,7 @@ class AuthRouteFactories {
     required this.createLegal,
     required this.createSocialLogin,
     required this.hasSocialProviders,
+    required this.urlLauncher,
   });
 
   final LoginViewModel Function() createLogin;
@@ -45,6 +47,7 @@ class AuthRouteFactories {
   final LegalViewModel Function(LegalDocumentType type) createLegal;
   final SocialLoginViewModel Function() createSocialLogin;
   final bool Function() hasSocialProviders;
+  final UrlLauncher urlLauncher;
 }
 
 /// Rutas de arranque, actualización obligatoria, autenticación y textos legales.
@@ -54,8 +57,10 @@ List<RouteBase> authRoutes({
 }) => [
   GoRoute(
     path: AppRoutes.update,
-    pageBuilder: (context, state) =>
-        fadeTransitionPage(state, const UpdateRequiredView()),
+    pageBuilder: (context, state) => fadeTransitionPage(
+      state,
+      UpdateRequiredView(open: factories.urlLauncher.openExternal),
+    ),
   ),
   GoRoute(
     path: AppRoutes.splash,

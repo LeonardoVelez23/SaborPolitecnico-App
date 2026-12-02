@@ -13,6 +13,7 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register_viewmodel.dart';
 
 import '../../../helpers/auth_fixtures.dart';
+import '../../../helpers/fake_session_controller.dart';
 import '../../../helpers/fake_token_storage.dart';
 import '../../../helpers/registration_fixtures.dart';
 
@@ -36,7 +37,7 @@ void main() {
     legalVersion = _MockLegalVersion();
     login = _MockLogin();
     storage = FakeTokenStorage();
-    session = SessionCubit(storage);
+    session = createTestSessionCubit(storage);
     when(
       () => legalVersion(),
     ).thenAnswer((_) async => const Success('2026-11-13'));

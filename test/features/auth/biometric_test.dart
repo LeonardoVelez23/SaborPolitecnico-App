@@ -9,11 +9,11 @@ import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
-import 'package:sabor_politecnico/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/biometric_remote_datasource.dart';
 import 'package:sabor_politecnico/features/auth/data/models/biometric_login_model.dart';
-import 'package:sabor_politecnico/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:sabor_politecnico/features/auth/data/repositories/biometric_repository_impl.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/user_role.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
@@ -27,11 +27,12 @@ import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_r
 
 import '../../helpers/auth_fixtures.dart';
 import '../../helpers/biometric_fakes.dart';
+import '../../helpers/fake_session_controller.dart';
 import '../../helpers/fake_token_storage.dart';
 
-class _MockRemote extends Mock implements AuthRemoteDataSource {}
+class _MockRemote extends Mock implements BiometricRemoteDataSource {}
 
-class _MockRepository extends Mock implements AuthRepository {}
+class _MockRepository extends Mock implements BiometricRepository {}
 
 class _MockLogin extends Mock implements LoginUseCase {}
 
@@ -47,12 +48,12 @@ void main() {
   group('datos', () {
     late _MockRemote remote;
     late FakeBiometricStorage storage;
-    late AuthRepositoryImpl repository;
+    late BiometricRepositoryImpl repository;
 
     setUp(() {
       remote = _MockRemote();
       storage = FakeBiometricStorage();
-      repository = AuthRepositoryImpl(remote, storage);
+      repository = BiometricRepositoryImpl(remote, storage);
     });
 
     test('la respuesta del ingreso trae la sesión y la credencial nueva', () {
@@ -247,13 +248,13 @@ void main() {
     late _MockRemote remote;
     late FakeBiometricStorage storage;
     late FakeBiometricAuthenticator authenticator;
-    late AuthRepositoryImpl repository;
+    late BiometricRepositoryImpl repository;
 
     setUp(() {
       remote = _MockRemote();
       storage = FakeBiometricStorage();
       authenticator = FakeBiometricAuthenticator();
-      repository = AuthRepositoryImpl(remote, storage);
+      repository = BiometricRepositoryImpl(remote, storage);
       when(
         () => remote.enableBiometric(device: any(named: 'device')),
       ).thenAnswer((_) async => _credencial);
@@ -397,7 +398,7 @@ void main() {
       repository = _MockRepository();
       authenticator = FakeBiometricAuthenticator();
       tokens = FakeTokenStorage();
-      session = SessionCubit(tokens);
+      session = createTestSessionCubit(tokens);
       when(repository.hasBiometricCredential).thenAnswer((_) async => true);
     });
 

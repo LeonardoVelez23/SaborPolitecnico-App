@@ -13,6 +13,7 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch_sched
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/open_directions.dart';
 
@@ -126,8 +127,11 @@ Widget _app({
     ),
     child: child!,
   ),
-  home: BlocProvider.value(
-    value: viewModel,
+  home: MultiBlocProvider(
+    providers: [
+      BlocProvider.value(value: viewModel),
+      BlocProvider(create: (_) => LocationsViewModel()),
+    ],
     child: LocationsView(
       onChoose: onChoose,
       tileProvider: tileProvider ?? FakeTileProvider(),

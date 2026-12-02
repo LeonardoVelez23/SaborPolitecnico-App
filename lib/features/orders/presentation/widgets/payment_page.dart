@@ -1,29 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 
 /// Abre la página de pago; devuelve false si no se pudo abrir.
 typedef OpenPaymentPage = Future<bool> Function(Uri url);
+
+const UrlLauncher _defaultUrlLauncher = DeviceUrlLauncher();
 
 /// Pestaña del navegador dentro de la app (Chrome Custom Tabs en Android,
 /// SFSafariViewController en iOS). No es un webview: la app no puede leer
 /// lo que se escribe, como exige Payphone. Al terminar, la página de
 /// retorno del backend vuelve a la app con `saborpolitecnico://app/pedidos/<id>`.
 Future<bool> openPaymentPage(Uri url) =>
-    launchUrl(url, mode: LaunchMode.inAppBrowserView);
+    _defaultUrlLauncher.openInAppBrowser(url);
 
 /// Cierra la página de pago al volver a la app (en iOS la pestaña de
 /// Safari queda encima; en Android la cierra `singleTask`).
 typedef ClosePaymentPage = Future<void> Function();
 
-Future<void> closePaymentPage() async {
-  try {
-    await closeInAppWebView();
-  } on Object {
-    // Nada abierto o no soportado en la plataforma.
-  }
-}
+Future<void> closePaymentPage() => _defaultUrlLauncher.closeInAppBrowser();
 
 /// Vuelta a la app después de pagar:
 /// - Por el enlace `…/pedidos/<id>/pago` de la página de retorno de

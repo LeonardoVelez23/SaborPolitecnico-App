@@ -7,6 +7,7 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/app/shell/branch_menu_view.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
+import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
@@ -15,6 +16,7 @@ import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_r
 import 'package:sabor_politecnico/features/auth/presentation/widgets/linked_providers_tile.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_switch_dialog.dart';
@@ -45,6 +47,7 @@ import 'package:sabor_politecnico/features/profile/presentation/widgets/crash_re
 class ClientRouteFactories {
   const ClientRouteFactories({
     required this.createBranch,
+    required this.createLocations,
     required this.createMenu,
     required this.createCart,
     required this.createOrders,
@@ -61,9 +64,11 @@ class ClientRouteFactories {
     required this.createUpdateNotice,
     required this.settings,
     required this.coordinator,
+    required this.urlLauncher,
   });
 
   final BranchViewModel Function() createBranch;
+  final LocationsViewModel Function() createLocations;
   final MenuViewModel Function() createMenu;
   final CartViewModel Function() createCart;
   final OrdersViewModel Function() createOrders;
@@ -80,6 +85,7 @@ class ClientRouteFactories {
   final UpdateNoticeViewModel Function() createUpdateNotice;
   final RemoteSettings Function() settings;
   final ClientCoordinator coordinator;
+  final UrlLauncher urlLauncher;
 }
 
 /// Ramas del shell del cliente: Locales, Menú, Carrito, Pedidos y Perfil.
@@ -88,14 +94,18 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     routes: [
       GoRoute(
         path: AppRoutes.locations,
-        builder: (context, state) => LocationsView(
-          tileProvider: factories.createTileProvider(),
-          onChoose: (branch) async {
-            if (await _chooseBranch(context, branch, factories.coordinator) &&
-                context.mounted) {
-              context.go(AppRoutes.menu);
-            }
-          },
+        builder: (context, state) => BlocProvider(
+          create: (_) => factories.createLocations(),
+          child: LocationsView(
+            tileProvider: factories.createTileProvider(),
+            launchUri: factories.urlLauncher.openExternal,
+            onChoose: (branch) async {
+              if (await _chooseBranch(context, branch, factories.coordinator) &&
+                  context.mounted) {
+                context.go(AppRoutes.menu);
+              }
+            },
+          ),
         ),
       ),
     ],
@@ -110,6 +120,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
           onOpenBranches: () => context.push(AppRoutes.branches),
           createUpdateNotice: factories.createUpdateNotice,
           notice: () => factories.settings().notice,
+          openStore: factories.urlLauncher.openExternal,
         ),
         routes: [
           GoRoute(
@@ -159,6 +170,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
               return OrderDetailView(
                 orderId: id,
                 cardPaymentEnabled: factories.settings().cardPaymentEnabled,
+                openPage: factories.urlLauncher.openInAppBrowser,
               );
             },
             routes: [
@@ -244,6 +256,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                   return OrderDetailView(
                     orderId: id,
                     cardPaymentEnabled: factories.settings().cardPaymentEnabled,
+                    openPage: factories.urlLauncher.openInAppBrowser,
                   );
                 },
               ),

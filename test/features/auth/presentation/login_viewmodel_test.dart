@@ -5,18 +5,19 @@ import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
 
 import '../../../helpers/auth_fixtures.dart';
 import '../../../helpers/biometric_fakes.dart';
+import '../../../helpers/fake_session_controller.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 class _MockLoginUseCase extends Mock implements LoginUseCase {}
 
-class _MockRepository extends Mock implements AuthRepository {}
+class _MockRepository extends Mock implements BiometricRepository {}
 
 void main() {
   late _MockLoginUseCase login;
@@ -26,7 +27,7 @@ void main() {
   setUp(() {
     login = _MockLoginUseCase();
     storage = FakeTokenStorage();
-    session = SessionCubit(storage);
+    session = createTestSessionCubit(storage);
   });
 
   tearDown(() => session.close());

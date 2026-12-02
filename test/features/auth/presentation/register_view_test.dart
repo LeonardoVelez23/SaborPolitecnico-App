@@ -14,6 +14,7 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/register
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 
+import '../../../helpers/fake_session_controller.dart';
 import '../../../helpers/fake_token_storage.dart';
 
 class _MockRegister extends Mock implements RegisterUseCase {}
@@ -31,7 +32,7 @@ void main() {
   setUp(() {
     legalVersion = _MockLegalVersion();
     when(() => legalVersion()).thenAnswer((_) => legal.future);
-    session = SessionCubit(FakeTokenStorage());
+    session = createTestSessionCubit(FakeTokenStorage());
     viewModel = RegisterViewModel(
       _MockRegister(),
       legalVersion,

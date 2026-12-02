@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
+import 'package:sabor_politecnico/app/di/legal_version_adapter.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
 import 'package:sabor_politecnico/app/router/app_router.dart';
 import 'package:sabor_politecnico/app/router/routes/auth_routes.dart';
@@ -23,11 +27,21 @@ import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:sabor_politecnico/core/auth/firebase_social_sign_in.dart';
 import 'package:sabor_politecnico/core/config/app_config.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/firebase_remote_values.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
+import 'package:sabor_politecnico/core/config/remote_app_config.dart';
+import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
+import 'package:sabor_politecnico/core/platform/app_settings_opener.dart';
+import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/core/push/catalog_sync.dart';
+import 'package:sabor_politecnico/core/push/catalog_topic_preferences.dart';
+import 'package:sabor_politecnico/core/push/firebase_push_messaging.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/data/datasources/devices_remote_datasource.dart';
 import 'package:sabor_politecnico/features/notifications/data/repositories/devices_repository_impl.dart';
@@ -36,6 +50,8 @@ import 'package:sabor_politecnico/features/notifications/domain/repositories/dev
 import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
+import 'package:sabor_politecnico/features/app_update/data/repositories/update_preferences_impl.dart';
+import 'package:sabor_politecnico/features/app_update/domain/repositories/update_preferences.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/presentation/viewmodels/crash_reports_viewmodel.dart';
 import 'package:sabor_politecnico/core/location/device_location_provider.dart';
@@ -48,11 +64,18 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometri
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
 import 'package:sabor_politecnico/core/network/dio_factory.dart';
+import 'package:sabor_politecnico/core/session/expiry_scheduler.dart';
+import 'package:sabor_politecnico/core/session/inactivity_watcher.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:sabor_politecnico/features/auth/data/datasources/biometric_remote_datasource.dart';
 import 'package:sabor_politecnico/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:sabor_politecnico/features/auth/data/repositories/biometric_repository_impl.dart';
 import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/legal_version_source.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/get_legal_version_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/register_usecase.dart';
@@ -69,6 +92,7 @@ import 'package:sabor_politecnico/features/branches/domain/usecases/branch_useca
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
@@ -122,38 +146,77 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/priva
 /// Localizador de servicios de la app.
 final GetIt sl = GetIt.instance;
 
+/// Registra las dependencias de producción con los servicios de Firebase
+/// (Crashlytics, Remote Config, FCM y Google Sign-In) y caché en disco.
+///
+/// Debe llamarse después de `Firebase.initializeApp`.
+void configureProductionDependencies() {
+  // Reportes de fallos (RNF-23): la recolección empieza apagada (manifiesto)
+  // y se enciende según la preferencia del cliente, nunca en depuración.
+  final crashReporter = FirebaseCrashReporter();
+  installCrashHandlers(crashReporter);
+
+  final appConfig = RemoteAppConfig(
+    FirebaseRemoteValues(),
+    installedBuild: installedBuildNumber,
+  );
+  // Notificaciones push (RF-46): canal "pedidos" y avisos tocados.
+  final pushMessaging = FirebasePushMessaging();
+  unawaited(pushMessaging.init());
+
+  configureDependencies(
+    httpCacheStore: FileHttpCacheStore(getApplicationCacheDirectory),
+    appConfig: appConfig,
+    crashReporter: crashReporter,
+    pushMessaging: pushMessaging,
+    // Ingreso con Google (RF-49) por Firebase Authentication.
+    socialSignIn: FirebaseSocialSignIn(),
+  );
+}
+
 /// Registra las dependencias. Cada feature agrega aquí su función
 /// `_register<Feature>()` (datasource → repository → use cases → viewmodel).
 ///
 /// [tokenStorage] permite inyectar un doble en los tests. [appConfig],
-/// [crashReporter] y [pushMessaging] los pasa `main` con Firebase; sin ellos
-/// (tests) se usan los valores por defecto, no se envía ningún reporte y no
-/// hay notificaciones.
+/// [crashReporter] y [pushMessaging] los pasa [configureProductionDependencies]
+/// con Firebase; sin ellos (tests) se usan los valores por defecto, no se
+/// envía ningún reporte y no hay notificaciones.
 void configureDependencies({
   TokenStorage? tokenStorage,
   HttpCacheStore? httpCacheStore,
+  CachePolicy? cachePolicy,
   AppConfig? appConfig,
   CrashReporter? crashReporter,
-  AppPreferences? preferences,
+  KeyValueStore? keyValueStore,
   PushMessaging? pushMessaging,
+  AppSettingsOpener? appSettingsOpener,
+  UrlLauncher? urlLauncher,
   BiometricAuthenticator? biometricAuthenticator,
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
   TileProvider Function()? mapTileProvider,
   SocialSignIn? socialSignIn,
 }) {
-  _registerCore(tokenStorage: tokenStorage, httpCacheStore: httpCacheStore);
+  _registerCore(
+    tokenStorage: tokenStorage,
+    httpCacheStore: httpCacheStore,
+    cachePolicy: cachePolicy,
+    urlLauncher: urlLauncher,
+  );
   _registerAppConfig(
     appConfig: appConfig,
     crashReporter: crashReporter,
-    preferences: preferences,
+    keyValueStore: keyValueStore,
   );
   _registerAuth(
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
   );
   _registerSocialAuth(socialSignIn: socialSignIn);
-  _registerNotifications(pushMessaging: pushMessaging);
+  _registerNotifications(
+    pushMessaging: pushMessaging,
+    appSettingsOpener: appSettingsOpener,
+  );
   _registerLegal();
   _registerBranches(
     locationProvider: locationProvider,
@@ -175,6 +238,9 @@ void _registerAuth({
     ..registerLazySingleton<AuthRemoteDataSource>(
       () => AuthRemoteDataSourceImpl(sl()),
     )
+    ..registerLazySingleton<BiometricRemoteDataSource>(
+      () => BiometricRemoteDataSourceImpl(sl()),
+    )
     ..registerLazySingleton<BiometricAuthenticator>(
       () => biometricAuthenticator ?? LocalBiometricAuthenticator(),
     )
@@ -183,9 +249,11 @@ void _registerAuth({
           biometricStorage ??
           SecureBiometricCredentialStorage(const FlutterSecureStorage()),
     )
-    ..registerLazySingleton<AuthRepository>(
-      () => AuthRepositoryImpl(sl(), sl()),
+    ..registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()))
+    ..registerLazySingleton<BiometricRepository>(
+      () => BiometricRepositoryImpl(sl(), sl()),
     )
+    ..registerLazySingleton<LegalVersionSource>(() => LegalVersionForAuth(sl()))
     ..registerLazySingleton(() => GetBiometricStatusUseCase(sl(), sl()))
     ..registerLazySingleton(() => LoginWithBiometricUseCase(sl(), sl()))
     ..registerLazySingleton(() => EnableBiometricLoginUseCase(sl(), sl()))
@@ -273,7 +341,8 @@ void _registerBranches({
     ..registerLazySingleton(() => SaveBranchUseCase(sl()))
     ..registerLazySingleton(() => LocateBranchesUseCase(sl()))
     ..registerLazySingleton(SwitchBranchUseCase.new)
-    ..registerFactory(() => BranchViewModel(sl(), sl(), sl()));
+    ..registerFactory(() => BranchViewModel(sl(), sl(), sl()))
+    ..registerFactory(LocationsViewModel.new);
 }
 
 void _registerMenu() {
@@ -289,6 +358,8 @@ void _registerMenu() {
 void _registerCore({
   TokenStorage? tokenStorage,
   HttpCacheStore? httpCacheStore,
+  CachePolicy? cachePolicy,
+  UrlLauncher? urlLauncher,
 }) {
   sl
     ..registerLazySingleton<TokenStorage>(
@@ -297,12 +368,24 @@ void _registerCore({
     ..registerLazySingleton<HttpCacheStore>(
       () => httpCacheStore ?? MemoryHttpCacheStore(),
     )
-    ..registerLazySingleton<SessionCubit>(() => SessionCubit(sl()))
+    ..registerLazySingleton<CachePolicy>(
+      () => cachePolicy ?? publicCatalogCachePolicy(),
+    )
+    ..registerLazySingleton<UrlLauncher>(
+      () => urlLauncher ?? const DeviceUrlLauncher(),
+    )
+    ..registerLazySingleton<ExpiryScheduler>(ExpiryScheduler.new)
+    ..registerLazySingleton<InactivityWatcher>(InactivityWatcher.new)
+    ..registerLazySingleton<SessionCubit>(
+      () => SessionCubit(sl(), expiryScheduler: sl(), inactivityWatcher: sl()),
+    )
+    ..registerLazySingleton<SessionController>(() => sl<SessionCubit>())
     ..registerLazySingleton<Dio>(
       () => createDio(
         tokenStorage: sl(),
-        onUnauthorized: () => sl<SessionCubit>().end(),
+        onUnauthorized: () => sl<SessionController>().end(),
         cacheStore: sl(),
+        cachePolicy: sl(),
       ),
     )
     ..registerLazySingleton<ApiClient>(() => ApiClient(sl(), cacheStore: sl()));
@@ -312,32 +395,36 @@ void _registerCore({
 void _registerAppConfig({
   AppConfig? appConfig,
   CrashReporter? crashReporter,
-  AppPreferences? preferences,
+  KeyValueStore? keyValueStore,
 }) {
   sl
     ..registerLazySingleton<AppConfig>(() => appConfig ?? StaticAppConfig())
     ..registerLazySingleton<CrashReporter>(
       () => crashReporter ?? const NoopCrashReporter(),
     )
-    ..registerLazySingleton<AppPreferences>(
-      () => preferences ?? SecureAppPreferences(const FlutterSecureStorage()),
+    ..registerLazySingleton<KeyValueStore>(
+      () => keyValueStore ?? SecureKeyValueStore(const FlutterSecureStorage()),
     )
-    ..registerLazySingleton(
-      () => CrashReportingSettings(
-        sl(),
-        sl<AppPreferences>().readCrashReportsEnabled,
-        sl<AppPreferences>().saveCrashReportsEnabled,
-      ),
+    ..registerLazySingleton<CrashPreferences>(() => StoreCrashPreferences(sl()))
+    ..registerLazySingleton<UpdatePreferences>(
+      () => UpdatePreferencesImpl(sl()),
     )
+    ..registerLazySingleton(() => CrashReportingSettings(sl(), sl()))
     ..registerFactory(() => CrashReportsViewModel(sl()))
     ..registerFactory(() => UpdateNoticeViewModel(sl(), sl()));
 }
 
 /// Notificaciones push del pedido (RF-46, RF-47).
-void _registerNotifications({PushMessaging? pushMessaging}) {
+void _registerNotifications({
+  PushMessaging? pushMessaging,
+  AppSettingsOpener? appSettingsOpener,
+}) {
   sl
     ..registerLazySingleton<PushMessaging>(
       () => pushMessaging ?? const NoopPushMessaging(),
+    )
+    ..registerLazySingleton<AppSettingsOpener>(
+      () => appSettingsOpener ?? const GeolocatorAppSettingsOpener(),
     )
     ..registerLazySingleton<DevicesRemoteDataSource>(
       () => DevicesRemoteDataSourceImpl(sl()),
@@ -346,9 +433,12 @@ void _registerNotifications({PushMessaging? pushMessaging}) {
       () => DevicesRepositoryImpl(sl()),
     )
     ..registerLazySingleton<PushPreferences>(() => PushPreferencesImpl(sl()))
+    ..registerLazySingleton<CatalogTopicPreferences>(
+      () => StoreCatalogTopicPreferences(sl()),
+    )
     ..registerLazySingleton(() => PushNotifications(sl(), sl(), sl()))
     ..registerLazySingleton(() => CatalogSync(sl(), sl()))
-    ..registerFactory(() => NotificationsSettingsViewModel(sl()));
+    ..registerFactory(() => NotificationsSettingsViewModel(sl(), sl()));
 }
 
 void _registerProfile() {
@@ -471,11 +561,13 @@ void _registerRouter() {
         createLegal: (type) => sl<LegalViewModel>(param1: type),
         createSocialLogin: () => sl<SocialLoginViewModel>(),
         hasSocialProviders: () => sl<SocialSignIn>().providers.isNotEmpty,
+        urlLauncher: sl(),
       ),
     )
     ..registerFactory(
       () => ClientRouteFactories(
         createBranch: () => sl<BranchViewModel>(),
+        createLocations: () => sl<LocationsViewModel>(),
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
@@ -492,6 +584,7 @@ void _registerRouter() {
         createUpdateNotice: () => sl<UpdateNoticeViewModel>(),
         settings: () => sl<AppConfig>().settings,
         coordinator: sl(),
+        urlLauncher: sl(),
       ),
     )
     ..registerFactory(

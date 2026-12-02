@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 
 /// Reporte de fallos (RNF-23, RN-37). Nunca recibe datos personales: ni el
 /// id del cliente, ni nombres, ni correos; solo errores y claves técnicas.
@@ -63,20 +64,19 @@ void installCrashHandlers(CrashReporter reporter) {
 /// Lee la preferencia del cliente y activa o no la recolección. En
 /// depuración nunca se envía nada (RN-37).
 class CrashReportingSettings {
-  CrashReportingSettings(this._reporter, this._readEnabled, this._saveEnabled);
+  CrashReportingSettings(this._reporter, this._preferences);
 
   final CrashReporter _reporter;
-  final Future<bool> Function() _readEnabled;
-  final Future<void> Function({required bool enabled}) _saveEnabled;
+  final CrashPreferences _preferences;
 
-  Future<bool> isEnabled() => _readEnabled();
+  Future<bool> isEnabled() => _preferences.readCrashReportsEnabled();
 
   /// Aplica la preferencia guardada al arrancar.
   Future<void> apply() async =>
       _reporter.setCollectionEnabled(enabled: !kDebugMode && await isEnabled());
 
   Future<void> setEnabled({required bool enabled}) async {
-    await _saveEnabled(enabled: enabled);
+    await _preferences.saveCrashReportsEnabled(enabled: enabled);
     await _reporter.setCollectionEnabled(enabled: !kDebugMode && enabled);
   }
 }

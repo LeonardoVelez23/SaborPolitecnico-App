@@ -8,8 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
-import 'package:sabor_politecnico/core/config/app_preferences.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_interceptor.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
@@ -99,7 +100,9 @@ void main() {
         });
         final dio = Dio(BaseOptions(baseUrl: 'https://api.test/api/v1/'))
           ..httpClientAdapter = adapter
-          ..interceptors.add(HttpCacheInterceptor(store));
+          ..interceptors.add(
+            HttpCacheInterceptor(store, publicCatalogCachePolicy()),
+          );
         final useCase = GetMenuUseCase(
           MenuRepositoryImpl(
             MenuRemoteDataSourceImpl(ApiClient(dio, cacheStore: store)),
@@ -196,7 +199,7 @@ void main() {
       );
       configureDependencies(
         tokenStorage: FakeTokenStorage('jwt'),
-        preferences: MemoryAppPreferences(),
+        keyValueStore: MemoryKeyValueStore(),
         pushMessaging: push,
         biometricAuthenticator: FakeBiometricAuthenticator(available: false),
         biometricStorage: FakeBiometricStorage(),

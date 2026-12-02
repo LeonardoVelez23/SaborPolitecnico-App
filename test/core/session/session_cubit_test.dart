@@ -7,6 +7,7 @@ import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
 
+import '../../helpers/fake_session_controller.dart';
 import '../../helpers/fake_token_storage.dart';
 
 class _BrokenTokenStorage implements TokenStorage {
@@ -36,12 +37,15 @@ String jwtWithExp(DateTime exp) {
 
 void main() {
   test('empieza en unknown', () {
-    expect(SessionCubit(FakeTokenStorage()).state, SessionStatus.unknown);
+    expect(
+      createTestSessionCubit(FakeTokenStorage()).state,
+      SessionStatus.unknown,
+    );
   });
 
   blocTest<SessionCubit, SessionStatus>(
     'restore sin token emite unauthenticated',
-    build: () => SessionCubit(FakeTokenStorage()),
+    build: () => createTestSessionCubit(FakeTokenStorage()),
     act: (cubit) => cubit.restore(),
     expect: () => [SessionStatus.unauthenticated],
   );
@@ -49,7 +53,7 @@ void main() {
   final previous = FakeTokenStorage('jwt');
   blocTest<SessionCubit, SessionStatus>(
     'al abrir la app pide iniciar sesión aunque haya un token guardado',
-    build: () => SessionCubit(previous),
+    build: () => createTestSessionCubit(previous),
     act: (cubit) => cubit.restore(),
     expect: () => [SessionStatus.unauthenticated],
     verify: (_) => expect(previous.token, isNull),
@@ -69,7 +73,7 @@ void main() {
     }
 
     SessionCubit build(FakeTokenStorage storage) =>
-        SessionCubit(storage, now: () => now);
+        createTestSessionCubit(storage, now: () => now);
 
     test(
       'recupera la sesión del cliente con token vigente y uso reciente',
@@ -127,7 +131,7 @@ void main() {
 
   blocTest<SessionCubit, SessionStatus>(
     'restore con almacenamiento roto emite unauthenticated',
-    build: () => SessionCubit(_BrokenTokenStorage()),
+    build: () => createTestSessionCubit(_BrokenTokenStorage()),
     act: (cubit) => cubit.restore(),
     expect: () => [SessionStatus.unauthenticated],
   );
@@ -135,7 +139,7 @@ void main() {
   final storage = FakeTokenStorage();
   blocTest<SessionCubit, SessionStatus>(
     'start guarda el token y end lo borra',
-    build: () => SessionCubit(storage),
+    build: () => createTestSessionCubit(storage),
     act: (cubit) async {
       await cubit.start('jwt');
       expect(storage.token, 'jwt');
@@ -150,7 +154,7 @@ void main() {
     late DateTime now;
     late FakeTokenStorage storage;
 
-    SessionCubit build() => SessionCubit(
+    SessionCubit build() => createTestSessionCubit(
       storage,
       inactivityTimeout: const Duration(minutes: 5),
       now: () => now,

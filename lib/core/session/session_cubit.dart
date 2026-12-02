@@ -1,54 +1,44 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sabor_politecnico/core/session/expiry_scheduler.dart';
+import 'package:sabor_politecnico/core/session/inactivity_watcher.dart';
 import 'package:sabor_politecnico/core/session/jwt_expiry.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
+import 'package:sabor_politecnico/core/session/session_status.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/core/session/token_storage.dart';
 
-/// `expired`: sin sesión porque venció (20 minutos desde el login o
-/// [SessionCubit.inactivityTimeout] sin usar la app). El login lo avisa.
-enum SessionStatus { unknown, authenticated, unauthenticated, expired }
+export 'package:sabor_politecnico/core/session/session_status.dart';
 
 /// Estado global de la sesión. El router redirige según este estado.
 ///
-/// La sesión termina sola:
-/// - al vencer el token (el backend lo emite por 20 minutos, fijos desde el
-///   login, sin renovación);
-/// - tras [inactivityTimeout] sin tocar la pantalla (el personal,
-///   [staffInactivityTimeout], RN-41), también si la app estuvo en segundo
-///   plano;
-/// - al cerrar la app: al abrirla de nuevo hay que iniciar sesión.
-class SessionCubit extends Cubit<SessionStatus> {
+/// Delega el vencimiento del JWT a [ExpiryScheduler] y el tiempo sin
+/// interacción a [InactivityWatcher].
+class SessionCubit extends Cubit<SessionStatus> implements SessionController {
   SessionCubit(
     this._tokenStorage, {
-    this.inactivityTimeout = const Duration(minutes: 10),
-    this.staffInactivityTimeout = const Duration(minutes: 15),
-    DateTime Function()? now,
-  }) : _now = now ?? DateTime.now,
-       super(SessionStatus.unknown);
+    required this._expiryScheduler,
+    required this._inactivityWatcher,
+  }) : super(SessionStatus.unknown);
 
   final TokenStorage _tokenStorage;
-  final Duration inactivityTimeout;
-  final Duration staffInactivityTimeout;
-  final DateTime Function() _now;
+  final ExpiryScheduler _expiryScheduler;
+  final InactivityWatcher _inactivityWatcher;
 
   SessionUser? _user;
 
   /// Usuario de la sesión abierta; `null` sin sesión o si el login no lo
   /// indicó (se trata como cliente).
+  @override
   SessionUser? get user => _user;
 
-  Duration get _idleTimeout =>
-      _user?.isStaff ?? false ? staffInactivityTimeout : inactivityTimeout;
-
-  DateTime? _expiresAt;
-  Timer? _expiryTimer;
-  Timer? _idleTimer;
+  bool get _isStaff => _user?.isStaff ?? false;
 
   /// Al abrir la app (arranque en frío) se recupera la sesión del cliente
   /// solo si el token sigue vigente y la app pasó a segundo plano hace menos
-  /// de [inactivityTimeout]: así no se pierde la sesión cuando Android cierra
-  /// la app en segundo plano para liberar memoria. En otro caso (o si es
+  /// del límite de inactividad: así no se pierde la sesión cuando Android
+  /// cierra la app en segundo plano para liberar memoria. En otro caso (o si es
   /// personal, que necesita su sucursal) hay que volver a iniciarla.
   Future<void> restore() async {
     try {
@@ -56,8 +46,10 @@ class SessionCubit extends Cubit<SessionStatus> {
       final lastActive = await _tokenStorage.readLastActive();
       final user = token == null ? null : _clientFrom(token);
       if (token != null && user != null && lastActive != null) {
-        _expiresAt = jwtExpiry(token);
-        if (_expiresAt != null && !_isExpired() && !_idleSince(lastActive)) {
+        _expiryScheduler.trackToken(token);
+        if (_expiryScheduler.hasExpiry &&
+            !_expiryScheduler.isExpired &&
+            !_inactivityWatcher.isIdleSince(lastActive, isStaff: false)) {
           _user = user;
           emit(SessionStatus.authenticated);
           _startTimers();
@@ -67,7 +59,7 @@ class SessionCubit extends Cubit<SessionStatus> {
     } on Exception {
       // Almacenamiento ilegible: se pide iniciar sesión.
     }
-    _expiresAt = null;
+    _expiryScheduler.clear();
     await _safeClear();
     emit(SessionStatus.unauthenticated);
   }
@@ -88,15 +80,17 @@ class SessionCubit extends Cubit<SessionStatus> {
 
   /// Inicia la sesión con el JWT recibido en el login y, si se conoce, el
   /// usuario (el router lleva al personal a sus pantallas).
+  @override
   Future<void> start(String token, {SessionUser? user}) async {
     await _tokenStorage.save(token);
     _user = user;
-    _expiresAt = jwtExpiry(token);
+    _expiryScheduler.trackToken(token);
     emit(SessionStatus.authenticated);
     _startTimers();
   }
 
   /// Cierra la sesión: logout manual o respuesta 401 (RF-04).
+  @override
   Future<void> end() => _close(SessionStatus.unauthenticated);
 
   /// La sesión venció: hay que volver a iniciarla.
@@ -105,16 +99,15 @@ class SessionCubit extends Cubit<SessionStatus> {
   /// El usuario tocó la pantalla: reinicia la cuenta de inactividad.
   void userActivity() {
     if (state != SessionStatus.authenticated) return;
-    _idleTimer?.cancel();
-    _idleTimer = Timer(_idleTimeout, expire);
+    _inactivityWatcher.reset(isStaff: _isStaff, onTimeout: expire);
   }
 
   /// La app pasó a segundo plano: guarda el último uso (por si la cierran).
   Future<void> appPaused() async {
     if (state != SessionStatus.authenticated) return;
-    _idleTimer?.cancel();
+    _inactivityWatcher.cancel();
     try {
-      await _tokenStorage.saveLastActive(_now());
+      await _tokenStorage.saveLastActive(_inactivityWatcher.now());
     } on Exception {
       // Sin el registro, al volver se usa el reloj en memoria del token.
     }
@@ -130,33 +123,22 @@ class SessionCubit extends Cubit<SessionStatus> {
     } on Exception {
       lastActive = null;
     }
-    if (_isExpired() || _idleSince(lastActive)) {
+    if (_expiryScheduler.isExpired ||
+        _inactivityWatcher.isIdleSince(lastActive, isStaff: _isStaff)) {
       await expire();
     } else {
       _startTimers();
     }
   }
 
-  bool _isExpired() {
-    final expiresAt = _expiresAt;
-    return expiresAt != null && !_now().isBefore(expiresAt);
-  }
-
-  bool _idleSince(DateTime? lastActive) =>
-      lastActive != null && _now().difference(lastActive) >= _idleTimeout;
-
   void _startTimers() {
-    _expiryTimer?.cancel();
-    if (_expiresAt case final expiresAt?) {
-      _expiryTimer = Timer(expiresAt.difference(_now()), expire);
-    }
+    _expiryScheduler.schedule(expire);
     userActivity();
   }
 
   Future<void> _close(SessionStatus status) async {
-    _expiryTimer?.cancel();
-    _idleTimer?.cancel();
-    _expiresAt = null;
+    _expiryScheduler.clear();
+    _inactivityWatcher.cancel();
     _user = null;
     await _safeClear();
     if (!isClosed) emit(status);
@@ -172,8 +154,8 @@ class SessionCubit extends Cubit<SessionStatus> {
 
   @override
   Future<void> close() {
-    _expiryTimer?.cancel();
-    _idleTimer?.cancel();
+    _expiryScheduler.cancel();
+    _inactivityWatcher.cancel();
     return super.close();
   }
 }

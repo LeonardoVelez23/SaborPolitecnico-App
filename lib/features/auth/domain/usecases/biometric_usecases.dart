@@ -4,7 +4,7 @@ import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/auth_session.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/user_role.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
 
 /// Si el teléfono puede usar huella o rostro y si ya está activado.
 class BiometricStatus {
@@ -24,7 +24,7 @@ class BiometricStatus {
 class GetBiometricStatusUseCase {
   const GetBiometricStatusUseCase(this._repository, this._authenticator);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
   final BiometricAuthenticator _authenticator;
 
   Future<BiometricStatus> call() async => BiometricStatus(
@@ -46,7 +46,7 @@ Failure? _checkFailure(BiometricCheck check) => switch (check) {
 class LoginWithBiometricUseCase {
   const LoginWithBiometricUseCase(this._repository, this._authenticator);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
   final BiometricAuthenticator _authenticator;
 
   /// [reason] es el texto del diálogo del sistema, ya traducido.
@@ -70,7 +70,7 @@ class LoginWithBiometricUseCase {
 class EnableBiometricLoginUseCase {
   const EnableBiometricLoginUseCase(this._repository, this._authenticator);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
   final BiometricAuthenticator _authenticator;
 
   /// [reason] es el texto del diálogo del sistema, ya traducido.
@@ -91,7 +91,7 @@ class EnableBiometricLoginUseCase {
 class ShouldOfferBiometricUseCase {
   const ShouldOfferBiometricUseCase(this._repository, this._authenticator);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
   final BiometricAuthenticator _authenticator;
 
   Future<bool> call() async {
@@ -105,7 +105,7 @@ class ShouldOfferBiometricUseCase {
 class DeclineBiometricOfferUseCase {
   const DeclineBiometricOfferUseCase(this._repository);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
 
   Future<void> call() => _repository.setBiometricOfferDeclined(true);
 }
@@ -116,7 +116,7 @@ class DeclineBiometricOfferUseCase {
 class ResetBiometricUseCase {
   const ResetBiometricUseCase(this._repository);
 
-  final AuthRepository _repository;
+  final BiometricRepository _repository;
 
   Future<Result<void>> call() async {
     final result = await _repository.disableBiometric();

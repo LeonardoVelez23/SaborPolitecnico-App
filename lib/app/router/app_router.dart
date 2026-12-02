@@ -123,6 +123,7 @@ StatefulShellRoute _clientShell(ClientRouteFactories factories) {
           child: OrdersAutoRefresh(
             child: Builder(
               builder: (context) => PaymentReturnListener(
+                closePage: factories.urlLauncher.closeInAppBrowser,
                 onReturn: () {
                   // El enlace ya abre el resultado: no repetirlo al volver.
                   context.read<OrdersViewModel>()

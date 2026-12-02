@@ -10,6 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/network/api_client.dart';
+import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_interceptor.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -21,6 +22,9 @@ import 'package:sabor_politecnico/features/legal/domain/usecases/get_cached_lega
 import 'package:sabor_politecnico/features/legal/domain/usecases/get_legal_document_usecase.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
+
+import '../../helpers/api_client_stub.dart';
+import '../../helpers/stub_adapter.dart';
 
 class _MockGetDocument extends Mock implements GetLegalDocumentUseCase {}
 
@@ -102,6 +106,34 @@ void main() {
     expect(LegalDocumentType.tryParse('otro'), isNull);
   });
 
+  group('getVersion', () {
+    test('lee data.version de GET /legal', () async {
+      final adapter = StubAdapter(
+        body: {
+          'success': true,
+          'data': {'version': '2026-11-13', 'documentos': []},
+        },
+      );
+
+      final result = await LegalRepositoryImpl(
+        LegalRemoteDataSourceImpl(apiClientWith(adapter)),
+      ).getVersion();
+
+      expect((result as Success<String>).value, '2026-11-13');
+      expect(adapter.lastRequest!.path, 'legal');
+    });
+
+    test('sin versión devuelve Failed con ServerFailure', () async {
+      final adapter = StubAdapter(body: {'success': true, 'data': {}});
+
+      final result = await LegalRepositoryImpl(
+        LegalRemoteDataSourceImpl(apiClientWith(adapter)),
+      ).getVersion();
+
+      expect((result as Failed<String>).failure, isA<ServerFailure>());
+    });
+  });
+
   late _MockGetDocument getDocument;
   setUp(() => getDocument = _MockGetDocument());
 
@@ -172,7 +204,9 @@ void main() {
         });
         final dio = Dio(BaseOptions(baseUrl: 'https://api.test/api/v1/'))
           ..httpClientAdapter = adapter
-          ..interceptors.add(HttpCacheInterceptor(store));
+          ..interceptors.add(
+            HttpCacheInterceptor(store, publicCatalogCachePolicy()),
+          );
         final repo = LegalRepositoryImpl(
           LegalRemoteDataSourceImpl(ApiClient(dio, cacheStore: store)),
         );
@@ -229,7 +263,9 @@ void main() {
       });
       final dio = Dio(BaseOptions(baseUrl: 'https://api.test/api/v1/'))
         ..httpClientAdapter = adapter
-        ..interceptors.add(HttpCacheInterceptor(store));
+        ..interceptors.add(
+          HttpCacheInterceptor(store, publicCatalogCachePolicy()),
+        );
       final repo = LegalRepositoryImpl(
         LegalRemoteDataSourceImpl(ApiClient(dio, cacheStore: store)),
       );

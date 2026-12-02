@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_s
 import 'package:sabor_politecnico/features/auth/presentation/views/link_social_account_view.dart';
 import 'package:sabor_politecnico/features/auth/presentation/widgets/social_sign_in_section.dart';
 
+import '../../../helpers/fake_session_controller.dart';
 import '../../../helpers/fake_token_storage.dart';
 import '../../../helpers/social_fakes.dart';
 import '../../../helpers/social_setup.dart';
@@ -22,7 +23,7 @@ void main() {
 
   setUp(() {
     provider = FakeSocialSignIn();
-    session = SessionCubit(FakeTokenStorage());
+    session = createTestSessionCubit(FakeTokenStorage());
   });
 
   tearDown(() => session.close());

@@ -1,7 +1,7 @@
 import 'package:sabor_politecnico/core/security/biometric_authenticator.dart';
-import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_controller.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/biometric_credential_storage.dart';
-import 'package:sabor_politecnico/features/auth/domain/repositories/auth_repository.dart';
+import 'package:sabor_politecnico/features/auth/domain/repositories/biometric_repository.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/biometric_usecases.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/login_usecase.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/login_viewmodel.dart';
@@ -58,8 +58,8 @@ class FakeBiometricStorage implements BiometricCredentialStorage {
 /// LoginViewModel con el ingreso con huella desactivado (sin credencial).
 LoginViewModel loginViewModelWithoutBiometric(
   LoginUseCase login,
-  SessionCubit session,
-  AuthRepository repository,
+  SessionController session,
+  BiometricRepository repository,
 ) {
   final authenticator = FakeBiometricAuthenticator(available: false);
   return LoginViewModel(

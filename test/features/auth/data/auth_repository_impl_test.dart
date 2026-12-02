@@ -8,7 +8,6 @@ import 'package:sabor_politecnico/features/auth/data/models/login_response_model
 import 'package:sabor_politecnico/features/auth/data/repositories/auth_repository_impl.dart';
 
 import '../../../helpers/auth_fixtures.dart';
-import '../../../helpers/biometric_fakes.dart';
 
 class _MockRemote extends Mock implements AuthRemoteDataSource {}
 
@@ -18,7 +17,7 @@ void main() {
 
   setUp(() {
     remote = _MockRemote();
-    repository = AuthRepositoryImpl(remote, FakeBiometricStorage());
+    repository = AuthRepositoryImpl(remote);
   });
 
   void stubLogin(Future<LoginResponseModel> Function() answer) => when(

@@ -155,7 +155,9 @@ class _Detail extends StatelessWidget {
                 ListTile(
                   leading: ProductImage(
                     imagenCodigo: line.imagenCodigo,
+                    imageUrl: line.imageUrl,
                     size: 44,
+                    semanticLabel: line.nombre,
                   ),
                   title: Text(line.nombre),
                   subtitle: Text(

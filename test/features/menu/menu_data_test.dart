@@ -28,6 +28,36 @@ void main() {
     expect(p.canOrder, isTrue);
     expect(p.categoriaNombre, 'Almuerzos');
     expect(p.imagenCodigo, 'bandeja_paisa');
+    expect(p.imageUrl, isNull);
+  });
+
+  test('ProductModel lee imagen_url y tolera valores ausentes o inválidos', () {
+    const url =
+        'https://demo.supabase.co/storage/v1/object/public/productos/p4.webp';
+    final conUrl = ProductModel.fromJson({
+      'id': 4,
+      'nombre': 'Bandeja paisa',
+      'precio': 4.5,
+      'cantidad_disponible': 12,
+      'estado': 'disponible',
+      'categoria_id': 1,
+      'imagen_codigo': 'bandeja_paisa',
+      'imagen_url': '  $url  ',
+    });
+    expect(conUrl.imageUrl, url);
+
+    for (final invalid in [null, '', '   ', 123, 'ftp://x/a.png', '/rel.png']) {
+      final p = ProductModel.fromJson({
+        'id': 4,
+        'nombre': 'Bandeja paisa',
+        'precio': 4.5,
+        'cantidad_disponible': 12,
+        'estado': 'disponible',
+        'categoria_id': 1,
+        'imagen_url': invalid,
+      });
+      expect(p.imageUrl, isNull, reason: 'valor inválido: $invalid');
+    }
   });
 
   test('tolera el precio como texto y el estado "no disponible"', () {

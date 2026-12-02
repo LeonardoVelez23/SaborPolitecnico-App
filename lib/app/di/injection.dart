@@ -35,6 +35,8 @@ import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
+import 'package:sabor_politecnico/core/images/cached_remote_image_provider.dart';
+import 'package:sabor_politecnico/core/images/remote_image_provider.dart';
 import 'package:sabor_politecnico/core/network/cache_policy.dart';
 import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 import 'package:sabor_politecnico/core/platform/app_settings_opener.dart';
@@ -195,6 +197,7 @@ void configureDependencies({
   BiometricCredentialStorage? biometricStorage,
   LocationProvider? locationProvider,
   TileProvider Function()? mapTileProvider,
+  RemoteImageProvider? remoteImageProvider,
   SocialSignIn? socialSignIn,
 }) {
   _registerCore(
@@ -202,6 +205,7 @@ void configureDependencies({
     httpCacheStore: httpCacheStore,
     cachePolicy: cachePolicy,
     urlLauncher: urlLauncher,
+    remoteImageProvider: remoteImageProvider,
   );
   _registerAppConfig(
     appConfig: appConfig,
@@ -360,6 +364,7 @@ void _registerCore({
   HttpCacheStore? httpCacheStore,
   CachePolicy? cachePolicy,
   UrlLauncher? urlLauncher,
+  RemoteImageProvider? remoteImageProvider,
 }) {
   sl
     ..registerLazySingleton<TokenStorage>(
@@ -373,6 +378,9 @@ void _registerCore({
     )
     ..registerLazySingleton<UrlLauncher>(
       () => urlLauncher ?? const DeviceUrlLauncher(),
+    )
+    ..registerLazySingleton<RemoteImageProvider>(
+      () => remoteImageProvider ?? const CachedRemoteImageProvider(),
     )
     ..registerLazySingleton<ExpiryScheduler>(ExpiryScheduler.new)
     ..registerLazySingleton<InactivityWatcher>(InactivityWatcher.new)

@@ -1,5 +1,6 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/core/utils/image_url.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 
@@ -42,6 +43,7 @@ abstract final class CartModel {
           // Un producto no disponible no se puede pedir: tope 0.
           stock: estado == 'disponible' ? stock : 0,
           imagenCodigo: imagen is String ? imagen : null,
+          imageUrl: parseImageUrl(producto['imagen_url']),
           sucursalId: switch (producto['sucursal_id']) {
             final int id => id,
             _ => null,

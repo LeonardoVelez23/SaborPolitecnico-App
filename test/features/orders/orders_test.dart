@@ -95,6 +95,7 @@ void main() {
       expect(order.unidades, 3);
       expect(order.lines.first.nombre, 'Almuerzo');
       expect(order.lines.first.imagenCodigo, 'almuerzo');
+      expect(order.lines.first.imageUrl, isNull);
       expect(
         order.payment,
         Payment(
@@ -104,6 +105,24 @@ void main() {
           fecha: DateTime(2026, 11, 13),
         ),
       );
+    });
+
+    test('lee imagen_url en las líneas del pedido y tolera valores nulos', () {
+      const url = 'https://cdn.example.com/productos/almuerzo.jpg';
+      final json = pedidoJson();
+      final detalles = json['detalles'] as List<dynamic>;
+      final primero =
+          (detalles[0] as Map<String, dynamic>)['producto']
+              as Map<String, dynamic>;
+      primero['imagen_url'] = url;
+      final segundo =
+          (detalles[1] as Map<String, dynamic>)['producto']
+              as Map<String, dynamic>;
+      segundo['imagen_url'] = '   ';
+
+      final order = OrderModel.fromJson(json);
+      expect(order.lines[0].imageUrl, url);
+      expect(order.lines[1].imageUrl, isNull);
     });
 
     test('un estado desconocido es una respuesta inválida', () {

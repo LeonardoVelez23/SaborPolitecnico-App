@@ -196,6 +196,7 @@ class _ProductsList extends StatelessWidget {
         itemCount: products.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, i) => ProductCard(
+          key: ValueKey('product_card_${products[i].id}'),
           product: products[i],
           action: productAction?.call(products[i]),
         ),

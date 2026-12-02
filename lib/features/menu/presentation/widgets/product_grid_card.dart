@@ -35,7 +35,9 @@ class ProductGridCard extends StatelessWidget {
     final price = formatMoney(product.precio);
     final image = ProductImage(
       imagenCodigo: product.imagenCodigo,
+      imageUrl: product.imageUrl,
       size: imageSize,
+      semanticLabel: product.nombre,
     );
     return Card(
       key: Key('product_grid_card_${product.id}'),

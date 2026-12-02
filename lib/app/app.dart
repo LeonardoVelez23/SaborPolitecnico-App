@@ -11,7 +11,9 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/config/app_config.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/images/remote_image_provider.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/shared/widgets/remote_image_provider_scope.dart';
 
 class SaborPolitecnicoApp extends StatefulWidget {
   const SaborPolitecnicoApp({super.key});
@@ -43,21 +45,24 @@ class _SaborPolitecnicoAppState extends State<SaborPolitecnicoApp> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocProvider.value(
-    value: _session,
-    child: SessionActivity(
-      session: _session,
-      child: MaterialApp.router(
-        onGenerateTitle: (context) => context.l10n.appTitle,
-        // Idioma del dispositivo; si no es uno de estos, español (el primero).
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: appLocales,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        // Claro u oscuro según el sistema.
-        themeMode: ThemeMode.system,
-        routerConfig: _router,
+  Widget build(BuildContext context) => RemoteImageProviderScope(
+    provider: sl<RemoteImageProvider>(),
+    child: BlocProvider.value(
+      value: _session,
+      child: SessionActivity(
+        session: _session,
+        child: MaterialApp.router(
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          // Idioma del dispositivo; si no es uno de estos, español (el primero).
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: appLocales,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          // Claro u oscuro según el sistema.
+          themeMode: ThemeMode.system,
+          routerConfig: _router,
+        ),
       ),
     ),
   );

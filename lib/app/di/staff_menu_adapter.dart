@@ -24,6 +24,7 @@ class MenuForStaff implements StaffMenuSource {
               stock: p.canOrder ? p.stock : 0,
               categoria: p.categoriaNombre ?? categories[p.categoriaId] ?? '',
               imagenCodigo: p.imagenCodigo,
+              imageUrl: p.imageUrl,
             ),
         ]);
       case Failed(:final failure):

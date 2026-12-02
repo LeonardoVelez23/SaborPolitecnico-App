@@ -1,3 +1,4 @@
+import 'package:sabor_politecnico/core/utils/image_url.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 
@@ -26,7 +27,10 @@ abstract final class ProductModel {
           ? json['sucursal_id'] as int
           : null,
       categoriaNombre: categoria is Map ? categoria['nombre'] as String? : null,
-      imagenCodigo: json['imagen_codigo'] as String?,
+      imagenCodigo: json['imagen_codigo'] is String
+          ? json['imagen_codigo'] as String
+          : null,
+      imageUrl: parseImageUrl(json['imagen_url']),
     );
   }
 }

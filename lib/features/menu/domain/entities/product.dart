@@ -13,6 +13,7 @@ class Product extends Equatable {
     this.descripcion,
     this.categoriaNombre,
     this.imagenCodigo,
+    this.imageUrl,
   });
 
   final int id;
@@ -35,6 +36,9 @@ class Product extends Equatable {
   /// Nombre del asset de la foto (ver `AppAssets.producto`).
   final String? imagenCodigo;
 
+  /// URL pública de la foto del producto en el servidor (`imagen_url`).
+  final String? imageUrl;
+
   /// Se puede pedir ahora: disponible y con stock.
   bool get canOrder => disponible && stock > 0;
 
@@ -51,5 +55,6 @@ class Product extends Equatable {
     sucursalId,
     categoriaNombre,
     imagenCodigo,
+    imageUrl,
   ];
 }

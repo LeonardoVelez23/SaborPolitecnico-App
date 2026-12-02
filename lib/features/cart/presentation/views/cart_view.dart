@@ -335,7 +335,12 @@ class _CartItemTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              ProductImage(imagenCodigo: item.product.imagenCodigo, size: 56),
+              ProductImage(
+                imagenCodigo: item.product.imagenCodigo,
+                imageUrl: item.product.imageUrl,
+                size: 56,
+                semanticLabel: item.product.nombre,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

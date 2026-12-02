@@ -62,6 +62,7 @@ class OrderLine extends Equatable {
     required this.precioUnitario,
     required this.subtotal,
     this.imagenCodigo,
+    this.imageUrl,
   });
 
   final String nombre;
@@ -70,6 +71,9 @@ class OrderLine extends Equatable {
   final double subtotal;
   final String? imagenCodigo;
 
+  /// URL pública de la foto del producto en el servidor (`imagen_url`).
+  final String? imageUrl;
+
   @override
   List<Object?> get props => [
     nombre,
@@ -77,6 +81,7 @@ class OrderLine extends Equatable {
     precioUnitario,
     subtotal,
     imagenCodigo,
+    imageUrl,
   ];
 }
 

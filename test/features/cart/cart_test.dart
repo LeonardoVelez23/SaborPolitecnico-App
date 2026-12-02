@@ -135,6 +135,19 @@ void main() {
       );
     });
 
+    test('lee imagen_url del carrito y tolera cuando no viene', () {
+      const url = 'https://cdn.example.com/productos/p1.webp';
+      final conUrl = _itemJson(1, 1);
+      (conUrl['producto']! as Map<String, Object?>)['imagen_url'] = url;
+      final sinUrl = _itemJson(2, 1);
+
+      final cart = CartModel.fromJson({
+        'items': [conUrl, sinUrl],
+      });
+      expect(cart.items[0].product.imageUrl, url);
+      expect(cart.items[1].product.imageUrl, isNull);
+    });
+
     test('cantidad 0 o quitar lo saca del carrito', () {
       final cart = const Cart().add(almuerzo).add(jugo);
 

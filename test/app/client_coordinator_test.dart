@@ -57,6 +57,7 @@ void main() {
         disponible: true,
         categoriaId: 1,
         imagenCodigo: 'seco_de_pollo',
+        imageUrl: 'https://cdn.example.com/productos/seco.webp',
         sucursalId: 2,
       );
 
@@ -68,6 +69,7 @@ void main() {
           precio: 3.75,
           stock: 12,
           imagenCodigo: 'seco_de_pollo',
+          imageUrl: 'https://cdn.example.com/productos/seco.webp',
           sucursalId: 2,
         ),
       );

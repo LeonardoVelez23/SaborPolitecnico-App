@@ -24,19 +24,18 @@ class ProductCard extends StatelessWidget {
     // Agotado: solo la foto se atenúa; los textos pasan a textSecondary y
     // conservan ≥4,5:1 (una Opacity sobre todo bajaba a 2,5–3,4:1).
     final mutedText = canOrder ? null : context.colors.textSecondary;
+    final image = ProductImage(
+      imagenCodigo: product.imagenCodigo,
+      imageUrl: product.imageUrl,
+      semanticLabel: product.nombre,
+    );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (canOrder)
-              ProductImage(imagenCodigo: product.imagenCodigo)
-            else
-              Opacity(
-                opacity: 0.45,
-                child: ProductImage(imagenCodigo: product.imagenCodigo),
-              ),
+            if (canOrder) image else Opacity(opacity: 0.45, child: image),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

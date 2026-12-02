@@ -9,6 +9,7 @@ class TakeOrderProduct extends Equatable {
     required this.stock,
     required this.categoria,
     this.imagenCodigo,
+    this.imageUrl,
   });
 
   final int id;
@@ -19,6 +20,7 @@ class TakeOrderProduct extends Equatable {
   final int stock;
   final String categoria;
   final String? imagenCodigo;
+  final String? imageUrl;
 
   /// Tope por producto: el stock y 50 unidades (RN-06).
   int get maxUnits => stock < 50 ? stock : 50;
@@ -31,5 +33,6 @@ class TakeOrderProduct extends Equatable {
     stock,
     categoria,
     imagenCodigo,
+    imageUrl,
   ];
 }

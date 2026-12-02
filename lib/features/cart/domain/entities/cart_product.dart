@@ -8,6 +8,7 @@ class CartProduct extends Equatable {
     required this.precio,
     required this.stock,
     this.imagenCodigo,
+    this.imageUrl,
     this.sucursalId,
   });
 
@@ -19,6 +20,9 @@ class CartProduct extends Equatable {
   final int stock;
   final String? imagenCodigo;
 
+  /// URL pública de la foto del producto en el servidor (`imagen_url`).
+  final String? imageUrl;
+
   /// Sucursal del producto: un carrito es de una sola sucursal (RF-39).
   final int? sucursalId;
 
@@ -29,6 +33,7 @@ class CartProduct extends Equatable {
     precio,
     stock,
     imagenCodigo,
+    imageUrl,
     sucursalId,
   ];
 }

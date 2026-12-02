@@ -1,5 +1,6 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/core/utils/image_url.dart';
 import 'package:sabor_politecnico/features/orders/data/models/order_place_model.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 
@@ -53,8 +54,11 @@ abstract final class OrderModel {
       return OrderLine(
         // El producto pudo eliminarse del catálogo.
         nombre: producto is Map ? producto['nombre'] as String? ?? '' : '',
-        imagenCodigo: producto is Map
-            ? producto['imagen_codigo'] as String?
+        imagenCodigo: producto is Map && producto['imagen_codigo'] is String
+            ? producto['imagen_codigo'] as String
+            : null,
+        imageUrl: producto is Map
+            ? parseImageUrl(producto['imagen_url'])
             : null,
         cantidad: cantidad,
         precioUnitario: precio.toDouble(),

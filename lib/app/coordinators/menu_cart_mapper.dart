@@ -9,5 +9,6 @@ CartProduct toCartProduct(Product product) => CartProduct(
   precio: product.precio,
   stock: product.stock,
   imagenCodigo: product.imagenCodigo,
+  imageUrl: product.imageUrl,
   sucursalId: product.sucursalId,
 );

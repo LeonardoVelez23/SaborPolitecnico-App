@@ -146,6 +146,6 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Railway: `railway.json` (Config as Code) deja de funcionar el 2026-12-01; migrar con `railway config migrate` antes de esa fecha. Ya existe `.railway/railway.ts` aplicado; `railway.json` sigue (aviso: los archivos legados funcionan hasta el 2027-01-01).
 - [ ] Al publicar: backend en Supabase/servidor HTTPS y compilar la app con `--dart-define=API_BASE_URL=<url>/api/v1`.
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
-- [ ] GitHub (app; backend ya funciona): crear las labels `release:minor`, `release:major` y `release:skip`, y poner Settings → Actions → General → Workflow permissions en *Read and write*.
+- [ ] **Google Play automático** (02-12-2026): `release.yml` tiene el job `play` que compila el AAB firmado y lo sube a la prueba interna (borrador hasta la primera publicación). Labels `release:*` creadas y permisos de Actions en *Read and write*. Falta: primera versión a mano en Play Console, cuenta de servicio y los 5 secretos (`docs/store/play/publicacion-automatica.md`).
 - [ ] Al publicar en las tiendas: poner `<servidor>/legal/privacidad` como URL de la política, `<servidor>/legal/eliminar-cuenta` como enlace de eliminación (Google Play), y llenar "Seguridad de los datos" (Google) y "Privacidad de la app" (Apple).
 - [ ] Antes de publicar: reemplazar las fotos de Wikimedia por fotos reales subidas desde el panel (o mantener los créditos).

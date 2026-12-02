@@ -63,6 +63,10 @@ jobs:
     name: Etiqueta y release
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      name: ${{ steps.version.outputs.name }}
+      build: ${{ steps.version.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -133,3 +137,84 @@ jobs:
             ```bash
             flutter build appbundle --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.build }}
             ```
+
+  play:
+    # Compila el AAB firmado con la clave de subida y lo sube a la prueba
+    # interna de Google Play. Se salta si faltan los secretos (ver
+    # docs/store/play/publicacion-automatica.md). La primera versión de la app
+    # se sube a mano en Play Console: la API no puede crear la app.
+    name: Google Play (prueba interna)
+    needs: release
+    runs-on: ubuntu-latest
+    environment: google-play
+    env:
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Comprobar secretos
+        id: secretos
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$PLAY_JSON" ]; then
+            echo "::notice::Faltan ANDROID_KEYSTORE_BASE64 o PLAY_SERVICE_ACCOUNT_JSON: no se publica en Google Play."
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.listo == 'true'
+        with:
+          ref: ${{ needs.release.outputs.tag }}
+
+      - uses: actions/setup-java@v4
+        if: steps.secretos.outputs.listo == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        if: steps.secretos.outputs.listo == 'true'
+        with:
+          channel: stable
+          flutter-version: 3.44.9
+          cache: true
+
+      - name: Clave de subida
+        if: steps.secretos.outputs.listo == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=${KEY_ALIAS:-upload}"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Compilar el AAB
+        if: steps.secretos.outputs.listo == 'true'
+        run: |
+          flutter pub get
+          flutter build appbundle --release \
+            --build-name=${{ needs.release.outputs.name }} \
+            --build-number=${{ needs.release.outputs.build }}
+
+      - name: Subir a Google Play
+        if: steps.secretos.outputs.listo == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.saborhub.com
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: internal
+          # draft mientras la app no tenga su primera versión publicada;
+          # después, variable del repositorio PLAY_RELEASE_STATUS=completed.
+          status: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+          releaseName: ${{ needs.release.outputs.tag }}
+
+      - name: Borrar la clave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" android/key.properties

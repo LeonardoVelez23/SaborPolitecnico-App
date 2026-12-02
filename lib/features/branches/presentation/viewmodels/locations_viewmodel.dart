@@ -8,9 +8,7 @@ class LocationsViewModel extends Cubit<LocationsState> {
   void toggleOnlyOpen() => emit(state.copyWith(onlyOpen: !state.onlyOpen));
 
   void toggleRestaurant(int id) => emit(
-    state.copyWith(
-      restaurantId: () => state.restaurantId == id ? null : id,
-    ),
+    state.copyWith(restaurantId: () => state.restaurantId == id ? null : id),
   );
 
   void setSearchQuery(String query) {
@@ -19,11 +17,7 @@ class LocationsViewModel extends Cubit<LocationsState> {
   }
 
   void clearFilters() => emit(
-    state.copyWith(
-      onlyOpen: false,
-      restaurantId: () => null,
-      searchQuery: '',
-    ),
+    state.copyWith(onlyOpen: false, restaurantId: () => null, searchQuery: ''),
   );
 
   void selectBranch(int? branchId) {

@@ -770,5 +770,8 @@
       }
     }
   },
-  "undo": "Deshacer"
+  "undo": "Deshacer",
+  "menuOfflineNotice": "Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.",
+  "cartAddOffline": "Sin conexión",
+  "cartAddOfflineHint": "Sin conexión; reconéctate para pedir con precios vigentes."
 }

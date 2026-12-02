@@ -70,9 +70,7 @@ BranchScheduleStatus evaluateBranchSchedule(
   if (schedule == null) {
     return BranchScheduleStatus(
       isOpen: fallbackOpen,
-      kind: fallbackOpen
-          ? BranchScheduleKind.open
-          : BranchScheduleKind.closed,
+      kind: fallbackOpen ? BranchScheduleKind.open : BranchScheduleKind.closed,
     );
   }
   if (schedule.isEmpty) {

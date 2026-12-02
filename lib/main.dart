@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:sabor_politecnico/app/app.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/core/auth/firebase_social_sign_in.dart';
@@ -12,6 +13,7 @@ import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/constants/image_credits.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
+import 'package:sabor_politecnico/core/network/http_cache_store.dart';
 import 'package:sabor_politecnico/core/push/firebase_push_messaging.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/auth/domain/usecases/sign_out_social_on_session_end.dart';
@@ -41,6 +43,7 @@ Future<void> main() async {
   unawaited(pushMessaging.init());
 
   configureDependencies(
+    httpCacheStore: FileHttpCacheStore(getApplicationCacheDirectory),
     appConfig: appConfig,
     crashReporter: crashReporter,
     pushMessaging: pushMessaging,

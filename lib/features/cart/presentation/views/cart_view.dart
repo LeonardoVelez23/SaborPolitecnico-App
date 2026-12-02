@@ -370,8 +370,10 @@ class _CartItemTile extends StatelessWidget {
                 quantity: item.cantidad,
                 onDecrease: busy
                     ? null
-                    : () =>
-                          viewModel.setQuantity(item.product, item.cantidad - 1),
+                    : () => viewModel.setQuantity(
+                        item.product,
+                        item.cantidad - 1,
+                      ),
                 onIncrease: busy || !item.canIncrease
                     ? null
                     : () => viewModel.add(item.product),

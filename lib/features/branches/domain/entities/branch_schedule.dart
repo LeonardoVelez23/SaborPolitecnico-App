@@ -6,10 +6,7 @@ import 'package:equatable/equatable.dart';
 /// `0` con [openMinutes] > `0` (`18:00`–`00:00`), la franja cruza o termina en
 /// la medianoche del día siguiente.
 class ScheduleRange extends Equatable {
-  const ScheduleRange({
-    required this.openMinutes,
-    required this.closeMinutes,
-  });
+  const ScheduleRange({required this.openMinutes, required this.closeMinutes});
 
   /// Minutos desde las 00:00 (`0..1439`).
   final int openMinutes;

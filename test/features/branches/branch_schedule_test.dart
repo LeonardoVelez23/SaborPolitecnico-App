@@ -100,14 +100,8 @@ void main() {
       expect(status.isOpen, isFalse);
       expect(status.kind, BranchScheduleKind.opensToday);
       expect(status.time, '18:00');
-      expect(
-        branchScheduleLabel(es, status),
-        'Cerrado · abre hoy a las 18:00',
-      );
-      expect(
-        branchScheduleLabel(en, status),
-        'Closed · opens today at 18:00',
-      );
+      expect(branchScheduleLabel(es, status), 'Cerrado · abre hoy a las 18:00');
+      expect(branchScheduleLabel(en, status), 'Closed · opens today at 18:00');
     });
 
     test('cerrado tras cierre de hoy indica abre mañana', () {
@@ -145,10 +139,7 @@ void main() {
         branchScheduleLabel(es, status),
         'Cerrado · abre el lunes a las 08:00',
       );
-      expect(
-        branchScheduleLabel(en, status),
-        'Closed · opens Monday at 08:00',
-      );
+      expect(branchScheduleLabel(en, status), 'Closed · opens Monday at 08:00');
     });
 
     test('domingo sin horario pero lunes abierto indica abre mañana', () {

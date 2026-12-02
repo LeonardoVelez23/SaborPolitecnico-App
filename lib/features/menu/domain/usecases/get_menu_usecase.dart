@@ -37,12 +37,18 @@ class GetMenuUseCase {
       });
     final usedCategories = visible.map((p) => p.categoriaId).toSet();
 
+    final fromOfflineCache = switch (_repository) {
+      final MenuCacheStatus status => status.isBranchOffline(branchId),
+      _ => false,
+    };
+
     return Success(
       Menu(
         categories: categories
             .where((c) => usedCategories.contains(c.id))
             .toList(),
         products: visible,
+        fromOfflineCache: fromOfflineCache,
       ),
     );
   }

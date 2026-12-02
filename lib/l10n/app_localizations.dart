@@ -2557,6 +2557,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Deshacer'**
   String get undo;
+
+  /// No description provided for @menuOfflineNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.'**
+  String get menuOfflineNotice;
+
+  /// No description provided for @cartAddOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get cartAddOffline;
+
+  /// No description provided for @cartAddOfflineHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión; reconéctate para pedir con precios vigentes.'**
+  String get cartAddOfflineHint;
 }
 
 class _AppLocalizationsDelegate

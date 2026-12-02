@@ -10,30 +10,45 @@ abstract interface class MenuRemoteDataSource {
   Future<List<Category>> getCategories(int branchId);
 
   Future<List<Product>> getProducts(int branchId);
+
+  /// `true` si la última carga de categorías o productos de [branchId]
+  /// provino de la caché sin red (sin revalidar).
+  bool isBranchOffline(int branchId);
 }
 
 class MenuRemoteDataSourceImpl implements MenuRemoteDataSource {
-  const MenuRemoteDataSourceImpl(this._client);
+  MenuRemoteDataSourceImpl(this._client);
 
   final ApiClient _client;
+  final Map<int, bool> _categoriesOffline = {};
+  final Map<int, bool> _productsOffline = {};
 
   @override
-  Future<List<Category>> getCategories(int branchId) async => _list(
-    await _client.get(
+  Future<List<Category>> getCategories(int branchId) async {
+    final response = await _client.getWithMeta(
       'categorias',
       queryParameters: {'sucursal_id': branchId},
       requiresAuth: false,
-    ),
-  ).map(CategoryModel.fromJson).toList();
+    );
+    _categoriesOffline[branchId] = response.fromOfflineCache;
+    return _list(response.data).map(CategoryModel.fromJson).toList();
+  }
 
   @override
-  Future<List<Product>> getProducts(int branchId) async => _list(
-    await _client.get(
+  Future<List<Product>> getProducts(int branchId) async {
+    final response = await _client.getWithMeta(
       'productos',
       queryParameters: {'sucursal_id': branchId},
       requiresAuth: false,
-    ),
-  ).map(ProductModel.fromJson).toList();
+    );
+    _productsOffline[branchId] = response.fromOfflineCache;
+    return _list(response.data).map(ProductModel.fromJson).toList();
+  }
+
+  @override
+  bool isBranchOffline(int branchId) =>
+      (_categoriesOffline[branchId] ?? false) ||
+      (_productsOffline[branchId] ?? false);
 
   List<Map<String, dynamic>> _list(Object? data) {
     if (data is List) return data.whereType<Map<String, dynamic>>().toList();

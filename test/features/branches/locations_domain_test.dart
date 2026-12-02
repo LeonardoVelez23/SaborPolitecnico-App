@@ -131,8 +131,10 @@ void main() {
       );
       // Búsqueda por dirección sin tilde ("bolivar" -> "Calle Bolívar 123")
       expect(
-        filterAndSortLocations(branches, searchQuery: 'bolivar')
-            .map((b) => b.id),
+        filterAndSortLocations(
+          branches,
+          searchQuery: 'bolivar',
+        ).map((b) => b.id),
         [2],
       );
       // Búsqueda por restaurante sin tilde ("fogon" -> "Asadero El Fogón")
@@ -172,19 +174,21 @@ void main() {
     });
 
     test('clusterBranches agrupa al alejar y separa con zoom ≥ 15', () {
-      final zoomedOut = clusterBranches(
-        [_bOpenFar, _bOpenNear, _bClosedClosest],
-        zoom: 9,
-      );
+      final zoomedOut = clusterBranches([
+        _bOpenFar,
+        _bOpenNear,
+        _bClosedClosest,
+      ], zoom: 9);
       expect(zoomedOut, hasLength(1));
       expect(zoomedOut.single.isCluster, isTrue);
       expect(zoomedOut.single.count, 3);
 
       // Con zoom 15 no se agrupa ninguno.
-      final zoomedIn = clusterBranches(
-        [_bOpenFar, _bOpenNear, _bClosedClosest],
-        zoom: 15,
-      );
+      final zoomedIn = clusterBranches([
+        _bOpenFar,
+        _bOpenNear,
+        _bClosedClosest,
+      ], zoom: 15);
       expect(zoomedIn, hasLength(3));
       expect(zoomedIn.every((c) => !c.isCluster), isTrue);
 

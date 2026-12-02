@@ -22,6 +22,9 @@ class FakePushMessaging implements PushMessaging {
   int permissionRequests = 0;
   int deletedTokens = 0;
   int settingsOpened = 0;
+  final subscribedTopics = <String>[];
+  final unsubscribedTopics = <String>[];
+  final activeTopics = <String>{};
 
   final refresh = StreamController<String>.broadcast();
   final foreground = StreamController<PushMessage>.broadcast();
@@ -62,6 +65,18 @@ class FakePushMessaging implements PushMessaging {
 
   @override
   Future<void> openSettings() async => settingsOpened++;
+
+  @override
+  Future<void> subscribeToTopic(String topic) async {
+    subscribedTopics.add(topic);
+    activeTopics.add(topic);
+  }
+
+  @override
+  Future<void> unsubscribeFromTopic(String topic) async {
+    unsubscribedTopics.add(topic);
+    activeTopics.remove(topic);
+  }
 }
 
 /// Servidor simulado de `/dispositivos`.

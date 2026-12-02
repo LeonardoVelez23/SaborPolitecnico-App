@@ -55,7 +55,7 @@ class _PushNotificationsListenerState extends State<PushNotificationsListener> {
   }
 
   void _show(PushMessage message) {
-    if (!mounted) return;
+    if (!mounted || message.isCatalog) return;
     widget.onMessage?.call();
     final l10n = context.l10n;
     final id = message.orderId;

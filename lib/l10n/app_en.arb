@@ -465,5 +465,8 @@
       }
     }
   },
-  "undo": "Undo"
+  "undo": "Undo",
+  "menuOfflineNotice": "Offline. You're viewing the saved menu; reconnect to order.",
+  "cartAddOffline": "Offline",
+  "cartAddOfflineHint": "Offline; reconnect to order with current prices."
 }

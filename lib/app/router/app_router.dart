@@ -21,8 +21,10 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
+import 'package:sabor_politecnico/app/shell/catalog_auto_refresh.dart';
 import 'package:sabor_politecnico/app/shell/main_shell.dart';
 import 'package:sabor_politecnico/app/shell/staff_shell.dart';
+import 'package:sabor_politecnico/core/push/catalog_sync.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
@@ -182,6 +184,7 @@ GoRouter createRouter(
       builder: (context, state, shell) => MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => sl<BranchViewModel>()..load()),
+          BlocProvider(create: (_) => sl<MenuViewModel>()),
           BlocProvider(create: (_) => sl<CartViewModel>()..load()),
           BlocProvider(create: (_) => sl<OrdersViewModel>()..load()),
           BlocProvider(create: (_) => sl<ProfileViewModel>()..load()),
@@ -217,6 +220,18 @@ GoRouter createRouter(
               listenWhen: (a, b) => a.status != b.status,
               listener: (context, _) => _followCart(context),
             ),
+            // Topic FCM `sucursal_<id>` y clave técnica para reportes de fallos.
+            BlocListener<BranchViewModel, BranchState>(
+              listenWhen: (a, b) => a.selected?.id != b.selected?.id,
+              listener: (context, state) {
+                if (state.selected case final branch?) {
+                  unawaited(sl<CatalogSync>().selectBranch(branch.id));
+                  unawaited(
+                    sl<CrashReporter>().setKey(CrashKeys.branch, branch.id),
+                  );
+                }
+              },
+            ),
           ],
           child: BiometricOfferListener(
             // Primero se responde el permiso de ubicación (lo pide la
@@ -242,7 +257,30 @@ GoRouter createRouter(
                     // Un aviso con la app abierta: Mis pedidos se recarga
                     // (también el detalle que esté a la vista).
                     onMessage: () => context.read<OrdersViewModel>().load(),
-                    child: MainShell(navigationShell: shell),
+                    child: CatalogAutoRefresh(
+                      catalogSync: sl<CatalogSync>(),
+                      currentBranchId: () =>
+                          context.read<BranchViewModel>().state.selected?.id,
+                      onCatalogPush: () {
+                        unawaited(
+                          context.read<MenuViewModel>().reloadSilently(
+                            force: true,
+                          ),
+                        );
+                        unawaited(
+                          context.read<BranchViewModel>().load(silent: true),
+                        );
+                      },
+                      onResume: () {
+                        unawaited(
+                          context.read<BranchViewModel>().load(silent: true),
+                        );
+                        unawaited(
+                          context.read<MenuViewModel>().reloadSilently(),
+                        );
+                      },
+                      child: MainShell(navigationShell: shell),
+                    ),
                   ),
                 ),
               ),
@@ -270,15 +308,7 @@ GoRouter createRouter(
           routes: [
             GoRoute(
               path: AppRoutes.menu,
-              builder: (context, state) => BlocProvider(
-                create: (context) {
-                  final menu = sl<MenuViewModel>();
-                  final branch = context.read<BranchViewModel>().state.selected;
-                  if (branch != null) menu.showBranch(branch.id);
-                  return menu;
-                },
-                child: const _BranchMenu(),
-              ),
+              builder: (context, state) => const _BranchMenu(),
               routes: [
                 GoRoute(
                   path: 'sucursales',
@@ -451,8 +481,22 @@ GoRouter createRouter(
 );
 
 /// Menú de la sucursal elegida; sin sucursal, la lista para elegirla.
-class _BranchMenu extends StatelessWidget {
+class _BranchMenu extends StatefulWidget {
   const _BranchMenu();
+
+  @override
+  State<_BranchMenu> createState() => _BranchMenuState();
+}
+
+class _BranchMenuState extends State<_BranchMenu> {
+  @override
+  void initState() {
+    super.initState();
+    final branch = context.read<BranchViewModel>().state.selected;
+    if (branch != null) {
+      unawaited(context.read<MenuViewModel>().showBranch(branch.id));
+    }
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -460,9 +504,7 @@ class _BranchMenu extends StatelessWidget {
         listenWhen: (a, b) => a.selected?.id != b.selected?.id,
         listener: (context, state) {
           if (state.selected case final branch?) {
-            context.read<MenuViewModel>().showBranch(branch.id);
-            // Clave técnica de los reportes de fallos (sin datos personales).
-            unawaited(sl<CrashReporter>().setKey(CrashKeys.branch, branch.id));
+            unawaited(context.read<MenuViewModel>().showBranch(branch.id));
           }
         },
         builder: (context, state) {
@@ -475,12 +517,19 @@ class _BranchMenu extends StatelessWidget {
               ),
             };
           }
+          final offline = context.select<MenuViewModel, bool>(
+            (vm) => vm.state.fromOfflineCache,
+          );
           return MenuView(
             title: BranchTitle(
               branch: branch,
               onTap: () => context.push(AppRoutes.branches),
             ),
-            notice: branch.abierta ? null : context.l10n.branchClosedNotice,
+            notice: !branch.abierta
+                ? context.l10n.branchClosedNotice
+                : offline
+                ? context.l10n.menuOfflineNotice
+                : null,
             header: BlocProvider(
               create: (_) => sl<UpdateNoticeViewModel>()..load(),
               child: RemoteNotices(notice: _settings.notice),
@@ -488,6 +537,7 @@ class _BranchMenu extends StatelessWidget {
             productAction: (product) => AddToCartButton(
               product: _toCartProduct(product),
               closed: !branch.abierta,
+              offline: offline,
             ),
           );
         },

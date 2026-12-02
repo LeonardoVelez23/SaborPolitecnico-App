@@ -1444,4 +1444,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get undo => 'Deshacer';
+
+  @override
+  String get menuOfflineNotice =>
+      'Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.';
+
+  @override
+  String get cartAddOffline => 'Sin conexión';
+
+  @override
+  String get cartAddOfflineHint =>
+      'Sin conexión; reconéctate para pedir con precios vigentes.';
 }

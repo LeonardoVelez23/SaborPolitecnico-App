@@ -213,7 +213,9 @@ void main() {
           greaterThanOrEqualTo(48),
         );
         expect(
-          tester.getSize(find.byKey(const Key('locations_sheet_handle'))).height,
+          tester
+              .getSize(find.byKey(const Key('locations_sheet_handle')))
+              .height,
           greaterThanOrEqualTo(48),
         );
       },
@@ -455,11 +457,7 @@ void main() {
         await vm.load();
 
         await tester.pumpWidget(
-          _app(
-            viewModel: vm,
-            disableAnimations: true,
-            onChoose: (_) async {},
-          ),
+          _app(viewModel: vm, disableAnimations: true, onChoose: (_) async {}),
         );
         await tester.pumpAndSettle();
         await _expandSheet(tester);
@@ -521,25 +519,24 @@ void main() {
       },
     );
 
-    testWidgets(
-      'con un solo restaurante no se muestran chips de restaurante',
-      (tester) async {
-        final vm = _viewModel(
-          FakeBranchesRepository(branches: [_centro, _campus]),
-        );
-        addTearDown(vm.close);
-        await vm.load();
+    testWidgets('con un solo restaurante no se muestran chips de restaurante', (
+      tester,
+    ) async {
+      final vm = _viewModel(
+        FakeBranchesRepository(branches: [_centro, _campus]),
+      );
+      addTearDown(vm.close);
+      await vm.load();
 
-        await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
+      await tester.pumpAndSettle();
 
-        expect(find.byKey(const Key('locations_filter_open')), findsOneWidget);
-        expect(
-          find.byKey(const Key('locations_filter_restaurant_1')),
-          findsNothing,
-        );
-      },
-    );
+      expect(find.byKey(const Key('locations_filter_open')), findsOneWidget);
+      expect(
+        find.byKey(const Key('locations_filter_restaurant_1')),
+        findsNothing,
+      );
+    });
 
     testWidgets(
       'botones Mi ubicación y Ver todos funcionan y tienen tooltip/etiqueta y 48 dp',
@@ -624,11 +621,7 @@ void main() {
         await vm.load();
 
         await tester.pumpWidget(
-          _app(
-            viewModel: vm,
-            disableAnimations: true,
-            onChoose: (_) async {},
-          ),
+          _app(viewModel: vm, disableAnimations: true, onChoose: (_) async {}),
         );
         await tester.pumpAndSettle();
 
@@ -791,11 +784,7 @@ void main() {
       await vm.load();
 
       await tester.pumpWidget(
-        _app(
-          viewModel: vm,
-          onChoose: (_) async {},
-          theme: AppTheme.dark,
-        ),
+        _app(viewModel: vm, onChoose: (_) async {}, theme: AppTheme.dark),
       );
       await tester.pumpAndSettle();
 

@@ -11,8 +11,24 @@ class LegalRepositoryImpl implements LegalRepository {
   final LegalRemoteDataSource _remote;
 
   @override
+  Future<LegalDocument?> getCachedDocument(LegalDocumentType type) =>
+      _remote.getCachedDocument(type);
+
+  @override
   Future<Result<LegalDocument>> getDocument(LegalDocumentType type) async {
     try {
+      final cached = await _remote.getCachedDocument(type);
+      if (cached != null) {
+        try {
+          final version = await _remote.getVersion();
+          if (version == cached.version) {
+            return Success(cached);
+          }
+        } on NetworkException {
+          // Sin red: se mantiene el documento ya guardado en caché.
+          return Success(cached);
+        }
+      }
       return Success(await _remote.getDocument(type));
     } on AppException catch (e) {
       return Failed(e.toFailure());

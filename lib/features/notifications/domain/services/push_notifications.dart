@@ -36,8 +36,9 @@ class PushNotifications {
   StreamSubscription<String>? _refresh;
   StreamSubscription<PushMessage>? _opened;
 
-  /// Avisos recibidos con la app abierta.
-  Stream<PushMessage> get foregroundMessages => _messaging.onForegroundMessage;
+  /// Avisos recibidos con la app abierta (excluye los silenciosos de catálogo).
+  Stream<PushMessage> get foregroundMessages =>
+      _messaging.onForegroundMessage.where((m) => !m.isCatalog);
 
   /// Al arrancar la app: escucha los avisos tocados (también el que la abrió).
   Future<void> start() async {
@@ -52,6 +53,7 @@ class PushNotifications {
   }
 
   void _openOrder(PushMessage message) {
+    if (message.isCatalog) return;
     if (message.orderId case final id?) {
       _pendingOrder = id;
       _pending.add(id);

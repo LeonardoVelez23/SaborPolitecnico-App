@@ -129,4 +129,22 @@ class FirebasePushMessaging implements PushMessaging {
   Future<void> openSettings() async {
     await Geolocator.openAppSettings();
   }
+
+  @override
+  Future<void> subscribeToTopic(String topic) async {
+    try {
+      await _messaging.subscribeToTopic(topic);
+    } on Object catch (error) {
+      debugPrint('Notificaciones (topic $topic): $error');
+    }
+  }
+
+  @override
+  Future<void> unsubscribeFromTopic(String topic) async {
+    try {
+      await _messaging.unsubscribeFromTopic(topic);
+    } on Object catch (error) {
+      debugPrint('Notificaciones (topic $topic): $error');
+    }
+  }
 }

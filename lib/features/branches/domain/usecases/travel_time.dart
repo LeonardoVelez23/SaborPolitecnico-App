@@ -11,10 +11,7 @@ import 'package:equatable/equatable.dart';
 ///
 /// Son valores orientativos y no reflejan tráfico en tiempo real ni desvíos.
 class TravelTimeEstimate extends Equatable {
-  const TravelTimeEstimate({
-    required this.drivingMinutes,
-    this.walkingMinutes,
-  });
+  const TravelTimeEstimate({required this.drivingMinutes, this.walkingMinutes});
 
   /// Minutos estimados a pie (`null` si la distancia en línea recta supera 3 km).
   final int? walkingMinutes;
@@ -55,8 +52,5 @@ TravelTimeEstimate estimateTravelTime(double straightLineMeters) {
     walking = math.max(1, (routeMeters / walkingMetersPerMinute).round());
   }
 
-  return TravelTimeEstimate(
-    walkingMinutes: walking,
-    drivingMinutes: driving,
-  );
+  return TravelTimeEstimate(walkingMinutes: walking, drivingMinutes: driving);
 }

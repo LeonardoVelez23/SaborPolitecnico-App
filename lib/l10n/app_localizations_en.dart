@@ -1436,4 +1436,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get menuOfflineNotice =>
+      'Offline. You\'re viewing the saved menu; reconnect to order.';
+
+  @override
+  String get cartAddOffline => 'Offline';
+
+  @override
+  String get cartAddOfflineHint =>
+      'Offline; reconnect to order with current prices.';
 }

@@ -148,16 +148,19 @@ void main() {
       expect(location.calls, 0);
     });
 
-    test('con al menos una sucursal ubicada devuelve posición y distancias', () async {
-      final location = _FakeLocation(_phone);
-      final useCase = LocateBranchesUseCase(location);
+    test(
+      'con al menos una sucursal ubicada devuelve posición y distancias',
+      () async {
+        final location = _FakeLocation(_phone);
+        final useCase = LocateBranchesUseCase(location);
 
-      final result = await useCase([_centro, _sinUbicacion]);
-      expect(result, isNotNull);
-      expect(result!.position, _phone);
-      expect(result.distances.keys, [10]);
-      expect(location.calls, 1);
-    });
+        final result = await useCase([_centro, _sinUbicacion]);
+        expect(result, isNotNull);
+        expect(result!.position, _phone);
+        expect(result.distances.keys, [10]);
+        expect(location.calls, 1);
+      },
+    );
 
     test('sin permiso o sin señal no hay distancias', () async {
       final location = _FakeLocation();

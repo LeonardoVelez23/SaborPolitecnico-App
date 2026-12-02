@@ -171,47 +171,48 @@ void main() {
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
   });
 
-  appTest('Elegir un local desde Locales selecciona la sucursal y abre su menú', (
-    tester,
-  ) async {
-    configureDependencies(
-      tokenStorage: FakeTokenStorage('jwt'),
-      biometricAuthenticator: FakeBiometricAuthenticator(available: false),
-      biometricStorage: FakeBiometricStorage(),
-      mapTileProvider: FakeTileProvider.new,
-    );
-    final repository = FakeBranchesRepository(branches: [principal, norte]);
-    _useFakeBranches(repository);
-    final getMenu = _MockGetMenu();
-    when(() => getMenu(any())).thenAnswer(
-      (_) async => Success(
-        Menu(
-          categories: const [almuerzos],
-          products: [product(id: 7, nombre: 'Seco de pollo')],
+  appTest(
+    'Elegir un local desde Locales selecciona la sucursal y abre su menú',
+    (tester) async {
+      configureDependencies(
+        tokenStorage: FakeTokenStorage('jwt'),
+        biometricAuthenticator: FakeBiometricAuthenticator(available: false),
+        biometricStorage: FakeBiometricStorage(),
+        mapTileProvider: FakeTileProvider.new,
+      );
+      final repository = FakeBranchesRepository(branches: [principal, norte]);
+      _useFakeBranches(repository);
+      final getMenu = _MockGetMenu();
+      when(() => getMenu(any())).thenAnswer(
+        (_) async => Success(
+          Menu(
+            categories: const [almuerzos],
+            products: [product(id: 7, nombre: 'Seco de pollo')],
+          ),
         ),
-      ),
-    );
-    sl
-      ..unregister<GetMenuUseCase>()
-      ..registerSingleton<GetMenuUseCase>(getMenu);
-    await tester.pumpWidget(const SaborPolitecnicoApp());
-    await sl<SessionCubit>().start('jwt');
-    await tester.pumpAndSettle();
+      );
+      sl
+        ..unregister<GetMenuUseCase>()
+        ..registerSingleton<GetMenuUseCase>(getMenu);
+      await tester.pumpWidget(const SaborPolitecnicoApp());
+      await sl<SessionCubit>().start('jwt');
+      await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
-    final chooseNorte = find.byKey(const Key('location_choose_2'));
-    await tester.ensureVisible(chooseNorte);
-    await tester.pumpAndSettle();
-    await tester.tap(chooseNorte);
-    await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Locales'), findsOneWidget);
+      final chooseNorte = find.byKey(const Key('location_choose_2'));
+      await tester.ensureVisible(chooseNorte);
+      await tester.pumpAndSettle();
+      await tester.tap(chooseNorte);
+      await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(AppBar, 'Norte'), findsOneWidget);
-    // Norte está cerrada: se avisa, pero el menú se puede ver.
-    expect(find.textContaining('está cerrada ahora'), findsOneWidget);
-    expect(find.text('Seco de pollo'), findsOneWidget);
-    verify(() => getMenu(2)).called(1);
-    expect(repository.savedId, 2);
-  });
+      expect(find.widgetWithText(AppBar, 'Norte'), findsOneWidget);
+      // Norte está cerrada: se avisa, pero el menú se puede ver.
+      expect(find.textContaining('está cerrada ahora'), findsOneWidget);
+      expect(find.text('Seco de pollo'), findsOneWidget);
+      verify(() => getMenu(2)).called(1);
+      expect(repository.savedId, 2);
+    },
+  );
 
   Future<FakeBranchesRepository> startNearby(
     WidgetTester tester, {
@@ -250,44 +251,45 @@ void main() {
     expect(find.text('a 30 m'), findsOneWidget);
   });
 
-  appTest('si el carrito es de otra sucursal, manda el carrito y confirma al cambiar', (
-    tester,
-  ) async {
-    final repository = await startNearby(
-      tester,
-      cart: const Cart([
-        CartItem(
-          product: CartProduct(
-            id: 7,
-            nombre: 'Seco de pollo',
-            precio: 3.5,
-            stock: 10,
-            sucursalId: 11,
+  appTest(
+    'si el carrito es de otra sucursal, manda el carrito y confirma al cambiar',
+    (tester) async {
+      final repository = await startNearby(
+        tester,
+        cart: const Cart([
+          CartItem(
+            product: CartProduct(
+              id: 7,
+              nombre: 'Seco de pollo',
+              precio: 3.5,
+              stock: 10,
+              sucursalId: 11,
+            ),
+            cantidad: 1,
           ),
-          cantidad: 1,
-        ),
-      ]),
-    );
+        ]),
+      );
 
-    expect(repository.savedId, 11);
-    expect(find.textContaining('Te asignamos'), findsNothing);
+      expect(repository.savedId, 11);
+      expect(find.textContaining('Te asignamos'), findsNothing);
 
-    await tester.tap(find.text('Menú'));
-    await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Campus'), findsOneWidget);
+      await tester.tap(find.text('Menú'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, 'Campus'), findsOneWidget);
 
-    await tester.tap(find.text('Locales'));
-    await tester.pumpAndSettle();
-    final chooseCentro = find.byKey(const Key('location_choose_10'));
-    await tester.ensureVisible(chooseCentro);
-    await tester.pumpAndSettle();
-    await tester.tap(chooseCentro);
-    await tester.pumpAndSettle();
-    expect(find.text('¿Cambiar de sucursal?'), findsOneWidget);
-    await tester.tap(find.text('Cancelar'));
-    await tester.pumpAndSettle();
-    expect(repository.savedId, 11);
-  });
+      await tester.tap(find.text('Locales'));
+      await tester.pumpAndSettle();
+      final chooseCentro = find.byKey(const Key('location_choose_10'));
+      await tester.ensureVisible(chooseCentro);
+      await tester.pumpAndSettle();
+      await tester.tap(chooseCentro);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Cambiar de sucursal?'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      expect(repository.savedId, 11);
+    },
+  );
 
   appTest('agregar desde el menú suma en el carrito', (tester) async {
     configureDependencies(

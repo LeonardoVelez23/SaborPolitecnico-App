@@ -1,25 +1,61 @@
+import 'dart:async';
+
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 
 /// Pantallas principales con la barra de navegación inferior.
 /// Cada pestaña conserva su estado y su historial al cambiar de pestaña.
-class MainShell extends StatelessWidget {
+/// Al volver a la pestaña Menú se revalida el catálogo silenciosamente.
+class MainShell extends StatefulWidget {
   const MainShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  static const int _menuTabIndex = 1;
+
+  late int _lastIndex = widget.navigationShell.currentIndex;
+  int? _lastMenuBranchId;
+
+  @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextIndex = widget.navigationShell.currentIndex;
+    if (nextIndex == _lastIndex) return;
+    final menu = context.read<MenuViewModel>();
+    if (_lastIndex == _menuTabIndex) {
+      _lastMenuBranchId = menu.branchId;
+    }
+    if (nextIndex == _menuTabIndex) {
+      final selectedId = context.read<BranchViewModel>().state.selected?.id;
+      if (selectedId != null &&
+          menu.branchId == selectedId &&
+          _lastMenuBranchId == selectedId) {
+        unawaited(menu.reloadSilently());
+      }
+      _lastMenuBranchId = selectedId;
+    }
+    _lastIndex = nextIndex;
+  }
+
+  @override
   Widget build(BuildContext context) => Scaffold(
-    body: navigationShell,
+    body: widget.navigationShell,
     bottomNavigationBar: NavigationBar(
-      selectedIndex: navigationShell.currentIndex,
+      selectedIndex: widget.navigationShell.currentIndex,
       // Tocar la pestaña activa vuelve a su pantalla inicial.
-      onDestinationSelected: (index) => navigationShell.goBranch(
+      onDestinationSelected: (index) => widget.navigationShell.goBranch(
         index,
-        initialLocation: index == navigationShell.currentIndex,
+        initialLocation: index == widget.navigationShell.currentIndex,
       ),
       destinations: [
         NavigationDestination(

@@ -14,11 +14,18 @@ enum PushPermission {
 }
 
 /// Aviso recibido de FCM (RF-46). Solo trae lo necesario para abrir el
-/// pedido: nunca datos personales (RN-30).
+/// pedido o recargar el catálogo: nunca datos personales (RN-30).
 class PushMessage {
-  const PushMessage({this.title, this.body, this.orderId});
+  const PushMessage({
+    this.title,
+    this.body,
+    this.orderId,
+    this.type,
+    this.branchId,
+  });
 
-  /// Lee el `data` del backend: `{tipo, pedido_id, estado, ruta}`.
+  /// Lee el `data` del backend: `{tipo, pedido_id, estado, ruta}` o
+  /// `{tipo: 'catalogo', sucursal_id: '<id>'}`.
   factory PushMessage.fromData(
     Map<String, dynamic> data, {
     String? title,
@@ -26,14 +33,23 @@ class PushMessage {
   }) => PushMessage(
     title: title,
     body: body,
+    type: data['tipo'] is String ? data['tipo'] as String : null,
     orderId: int.tryParse('${data['pedido_id'] ?? ''}'),
+    branchId: int.tryParse('${data['sucursal_id'] ?? ''}'),
   );
 
   final String? title;
   final String? body;
+  final String? type;
 
   /// Pedido al que lleva el aviso; `null` si no trae uno válido.
   final int? orderId;
+
+  /// Sucursal de un aviso silencioso de catálogo (`tipo == 'catalogo'`).
+  final int? branchId;
+
+  /// `true` cuando es un aviso silencioso de cambio de catálogo.
+  bool get isCatalog => type == 'catalogo' && branchId != null;
 }
 
 /// Notificaciones push del dispositivo (Firebase Cloud Messaging). Los
@@ -66,6 +82,12 @@ abstract interface class PushMessaging {
 
   /// Abre los ajustes de la app en el sistema.
   Future<void> openSettings();
+
+  /// Suscribe el dispositivo a un topic de FCM (p. ej. `sucursal_<id>`).
+  Future<void> subscribeToTopic(String topic);
+
+  /// Cancela la suscripción a un topic de FCM.
+  Future<void> unsubscribeFromTopic(String topic);
 }
 
 /// Sin notificaciones (tests y plataformas sin Firebase).
@@ -101,4 +123,10 @@ class NoopPushMessaging implements PushMessaging {
 
   @override
   Future<void> openSettings() async {}
+
+  @override
+  Future<void> subscribeToTopic(String topic) async {}
+
+  @override
+  Future<void> unsubscribeFromTopic(String topic) async {}
 }

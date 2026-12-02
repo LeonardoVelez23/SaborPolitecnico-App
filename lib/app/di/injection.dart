@@ -21,6 +21,8 @@ import 'package:get_it/get_it.dart';
 import 'package:sabor_politecnico/core/config/app_config.dart';
 import 'package:sabor_politecnico/core/config/app_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/network/http_cache_store.dart';
+import 'package:sabor_politecnico/core/push/catalog_sync.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/data/datasources/devices_remote_datasource.dart';
 import 'package:sabor_politecnico/features/notifications/data/repositories/devices_repository_impl.dart';
@@ -71,6 +73,7 @@ import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_d
 import 'package:sabor_politecnico/features/legal/data/repositories/legal_repository_impl.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 import 'package:sabor_politecnico/features/legal/domain/repositories/legal_repository.dart';
+import 'package:sabor_politecnico/features/legal/domain/usecases/get_cached_legal_document_usecase.dart';
 import 'package:sabor_politecnico/features/legal/domain/usecases/get_legal_document_usecase.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/data/datasources/menu_remote_datasource.dart';
@@ -122,6 +125,7 @@ final GetIt sl = GetIt.instance;
 /// hay notificaciones.
 void configureDependencies({
   TokenStorage? tokenStorage,
+  HttpCacheStore? httpCacheStore,
   AppConfig? appConfig,
   CrashReporter? crashReporter,
   AppPreferences? preferences,
@@ -132,7 +136,7 @@ void configureDependencies({
   TileProvider Function()? mapTileProvider,
   SocialSignIn? socialSignIn,
 }) {
-  _registerCore(tokenStorage: tokenStorage);
+  _registerCore(tokenStorage: tokenStorage, httpCacheStore: httpCacheStore);
   _registerAppConfig(
     appConfig: appConfig,
     crashReporter: crashReporter,
@@ -226,8 +230,9 @@ void _registerLegal() {
     )
     ..registerLazySingleton<LegalRepository>(() => LegalRepositoryImpl(sl()))
     ..registerLazySingleton(() => GetLegalDocumentUseCase(sl()))
+    ..registerLazySingleton(() => GetCachedLegalDocumentUseCase(sl()))
     ..registerFactoryParam<LegalViewModel, LegalDocumentType, void>(
-      (type, _) => LegalViewModel(sl(), type),
+      (type, _) => LegalViewModel(sl(), type, sl()),
     );
 }
 
@@ -273,19 +278,26 @@ void _registerMenu() {
     ..registerFactory(() => MenuViewModel(sl()));
 }
 
-void _registerCore({TokenStorage? tokenStorage}) {
+void _registerCore({
+  TokenStorage? tokenStorage,
+  HttpCacheStore? httpCacheStore,
+}) {
   sl
     ..registerLazySingleton<TokenStorage>(
       () => tokenStorage ?? SecureTokenStorage(const FlutterSecureStorage()),
+    )
+    ..registerLazySingleton<HttpCacheStore>(
+      () => httpCacheStore ?? MemoryHttpCacheStore(),
     )
     ..registerLazySingleton<SessionCubit>(() => SessionCubit(sl()))
     ..registerLazySingleton<Dio>(
       () => createDio(
         tokenStorage: sl(),
         onUnauthorized: () => sl<SessionCubit>().end(),
+        cacheStore: sl(),
       ),
     )
-    ..registerLazySingleton<ApiClient>(() => ApiClient(sl()));
+    ..registerLazySingleton<ApiClient>(() => ApiClient(sl(), cacheStore: sl()));
 }
 
 /// Remote Config, preferencias locales y reportes de fallos (M8).
@@ -327,6 +339,7 @@ void _registerNotifications({PushMessaging? pushMessaging}) {
     )
     ..registerLazySingleton<PushPreferences>(() => PushPreferencesImpl(sl()))
     ..registerLazySingleton(() => PushNotifications(sl(), sl(), sl()))
+    ..registerLazySingleton(() => CatalogSync(sl(), sl()))
     ..registerFactory(() => NotificationsSettingsViewModel(sl()));
 }
 

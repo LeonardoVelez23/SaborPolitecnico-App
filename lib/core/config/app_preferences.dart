@@ -19,6 +19,11 @@ abstract interface class AppPreferences {
   /// Si ya se le explicó y pidió el permiso de notificaciones: no se insiste.
   Future<bool> readPushPrompted();
   Future<void> savePushPrompted();
+
+  /// Última sucursal suscrita al topic FCM `sucursal_<id>` (para dar de baja
+  /// la anterior aunque la app se haya reiniciado).
+  Future<int?> readCatalogTopicBranchId();
+  Future<void> saveCatalogTopicBranchId(int branchId);
 }
 
 /// En el almacenamiento seguro del sistema. Si falla al leer, usa el valor
@@ -30,6 +35,7 @@ class SecureAppPreferences implements AppPreferences {
   static const _dismissedUpdateKey = 'pref_dismissed_recommended_build';
   static const _pushEnabledKey = 'pref_push_enabled';
   static const _pushPromptedKey = 'pref_push_prompted';
+  static const _catalogTopicBranchKey = 'pref_catalog_topic_branch_id';
 
   final FlutterSecureStorage _storage;
 
@@ -64,6 +70,14 @@ class SecureAppPreferences implements AppPreferences {
   @override
   Future<void> savePushPrompted() => _write(_pushPromptedKey, 'true');
 
+  @override
+  Future<int?> readCatalogTopicBranchId() async =>
+      int.tryParse(await _read(_catalogTopicBranchKey) ?? '');
+
+  @override
+  Future<void> saveCatalogTopicBranchId(int branchId) =>
+      _write(_catalogTopicBranchKey, '$branchId');
+
   Future<String?> _read(String key) async {
     try {
       return await _storage.read(key: key);
@@ -89,12 +103,14 @@ class MemoryAppPreferences implements AppPreferences {
     this.dismissedBuild = 0,
     this.pushEnabled = true,
     this.pushPrompted = false,
+    this.catalogTopicBranchId,
   });
 
   bool crashReports;
   int dismissedBuild;
   bool pushEnabled;
   bool pushPrompted;
+  int? catalogTopicBranchId;
 
   @override
   Future<bool> readCrashReportsEnabled() async => crashReports;
@@ -122,4 +138,11 @@ class MemoryAppPreferences implements AppPreferences {
 
   @override
   Future<void> savePushPrompted() async => pushPrompted = true;
+
+  @override
+  Future<int?> readCatalogTopicBranchId() async => catalogTopicBranchId;
+
+  @override
+  Future<void> saveCatalogTopicBranchId(int branchId) async =>
+      catalogTopicBranchId = branchId;
 }

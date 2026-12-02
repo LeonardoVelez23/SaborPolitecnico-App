@@ -19,9 +19,9 @@ class BranchViewModel extends Cubit<BranchState> {
   /// Carga la lista. Al iniciar la sesión elige la más cercana si se sabe
   /// dónde está el teléfono; si no, la última usada (o la única). Después
   /// conserva la elegida, con sus datos al día.
-  Future<void> load() async {
+  Future<void> load({bool silent = false}) async {
     final first = state.branches.isEmpty && state.selected == null;
-    if (state.branches.isEmpty) {
+    if (!silent && state.branches.isEmpty) {
       emit(state.copyWith(status: BranchStatus.loading, error: () => null));
     }
     final result = await _load();
@@ -63,12 +63,14 @@ class BranchViewModel extends Cubit<BranchState> {
           ),
         );
       case Failed(:final failure):
-        emit(
-          state.copyWith(
-            status: state.branches.isEmpty ? BranchStatus.failure : null,
-            error: () => failure,
-          ),
-        );
+        if (!silent || state.branches.isEmpty) {
+          emit(
+            state.copyWith(
+              status: state.branches.isEmpty ? BranchStatus.failure : null,
+              error: () => failure,
+            ),
+          );
+        }
     }
   }
 

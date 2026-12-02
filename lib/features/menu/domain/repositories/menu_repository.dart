@@ -9,3 +9,9 @@ abstract interface class MenuRepository {
   /// Productos de la sucursal [branchId].
   Future<Result<List<Product>>> getProducts(int branchId);
 }
+
+/// Capacidad opcional de un [MenuRepository] para indicar si la última carga
+/// de una sucursal provino de la caché sin conexión (sin revalidar).
+abstract interface class MenuCacheStatus {
+  bool isBranchOffline(int branchId);
+}

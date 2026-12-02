@@ -31,14 +31,14 @@ List<RestaurantOption> distinctRestaurants(List<Branch> branches) {
   for (final branch in branches) {
     byId.putIfAbsent(branch.restauranteId, () => branch.restauranteNombre);
   }
-  final options = [
-    for (final entry in byId.entries)
-      RestaurantOption(id: entry.key, name: entry.value),
-  ]..sort(
-      (a, b) => normalizeSearchText(
-        a.name,
-      ).compareTo(normalizeSearchText(b.name)),
-    );
+  final options =
+      [
+        for (final entry in byId.entries)
+          RestaurantOption(id: entry.key, name: entry.value),
+      ]..sort(
+        (a, b) =>
+            normalizeSearchText(a.name).compareTo(normalizeSearchText(b.name)),
+      );
   return options;
 }
 
@@ -93,9 +93,9 @@ List<Branch> filterAndSortLocations(
 }
 
 bool _matchesQuery(Branch branch, String normalizedQuery) {
-  return normalizeSearchText(branch.restauranteNombre).contains(
-        normalizedQuery,
-      ) ||
+  return normalizeSearchText(
+        branch.restauranteNombre,
+      ).contains(normalizedQuery) ||
       normalizeSearchText(branch.nombre).contains(normalizedQuery) ||
       normalizeSearchText(branch.direccion).contains(normalizedQuery);
 }

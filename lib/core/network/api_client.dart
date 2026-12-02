@@ -4,6 +4,19 @@ import 'package:dio/dio.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
+import 'package:sabor_politecnico/core/network/http_cache_interceptor.dart';
+import 'package:sabor_politecnico/core/network/http_cache_store.dart';
+
+/// Respuesta de [ApiClient.getWithMeta] con información de caché.
+class ApiResponse {
+  const ApiResponse({required this.data, this.fromOfflineCache = false});
+
+  final dynamic data;
+
+  /// `true` cuando no hubo conexión y el cuerpo provino de la caché sin
+  /// revalidar con el servidor.
+  final bool fromOfflineCache;
+}
 
 /// Cliente HTTP de `logrod_backend`.
 ///
@@ -11,21 +24,61 @@ import 'package:sabor_politecnico/core/network/auth_interceptor.dart';
 /// solo `data` (o el cuerpo completo si no trae `data`) y convierte cualquier error en una [AppException].
 /// Las rutas van relativas a `/api/v1` (p. ej. `productos`, `auth/login`).
 class ApiClient {
-  ApiClient(this._dio);
+  ApiClient(this._dio, {this.cacheStore});
 
   final Dio _dio;
+  final HttpCacheStore? cacheStore;
 
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     bool requiresAuth = true,
-  }) => _send(
-    () => _dio.get<dynamic>(
-      path,
+  }) async => (await getWithMeta(
+    path,
+    queryParameters: queryParameters,
+    requiresAuth: requiresAuth,
+  )).data;
+
+  Future<ApiResponse> getWithMeta(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    bool requiresAuth = true,
+  }) async {
+    final response = await _sendResponse(
+      () => _dio.get<dynamic>(
+        path,
+        queryParameters: queryParameters,
+        options: _options(requiresAuth),
+      ),
+    );
+    return ApiResponse(
+      data: _unwrap(response.data),
+      fromOfflineCache: response.extra[fromOfflineCacheKey] == true,
+    );
+  }
+
+  /// Lee el último cuerpo guardado en la caché HTTP para un `GET`, sin red.
+  /// Devuelve `null` si no hay caché configurada o no existe la entrada.
+  Future<dynamic> readCached(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final store = cacheStore;
+    if (store == null) return null;
+    final options = RequestOptions(
+      path: path,
+      baseUrl: _dio.options.baseUrl,
       queryParameters: queryParameters,
-      options: _options(requiresAuth),
-    ),
-  );
+      method: 'GET',
+    );
+    final entry = await store.read(httpCacheKeyFor(options.uri));
+    if (entry == null) return null;
+    try {
+      return _unwrap(entry.body);
+    } on AppException {
+      return null;
+    }
+  }
 
   Future<dynamic> post(String path, {Object? data, bool requiresAuth = true}) =>
       _send(
@@ -58,13 +111,18 @@ class ApiClient {
       Options(extra: {requiresAuthKey: requiresAuth});
 
   Future<dynamic> _send(Future<Response<dynamic>> Function() request) async {
-    final Response<dynamic> response;
+    final response = await _sendResponse(request);
+    return _unwrap(response.data);
+  }
+
+  Future<Response<dynamic>> _sendResponse(
+    Future<Response<dynamic>> Function() request,
+  ) async {
     try {
-      response = await request();
+      return await request();
     } on DioException catch (e) {
       throw _mapDioException(e);
     }
-    return _unwrap(response.data);
   }
 
   dynamic _unwrap(dynamic body) {

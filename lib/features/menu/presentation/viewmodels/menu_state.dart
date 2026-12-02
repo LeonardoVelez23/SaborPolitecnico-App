@@ -11,6 +11,7 @@ class MenuState extends Equatable {
     this.categories = const [],
     this.products = const [],
     this.selectedCategoryId,
+    this.fromOfflineCache = false,
     this.error,
   });
 
@@ -20,6 +21,9 @@ class MenuState extends Equatable {
 
   /// `null` = todas las categorías.
   final int? selectedCategoryId;
+
+  /// `true` cuando el catálogo se muestra desde la caché sin red (solo lectura).
+  final bool fromOfflineCache;
   final Failure? error;
 
   List<Product> get visibleProducts => selectedCategoryId == null
@@ -31,6 +35,7 @@ class MenuState extends Equatable {
     List<Category>? categories,
     List<Product>? products,
     int? Function()? selectedCategoryId,
+    bool? fromOfflineCache,
     Failure? Function()? error,
   }) => MenuState(
     status: status ?? this.status,
@@ -39,6 +44,7 @@ class MenuState extends Equatable {
     selectedCategoryId: selectedCategoryId != null
         ? selectedCategoryId()
         : this.selectedCategoryId,
+    fromOfflineCache: fromOfflineCache ?? this.fromOfflineCache,
     error: error != null ? error() : this.error,
   );
 
@@ -48,6 +54,7 @@ class MenuState extends Equatable {
     categories,
     products,
     selectedCategoryId,
+    fromOfflineCache,
     error,
   ];
 }

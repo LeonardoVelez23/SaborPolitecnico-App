@@ -62,10 +62,7 @@ String _weekdayLabel(AppLocalizations l10n, int weekday) => switch (weekday) {
 
 /// Texto principal del tiempo estimado para mostrar junto a la distancia:
 /// a pie si es ≤ 3 km (junto al auto), o solo en auto si supera 3 km.
-List<String> travelTimeParts(
-  AppLocalizations l10n,
-  double straightLineMeters,
-) {
+List<String> travelTimeParts(AppLocalizations l10n, double straightLineMeters) {
   final labels = travelTimeLabels(l10n, estimateTravelTime(straightLineMeters));
   return [?labels.walk, labels.drive];
 }

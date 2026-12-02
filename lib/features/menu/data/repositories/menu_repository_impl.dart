@@ -6,7 +6,7 @@ import 'package:sabor_politecnico/features/menu/domain/entities/category.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
 import 'package:sabor_politecnico/features/menu/domain/repositories/menu_repository.dart';
 
-class MenuRepositoryImpl implements MenuRepository {
+class MenuRepositoryImpl implements MenuRepository, MenuCacheStatus {
   const MenuRepositoryImpl(this._remote);
 
   final MenuRemoteDataSource _remote;
@@ -18,6 +18,9 @@ class MenuRepositoryImpl implements MenuRepository {
   @override
   Future<Result<List<Product>>> getProducts(int branchId) =>
       _guard(() => _remote.getProducts(branchId));
+
+  @override
+  bool isBranchOffline(int branchId) => _remote.isBranchOffline(branchId);
 
   Future<Result<T>> _guard<T>(Future<T> Function() call) async {
     try {

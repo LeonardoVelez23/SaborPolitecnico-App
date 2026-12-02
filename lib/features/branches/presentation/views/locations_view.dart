@@ -259,7 +259,10 @@ class _LocationsViewState extends State<LocationsView>
       if (point != null) {
         _moveCameraTo(
           LatLng(point.latitude, point.longitude),
-          targetZoom: math.max(_mapController.camera.zoom, MapConstants.defaultZoom),
+          targetZoom: math.max(
+            _mapController.camera.zoom,
+            MapConstants.defaultZoom,
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -309,8 +312,8 @@ class _LocationsViewState extends State<LocationsView>
             current.status == BranchStatus.ready &&
             current.error != null &&
             previous.error != current.error,
-        listener: (context, state) => ScaffoldMessenger.of(context)
-            .showSnackBar(
+        listener: (context, state) =>
+            ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(context.l10n.failure(state.error!))),
             ),
         builder: (context, branchState) {
@@ -332,10 +335,11 @@ class _LocationsViewState extends State<LocationsView>
                   ),
                 ),
               ),
-            BranchStatus.ready => BlocBuilder<LocationsViewModel, LocationsState>(
-              builder: (context, locState) =>
-                  _buildContent(context, branchState, locState, viewModel),
-            ),
+            BranchStatus.ready =>
+              BlocBuilder<LocationsViewModel, LocationsState>(
+                builder: (context, locState) =>
+                    _buildContent(context, branchState, locState, viewModel),
+              ),
           };
         },
       ),
@@ -364,9 +368,7 @@ class _LocationsViewState extends State<LocationsView>
     final nearestId = state.nearest?.id;
     final selectedBranch = locState.selectedBranchId == null
         ? null
-        : filtered
-              .where((b) => b.id == locState.selectedBranchId)
-              .firstOrNull;
+        : filtered.where((b) => b.id == locState.selectedBranchId).firstOrNull;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -568,10 +570,8 @@ class _LocationsViewState extends State<LocationsView>
                           nearestId: nearestId,
                           selectedId: selectedBranch?.id,
                           sideBySide: false,
-                          onRowTap: (branch) => _selectAndFocus(
-                            branch,
-                            collapseSnaps: snaps,
-                          ),
+                          onRowTap: (branch) =>
+                              _selectAndFocus(branch, collapseSnaps: snaps),
                         ),
                       ],
                     ),

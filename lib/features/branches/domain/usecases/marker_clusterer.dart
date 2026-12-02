@@ -78,9 +78,7 @@ List<LocationCluster> clusterBranches(
     }
   }
 
-  return [
-    for (final bucket in buckets) bucket.toCluster(),
-  ];
+  return [for (final bucket in buckets) bucket.toCluster()];
 }
 
 class _MutableCluster {

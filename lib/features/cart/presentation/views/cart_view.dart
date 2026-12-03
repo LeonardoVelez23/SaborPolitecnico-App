@@ -17,6 +17,7 @@ import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Carrito (RF-13) y envío del pedido (RF-14).
 class CartView extends StatelessWidget {
@@ -38,10 +39,8 @@ class CartView extends StatelessWidget {
     listenWhen: (a, b) =>
         b.status == CartStatus.placed && a.placedOrder != b.placedOrder,
     listener: (context, state) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.cartOrderPlaced(state.placedOrder!.id)),
-        ),
+      ScaffoldMessenger.of(context).showAppSnackBar(
+        content: Text(context.l10n.cartOrderPlaced(state.placedOrder!.id)),
       );
       // Directo al seguimiento del pedido nuevo (la pila queda Mis pedidos →
       // detalle, así "atrás" vuelve a la lista).

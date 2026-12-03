@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Avisos del pedido en las pantallas del cliente (RF-46, RF-47):
 ///
@@ -61,17 +62,15 @@ class _PushNotificationsListenerState extends State<PushNotificationsListener> {
     final id = message.orderId;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message.body ?? l10n.pushOrderUpdated),
-          action: id == null
-              ? null
-              : SnackBarAction(
-                  label: l10n.pushView,
-                  onPressed: () =>
-                      GoRouter.of(context).go(AppRoutes.orderDetail(id)),
-                ),
-        ),
+      ..showAppSnackBar(
+        content: Text(message.body ?? l10n.pushOrderUpdated),
+        action: id == null
+            ? null
+            : SnackBarAction(
+                label: l10n.pushView,
+                onPressed: () =>
+                    GoRouter.of(context).go(AppRoutes.orderDetail(id)),
+              ),
       );
   }
 

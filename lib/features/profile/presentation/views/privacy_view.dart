@@ -15,6 +15,7 @@ import 'package:sabor_politecnico/shared/widgets/password_field.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Privacidad y datos (LOPDP): ver y descargar mis datos, y eliminar la
 /// cuenta (exigido por Google Play y App Store).
@@ -42,7 +43,7 @@ class PrivacyView extends StatelessWidget {
           b.deleteStatus == DeleteStatus.deleted,
       listener: (context, _) => ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.privacyDeleted))),
+      ).showAppSnackBar(content: Text(context.l10n.privacyDeleted)),
       builder: (context, state) => switch (state.status) {
         PrivacyStatus.loading => const LoadingView(),
         PrivacyStatus.failure => MessageView.error(

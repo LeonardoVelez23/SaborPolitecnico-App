@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_sta
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/add_to_cart_button.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 import '../../helpers/api_client_stub.dart';
 import '../../helpers/stub_adapter.dart';
@@ -540,6 +541,37 @@ void main() {
       await tester.tap(find.text('Deshacer'));
       await tester.pump();
       expect(viewModel.state.cart.quantityOf(almuerzo.id), 4);
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    testWidgets('«Deshacer» funciona antes de los 3 s', (tester) async {
+      viewModel.setQuantity(almuerzo, 5);
+      await tester.pumpWidget(app(const AddToCartButton(product: almuerzo)));
+      await tester.tap(find.byKey(const Key('cart_remove')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.text('Se quitó Almuerzo del carrito'), findsOneWidget);
+
+      await tester.tap(find.text('Deshacer'));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 5);
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('el aviso con acción se cierra solo tras 3 s', (tester) async {
+      viewModel.setQuantity(almuerzo, 5);
+      await tester.pumpWidget(app(const AddToCartButton(product: almuerzo)));
+      await tester.tap(find.byKey(const Key('cart_remove')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Deshacer'), findsOneWidget);
+
+      await tester.pump(AppSnackBar.displayDuration);
+      // El temporizador nace al terminar la entrada; luego corre la salida.
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Se quitó Almuerzo del carrito'), findsNothing);
       await tester.pump(const Duration(milliseconds: 1));
     });
 

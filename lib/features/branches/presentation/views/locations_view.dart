@@ -23,6 +23,7 @@ import 'package:sabor_politecnico/features/branches/presentation/widgets/map_cam
 import 'package:sabor_politecnico/features/branches/presentation/widgets/open_directions.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Pantalla inicial del cliente: mapa OpenStreetMap a pantalla completa con
 /// panel deslizable ([LocationsSheet]) en vertical y vista lado a lado en
@@ -132,8 +133,8 @@ class _LocationsViewState extends State<LocationsView>
           disableAnimations: MediaQuery.disableAnimationsOf(context),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.locationsLocationUnavailable)),
+        ScaffoldMessenger.of(context).showAppSnackBar(
+          content: Text(context.l10n.locationsLocationUnavailable),
         );
       }
     } finally {
@@ -159,9 +160,9 @@ class _LocationsViewState extends State<LocationsView>
       platform: widget.platform,
     );
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.locationsOpenMapError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showAppSnackBar(content: Text(context.l10n.locationsOpenMapError));
     }
   }
 
@@ -178,9 +179,9 @@ class _LocationsViewState extends State<LocationsView>
           current.status == BranchStatus.ready &&
           current.error != null &&
           previous.error != current.error,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.failure(state.error!))),
-      ),
+      listener: (context, state) => ScaffoldMessenger.of(
+        context,
+      ).showAppSnackBar(content: Text(context.l10n.failure(state.error!))),
       builder: (context, branchState) {
         final viewModel = context.read<BranchViewModel>();
         return switch (branchState.status) {

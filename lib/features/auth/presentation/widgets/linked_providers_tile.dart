@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
 import 'package:sabor_politecnico/core/constants/app_assets.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/linked_providers_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Perfil → Google vinculado, con "Desvincular" si le queda otra forma de
 /// entrar (RF-51, RN-33). No muestra nada si no hay proveedores vinculados
@@ -54,7 +55,7 @@ class LinkedProvidersTile extends StatelessWidget {
               : context.l10n.linkedProviderUnlinked;
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
+            ..showAppSnackBar(content: Text(message));
         },
         builder: (context, state) {
           final linked = state.linked;

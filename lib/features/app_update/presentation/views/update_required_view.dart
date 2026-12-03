@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/widgets/open_store.dart';
 import 'package:sabor_politecnico/shared/widgets/saborhub_logo.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Actualización obligatoria (RF-52, CA-51): no se puede cerrar ni volver
 /// atrás; solo abrir la tienda.
@@ -84,7 +85,7 @@ class UpdateRequiredView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final error = context.l10n.updateOpenError;
     if (!await open(url)) {
-      messenger.showSnackBar(SnackBar(content: Text(error)));
+      messenger.showAppSnackBar(content: Text(error));
     }
   }
 }

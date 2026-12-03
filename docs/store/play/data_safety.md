@@ -28,13 +28,14 @@ Definiciones de Google que importan aquí:
 | Información financiera | Historial de compras | Sí | No | No | Funcionalidad de la app | Pedidos, montos, método y estado de pago, referencia de Payphone |
 | Información financiera | Info. de pago (tarjeta) | **No** | — | — | — | La tarjeta se escribe en la página de Payphone; SaborHub solo recibe número de transacción, código de autorización, monto y resultado |
 | Fotos y videos | Fotos | Sí | No | **Sí** | Funcionalidad de la app (foto de perfil) | Perfil → foto (JPEG 512 px, `PUT /perfil/foto`) |
-| Ubicación | Aproximada | **No** | — | — | — | Se usa solo en el teléfono para ordenar y elegir el local más cercano; no se guarda ni se envía |
+| Ubicación | Aproximada | **No** | — | — | — | Permiso `ACCESS_COARSE_LOCATION`, opcional. Se usa solo en el teléfono para ordenar y elegir el local más cercano; no se guarda ni se envía |
+| Ubicación | Precisa | **No** | — | — | — | Permiso `ACCESS_FINE_LOCATION`, opcional (desde Android 12 el usuario elige precisa o aproximada; la app funciona con cualquiera o sin ninguna). Lectura breve (hasta ~10 s, solo con la app abierta) para mostrar la distancia exacta; se trata solo en el teléfono, no se guarda, no se envía ni se comparte |
 | Actividad en la app | Otras acciones (carrito) | Sí | No | No | Funcionalidad de la app | Carrito guardado en la cuenta (`PUT /carrito`) |
 | Información y rendimiento de la app | Registros de fallos | Sí | No | **Sí** (interruptor en Privacidad y datos) | Analíticas (diagnóstico de fallos) | Firebase Crashlytics: modelo y sistema, versión, pantalla (`ruta`), `sucursal_id`, traza; sin nombre, correo ni pedidos |
 | Información y rendimiento de la app | Diagnóstico | Sí | No | No | Funcionalidad de la app, Prevención de fraudes y seguridad | Registros del servidor (IP, fecha y hora de las solicitudes) |
 | Identificadores del dispositivo u otros | ID del dispositivo u otros | Sí | No | **Sí** | Funcionalidad de la app (avisos) ; Prevención de fraudes y seguridad (credencial biométrica) | Token de FCM (solo si se permiten las notificaciones); ID aleatorio de instalación de Crashlytics; credencial del ingreso con huella (guardada como hash) |
 
-No se recopilan: datos de salud, biométricos (la huella o el rostro no salen del teléfono), contactos, mensajes, archivos, calendario, audio, historial web, publicidad ni ubicación precisa.
+No se recopilan: datos de salud, biométricos (la huella o el rostro no salen del teléfono), contactos, mensajes, archivos, calendario, audio, historial web, publicidad ni ubicación (la aproximada y la precisa se tratan solo en el teléfono; ver filas de Ubicación).
 
 ## Notas para el formulario
 

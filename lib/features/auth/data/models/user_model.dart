@@ -15,6 +15,8 @@ class UserModel {
     required this.rol,
     this.telefono,
     this.sucursalId,
+    this.cargo,
+    this.restauranteId,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -29,6 +31,14 @@ class UserModel {
       final int id => id,
       _ => null,
     },
+    cargo: switch (json['cargo']) {
+      final String c when c.trim().isNotEmpty => c.trim().toLowerCase(),
+      _ => null,
+    },
+    restauranteId: switch (json['restaurante_id']) {
+      final int id => id,
+      _ => null,
+    },
   );
 
   final int id;
@@ -39,6 +49,8 @@ class UserModel {
   final String rol;
   final String? telefono;
   final int? sucursalId;
+  final String? cargo;
+  final int? restauranteId;
 
   User toEntity() => User(
     id: id,
@@ -49,6 +61,8 @@ class UserModel {
     rol: UserRole.fromApi(rol),
     telefono: telefono,
     sucursalId: sucursalId,
+    cargo: cargo,
+    restauranteId: restauranteId,
   );
 
   static int _parseInt(Object? value) => switch (value) {

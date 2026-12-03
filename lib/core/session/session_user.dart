@@ -10,6 +10,8 @@ class SessionUser extends Equatable {
     required this.rol,
     required this.nombre,
     this.sucursalId,
+    this.cargo,
+    this.restauranteId,
   });
 
   final int id;
@@ -22,8 +24,23 @@ class SessionUser extends Equatable {
   /// Sucursal del empleado; `null` en clientes y en el personal sin sucursal.
   final int? sucursalId;
 
+  /// Cargo del personal (`superadmin`, `admin_restaurante`, `admin`,
+  /// `cajero`...); `null` en clientes. Decide el alcance (RN-21), que el
+  /// `rol` no distingue.
+  final String? cargo;
+
+  /// Restaurante del empleado; `null` en clientes y en el superadmin.
+  final int? restauranteId;
+
   bool get isStaff => rol != 'cliente';
 
   @override
-  List<Object?> get props => [id, rol, nombre, sucursalId];
+  List<Object?> get props => [
+    id,
+    rol,
+    nombre,
+    sucursalId,
+    cargo,
+    restauranteId,
+  ];
 }

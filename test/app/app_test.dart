@@ -28,6 +28,9 @@ class _MockGetMenu extends Mock implements GetMenuUseCase {}
 class _NearCentro implements LocationProvider {
   @override
   Future<GeoPoint?> currentPosition() async => const GeoPoint(-0.8460, -80.165);
+
+  @override
+  Stream<GeoPoint> refinedPositions() => const Stream.empty();
 }
 
 const _centro = Branch(

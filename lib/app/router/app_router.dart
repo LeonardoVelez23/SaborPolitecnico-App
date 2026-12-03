@@ -175,7 +175,7 @@ StatefulShellRoute _staffShell(
 ) => StatefulShellRoute.indexedStack(
   builder: (context, state, shell) {
     final user = session.user;
-    final role = StaffRole.fromApi(user?.rol);
+    final role = StaffRole.of(user?.rol, cargo: user?.cargo);
     // El redirect ya sacó a quien no es personal.
     if (user == null || role == null) return const SizedBox.shrink();
     final actor = StaffActor(
@@ -187,10 +187,13 @@ StatefulShellRoute _staffShell(
     final withTables = role.tabs.contains(StaffTab.mesas) && branchId != null;
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => factories.createOrders(actor)..start()),
+        if (role.usesOrders)
+          BlocProvider(create: (_) => factories.createOrders(actor)..start()),
         BlocProvider(
           create: (_) => factories.createRestaurantStatus()..start(),
         ),
+        if (role == StaffRole.superadmin)
+          BlocProvider(create: (_) => factories.createRestaurants()..load()),
         if (withTables)
           BlocProvider(
             create: (_) => factories.createTables(branchId)..start(),
@@ -199,12 +202,12 @@ StatefulShellRoute _staffShell(
       child: Builder(
         builder: (context) => StaffAutoRefresh(
           onPause: () {
-            context.read<StaffOrdersViewModel>().pause();
+            if (role.usesOrders) context.read<StaffOrdersViewModel>().pause();
             context.read<RestaurantStatusViewModel>().pause();
             if (withTables) context.read<TablesViewModel>().pause();
           },
           onResume: () {
-            context.read<StaffOrdersViewModel>().resume();
+            if (role.usesOrders) context.read<StaffOrdersViewModel>().resume();
             context.read<RestaurantStatusViewModel>().resume();
             if (withTables) context.read<TablesViewModel>().resume();
           },
@@ -241,7 +244,9 @@ String? redirectFor(
     case SessionStatus.authenticated:
       final isEntry =
           location == AppRoutes.splash || AppRoutes.public.contains(location);
-      final role = user == null ? null : StaffRole.fromApi(user.rol);
+      final role = user == null
+          ? null
+          : StaffRole.of(user.rol, cargo: user.cargo);
       if (role == null) {
         if (isEntry || AppRoutes.isStaff(location)) return AppRoutes.locations;
         return null;

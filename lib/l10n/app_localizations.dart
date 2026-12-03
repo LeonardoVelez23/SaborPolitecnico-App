@@ -905,13 +905,13 @@ abstract class AppLocalizations {
   /// No description provided for @cartIncrease.
   ///
   /// In es, this message translates to:
-  /// **'Agregar uno'**
+  /// **'Agregar una unidad'**
   String get cartIncrease;
 
   /// No description provided for @cartDecrease.
   ///
   /// In es, this message translates to:
-  /// **'Quitar uno'**
+  /// **'Quitar una unidad'**
   String get cartDecrease;
 
   /// No description provided for @cartRemove.
@@ -1847,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @staffRoleAdmin.
   ///
   /// In es, this message translates to:
-  /// **'Administrador'**
+  /// **'Administrador de sucursal'**
   String get staffRoleAdmin;
 
   /// No description provided for @staffRoleCajero.
@@ -2552,6 +2552,12 @@ abstract class AppLocalizations {
   /// **'Se quitó {name} del carrito'**
   String cartItemRemoved(String name);
 
+  /// No description provided for @cartRemoveProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {name} del carrito'**
+  String cartRemoveProduct(String name);
+
   /// No description provided for @undo.
   ///
   /// In es, this message translates to:
@@ -2593,6 +2599,402 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Suspendido desde el {date}'**
   String staffSuspendedSince(String date);
+
+  /// No description provided for @staffRoleSuperadmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Superadministrador'**
+  String get staffRoleSuperadmin;
+
+  /// No description provided for @staffRoleAdminRestaurante.
+  ///
+  /// In es, this message translates to:
+  /// **'Administrador de restaurante'**
+  String get staffRoleAdminRestaurante;
+
+  /// No description provided for @staffScopePlatform.
+  ///
+  /// In es, this message translates to:
+  /// **'Toda la plataforma'**
+  String get staffScopePlatform;
+
+  /// No description provided for @staffScopeRestaurant.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las sucursales de tu restaurante'**
+  String get staffScopeRestaurant;
+
+  /// No description provided for @staffProfileHintManagement.
+  ///
+  /// In es, this message translates to:
+  /// **'La gestión completa está en el panel web. Para cambiar tus datos o tu contraseña, usa también el panel web.'**
+  String get staffProfileHintManagement;
+
+  /// No description provided for @staffNavRestaurants.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurantes'**
+  String get staffNavRestaurants;
+
+  /// No description provided for @staffMembershipExpiring.
+  ///
+  /// In es, this message translates to:
+  /// **'La membresía de tu restaurante vence el {date}. Renuévala con la plataforma para evitar la suspensión.'**
+  String staffMembershipExpiring(String date);
+
+  /// No description provided for @staffMembershipExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'La membresía de tu restaurante venció el {date}. Renuévala con la plataforma para evitar la suspensión.'**
+  String staffMembershipExpired(String date);
+
+  /// No description provided for @platformTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurantes'**
+  String get platformTitle;
+
+  /// No description provided for @platformSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar restaurante'**
+  String get platformSearchHint;
+
+  /// No description provided for @platformSummaryOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencidas'**
+  String get platformSummaryOverdue;
+
+  /// No description provided for @platformSummaryDueSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Por vencer'**
+  String get platformSummaryDueSoon;
+
+  /// No description provided for @platformSummarySuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendidos'**
+  String get platformSummarySuspended;
+
+  /// No description provided for @platformFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get platformFilterAll;
+
+  /// No description provided for @platformFilterOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencidas'**
+  String get platformFilterOverdue;
+
+  /// No description provided for @platformFilterDueSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Por vencer'**
+  String get platformFilterDueSoon;
+
+  /// No description provided for @platformFilterUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get platformFilterUpToDate;
+
+  /// No description provided for @platformFilterNoDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get platformFilterNoDate;
+
+  /// No description provided for @platformFilterSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendidos'**
+  String get platformFilterSuspended;
+
+  /// No description provided for @platformMembershipUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al día'**
+  String get platformMembershipUpToDate;
+
+  /// No description provided for @platformMembershipNoDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get platformMembershipNoDate;
+
+  /// No description provided for @platformMembershipDueIn.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =0{Vence hoy} =1{Vence en 1 día} other{Vence en {days} días}}'**
+  String platformMembershipDueIn(int days);
+
+  /// No description provided for @platformMembershipOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{Venció hace 1 día} other{Venció hace {days} días}}'**
+  String platformMembershipOverdue(int days);
+
+  /// No description provided for @platformExpiresOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}'**
+  String platformExpiresOn(String date);
+
+  /// No description provided for @platformNoExpiry.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha de vencimiento'**
+  String get platformNoExpiry;
+
+  /// No description provided for @platformBranchesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Sin sucursales} =1{1 sucursal} other{{count} sucursales}}'**
+  String platformBranchesCount(int count);
+
+  /// No description provided for @platformStatusActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get platformStatusActive;
+
+  /// No description provided for @platformStatusSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido'**
+  String get platformStatusSuspended;
+
+  /// No description provided for @platformReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo: {reason}'**
+  String platformReason(String reason);
+
+  /// No description provided for @platformEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay restaurantes'**
+  String get platformEmptyTitle;
+
+  /// No description provided for @platformEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando se creen restaurantes en la plataforma aparecerán aquí.'**
+  String get platformEmptyMessage;
+
+  /// No description provided for @platformNoResultsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin resultados'**
+  String get platformNoResultsTitle;
+
+  /// No description provided for @platformNoResultsMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otro filtro o con otra búsqueda.'**
+  String get platformNoResultsMessage;
+
+  /// No description provided for @platformClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar filtros'**
+  String get platformClearFilters;
+
+  /// No description provided for @platformDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurante'**
+  String get platformDetailTitle;
+
+  /// No description provided for @platformSectionData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get platformSectionData;
+
+  /// No description provided for @platformFieldRuc.
+  ///
+  /// In es, this message translates to:
+  /// **'RUC'**
+  String get platformFieldRuc;
+
+  /// No description provided for @platformFieldPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono'**
+  String get platformFieldPhone;
+
+  /// No description provided for @platformFieldEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo'**
+  String get platformFieldEmail;
+
+  /// No description provided for @platformSectionMembership.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía'**
+  String get platformSectionMembership;
+
+  /// No description provided for @platformSectionBranches.
+  ///
+  /// In es, this message translates to:
+  /// **'Sucursales'**
+  String get platformSectionBranches;
+
+  /// No description provided for @platformBranchActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activa'**
+  String get platformBranchActive;
+
+  /// No description provided for @platformBranchInactive.
+  ///
+  /// In es, this message translates to:
+  /// **'Inactiva'**
+  String get platformBranchInactive;
+
+  /// No description provided for @platformBranchesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Este restaurante no tiene sucursales.'**
+  String get platformBranchesEmpty;
+
+  /// No description provided for @platformBranchesError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar las sucursales. Desliza hacia abajo para reintentar.'**
+  String get platformBranchesError;
+
+  /// No description provided for @platformActionRenew.
+  ///
+  /// In es, this message translates to:
+  /// **'Renovar'**
+  String get platformActionRenew;
+
+  /// No description provided for @platformActionChangeExpiry.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar vencimiento'**
+  String get platformActionChangeExpiry;
+
+  /// No description provided for @platformActionSuspend.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender'**
+  String get platformActionSuspend;
+
+  /// No description provided for @platformActionReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar'**
+  String get platformActionReactivate;
+
+  /// No description provided for @platformSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados'**
+  String get platformSaved;
+
+  /// No description provided for @platformRenewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Renovar membresía'**
+  String get platformRenewTitle;
+
+  /// No description provided for @platformRenewMonths.
+  ///
+  /// In es, this message translates to:
+  /// **'{months, plural, =1{1 mes} other{{months} meses}}'**
+  String platformRenewMonths(int months);
+
+  /// No description provided for @platformRenewResult.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo vencimiento: {date}'**
+  String platformRenewResult(String date);
+
+  /// No description provided for @platformRenewConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Renovar'**
+  String get platformRenewConfirm;
+
+  /// No description provided for @platformExpiryTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Vencimiento de la membresía'**
+  String get platformExpiryTitle;
+
+  /// No description provided for @platformExpiryRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar fecha'**
+  String get platformExpiryRemove;
+
+  /// No description provided for @platformSuspendTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender restaurante'**
+  String get platformSuspendTitle;
+
+  /// No description provided for @platformSuspendMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Los clientes no podrán hacer pedidos en sus sucursales hasta que lo reactives.'**
+  String get platformSuspendMessage;
+
+  /// No description provided for @platformSuspendReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo (opcional)'**
+  String get platformSuspendReasonLabel;
+
+  /// No description provided for @platformReasonExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía vencida'**
+  String get platformReasonExpired;
+
+  /// No description provided for @platformReasonUnpaid.
+  ///
+  /// In es, this message translates to:
+  /// **'Pago mensual pendiente'**
+  String get platformReasonUnpaid;
+
+  /// No description provided for @platformReasonBreach.
+  ///
+  /// In es, this message translates to:
+  /// **'Incumplimiento de contrato'**
+  String get platformReasonBreach;
+
+  /// No description provided for @platformSuspendConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspender'**
+  String get platformSuspendConfirm;
+
+  /// No description provided for @platformReactivateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Reactivar {name}?'**
+  String platformReactivateTitle(String name);
+
+  /// No description provided for @platformReactivateMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Volverá a recibir pedidos de clientes.'**
+  String get platformReactivateMessage;
+
+  /// No description provided for @platformReactivateConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Reactivar'**
+  String get platformReactivateConfirm;
 }
 
 class _AppLocalizationsDelegate

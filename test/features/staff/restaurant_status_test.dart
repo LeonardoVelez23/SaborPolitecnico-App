@@ -55,7 +55,11 @@ class _Vm extends MockCubit<RestaurantStatusState>
   }
 }
 
-Widget _app(RestaurantStatusState state, {double scale = 1}) => MaterialApp(
+Widget _app(
+  RestaurantStatusState state, {
+  double scale = 1,
+  bool showMembership = false,
+}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: appLocales,
   builder: (context, child) => MediaQuery(
@@ -64,8 +68,11 @@ Widget _app(RestaurantStatusState state, {double scale = 1}) => MaterialApp(
   ),
   home: BlocProvider<RestaurantStatusViewModel>.value(
     value: _Vm(state),
-    child: const Scaffold(
-      body: RestaurantSuspendedGate(child: Text('contenido')),
+    child: Scaffold(
+      body: RestaurantSuspendedGate(
+        showMembership: showMembership,
+        child: const Text('contenido'),
+      ),
     ),
   ),
 );
@@ -129,6 +136,46 @@ void main() {
         expect((result as Success<RestaurantStatus?>).value, isNull);
       });
     }
+
+    test('lee el estado de la membresía', () async {
+      Future<RestaurantStatus> read(Map<String, Object?> extra) async {
+        final repo = RestaurantStatusRepositoryImpl(
+          RestaurantStatusRemoteDataSourceImpl(
+            apiClientWith(
+              StubAdapter(
+                body: {
+                  'success': true,
+                  'data': {
+                    'id': 3,
+                    'nombre': 'Sabor',
+                    'estado': 'activo',
+                    ...extra,
+                  },
+                },
+              ),
+            ),
+          ),
+        );
+        return ((await repo.getStatus()) as Success<RestaurantStatus?>).value!;
+      }
+
+      final expiring = await read({
+        'membresia_estado': 'por_vencer',
+        'membresia_vence_en': '2026-12-09',
+        'membresia_dias_restantes': 6,
+      });
+      expect(expiring.membershipNotice, MembershipNotice.expiring);
+      expect(expiring.membershipEndsOn, DateTime(2026, 12, 9));
+      expect(
+        (await read({'membresia_estado': 'vencida'})).membershipNotice,
+        MembershipNotice.expired,
+      );
+      expect(
+        (await read({'membresia_estado': 'al_dia'})).membershipNotice,
+        MembershipNotice.none,
+      );
+      expect((await read({})).membershipNotice, MembershipNotice.none);
+    });
 
     test('otros errores llegan como fallo', () async {
       final repo = RestaurantStatusRepositoryImpl(
@@ -260,6 +307,69 @@ void main() {
         );
         expect(find.text('contenido'), findsOneWidget);
       }
+    });
+
+    RestaurantStatusState membership(
+      MembershipNotice notice, {
+      bool suspended = false,
+    }) => RestaurantStatusState(
+      status: RestaurantStatus(
+        id: 1,
+        nombre: 'S',
+        suspendido: suspended,
+        membershipNotice: notice,
+        membershipEndsOn: DateTime(2026, 12, 9),
+      ),
+    );
+
+    testWidgets('aviso de membresía por vencer, solo para admins', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(membership(MembershipNotice.expiring), showMembership: true),
+      );
+      expect(find.byKey(const Key('membership_notice_banner')), findsOneWidget);
+      expect(
+        find.textContaining('La membresía de tu restaurante vence el'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('9/12/2026'), findsOneWidget);
+      expect(find.text('contenido'), findsOneWidget);
+
+      await tester.pumpWidget(_app(membership(MembershipNotice.expiring)));
+      expect(find.byKey(const Key('membership_notice_banner')), findsNothing);
+      expect(find.text('contenido'), findsOneWidget);
+    });
+
+    testWidgets('aviso de membresía vencida', (tester) async {
+      await tester.pumpWidget(
+        _app(membership(MembershipNotice.expired), showMembership: true),
+      );
+      expect(
+        find.textContaining('La membresía de tu restaurante venció el'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al día no avisa y la suspensión tiene prioridad', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(membership(MembershipNotice.none), showMembership: true),
+      );
+      expect(find.byKey(const Key('membership_notice_banner')), findsNothing);
+
+      await tester.pumpWidget(
+        _app(
+          membership(MembershipNotice.expired, suspended: true),
+          showMembership: true,
+        ),
+      );
+      expect(
+        find.byKey(const Key('restaurant_suspended_banner')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('membership_notice_banner')), findsNothing);
     });
 
     testWidgets('sin desbordes a 320 dp y letra ×2', (tester) async {

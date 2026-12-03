@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
@@ -15,6 +17,12 @@ class BranchViewModel extends Cubit<BranchState> {
   final LoadBranchesUseCase _load;
   final SaveBranchUseCase _save;
   final LocateBranchesUseCase? _locate;
+
+  StreamSubscription<LocatedBranches>? _refining;
+
+  /// Sucursal que la app eligió sola por cercanía y que el cliente no ha
+  /// cambiado: la única que una lectura más precisa puede reemplazar.
+  int? _autoSelectedId;
 
   /// Carga la lista. Al iniciar la sesión elige la más cercana si se sabe
   /// dónde está el teléfono; si no, la última usada (o la única). Después
@@ -46,12 +54,14 @@ class BranchViewModel extends Cubit<BranchState> {
               nearest = nearestBranch(value.branches, distances);
               if (nearest != null) {
                 selected = nearest;
+                _autoSelectedId = nearest.id;
                 await _save(nearest);
                 if (isClosed) return;
               }
             }
           }
         }
+        if (first) _startRefining(value.branches);
         emit(
           BranchState(
             status: BranchStatus.ready,
@@ -76,6 +86,7 @@ class BranchViewModel extends Cubit<BranchState> {
 
   /// Elige [branch] y la recuerda para la próxima vez.
   Future<void> select(Branch branch) async {
+    _autoSelectedId = null;
     emit(state.copyWith(selected: () => branch));
     await _save(branch);
   }
@@ -83,6 +94,7 @@ class BranchViewModel extends Cubit<BranchState> {
   /// Elige la sucursal [id] si está en la lista (p. ej. la del carrito
   /// guardado en el servidor). Devuelve si la encontró.
   Future<bool> selectById(int id) async {
+    _autoSelectedId = null; // manda el carrito, no la cercanía
     if (state.selected?.id == id) return true;
     final branch = state.branches.where((b) => b.id == id).firstOrNull;
     if (branch == null) return false;
@@ -98,6 +110,7 @@ class BranchViewModel extends Cubit<BranchState> {
     final located = await locate.locateNow(state.branches);
     if (isClosed) return null;
     if (located == null) return state.userLocation;
+    _startRefining(state.branches);
     emit(
       state.copyWith(
         userLocation: () => located.position,
@@ -105,5 +118,38 @@ class BranchViewModel extends Cubit<BranchState> {
       ),
     );
     return located.position;
+  }
+
+  /// Afina la ubicación en segundo plano y recalcula las distancias con cada
+  /// lectura mejor. No vuelve a anunciar «la más cercana» (`nearestAssigned`
+  /// no cambia) y solo cambia la sucursal si la eligió la app y no el
+  /// cliente ni el carrito.
+  void _startRefining(List<Branch> branches) {
+    final locate = _locate;
+    if (locate == null || !branches.any((b) => b.location != null)) return;
+    unawaited(_refining?.cancel());
+    _refining = locate.refine(branches).listen((located) async {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          userLocation: () => located.position,
+          distances: located.distances,
+        ),
+      );
+      final selected = state.selected;
+      if (selected == null || selected.id != _autoSelectedId) return;
+      if (located.distances.length < 2) return;
+      final nearest = nearestBranch(state.branches, located.distances);
+      if (nearest == null || nearest.id == selected.id) return;
+      _autoSelectedId = nearest.id;
+      emit(state.copyWith(selected: () => nearest));
+      await _save(nearest);
+    });
+  }
+
+  @override
+  Future<void> close() {
+    unawaited(_refining?.cancel());
+    return super.close();
   }
 }

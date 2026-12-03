@@ -23,7 +23,10 @@ class StaffShell extends StatelessWidget {
     final current = StaffTab.values[navigationShell.currentIndex];
     final selected = tabs.indexOf(current);
     return Scaffold(
-      body: RestaurantSuspendedGate(child: navigationShell),
+      body: RestaurantSuspendedGate(
+        showMembership: role.isRestaurantAdmin,
+        child: navigationShell,
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: selected < 0 ? 0 : selected,
         onDestinationSelected: (index) {
@@ -62,6 +65,11 @@ class StaffShell extends StatelessWidget {
         l10n.staffNavTables,
       ),
       StaffTab.perfil => (Icons.person_outline, Icons.person, l10n.navProfile),
+      StaffTab.restaurantes => (
+        Icons.storefront_outlined,
+        Icons.storefront,
+        l10n.staffNavRestaurants,
+      ),
     };
     return NavigationDestination(
       key: Key('staff_tab_${tab.name}'),

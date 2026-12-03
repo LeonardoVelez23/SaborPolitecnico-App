@@ -28,6 +28,33 @@ void main() {
     expect(StaffRole.admin.tabs, contains(StaffTab.mesas));
   });
 
+  test('el cargo distingue al superadmin y al admin de restaurante', () {
+    expect(StaffRole.of('admin', cargo: 'superadmin'), StaffRole.superadmin);
+    expect(
+      StaffRole.of('admin', cargo: 'admin_restaurante'),
+      StaffRole.adminRestaurante,
+    );
+    expect(StaffRole.of('admin', cargo: 'admin'), StaffRole.admin);
+    expect(StaffRole.of('admin'), StaffRole.admin);
+    expect(StaffRole.of('cajero', cargo: 'cajero'), StaffRole.cajero);
+    expect(StaffRole.of('cliente', cargo: 'superadmin'), isNull);
+    expect(StaffRole.superadmin.tabs, [StaffTab.restaurantes, StaffTab.perfil]);
+    expect(StaffRole.superadmin.home, StaffTab.restaurantes);
+    expect(StaffRole.superadmin.usesOrders, isFalse);
+    expect(StaffRole.adminRestaurante.tabs, StaffRole.admin.tabs);
+    expect(StaffRole.adminRestaurante.isCashier, isTrue);
+    expect(StaffRole.superadmin.isCashier, isFalse);
+    expect(StaffRole.superadmin.scope, StaffScope.platform);
+    expect(StaffRole.adminRestaurante.scope, StaffScope.restaurant);
+    expect(StaffRole.cajero.scope, StaffScope.branch);
+    expect(StaffRole.superadmin.managesFromWeb, isTrue);
+    expect(StaffRole.admin.managesFromWeb, isFalse);
+    expect(StaffRole.admin.isRestaurantAdmin, isTrue);
+    expect(StaffRole.adminRestaurante.isRestaurantAdmin, isTrue);
+    expect(StaffRole.cajero.isRestaurantAdmin, isFalse);
+    expect(StaffRole.superadmin.isRestaurantAdmin, isFalse);
+  });
+
   test(
     'cola de cocina: por preparar, del más antiguo al más nuevo (CA-60)',
     () {

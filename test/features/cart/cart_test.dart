@@ -520,6 +520,129 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1));
     });
 
+    testWidgets('menú: papelera separada quita todo; − resta de a una', (
+      tester,
+    ) async {
+      viewModel.setQuantity(almuerzo, 5);
+      await tester.pumpWidget(app(const AddToCartButton(product: almuerzo)));
+
+      await tester.tap(find.byKey(const Key('cart_decrease')));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 4);
+
+      await tester.tap(find.byKey(const Key('cart_remove')));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 0);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('Se quitó Almuerzo del carrito'), findsOneWidget);
+
+      // «Deshacer» devuelve lo que había.
+      await tester.tap(find.text('Deshacer'));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 4);
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    testWidgets('menú: con 1 unidad − quita el producto; + respeta el tope', (
+      tester,
+    ) async {
+      viewModel.add(jugo);
+      await tester.pumpWidget(app(const AddToCartButton(product: jugo)));
+
+      // La papelera sigue ahí aunque haya una unidad y − es un «−».
+      expect(find.byKey(const Key('cart_remove')), findsOneWidget);
+      expect(find.byIcon(Icons.remove), findsOneWidget);
+
+      viewModel.setQuantity(jugo, 3); // stock 3
+      await tester.pump();
+      expect(
+        tester
+            .widget<IconButton>(find.byKey(const Key('cart_increase')))
+            .onPressed,
+        isNull,
+      );
+
+      viewModel.setQuantity(jugo, 1);
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('cart_decrease')));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(jugo.id), 0);
+      await tester.pump(const Duration(milliseconds: 1));
+    });
+
+    for (final (width, scale) in [
+      (150.0, 1.0),
+      (170.0, 1.2),
+      (170.0, 1.29),
+      (360.0, 1.0),
+    ]) {
+      testWidgets('controles ≥ 48 dp y sin desbordes ($width dp, ×$scale)', (
+        tester,
+      ) async {
+        viewModel.setQuantity(almuerzo, 12);
+        await tester.pumpWidget(
+          BlocProvider.value(
+            value: viewModel,
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: appLocales,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(scale)),
+                child: child!,
+              ),
+              home: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: width,
+                    child: const AddToCartButton(product: almuerzo),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(tester.takeException(), isNull);
+        for (final key in ['cart_remove', 'cart_decrease', 'cart_increase']) {
+          final size = tester.getSize(find.byKey(Key(key)));
+          expect(size.width, greaterThanOrEqualTo(48), reason: key);
+          expect(size.height, greaterThanOrEqualTo(48), reason: key);
+        }
+        await tester.pump(const Duration(milliseconds: 1));
+      });
+    }
+
+    testWidgets('carrito: papelera quita la línea; − resta; con 1, − quita', (
+      tester,
+    ) async {
+      viewModel
+        ..setQuantity(almuerzo, 5)
+        ..add(jugo);
+      await tester.pumpWidget(app(const CartView()));
+
+      final almuerzoTile = find.byKey(ValueKey('cart_item_${almuerzo.id}'));
+      final jugoTile = find.byKey(ValueKey('cart_item_${jugo.id}'));
+      Finder inTile(Finder tile, String key) =>
+          find.descendant(of: tile, matching: find.byKey(Key(key)));
+
+      await tester.tap(inTile(almuerzoTile, 'cart_decrease'));
+      await tester.pump();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 4);
+
+      await tester.tap(inTile(almuerzoTile, 'cart_remove'));
+      await tester.pumpAndSettle();
+      expect(viewModel.state.cart.quantityOf(almuerzo.id), 0);
+      expect(almuerzoTile, findsNothing);
+
+      // Con 1 unidad, − deja 0 y quita la línea.
+      await tester.tap(inTile(jugoTile, 'cart_decrease'));
+      await tester.pumpAndSettle();
+      expect(viewModel.state.cart.isEmpty, isTrue);
+    });
+
     testWidgets('con la sucursal cerrada no deja agregar (UX-15)', (
       tester,
     ) async {

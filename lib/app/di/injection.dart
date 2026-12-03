@@ -11,6 +11,18 @@ import 'package:sabor_politecnico/app/router/routes/auth_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/client_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/staff_routes.dart';
 import 'package:sabor_politecnico/core/constants/map_constants.dart';
+import 'package:sabor_politecnico/features/platform/data/datasources/platform_remote_datasource.dart';
+import 'package:sabor_politecnico/features/platform/data/repositories/platform_repository_impl.dart';
+import 'package:sabor_politecnico/features/platform/domain/repositories/platform_repository.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_branches_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurants_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/reactivate_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/renew_membership_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/set_membership_expiry_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/suspend_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/restaurant_status_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/restaurant_status_repository_impl.dart';
@@ -236,6 +248,7 @@ void configureDependencies({
   _registerCart();
   _registerOrders();
   _registerStaff();
+  _registerPlatform();
   _registerRouter();
 }
 
@@ -522,6 +535,25 @@ void _registerOrders() {
     ..registerFactory(() => PaymentsViewModel(sl()));
 }
 
+/// Restaurantes y membresías para el superadmin.
+void _registerPlatform() {
+  sl
+    ..registerLazySingleton<PlatformRemoteDataSource>(
+      () => PlatformRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<PlatformRepository>(
+      () => PlatformRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetRestaurantsUseCase(sl()))
+    ..registerLazySingleton(() => GetRestaurantUseCase(sl()))
+    ..registerLazySingleton(() => GetRestaurantBranchesUseCase(sl()))
+    ..registerLazySingleton(() => RenewMembershipUseCase(sl()))
+    ..registerLazySingleton(() => SetMembershipExpiryUseCase(sl()))
+    ..registerLazySingleton(() => SuspendRestaurantUseCase(sl()))
+    ..registerLazySingleton(() => ReactivateRestaurantUseCase(sl()))
+    ..registerFactory(() => RestaurantsViewModel(sl()));
+}
+
 /// Personal en la app (M9): pedidos, cocina, mesas y cobro.
 void _registerStaff() {
   sl
@@ -613,6 +645,17 @@ void _registerRouter() {
         createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
         createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
         createRestaurantStatus: () => sl<RestaurantStatusViewModel>(),
+        createRestaurants: () => sl<RestaurantsViewModel>(),
+        createRestaurantDetail: (id, onChanged) => RestaurantDetailViewModel(
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          sl(),
+          restaurantId: id,
+          onChanged: onChanged,
+        ),
         createTakeOrder: (branchId, tableId) =>
             sl<TakeOrderViewModel>(param1: branchId, param2: tableId),
       ),

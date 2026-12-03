@@ -12,6 +12,8 @@ class User extends Equatable {
     required this.rol,
     this.telefono,
     this.sucursalId,
+    this.cargo,
+    this.restauranteId,
   });
 
   final int id;
@@ -25,6 +27,12 @@ class User extends Equatable {
   /// Sucursal del empleado (`sucursal_id`); `null` en clientes.
   final int? sucursalId;
 
+  /// Cargo del personal (`cargo`); `null` en clientes.
+  final String? cargo;
+
+  /// Restaurante del empleado (`restaurante_id`); `null` en clientes.
+  final int? restauranteId;
+
   String get nombreCompleto => '$nombres $apellidos'.trim();
 
   /// Lo que la sesión guarda del usuario (rol y sucursal, RF-54).
@@ -33,6 +41,8 @@ class User extends Equatable {
     rol: rol.name,
     nombre: nombreCompleto,
     sucursalId: sucursalId,
+    cargo: cargo,
+    restauranteId: restauranteId,
   );
 
   @override
@@ -45,5 +55,7 @@ class User extends Equatable {
     rol,
     telefono,
     sucursalId,
+    cargo,
+    restauranteId,
   ];
 }

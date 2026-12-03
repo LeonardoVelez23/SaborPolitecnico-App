@@ -12,8 +12,12 @@ import 'package:sabor_politecnico/features/staff/domain/repositories/staff_repos
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 
+import 'package:sabor_politecnico/features/platform/domain/repositories/platform_repository.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
+
 import '../helpers/biometric_fakes.dart';
 import '../helpers/fake_token_storage.dart';
+import '../helpers/platform_fixtures.dart';
 import '../helpers/staff_fixtures.dart';
 
 /// Abre la app con la sesión de un empleado de [rol] (RF-54, CA-55).
@@ -22,6 +26,8 @@ Future<FakeStaffRepository> startAsStaff(
   String rol, {
   int? sucursalId = 1,
   List<StaffOrder> orders = const [],
+  String? cargo,
+  PlatformRepository? platform,
 }) async {
   configureDependencies(
     tokenStorage: FakeTokenStorage(),
@@ -57,6 +63,11 @@ Future<FakeStaffRepository> startAsStaff(
     ..registerFactoryParam<TablesViewModel, int, void>(
       (id, _) => TablesViewModel(sl(), id, refreshInterval: Duration.zero),
     );
+  if (platform != null) {
+    sl
+      ..unregister<PlatformRepository>()
+      ..registerSingleton<PlatformRepository>(platform);
+  }
   await tester.pumpWidget(const SaborPolitecnicoApp());
   await sl<SessionCubit>().start(
     'jwt',
@@ -65,6 +76,7 @@ Future<FakeStaffRepository> startAsStaff(
       rol: rol,
       nombre: 'Sofía Ramírez',
       sucursalId: sucursalId,
+      cargo: cargo,
     ),
   );
   await tester.pumpAndSettle();
@@ -173,5 +185,81 @@ void main() {
 
     expect(sl<SessionCubit>().state, SessionStatus.unauthenticated);
     expect(find.text('¡Bienvenido de nuevo!'), findsOneWidget);
+  });
+
+  group('cargo y alcance', () {
+    staffTest('cargo admin: administrador de sucursal con su sucursal', (
+      tester,
+    ) async {
+      await startAsStaff(tester, 'admin', cargo: 'admin');
+      expect(tab(StaffTab.restaurantes), findsNothing);
+      await tester.tap(tab(StaffTab.perfil));
+      await tester.pumpAndSettle();
+      expect(find.text('Administrador de sucursal'), findsOneWidget);
+      expect(find.text('Sucursal #1'), findsOneWidget);
+    });
+
+    staffTest('admin de restaurante: todas las sucursales y panel web', (
+      tester,
+    ) async {
+      await startAsStaff(
+        tester,
+        'admin',
+        cargo: 'admin_restaurante',
+        sucursalId: null,
+      );
+      expect(tab(StaffTab.pedidos), findsOneWidget);
+      expect(tab(StaffTab.restaurantes), findsNothing);
+      await tester.tap(tab(StaffTab.perfil));
+      await tester.pumpAndSettle();
+      expect(find.text('Administrador de restaurante'), findsOneWidget);
+      expect(
+        find.text('Todas las sucursales de tu restaurante'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('gestión completa'), findsOneWidget);
+      expect(find.text('Sin sucursal asignada'), findsNothing);
+    });
+
+    staffTest('superadmin: solo Restaurantes y Perfil, con la lista', (
+      tester,
+    ) async {
+      final platform = FakePlatformRepository()
+        ..restaurants = [
+          restaurant(
+            1,
+            nombre: 'Sabor Politécnico',
+            membership: MembershipStatus.porVencer,
+            dias: 3,
+            venceEn: DateTime(2026, 12, 6),
+          ),
+        ];
+      await startAsStaff(
+        tester,
+        'admin',
+        cargo: 'superadmin',
+        sucursalId: null,
+        platform: platform,
+      );
+      expect(tab(StaffTab.restaurantes), findsOneWidget);
+      expect(tab(StaffTab.perfil), findsOneWidget);
+      expect(tab(StaffTab.pedidos), findsNothing);
+      expect(tab(StaffTab.mesas), findsNothing);
+      expect(find.text('Vence en 3 días'), findsOneWidget);
+
+      // Detalle y vuelta.
+      await tester.tap(find.byKey(const Key('restaurant_1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('action_renew')), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(tab(StaffTab.perfil));
+      await tester.pumpAndSettle();
+      expect(find.text('Superadministrador'), findsOneWidget);
+      expect(find.text('Toda la plataforma'), findsOneWidget);
+      expect(find.textContaining('gestión completa'), findsOneWidget);
+      expect(find.text('Sin sucursal asignada'), findsNothing);
+    });
   });
 }

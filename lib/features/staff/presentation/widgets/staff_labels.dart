@@ -31,6 +31,8 @@ extension StaffLabels on BuildContext {
   };
 
   String staffRoleLabel(StaffRole role) => switch (role) {
+    StaffRole.superadmin => l10n.staffRoleSuperadmin,
+    StaffRole.adminRestaurante => l10n.staffRoleAdminRestaurante,
     StaffRole.admin => l10n.staffRoleAdmin,
     StaffRole.cajero => l10n.staffRoleCajero,
     StaffRole.empleado => l10n.staffRoleEmpleado,

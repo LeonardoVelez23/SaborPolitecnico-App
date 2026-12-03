@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/quantity_stepper.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/remove_with_undo.dart';
 
 /// "Agregar" en la tarjeta del menú; si ya está en el carrito, muestra la
 /// cantidad con − y +. Necesita un [CartViewModel] arriba en el árbol.
@@ -66,7 +67,11 @@ class AddToCartButton extends StatelessWidget {
       );
     }
     return QuantityStepper(
+      productName: product.nombre,
       quantity: quantity,
+      onRemove: busy
+          ? null
+          : () => removeWithUndo(context, viewModel, product, quantity),
       onDecrease: busy
           ? null
           : () => viewModel.setQuantity(product, quantity - 1),

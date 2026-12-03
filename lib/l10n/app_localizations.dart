@@ -2575,6 +2575,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin conexión; reconéctate para pedir con precios vigentes.'**
   String get cartAddOfflineHint;
+
+  /// No description provided for @staffSuspendedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu restaurante está suspendido. Los clientes no pueden hacer pedidos.'**
+  String get staffSuspendedTitle;
+
+  /// No description provided for @staffSuspendedReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje de la plataforma: {reason}'**
+  String staffSuspendedReason(String reason);
+
+  /// No description provided for @staffSuspendedSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido desde el {date}'**
+  String staffSuspendedSince(String date);
 }
 
 class _AppLocalizationsDelegate

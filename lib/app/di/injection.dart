@@ -11,17 +11,22 @@ import 'package:sabor_politecnico/app/router/routes/auth_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/client_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/staff_routes.dart';
 import 'package:sabor_politecnico/core/constants/map_constants.dart';
+import 'package:sabor_politecnico/features/staff/data/datasources/restaurant_status_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/restaurant_status_repository_impl.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/staff_repository_impl.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/restaurant_status_repository.dart';
 import 'package:sabor_politecnico/features/staff/domain/repositories/staff_menu_source.dart';
 import 'package:sabor_politecnico/features/staff/domain/repositories/staff_repository.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/change_order_status_usecase.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/charge_order_usecase.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/get_restaurant_status_usecase.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/get_staff_orders_usecase.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/get_tables_usecase.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/get_take_order_menu_usecase.dart';
 import 'package:sabor_politecnico/features/staff/domain/usecases/place_table_order_usecase.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
@@ -525,6 +530,14 @@ void _registerStaff() {
     )
     ..registerLazySingleton<StaffRepository>(() => StaffRepositoryImpl(sl()))
     ..registerLazySingleton<StaffMenuSource>(() => MenuForStaff(sl()))
+    ..registerLazySingleton<RestaurantStatusRemoteDataSource>(
+      () => RestaurantStatusRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<RestaurantStatusRepository>(
+      () => RestaurantStatusRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetRestaurantStatusUseCase(sl()))
+    ..registerFactory(() => RestaurantStatusViewModel(sl()))
     ..registerLazySingleton(() => GetStaffOrdersUseCase(sl()))
     ..registerLazySingleton(() => ChangeOrderStatusUseCase(sl()))
     ..registerLazySingleton(() => ChargeOrderUseCase(sl()))
@@ -599,6 +612,7 @@ void _registerRouter() {
       () => StaffRouteFactories(
         createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
         createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
+        createRestaurantStatus: () => sl<RestaurantStatusViewModel>(),
         createTakeOrder: (branchId, tableId) =>
             sl<TakeOrderViewModel>(param1: branchId, param2: tableId),
       ),

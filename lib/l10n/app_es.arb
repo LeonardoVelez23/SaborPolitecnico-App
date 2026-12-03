@@ -773,5 +773,22 @@
   "undo": "Deshacer",
   "menuOfflineNotice": "Sin conexión. Estás viendo el menú guardado; reconéctate para pedir.",
   "cartAddOffline": "Sin conexión",
-  "cartAddOfflineHint": "Sin conexión; reconéctate para pedir con precios vigentes."
+  "cartAddOfflineHint": "Sin conexión; reconéctate para pedir con precios vigentes.",
+  "staffSuspendedTitle": "Tu restaurante está suspendido. Los clientes no pueden hacer pedidos.",
+  "staffSuspendedReason": "Mensaje de la plataforma: {reason}",
+  "@staffSuspendedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "staffSuspendedSince": "Suspendido desde el {date}",
+  "@staffSuspendedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

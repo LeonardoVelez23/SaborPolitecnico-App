@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_auto_refresh.dart';
@@ -187,6 +188,9 @@ StatefulShellRoute _staffShell(
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => factories.createOrders(actor)..start()),
+        BlocProvider(
+          create: (_) => factories.createRestaurantStatus()..start(),
+        ),
         if (withTables)
           BlocProvider(
             create: (_) => factories.createTables(branchId)..start(),
@@ -196,10 +200,12 @@ StatefulShellRoute _staffShell(
         builder: (context) => StaffAutoRefresh(
           onPause: () {
             context.read<StaffOrdersViewModel>().pause();
+            context.read<RestaurantStatusViewModel>().pause();
             if (withTables) context.read<TablesViewModel>().pause();
           },
           onResume: () {
             context.read<StaffOrdersViewModel>().resume();
+            context.read<RestaurantStatusViewModel>().resume();
             if (withTables) context.read<TablesViewModel>().resume();
           },
           child: StaffShell(navigationShell: shell, role: role),

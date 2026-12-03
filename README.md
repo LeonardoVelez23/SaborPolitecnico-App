@@ -1,5 +1,9 @@
 # SaborHub — app móvil
 
+**Una plataforma de pedidos anticipados multi-restaurante para retiro y consumo en el local, que integra la operación del restaurante (mesas, cocina y caja).**
+
+Este repo es la **app móvil** (Flutter) de los clientes y del personal del local (mesero, cocina y caja).
+
 App de pedidos del restaurante universitario para **Android e iOS** (Flutter). Consume la API de [`SaborHub_backend`](https://github.com/LeonardoVelez23/SaborHub_backend).
 
 El cliente se registra, ve el menú, arma su carrito, hace el pedido, lo sigue en vivo, lo paga con tarjeta (Payphone, ambiente de pruebas) y gestiona su perfil, sus pagos y sus datos personales.

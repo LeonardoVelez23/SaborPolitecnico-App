@@ -1455,4 +1455,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cartAddOfflineHint =>
       'Sin conexión; reconéctate para pedir con precios vigentes.';
+
+  @override
+  String get staffSuspendedTitle =>
+      'Tu restaurante está suspendido. Los clientes no pueden hacer pedidos.';
+
+  @override
+  String staffSuspendedReason(String reason) {
+    return 'Mensaje de la plataforma: $reason';
+  }
+
+  @override
+  String staffSuspendedSince(String date) {
+    return 'Suspendido desde el $date';
+  }
 }

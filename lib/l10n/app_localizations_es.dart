@@ -451,10 +451,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cartAdd => 'Agregar';
 
   @override
-  String get cartIncrease => 'Agregar uno';
+  String get cartIncrease => 'Agregar una unidad';
 
   @override
-  String get cartDecrease => 'Quitar uno';
+  String get cartDecrease => 'Quitar una unidad';
 
   @override
   String get cartRemove => 'Quitar del carrito';
@@ -1440,6 +1440,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String cartItemRemoved(String name) {
     return 'Se quitó $name del carrito';
+  }
+
+  @override
+  String cartRemoveProduct(String name) {
+    return 'Quitar $name del carrito';
   }
 
   @override

@@ -78,4 +78,15 @@ class LocateBranchesUseCase {
       distances: distancesFrom(position, branches),
     );
   }
+
+  /// Lecturas más precisas tras [call] o [locateNow]: cada una recalcula las
+  /// distancias a [branches]. Termina sola cuando hay buena precisión o se
+  /// agota el tiempo.
+  Stream<LocatedBranches> refine(List<Branch> branches) =>
+      _location.refinedPositions().map(
+        (position) => LocatedBranches(
+          position: position,
+          distances: distancesFrom(position, branches),
+        ),
+      );
 }

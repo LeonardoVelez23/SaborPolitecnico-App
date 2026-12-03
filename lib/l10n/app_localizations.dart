@@ -905,13 +905,13 @@ abstract class AppLocalizations {
   /// No description provided for @cartIncrease.
   ///
   /// In es, this message translates to:
-  /// **'Agregar uno'**
+  /// **'Agregar una unidad'**
   String get cartIncrease;
 
   /// No description provided for @cartDecrease.
   ///
   /// In es, this message translates to:
-  /// **'Quitar uno'**
+  /// **'Quitar una unidad'**
   String get cartDecrease;
 
   /// No description provided for @cartRemove.
@@ -2551,6 +2551,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Se quitó {name} del carrito'**
   String cartItemRemoved(String name);
+
+  /// No description provided for @cartRemoveProduct.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {name} del carrito'**
+  String cartRemoveProduct(String name);
 
   /// No description provided for @undo.
   ///

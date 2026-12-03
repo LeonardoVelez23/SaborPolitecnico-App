@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,6 +64,12 @@ class _FakeLocation implements LocationProvider {
     calls++;
     return position;
   }
+
+  /// Lecturas que emite [refinedPositions].
+  final refined = StreamController<GeoPoint>.broadcast();
+
+  @override
+  Stream<GeoPoint> refinedPositions() => refined.stream;
 }
 
 BranchViewModel _viewModel(
@@ -230,6 +238,65 @@ void main() {
       expect(location.calls, 1);
       expect(viewModel.state.selected, _campus);
       expect(viewModel.state.distances, isNotEmpty);
+    });
+
+    group('lectura precisa', () {
+      const nearCampus = GeoPoint(-0.8272, -80.1858);
+
+      test(
+        'recalcula distancias y cambia la elegida sola, sin re-avisar',
+        () async {
+          final location = _FakeLocation(_phone);
+          final repository = FakeBranchesRepository(
+            branches: [_campus, _centro],
+          );
+          final viewModel = _viewModel(repository, location);
+          addTearDown(viewModel.close);
+          await viewModel.load();
+          final before = viewModel.state.distances[11]!;
+
+          location.refined.add(nearCampus);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(viewModel.state.userLocation, nearCampus);
+          expect(viewModel.state.distances[11]!, lessThan(before));
+          expect(viewModel.state.selected, _campus);
+          expect(repository.savedId, 11);
+          // No se vuelve a anunciar «la más cercana».
+          expect(viewModel.state.nearestAssigned, _centro);
+        },
+      );
+
+      test('no cambia una sucursal elegida a mano', () async {
+        final location = _FakeLocation(_phone);
+        final repository = FakeBranchesRepository(branches: [_campus, _centro]);
+        final viewModel = _viewModel(repository, location);
+        addTearDown(viewModel.close);
+        await viewModel.load();
+        await viewModel.select(_centro);
+        await viewModel.select(_centro);
+
+        location.refined.add(nearCampus);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(viewModel.state.selected, _centro);
+        expect(viewModel.state.userLocation, nearCampus);
+        expect(viewModel.state.nearest, _campus);
+      });
+
+      test('no cambia la que impone el carrito', () async {
+        final location = _FakeLocation(_phone);
+        final repository = FakeBranchesRepository(branches: [_campus, _centro]);
+        final viewModel = _viewModel(repository, location);
+        addTearDown(viewModel.close);
+        await viewModel.load();
+
+        await viewModel.selectById(10);
+        location.refined.add(nearCampus);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(viewModel.state.selected, _centro);
+      });
     });
   });
 

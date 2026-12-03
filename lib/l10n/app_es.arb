@@ -172,8 +172,8 @@
   "msgUnexpected": "Ocurrió un error inesperado. Inténtalo de nuevo.",
   "msgUnexpectedResponse": "Respuesta inesperada del servidor.",
   "cartAdd": "Agregar",
-  "cartIncrease": "Agregar uno",
-  "cartDecrease": "Quitar uno",
+  "cartIncrease": "Agregar una unidad",
+  "cartDecrease": "Quitar una unidad",
   "cartRemove": "Quitar del carrito",
   "cartModeTitle": "Modalidad",
   "cartModeOnline": "Para retirar",
@@ -764,6 +764,14 @@
   "locationsLocationUnavailable": "Activa la ubicación o concede el permiso en los ajustes del teléfono para centrar el mapa en ti.",
   "cartItemRemoved": "Se quitó {name} del carrito",
   "@cartItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRemoveProduct": "Quitar {name} del carrito",
+  "@cartRemoveProduct": {
     "placeholders": {
       "name": {
         "type": "String"

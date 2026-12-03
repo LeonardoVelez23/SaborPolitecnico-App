@@ -93,6 +93,9 @@ class _FakeLocation implements LocationProvider {
     calls++;
     return position;
   }
+
+  @override
+  Stream<GeoPoint> refinedPositions() => const Stream.empty();
 }
 
 BranchViewModel _viewModel(

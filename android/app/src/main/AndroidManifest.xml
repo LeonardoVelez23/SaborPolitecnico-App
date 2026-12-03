@@ -2,8 +2,10 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Ingreso con huella o rostro (local_auth). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <!-- Ubicación aproximada para sugerir la sucursal más cercana (nunca sale del teléfono). -->
+    <!-- Ubicación para sugerir la sucursal más cercana y mostrar la distancia (nunca sale del teléfono).
+         Desde Android 12 el usuario elige precisa o aproximada: se aceptan ambas. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- Avisos del estado del pedido y del pago (RF-46), Android 13+. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application

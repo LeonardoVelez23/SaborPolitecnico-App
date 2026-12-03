@@ -134,8 +134,8 @@
   "msgUnexpected": "Something went wrong. Please try again.",
   "msgUnexpectedResponse": "Unexpected server response.",
   "cartAdd": "Add",
-  "cartIncrease": "Add one",
-  "cartDecrease": "Remove one",
+  "cartIncrease": "Add one unit",
+  "cartDecrease": "Remove one unit",
   "cartRemove": "Remove from cart",
   "cartModeTitle": "Order type",
   "cartModeOnline": "Pick up",
@@ -459,6 +459,14 @@
   "locationsLocationUnavailable": "Turn on location or grant permission in your phone settings to center the map on you.",
   "cartItemRemoved": "Removed {name} from cart",
   "@cartItemRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRemoveProduct": "Remove {name} from cart",
+  "@cartRemoveProduct": {
     "placeholders": {
       "name": {
         "type": "String"

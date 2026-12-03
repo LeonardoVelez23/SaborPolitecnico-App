@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Editar nombres, apellidos y teléfono (RF-06).
 class EditProfileView extends StatelessWidget {
@@ -84,7 +85,7 @@ class _EditFormState extends State<_EditForm> {
       ),
     );
     if (!ok || !mounted) return;
-    messenger.showSnackBar(SnackBar(content: Text(saved)));
+    messenger.showAppSnackBar(content: Text(saved));
     Navigator.of(context).maybePop();
   }
 

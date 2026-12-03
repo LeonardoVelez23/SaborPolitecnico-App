@@ -9,6 +9,7 @@ import 'package:sabor_politecnico/features/menu/presentation/widgets/product_gri
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Menú de una sucursal (RF-12, RF-38): categorías y productos.
 class MenuView extends StatelessWidget {
@@ -42,9 +43,9 @@ class MenuView extends StatelessWidget {
           current.status == MenuStatus.ready &&
           current.error != null &&
           previous.error != current.error,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.failure(state.error!))),
-      ),
+      listener: (context, state) => ScaffoldMessenger.of(
+        context,
+      ).showAppSnackBar(content: Text(context.l10n.failure(state.error!))),
       builder: (context, state) {
         final viewModel = context.read<MenuViewModel>();
         return switch (state.status) {

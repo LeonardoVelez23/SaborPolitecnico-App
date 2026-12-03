@@ -18,6 +18,7 @@ import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Detalle de un pedido (RF-28): avance del estado, productos, total y
 /// pago. Usa los datos de Mis pedidos, así que también se actualiza solo.
@@ -86,7 +87,7 @@ Future<void> _payImpl(
   if (message == null) return;
   messenger
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+    ..showAppSnackBar(content: Text(message));
 }
 
 class _Detail extends StatelessWidget {

@@ -13,6 +13,7 @@ import 'package:sabor_politecnico/shared/widgets/password_field.dart';
 import 'package:sabor_politecnico/shared/widgets/field_label.dart';
 import 'package:sabor_politecnico/shared/widgets/password_requirements.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Cambiar la contraseña con el código enviado al correo (RF-06).
 class ChangePasswordView extends StatefulWidget {
@@ -78,13 +79,11 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
       body: BlocConsumer<ChangePasswordViewModel, ChangePasswordState>(
         listenWhen: (a, b) => b.status == ChangePasswordStatus.done,
         listener: (context, _) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                widget.hasPassword
-                    ? l10n.profilePasswordChanged
-                    : l10n.profilePasswordCreated,
-              ),
+          ScaffoldMessenger.of(context).showAppSnackBar(
+            content: Text(
+              widget.hasPassword
+                  ? l10n.profilePasswordChanged
+                  : l10n.profilePasswordCreated,
             ),
           );
           widget.onDone?.call();

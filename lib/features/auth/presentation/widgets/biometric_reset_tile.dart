@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// "Restablecer huella o rostro" (va en Perfil). Solo aparece si el
 /// teléfono tiene huella o rostro; pide confirmar antes de restablecer.
@@ -21,7 +22,7 @@ class BiometricResetTile extends StatelessWidget {
           };
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
-            ..showSnackBar(SnackBar(content: Text(message)));
+            ..showAppSnackBar(content: Text(message));
         },
         builder: (context, state) {
           final l10n = context.l10n;

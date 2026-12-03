@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_state.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Pregunta "¿Activar el inicio con huella o rostro?" cuando
 /// [BiometricOfferViewModel] lo indica, y avisa el resultado.
@@ -28,13 +29,11 @@ class BiometricOfferListener extends StatelessWidget {
               await waitFor?.call(context);
               if (context.mounted) await _ask(context);
             case BiometricOfferState(status: BiometricOfferStatus.enabled):
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.profileBiometricEnabled)),
+              messenger.showAppSnackBar(
+                content: Text(l10n.profileBiometricEnabled),
               );
             case BiometricOfferState(error: final failure?):
-              messenger.showSnackBar(
-                SnackBar(content: Text(l10n.failure(failure))),
-              );
+              messenger.showAppSnackBar(content: Text(l10n.failure(failure)));
             default:
               break;
           }

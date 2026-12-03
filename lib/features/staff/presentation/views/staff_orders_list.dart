@@ -8,6 +8,7 @@ import 'package:sabor_politecnico/features/staff/presentation/widgets/charge_she
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_order_card.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Lista de pedidos del personal con sus estados de carga, vacío y error.
 /// [select] elige qué pedidos muestra (cola de cocina, listos, mesa...).
@@ -34,8 +35,8 @@ class StaffOrdersList extends StatelessWidget {
       listenWhen: (a, b) =>
           b.actionFailure != null && a.actionFailure != b.actionFailure,
       listener: (context, state) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.failure(state.actionFailure!))),
+        ScaffoldMessenger.of(context).showAppSnackBar(
+          content: Text(context.l10n.failure(state.actionFailure!)),
         );
         viewModel.clearActionFailure();
       },
@@ -95,7 +96,7 @@ class StaffOrdersList extends StatelessWidget {
           reference: reference,
         );
         if (ok) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.staffCharged)));
+          messenger.showAppSnackBar(content: Text(l10n.staffCharged));
           return null;
         }
         // El error se muestra en la hoja, no detrás de ella.

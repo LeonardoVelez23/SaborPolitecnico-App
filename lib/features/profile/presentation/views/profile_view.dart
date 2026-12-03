@@ -10,6 +10,7 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/features/profile/presentation/widgets/photo_picker.dart';
 import 'package:sabor_politecnico/features/profile/presentation/widgets/profile_avatar.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Perfil (RF-06): foto, datos, contraseña, privacidad, textos legales y
 /// cerrar sesión.
@@ -77,7 +78,7 @@ class ProfileView extends StatelessWidget {
     if (message == null) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showAppSnackBar(content: Text(message));
     context.read<ProfileViewModel>().clearAction();
   }
 

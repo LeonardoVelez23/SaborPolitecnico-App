@@ -8,6 +8,7 @@ import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_or
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Toma de una ronda para la mesa (RF-56): menú de la sucursal con +/− y
 /// "Enviar a cocina". Al enviarse llama a [onPlaced].
@@ -33,12 +34,10 @@ class TakeOrderView extends StatelessWidget {
       listener: (context, state) {
         final messenger = ScaffoldMessenger.of(context);
         if (state.status == TakeOrderStatus.placed) {
-          messenger.showSnackBar(SnackBar(content: Text(l10n.staffRoundSent)));
+          messenger.showAppSnackBar(content: Text(l10n.staffRoundSent));
           onPlaced();
         } else if (state.failure case final failure?) {
-          messenger.showSnackBar(
-            SnackBar(content: Text(l10n.failure(failure))),
-          );
+          messenger.showAppSnackBar(content: Text(l10n.failure(failure)));
         }
       },
       // Con productos cargados, salir pide confirmación: si no, la ronda se

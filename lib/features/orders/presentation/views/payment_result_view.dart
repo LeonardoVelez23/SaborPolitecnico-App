@@ -12,6 +12,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Resultado del pago de un pedido (RF-22): se abre al volver de Payphone
 /// y muestra el monto, la referencia y el estado que registró el servidor.
@@ -258,7 +259,7 @@ class _CopyableReference extends StatelessWidget {
     await Clipboard.setData(ClipboardData(text: reference));
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(copied)));
+      ..showAppSnackBar(content: Text(copied));
   }
 
   @override

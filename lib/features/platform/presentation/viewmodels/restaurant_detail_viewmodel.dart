@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/membership_rules.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_admins_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_branches_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/reactivate_restaurant_usecase.dart';
@@ -19,7 +21,8 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
     this._renew,
     this._setExpiry,
     this._suspend,
-    this._reactivate, {
+    this._reactivate,
+    this._getAdmins, {
     required this.restaurantId,
     this.onChanged,
     this.now = DateTime.now,
@@ -39,6 +42,7 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
   final SetMembershipExpiryUseCase _setExpiry;
   final SuspendRestaurantUseCase _suspend;
   final ReactivateRestaurantUseCase _reactivate;
+  final GetRestaurantAdminsUseCase _getAdmins;
 
   bool _loading = false;
 
@@ -55,11 +59,13 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
     final results = await Future.wait([
       _getRestaurant(restaurantId),
       _getBranches(restaurantId),
+      _getAdmins(restaurantId),
     ]);
     _loading = false;
     if (isClosed) return;
     final restaurantResult = results[0] as Result<Restaurant>;
     final branchesResult = results[1] as Result<List<PlatformBranch>>;
+    final adminsResult = results[2] as Result<List<RestaurantAdmin>>;
     switch (restaurantResult) {
       case Success(:final value):
         emit(
@@ -71,6 +77,11 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
               Failed() => state.branches,
             },
             branchesFailed: branchesResult is Failed,
+            admins: switch (adminsResult) {
+              Success(:final value) => value,
+              Failed() => state.admins,
+            },
+            adminsFailed: adminsResult is Failed,
           ),
         );
       case Failed(:final failure):
@@ -85,6 +96,13 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
           emit(state.copyWith(actionFailure: failure));
         }
     }
+  }
+
+  /// Algo cambió desde otra pantalla (editar datos, sucursal o
+  /// administrador nuevos): avisa a la lista y recarga el detalle.
+  Future<void> changed() {
+    onChanged?.call();
+    return load();
   }
 
   Future<bool> renew(int months) => _run(() => _renew(restaurantId, months));

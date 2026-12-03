@@ -20,6 +20,18 @@ enum MessageCode {
   mustAcceptTerms,
   confirmWithPassword,
   cartEmpty,
+  enterRestaurantName,
+  enterBranchName,
+  enterAddress,
+  enterAdminIdentification,
+  enterAdminNames,
+  enterAdminSurnames,
+  enterAdminEmail,
+  invalidRuc,
+  fieldTooLong,
+  invalidLatitude,
+  invalidLongitude,
+  coordinatesTogether,
 
   // Reglas de la app
   staffNotAllowed,

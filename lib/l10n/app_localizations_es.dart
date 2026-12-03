@@ -1724,4 +1724,178 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get platformReactivateConfirm => 'Reactivar';
+
+  @override
+  String get msgEnterRestaurantName => 'Ingresa el nombre del restaurante.';
+
+  @override
+  String get msgEnterBranchName => 'Ingresa el nombre de la sucursal.';
+
+  @override
+  String get msgEnterAddress => 'Ingresa la dirección.';
+
+  @override
+  String get msgInvalidRuc => 'El RUC debe tener 13 dígitos.';
+
+  @override
+  String get msgFieldTooLong => 'El texto es demasiado largo.';
+
+  @override
+  String get msgInvalidLatitude =>
+      'La latitud debe ser un número entre -90 y 90.';
+
+  @override
+  String get msgInvalidLongitude =>
+      'La longitud debe ser un número entre -180 y 180.';
+
+  @override
+  String get msgCoordinatesTogether =>
+      'Ingresa la latitud y la longitud, o deja ambas vacías.';
+
+  @override
+  String get platformNewRestaurant => 'Nuevo restaurante';
+
+  @override
+  String get platformFormEditTitle => 'Editar restaurante';
+
+  @override
+  String get platformFormName => 'Nombre';
+
+  @override
+  String get platformFormRuc => 'RUC (opcional)';
+
+  @override
+  String get platformFormRucHelper => '13 dígitos';
+
+  @override
+  String get platformFormPhone => 'Teléfono (opcional)';
+
+  @override
+  String get platformFormEmail => 'Correo (opcional)';
+
+  @override
+  String get platformFormCreateRestaurant => 'Crear restaurante';
+
+  @override
+  String get platformFormSave => 'Guardar cambios';
+
+  @override
+  String get platformFormCreated => 'Creado correctamente';
+
+  @override
+  String get platformDiscardTitle => '¿Descartar los cambios?';
+
+  @override
+  String get platformDiscardMessage =>
+      'Si sales ahora perderás lo que escribiste.';
+
+  @override
+  String get platformDiscardKeep => 'Seguir editando';
+
+  @override
+  String get platformDiscardConfirm => 'Descartar';
+
+  @override
+  String get platformActionEditData => 'Editar datos';
+
+  @override
+  String get platformActionAddBranch => 'Agregar sucursal';
+
+  @override
+  String get platformActionCreateAdmin => 'Crear administrador';
+
+  @override
+  String get platformBranchFormTitle => 'Nueva sucursal';
+
+  @override
+  String get platformBranchFormName => 'Nombre de la sucursal';
+
+  @override
+  String get platformBranchFormAddress => 'Dirección';
+
+  @override
+  String get platformBranchFormPhone => 'Teléfono (opcional)';
+
+  @override
+  String get platformBranchFormCreate => 'Crear sucursal';
+
+  @override
+  String get platformLocationTitle => 'Ubicación en el mapa';
+
+  @override
+  String get platformLocationHint =>
+      'Toca el mapa para colocar el marcador o escribe las coordenadas. Es opcional: sin ubicación la sucursal no aparece en el mapa de la app.';
+
+  @override
+  String get platformLocationLatitude => 'Latitud';
+
+  @override
+  String get platformLocationLongitude => 'Longitud';
+
+  @override
+  String get platformLocationUseMine => 'Usar mi ubicación';
+
+  @override
+  String get platformLocationLocating => 'Buscando tu ubicación…';
+
+  @override
+  String get platformLocationUnavailable =>
+      'No pudimos obtener tu ubicación. Revisa el permiso y el GPS.';
+
+  @override
+  String get platformLocationMapSemantics =>
+      'Mapa para elegir la ubicación. Toca un punto para mover el marcador.';
+
+  @override
+  String get platformLocationMarkerSemantics => 'Marcador de la sucursal';
+
+  @override
+  String get platformAdminFormTitle => 'Nuevo administrador';
+
+  @override
+  String get platformAdminFormCargo => 'Cargo: administrador del restaurante';
+
+  @override
+  String get platformAdminFormIdentification => 'Identificación';
+
+  @override
+  String get platformAdminFormNames => 'Nombres';
+
+  @override
+  String get platformAdminFormSurnames => 'Apellidos';
+
+  @override
+  String get platformAdminFormEmail => 'Correo electrónico';
+
+  @override
+  String get platformAdminFormPhone => 'Teléfono (opcional)';
+
+  @override
+  String get platformAdminFormPassword => 'Contraseña inicial';
+
+  @override
+  String get platformAdminFormCreate => 'Crear administrador';
+
+  @override
+  String get platformSectionAdmins => 'Administradores';
+
+  @override
+  String get platformAdminsEmpty =>
+      'Este restaurante aún no tiene administrador.';
+
+  @override
+  String get platformAdminsError =>
+      'No se pudieron cargar los administradores. Desliza hacia abajo para reintentar.';
+
+  @override
+  String get msgEnterAdminIdentification => 'Ingresa la identificación.';
+
+  @override
+  String get msgEnterAdminNames => 'Ingresa los nombres.';
+
+  @override
+  String get msgEnterAdminSurnames => 'Ingresa los apellidos.';
+
+  @override
+  String get msgEnterAdminEmail => 'Ingresa el correo electrónico.';
 }

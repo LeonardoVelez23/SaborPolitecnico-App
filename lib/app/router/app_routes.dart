@@ -59,6 +59,15 @@ abstract final class AppRoutes {
   static String staffRestaurant(int id) =>
       '${staffTab(StaffTab.restaurantes)}/$id';
 
+  /// Formularios del superadmin sobre restaurantes.
+  static String get staffRestaurantNew =>
+      '${staffTab(StaffTab.restaurantes)}/nuevo';
+  static String staffRestaurantEdit(int id) => '${staffRestaurant(id)}/editar';
+  static String staffRestaurantBranchNew(int id) =>
+      '${staffRestaurant(id)}/sucursal';
+  static String staffRestaurantAdminNew(int id) =>
+      '${staffRestaurant(id)}/administrador';
+
   /// Pedidos abiertos de una mesa y su "Nueva ronda".
   static String staffTable(int id) => '${staffTab(StaffTab.mesas)}/$id';
   static String staffTableRound(int id) => '${staffTable(id)}/ronda';

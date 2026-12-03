@@ -59,6 +59,24 @@ abstract final class RestaurantModel {
 
 /// `Sucursal` de `GET /sucursales/gestion`.
 abstract final class PlatformBranchModel {
+  static PlatformBranch fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw const ServerException.of(MessageCode.unexpectedResponse);
+    }
+    final id = json['id'];
+    final restaurantId = json['restaurante_id'];
+    if (id is! int || restaurantId is! int) {
+      throw const ServerException.of(MessageCode.unexpectedResponse);
+    }
+    return PlatformBranch(
+      id: id,
+      restauranteId: restaurantId,
+      nombre: '${json['nombre'] ?? ''}',
+      direccion: '${json['direccion'] ?? ''}',
+      activa: json['activa'] != false,
+    );
+  }
+
   static List<PlatformBranch> listFromJson(Object? json) {
     if (json is! List) {
       throw const ServerException.of(MessageCode.unexpectedResponse);

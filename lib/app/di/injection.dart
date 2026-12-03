@@ -14,6 +14,10 @@ import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/features/platform/data/datasources/platform_remote_datasource.dart';
 import 'package:sabor_politecnico/features/platform/data/repositories/platform_repository_impl.dart';
 import 'package:sabor_politecnico/features/platform/domain/repositories/platform_repository.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_branch_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_restaurant_admin_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_admins_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_branches_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurants_usecase.dart';
@@ -21,6 +25,10 @@ import 'package:sabor_politecnico/features/platform/domain/usecases/reactivate_r
 import 'package:sabor_politecnico/features/platform/domain/usecases/renew_membership_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/set_membership_expiry_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/suspend_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/update_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/admin_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/branch_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_form_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/restaurant_status_remote_datasource.dart';
@@ -551,6 +559,11 @@ void _registerPlatform() {
     ..registerLazySingleton(() => SetMembershipExpiryUseCase(sl()))
     ..registerLazySingleton(() => SuspendRestaurantUseCase(sl()))
     ..registerLazySingleton(() => ReactivateRestaurantUseCase(sl()))
+    ..registerLazySingleton(() => CreateRestaurantUseCase(sl()))
+    ..registerLazySingleton(() => UpdateRestaurantUseCase(sl()))
+    ..registerLazySingleton(() => CreateBranchUseCase(sl()))
+    ..registerLazySingleton(() => CreateRestaurantAdminUseCase(sl()))
+    ..registerLazySingleton(() => GetRestaurantAdminsUseCase(sl()))
     ..registerFactory(() => RestaurantsViewModel(sl()));
 }
 
@@ -653,9 +666,19 @@ void _registerRouter() {
           sl(),
           sl(),
           sl(),
+          sl(),
           restaurantId: id,
           onChanged: onChanged,
         ),
+        createRestaurantForm: (editingId) =>
+            RestaurantFormViewModel(sl(), sl(), editingId: editingId),
+        createBranchForm: (restaurantId) =>
+            BranchFormViewModel(sl(), restaurantId: restaurantId),
+        createAdminForm: (restaurantId) =>
+            AdminFormViewModel(sl(), restaurantId: restaurantId),
+        createTileProvider: () => sl<TileProvider>(),
+        locationProvider: () => sl<LocationProvider>(),
+        openUrl: (url) => sl<UrlLauncher>().openExternal(url),
         createTakeOrder: (branchId, tableId) =>
             sl<TakeOrderViewModel>(param1: branchId, param2: tableId),
       ),

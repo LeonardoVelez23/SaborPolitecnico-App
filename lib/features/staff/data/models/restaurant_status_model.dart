@@ -26,6 +26,21 @@ abstract final class RestaurantStatusModel {
       suspendidoEn: since is String
           ? DateTime.tryParse(since)?.toLocal()
           : null,
+      membershipNotice: switch (json['membresia_estado']) {
+        'por_vencer' => MembershipNotice.expiring,
+        'vencida' => MembershipNotice.expired,
+        _ => MembershipNotice.none,
+      },
+      membershipEndsOn: _day(json['membresia_vence_en']),
     );
+  }
+
+  /// `YYYY-MM-DD` a solo fecha.
+  static DateTime? _day(Object? value) {
+    if (value is! String || value.length < 10) return null;
+    final parsed = DateTime.tryParse(value.substring(0, 10));
+    return parsed == null
+        ? null
+        : DateTime(parsed.year, parsed.month, parsed.day);
   }
 }

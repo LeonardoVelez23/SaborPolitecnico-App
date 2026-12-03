@@ -40,7 +40,7 @@ class StaffProfileView extends StatelessWidget {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final user = context.read<SessionCubit>().user;
-    final role = StaffRole.fromApi(user?.rol);
+    final role = StaffRole.of(user?.rol, cargo: user?.cargo);
     final name = user?.nombre ?? '';
     final initials = name
         .split(' ')
@@ -74,9 +74,11 @@ class StaffProfileView extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(
-            switch (user?.sucursalId) {
-              final int id => l10n.staffBranch(id),
-              null => l10n.staffNoBranchTitle,
+            switch ((role?.scope, user?.sucursalId)) {
+              (StaffScope.platform, _) => l10n.staffScopePlatform,
+              (StaffScope.restaurant, _) => l10n.staffScopeRestaurant,
+              (_, final int id) => l10n.staffBranch(id),
+              _ => l10n.staffNoBranchTitle,
             },
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(
@@ -85,7 +87,9 @@ class StaffProfileView extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Text(
-            l10n.staffProfileHint,
+            (role?.managesFromWeb ?? false)
+                ? l10n.staffProfileHintManagement
+                : l10n.staffProfileHint,
             textAlign: TextAlign.center,
             style: textTheme.bodySmall?.copyWith(
               color: context.colors.textSecondary,

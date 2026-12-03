@@ -1,8 +1,27 @@
 /// Pantallas del personal en la app (RF-54). El router las une con sus rutas.
-enum StaffTab { pedidos, cocina, listos, mesas, perfil }
+enum StaffTab {
+  pedidos,
+  cocina,
+  listos,
+  mesas,
+  perfil,
+
+  /// Solo el superadmin: restaurantes y membresías de la plataforma.
+  restaurantes,
+}
+
+/// Hasta dónde llega el cargo (RN-21).
+enum StaffScope { platform, restaurant, branch }
 
 /// Rol del personal (DERCAS 2.2). Decide qué pestañas ve y qué puede hacer.
 enum StaffRole {
+  /// Cargo `superadmin`: la dueña de la plataforma.
+  superadmin,
+
+  /// Cargo `admin_restaurante`: todas las sucursales de su restaurante.
+  adminRestaurante,
+
+  /// Cargo `admin`: una sucursal.
   admin,
   cajero,
   empleado,
@@ -14,17 +33,55 @@ enum StaffRole {
   static StaffRole? fromApi(String? value) {
     final rol = value?.trim().toLowerCase();
     if (rol == null || rol.isEmpty || rol == 'cliente') return null;
-    return values.where((r) => r.name == rol).firstOrNull ?? empleado;
+    return switch (rol) {
+      'admin' => admin,
+      'cajero' => cajero,
+      'cocinero' => cocinero,
+      'mesero' => mesero,
+      _ => empleado,
+    };
+  }
+
+  /// Rol de la sesión: el `cargo` distingue al superadmin y al admin de
+  /// restaurante, que para el backend también tienen `rol: admin`.
+  static StaffRole? of(String? rol, {String? cargo}) {
+    final base = fromApi(rol);
+    if (base == null) return null;
+    return switch (cargo?.trim().toLowerCase()) {
+      'superadmin' => superadmin,
+      'admin_restaurante' => adminRestaurante,
+      _ => base,
+    };
   }
 
   /// Caja: cobra, cancela y avanza cualquier estado (admin, cajero, empleado).
-  bool get isCashier => this == admin || this == cajero || this == empleado;
+  bool get isCashier =>
+      this == admin ||
+      this == adminRestaurante ||
+      this == cajero ||
+      this == empleado;
+
+  /// Administra un restaurante o una sucursal: ve el aviso de membresía.
+  bool get isRestaurantAdmin => this == admin || this == adminRestaurante;
+
+  /// Trabaja con pedidos del local (el superadmin no).
+  bool get usesOrders => this != superadmin;
+
+  /// Su gestión completa está en el panel web.
+  bool get managesFromWeb => this == superadmin || this == adminRestaurante;
+
+  StaffScope get scope => switch (this) {
+    superadmin => StaffScope.platform,
+    adminRestaurante => StaffScope.restaurant,
+    _ => StaffScope.branch,
+  };
 
   /// Toma pedidos de mesa (RF-56).
   bool get canTakeOrders => isCashier || this == mesero;
 
   /// Barra inferior del rol: la primera pestaña es su inicio.
   List<StaffTab> get tabs => switch (this) {
+    superadmin => const [StaffTab.restaurantes, StaffTab.perfil],
     mesero => const [StaffTab.mesas, StaffTab.listos, StaffTab.perfil],
     cocinero => const [StaffTab.cocina, StaffTab.perfil],
     _ => const [StaffTab.pedidos, StaffTab.mesas, StaffTab.perfil],

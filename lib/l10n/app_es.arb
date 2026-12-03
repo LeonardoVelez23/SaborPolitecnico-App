@@ -499,7 +499,7 @@
     }
   },
   "staffCharged": "Cobro registrado",
-  "staffRoleAdmin": "Administrador",
+  "staffRoleAdmin": "Administrador de sucursal",
   "staffRoleCajero": "Cajero",
   "staffRoleEmpleado": "Empleado",
   "staffRoleCocinero": "Cocinero",
@@ -798,5 +798,141 @@
         "type": "String"
       }
     }
-  }
+  },
+  "staffRoleSuperadmin": "Superadministrador",
+  "staffRoleAdminRestaurante": "Administrador de restaurante",
+  "staffScopePlatform": "Toda la plataforma",
+  "staffScopeRestaurant": "Todas las sucursales de tu restaurante",
+  "staffProfileHintManagement": "La gestión completa está en el panel web. Para cambiar tus datos o tu contraseña, usa también el panel web.",
+  "staffNavRestaurants": "Restaurantes",
+  "staffMembershipExpiring": "La membresía de tu restaurante vence el {date}. Renuévala con la plataforma para evitar la suspensión.",
+  "@staffMembershipExpiring": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffMembershipExpired": "La membresía de tu restaurante venció el {date}. Renuévala con la plataforma para evitar la suspensión.",
+  "@staffMembershipExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformTitle": "Restaurantes",
+  "platformSearchHint": "Buscar restaurante",
+  "platformSummaryOverdue": "Vencidas",
+  "platformSummaryDueSoon": "Por vencer",
+  "platformSummarySuspended": "Suspendidos",
+  "platformFilterAll": "Todos",
+  "platformFilterOverdue": "Vencidas",
+  "platformFilterDueSoon": "Por vencer",
+  "platformFilterUpToDate": "Al día",
+  "platformFilterNoDate": "Sin fecha",
+  "platformFilterSuspended": "Suspendidos",
+  "platformMembershipUpToDate": "Al día",
+  "platformMembershipNoDate": "Sin fecha",
+  "platformMembershipDueIn": "{days, plural, =0{Vence hoy} =1{Vence en 1 día} other{Vence en {days} días}}",
+  "@platformMembershipDueIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "platformMembershipOverdue": "{days, plural, =1{Venció hace 1 día} other{Venció hace {days} días}}",
+  "@platformMembershipOverdue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "platformExpiresOn": "Vence el {date}",
+  "@platformExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformNoExpiry": "Sin fecha de vencimiento",
+  "platformBranchesCount": "{count, plural, =0{Sin sucursales} =1{1 sucursal} other{{count} sucursales}}",
+  "@platformBranchesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platformStatusActive": "Activo",
+  "platformStatusSuspended": "Suspendido",
+  "platformReason": "Motivo: {reason}",
+  "@platformReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformEmptyTitle": "Aún no hay restaurantes",
+  "platformEmptyMessage": "Cuando se creen restaurantes en la plataforma aparecerán aquí.",
+  "platformNoResultsTitle": "Sin resultados",
+  "platformNoResultsMessage": "Prueba con otro filtro o con otra búsqueda.",
+  "platformClearFilters": "Quitar filtros",
+  "platformDetailTitle": "Restaurante",
+  "platformSectionData": "Datos",
+  "platformFieldRuc": "RUC",
+  "platformFieldPhone": "Teléfono",
+  "platformFieldEmail": "Correo",
+  "platformSectionMembership": "Membresía",
+  "platformSectionBranches": "Sucursales",
+  "platformBranchActive": "Activa",
+  "platformBranchInactive": "Inactiva",
+  "platformBranchesEmpty": "Este restaurante no tiene sucursales.",
+  "platformBranchesError": "No se pudieron cargar las sucursales. Desliza hacia abajo para reintentar.",
+  "platformActionRenew": "Renovar",
+  "platformActionChangeExpiry": "Cambiar vencimiento",
+  "platformActionSuspend": "Suspender",
+  "platformActionReactivate": "Reactivar",
+  "platformSaved": "Cambios guardados",
+  "platformRenewTitle": "Renovar membresía",
+  "platformRenewMonths": "{months, plural, =1{1 mes} other{{months} meses}}",
+  "@platformRenewMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "platformRenewResult": "Nuevo vencimiento: {date}",
+  "@platformRenewResult": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRenewConfirm": "Renovar",
+  "platformExpiryTitle": "Vencimiento de la membresía",
+  "platformExpiryRemove": "Quitar fecha",
+  "platformSuspendTitle": "Suspender restaurante",
+  "platformSuspendMessage": "Los clientes no podrán hacer pedidos en sus sucursales hasta que lo reactives.",
+  "platformSuspendReasonLabel": "Motivo (opcional)",
+  "platformReasonExpired": "Membresía vencida",
+  "platformReasonUnpaid": "Pago mensual pendiente",
+  "platformReasonBreach": "Incumplimiento de contrato",
+  "platformSuspendConfirm": "Suspender",
+  "platformReactivateTitle": "¿Reactivar {name}?",
+  "@platformReactivateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformReactivateMessage": "Volverá a recibir pedidos de clientes.",
+  "platformReactivateConfirm": "Reactivar"
 }

@@ -10,23 +10,37 @@ import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaur
 /// Pone [child] bajo el aviso de restaurante suspendido (si lo hay). Persistente
 /// y sin botón de cerrar; [child] queda sin el margen superior del sistema
 /// cuando el aviso ya lo cubre.
+///
+/// Con [showMembership] (admin de restaurante o de sucursal) y sin
+/// suspensión, avisa si la membresía vence pronto o ya venció; no bloquea.
 class RestaurantSuspendedGate extends StatelessWidget {
-  const RestaurantSuspendedGate({required this.child, super.key});
+  const RestaurantSuspendedGate({
+    required this.child,
+    this.showMembership = false,
+    super.key,
+  });
 
   final Widget child;
+  final bool showMembership;
 
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<RestaurantStatusViewModel, RestaurantStatusState>(
         builder: (context, state) {
           final status = state.status;
-          if (status == null || !status.suspendido) return child;
+          if (status == null) return child;
+          final Widget banner;
+          if (status.suspendido) {
+            banner = RestaurantSuspendedBanner(status: status);
+          } else if (showMembership &&
+              status.membershipNotice != MembershipNotice.none) {
+            banner = MembershipNoticeBanner(status: status);
+          } else {
+            return child;
+          }
           return Column(
             children: [
-              SafeArea(
-                bottom: false,
-                child: RestaurantSuspendedBanner(status: status),
-              ),
+              SafeArea(bottom: false, child: banner),
               Expanded(
                 child: MediaQuery.removePadding(
                   context: context,
@@ -103,6 +117,58 @@ class RestaurantSuspendedBanner extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Aviso informativo, no bloqueante: la membresía vence pronto o ya venció.
+class MembershipNoticeBanner extends StatelessWidget {
+  const MembershipNoticeBanner({required this.status, super.key});
+
+  final RestaurantStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final day = status.membershipEndsOn;
+    final date = day == null
+        ? ''
+        : MaterialLocalizations.of(context).formatCompactDate(day);
+    final expired = status.membershipNotice == MembershipNotice.expired;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: Container(
+        key: const Key('membership_notice_banner'),
+        width: double.infinity,
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: colors.infoMuted,
+          border: Border.all(color: colors.info),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ExcludeSemantics(
+              child: Icon(Icons.info_outline, color: colors.info),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                expired
+                    ? l10n.staffMembershipExpired(date)
+                    : l10n.staffMembershipExpiring(date),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: colors.textPrimary),
+              ),
+            ),
+          ],
         ),
       ),
     );

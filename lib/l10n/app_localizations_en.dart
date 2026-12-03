@@ -1002,7 +1002,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffCharged => 'Payment recorded';
 
   @override
-  String get staffRoleAdmin => 'Administrator';
+  String get staffRoleAdmin => 'Branch administrator';
 
   @override
   String get staffRoleCajero => 'Cashier';
@@ -1466,4 +1466,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String staffSuspendedSince(String date) {
     return 'Suspended since $date';
   }
+
+  @override
+  String get staffRoleSuperadmin => 'Superadministrator';
+
+  @override
+  String get staffRoleAdminRestaurante => 'Restaurant administrator';
+
+  @override
+  String get staffScopePlatform => 'The whole platform';
+
+  @override
+  String get staffScopeRestaurant => 'All branches of your restaurant';
+
+  @override
+  String get staffProfileHintManagement =>
+      'Full management is in the web panel. To change your details or password, use the web panel too.';
+
+  @override
+  String get staffNavRestaurants => 'Restaurants';
+
+  @override
+  String staffMembershipExpiring(String date) {
+    return 'Your restaurant\'s membership expires on $date. Renew it with the platform to avoid suspension.';
+  }
+
+  @override
+  String staffMembershipExpired(String date) {
+    return 'Your restaurant\'s membership expired on $date. Renew it with the platform to avoid suspension.';
+  }
+
+  @override
+  String get platformTitle => 'Restaurants';
+
+  @override
+  String get platformSearchHint => 'Search restaurant';
+
+  @override
+  String get platformSummaryOverdue => 'Overdue';
+
+  @override
+  String get platformSummaryDueSoon => 'Due soon';
+
+  @override
+  String get platformSummarySuspended => 'Suspended';
+
+  @override
+  String get platformFilterAll => 'All';
+
+  @override
+  String get platformFilterOverdue => 'Overdue';
+
+  @override
+  String get platformFilterDueSoon => 'Due soon';
+
+  @override
+  String get platformFilterUpToDate => 'Up to date';
+
+  @override
+  String get platformFilterNoDate => 'No date';
+
+  @override
+  String get platformFilterSuspended => 'Suspended';
+
+  @override
+  String get platformMembershipUpToDate => 'Up to date';
+
+  @override
+  String get platformMembershipNoDate => 'No date';
+
+  @override
+  String platformMembershipDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires in 1 day',
+      zero: 'Expires today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformMembershipOverdue(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expired $days days ago',
+      one: 'Expired 1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformExpiresOn(String date) {
+    return 'Expires on $date';
+  }
+
+  @override
+  String get platformNoExpiry => 'No expiry date';
+
+  @override
+  String platformBranchesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count branches',
+      one: '1 branch',
+      zero: 'No branches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get platformStatusActive => 'Active';
+
+  @override
+  String get platformStatusSuspended => 'Suspended';
+
+  @override
+  String platformReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get platformEmptyTitle => 'No restaurants yet';
+
+  @override
+  String get platformEmptyMessage =>
+      'Restaurants created on the platform will show up here.';
+
+  @override
+  String get platformNoResultsTitle => 'No results';
+
+  @override
+  String get platformNoResultsMessage => 'Try another filter or search.';
+
+  @override
+  String get platformClearFilters => 'Clear filters';
+
+  @override
+  String get platformDetailTitle => 'Restaurant';
+
+  @override
+  String get platformSectionData => 'Details';
+
+  @override
+  String get platformFieldRuc => 'Tax ID (RUC)';
+
+  @override
+  String get platformFieldPhone => 'Phone';
+
+  @override
+  String get platformFieldEmail => 'Email';
+
+  @override
+  String get platformSectionMembership => 'Membership';
+
+  @override
+  String get platformSectionBranches => 'Branches';
+
+  @override
+  String get platformBranchActive => 'Active';
+
+  @override
+  String get platformBranchInactive => 'Inactive';
+
+  @override
+  String get platformBranchesEmpty => 'This restaurant has no branches.';
+
+  @override
+  String get platformBranchesError =>
+      'Branches could not be loaded. Pull down to retry.';
+
+  @override
+  String get platformActionRenew => 'Renew';
+
+  @override
+  String get platformActionChangeExpiry => 'Change expiry';
+
+  @override
+  String get platformActionSuspend => 'Suspend';
+
+  @override
+  String get platformActionReactivate => 'Reactivate';
+
+  @override
+  String get platformSaved => 'Changes saved';
+
+  @override
+  String get platformRenewTitle => 'Renew membership';
+
+  @override
+  String platformRenewMonths(int months) {
+    String _temp0 = intl.Intl.pluralLogic(
+      months,
+      locale: localeName,
+      other: '$months months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String platformRenewResult(String date) {
+    return 'New expiry: $date';
+  }
+
+  @override
+  String get platformRenewConfirm => 'Renew';
+
+  @override
+  String get platformExpiryTitle => 'Membership expiry';
+
+  @override
+  String get platformExpiryRemove => 'Remove date';
+
+  @override
+  String get platformSuspendTitle => 'Suspend restaurant';
+
+  @override
+  String get platformSuspendMessage =>
+      'Customers will not be able to order at its branches until you reactivate it.';
+
+  @override
+  String get platformSuspendReasonLabel => 'Reason (optional)';
+
+  @override
+  String get platformReasonExpired => 'Membership expired';
+
+  @override
+  String get platformReasonUnpaid => 'Monthly payment pending';
+
+  @override
+  String get platformReasonBreach => 'Contract breach';
+
+  @override
+  String get platformSuspendConfirm => 'Suspend';
+
+  @override
+  String platformReactivateTitle(String name) {
+    return 'Reactivate $name?';
+  }
+
+  @override
+  String get platformReactivateMessage =>
+      'It will receive customer orders again.';
+
+  @override
+  String get platformReactivateConfirm => 'Reactivate';
 }

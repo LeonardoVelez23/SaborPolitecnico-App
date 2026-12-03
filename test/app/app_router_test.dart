@@ -152,6 +152,59 @@ void main() {
       }
     });
 
+    test('el superadmin entra a Restaurantes; los demás cargos no', () {
+      const superadmin = SessionUser(
+        id: 1,
+        rol: 'admin',
+        nombre: 'Dueña',
+        cargo: 'superadmin',
+      );
+      final restaurantes = AppRoutes.staffTab(StaffTab.restaurantes);
+      expect(
+        redirectFor(auth, AppRoutes.login, user: superadmin),
+        restaurantes,
+      );
+      expect(redirectFor(auth, restaurantes, user: superadmin), isNull);
+      expect(
+        redirectFor(auth, AppRoutes.staffRestaurant(3), user: superadmin),
+        isNull,
+      );
+      expect(redirectFor(auth, pedidos, user: superadmin), restaurantes);
+      expect(redirectFor(auth, mesas, user: superadmin), restaurantes);
+      expect(redirectFor(auth, AppRoutes.menu, user: superadmin), restaurantes);
+      for (final rol in ['admin', 'cajero', 'mesero', 'cocinero', 'empleado']) {
+        expect(
+          redirectFor(auth, restaurantes, user: user(rol)),
+          AppRoutes.staffTab(StaffRole.fromApi(rol)!.home),
+        );
+        expect(
+          redirectFor(auth, AppRoutes.staffRestaurant(3), user: user(rol)),
+          AppRoutes.staffTab(StaffRole.fromApi(rol)!.home),
+        );
+      }
+    });
+
+    test('el admin de restaurante conserva las pestañas del admin', () {
+      const adminRestaurante = SessionUser(
+        id: 1,
+        rol: 'admin',
+        nombre: 'Ana',
+        cargo: 'admin_restaurante',
+      );
+      expect(
+        redirectFor(auth, AppRoutes.login, user: adminRestaurante),
+        pedidos,
+      );
+      expect(
+        redirectFor(
+          auth,
+          AppRoutes.staffTab(StaffTab.restaurantes),
+          user: adminRestaurante,
+        ),
+        pedidos,
+      );
+    });
+
     test('el personal no entra a las pantallas del cliente', () {
       for (final ruta in [
         AppRoutes.locations,

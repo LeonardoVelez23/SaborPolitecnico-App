@@ -82,6 +82,14 @@ import 'package:sabor_politecnico/features/staff/presentation/views/table_detail
 import 'package:sabor_politecnico/features/staff/presentation/views/tables_view.dart';
 import 'package:sabor_politecnico/features/staff/presentation/views/take_order_view.dart';
 
+import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_state.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_state.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_detail_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurants_view.dart';
+
 import '../helpers/fake_tile_provider.dart';
 import '../helpers/menu_fixtures.dart';
 
@@ -425,6 +433,56 @@ class _TakeOrder extends MockCubit<TakeOrderState>
   }
 }
 
+class _Restaurants extends MockCubit<RestaurantsState>
+    implements RestaurantsViewModel {
+  _Restaurants(RestaurantsState state) {
+    whenListen(
+      this,
+      const Stream<RestaurantsState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+class _RestaurantDetail extends MockCubit<RestaurantDetailState>
+    implements RestaurantDetailViewModel {
+  _RestaurantDetail(RestaurantDetailState state) {
+    whenListen(
+      this,
+      const Stream<RestaurantDetailState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+final _platformRestaurants = [
+  Restaurant(
+    id: 1,
+    nombre: 'Restaurante de la Plaza Mayor del Centro Histórico',
+    suspendido: true,
+    motivo: 'Pago mensual pendiente; contacta a la plataforma para reactivar.',
+    membership: MembershipStatus.vencida,
+    venceEn: DateTime(2026, 11, 28),
+    diasRestantes: -5,
+    sucursalesTotal: 12,
+  ),
+  Restaurant(
+    id: 2,
+    nombre: 'Sabor Politécnico',
+    suspendido: false,
+    membership: MembershipStatus.porVencer,
+    venceEn: DateTime(2026, 12, 6),
+    diasRestantes: 3,
+    sucursalesTotal: 1,
+  ),
+  const Restaurant(
+    id: 3,
+    nombre: 'Café',
+    suspendido: false,
+    membership: MembershipStatus.sinFecha,
+  ),
+];
+
 final _staffNow = DateTime(2026, 11, 24, 13);
 
 StaffOrder _staffOrder(int id, StaffOrderStatus estado, {TableRef? mesa}) =>
@@ -632,6 +690,53 @@ final _screens = <String, Widget Function()>{
               'Falta el pago de la mensualidad de diciembre; escribe a la '
               'plataforma para reactivar el restaurante.',
           suspendidoEn: DateTime(2026, 12, 2),
+        ),
+      ),
+    ),
+  ),
+  'Restaurantes (superadmin)': () => BlocProvider<RestaurantsViewModel>.value(
+    value: _Restaurants(
+      RestaurantsState(
+        status: RestaurantsStatus.ready,
+        restaurants: _platformRestaurants,
+      ),
+    ),
+    child: RestaurantsView(onOpen: (_) {}),
+  ),
+  'Restaurante (detalle)': () => BlocProvider<RestaurantDetailViewModel>.value(
+    value: _RestaurantDetail(
+      RestaurantDetailState(
+        status: RestaurantDetailStatus.ready,
+        restaurant: _platformRestaurants.first,
+        branches: const [
+          PlatformBranch(
+            id: 1,
+            restauranteId: 1,
+            nombre: 'Sucursal del Centro Histórico de la Ciudad',
+            direccion: 'Avenida Principal 123 y Calle Secundaria, Quito',
+            activa: true,
+          ),
+          PlatformBranch(
+            id: 2,
+            restauranteId: 1,
+            nombre: 'Norte',
+            direccion: 'Calle 2',
+            activa: false,
+          ),
+        ],
+      ),
+    ),
+    child: const RestaurantDetailView(),
+  ),
+  'Aviso de membresía': () => Scaffold(
+    body: SafeArea(
+      child: MembershipNoticeBanner(
+        status: RestaurantStatus(
+          id: 1,
+          nombre: 'Sabor',
+          suspendido: false,
+          membershipNotice: MembershipNotice.expiring,
+          membershipEndsOn: DateTime(2026, 12, 9),
         ),
       ),
     ),

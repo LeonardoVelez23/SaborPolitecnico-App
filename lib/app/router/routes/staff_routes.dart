@@ -5,6 +5,10 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_detail_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurants_view.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
@@ -24,6 +28,8 @@ class StaffRouteFactories {
     required this.createTables,
     required this.createTakeOrder,
     required this.createRestaurantStatus,
+    required this.createRestaurants,
+    required this.createRestaurantDetail,
   });
 
   final StaffOrdersViewModel Function(StaffActor actor) createOrders;
@@ -31,6 +37,9 @@ class StaffRouteFactories {
   final TakeOrderViewModel Function(int sucursalId, int tableId)
   createTakeOrder;
   final RestaurantStatusViewModel Function() createRestaurantStatus;
+  final RestaurantsViewModel Function() createRestaurants;
+  final RestaurantDetailViewModel Function(int id, VoidCallback onChanged)
+  createRestaurantDetail;
 }
 
 /// Ramas del shell del personal siguiendo el orden de [StaffTab].
@@ -53,8 +62,25 @@ List<StatefulShellBranch> staffBranches({
               onOpen: (table) => context.push(AppRoutes.staffTable(table.id)),
             ),
             StaffTab.perfil => const StaffProfileView(),
+            StaffTab.restaurantes => RestaurantsView(
+              onOpen: (id) => context.push(AppRoutes.staffRestaurant(id)),
+            ),
           },
           routes: [
+            if (tab == StaffTab.restaurantes)
+              GoRoute(
+                path: ':id',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '');
+                  if (id == null) return const NotFoundView();
+                  final list = context.read<RestaurantsViewModel>();
+                  return BlocProvider(
+                    create: (_) =>
+                        factories.createRestaurantDetail(id, list.load)..load(),
+                    child: const RestaurantDetailView(),
+                  );
+                },
+              ),
             if (tab == StaffTab.mesas)
               GoRoute(
                 path: ':id',

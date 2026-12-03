@@ -312,7 +312,7 @@
   "staffChargeReferenceOptional": "Reference number (optional)",
   "staffChargeConfirm": "Record {amount} payment",
   "staffCharged": "Payment recorded",
-  "staffRoleAdmin": "Administrator",
+  "staffRoleAdmin": "Branch administrator",
   "staffRoleCajero": "Cashier",
   "staffRoleEmpleado": "Staff",
   "staffRoleCocinero": "Cook",
@@ -493,5 +493,141 @@
         "type": "String"
       }
     }
-  }
+  },
+  "staffRoleSuperadmin": "Superadministrator",
+  "staffRoleAdminRestaurante": "Restaurant administrator",
+  "staffScopePlatform": "The whole platform",
+  "staffScopeRestaurant": "All branches of your restaurant",
+  "staffProfileHintManagement": "Full management is in the web panel. To change your details or password, use the web panel too.",
+  "staffNavRestaurants": "Restaurants",
+  "staffMembershipExpiring": "Your restaurant's membership expires on {date}. Renew it with the platform to avoid suspension.",
+  "@staffMembershipExpiring": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "staffMembershipExpired": "Your restaurant's membership expired on {date}. Renew it with the platform to avoid suspension.",
+  "@staffMembershipExpired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformTitle": "Restaurants",
+  "platformSearchHint": "Search restaurant",
+  "platformSummaryOverdue": "Overdue",
+  "platformSummaryDueSoon": "Due soon",
+  "platformSummarySuspended": "Suspended",
+  "platformFilterAll": "All",
+  "platformFilterOverdue": "Overdue",
+  "platformFilterDueSoon": "Due soon",
+  "platformFilterUpToDate": "Up to date",
+  "platformFilterNoDate": "No date",
+  "platformFilterSuspended": "Suspended",
+  "platformMembershipUpToDate": "Up to date",
+  "platformMembershipNoDate": "No date",
+  "platformMembershipDueIn": "{days, plural, =0{Expires today} =1{Expires in 1 day} other{Expires in {days} days}}",
+  "@platformMembershipDueIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "platformMembershipOverdue": "{days, plural, =1{Expired 1 day ago} other{Expired {days} days ago}}",
+  "@platformMembershipOverdue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "platformExpiresOn": "Expires on {date}",
+  "@platformExpiresOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformNoExpiry": "No expiry date",
+  "platformBranchesCount": "{count, plural, =0{No branches} =1{1 branch} other{{count} branches}}",
+  "@platformBranchesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platformStatusActive": "Active",
+  "platformStatusSuspended": "Suspended",
+  "platformReason": "Reason: {reason}",
+  "@platformReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformEmptyTitle": "No restaurants yet",
+  "platformEmptyMessage": "Restaurants created on the platform will show up here.",
+  "platformNoResultsTitle": "No results",
+  "platformNoResultsMessage": "Try another filter or search.",
+  "platformClearFilters": "Clear filters",
+  "platformDetailTitle": "Restaurant",
+  "platformSectionData": "Details",
+  "platformFieldRuc": "Tax ID (RUC)",
+  "platformFieldPhone": "Phone",
+  "platformFieldEmail": "Email",
+  "platformSectionMembership": "Membership",
+  "platformSectionBranches": "Branches",
+  "platformBranchActive": "Active",
+  "platformBranchInactive": "Inactive",
+  "platformBranchesEmpty": "This restaurant has no branches.",
+  "platformBranchesError": "Branches could not be loaded. Pull down to retry.",
+  "platformActionRenew": "Renew",
+  "platformActionChangeExpiry": "Change expiry",
+  "platformActionSuspend": "Suspend",
+  "platformActionReactivate": "Reactivate",
+  "platformSaved": "Changes saved",
+  "platformRenewTitle": "Renew membership",
+  "platformRenewMonths": "{months, plural, =1{1 month} other{{months} months}}",
+  "@platformRenewMonths": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "platformRenewResult": "New expiry: {date}",
+  "@platformRenewResult": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRenewConfirm": "Renew",
+  "platformExpiryTitle": "Membership expiry",
+  "platformExpiryRemove": "Remove date",
+  "platformSuspendTitle": "Suspend restaurant",
+  "platformSuspendMessage": "Customers will not be able to order at its branches until you reactivate it.",
+  "platformSuspendReasonLabel": "Reason (optional)",
+  "platformReasonExpired": "Membership expired",
+  "platformReasonUnpaid": "Monthly payment pending",
+  "platformReasonBreach": "Contract breach",
+  "platformSuspendConfirm": "Suspend",
+  "platformReactivateTitle": "Reactivate {name}?",
+  "@platformReactivateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformReactivateMessage": "It will receive customer orders again.",
+  "platformReactivateConfirm": "Reactivate"
 }

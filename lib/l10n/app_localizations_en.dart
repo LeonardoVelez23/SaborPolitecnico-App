@@ -1715,4 +1715,177 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get platformReactivateConfirm => 'Reactivate';
+
+  @override
+  String get msgEnterRestaurantName => 'Enter the restaurant name.';
+
+  @override
+  String get msgEnterBranchName => 'Enter the branch name.';
+
+  @override
+  String get msgEnterAddress => 'Enter the address.';
+
+  @override
+  String get msgInvalidRuc => 'The RUC must have 13 digits.';
+
+  @override
+  String get msgFieldTooLong => 'The text is too long.';
+
+  @override
+  String get msgInvalidLatitude =>
+      'Latitude must be a number between -90 and 90.';
+
+  @override
+  String get msgInvalidLongitude =>
+      'Longitude must be a number between -180 and 180.';
+
+  @override
+  String get msgCoordinatesTogether =>
+      'Enter both latitude and longitude, or leave both empty.';
+
+  @override
+  String get platformNewRestaurant => 'New restaurant';
+
+  @override
+  String get platformFormEditTitle => 'Edit restaurant';
+
+  @override
+  String get platformFormName => 'Name';
+
+  @override
+  String get platformFormRuc => 'RUC (optional)';
+
+  @override
+  String get platformFormRucHelper => '13 digits';
+
+  @override
+  String get platformFormPhone => 'Phone (optional)';
+
+  @override
+  String get platformFormEmail => 'Email (optional)';
+
+  @override
+  String get platformFormCreateRestaurant => 'Create restaurant';
+
+  @override
+  String get platformFormSave => 'Save changes';
+
+  @override
+  String get platformFormCreated => 'Created successfully';
+
+  @override
+  String get platformDiscardTitle => 'Discard changes?';
+
+  @override
+  String get platformDiscardMessage =>
+      'If you leave now you will lose what you typed.';
+
+  @override
+  String get platformDiscardKeep => 'Keep editing';
+
+  @override
+  String get platformDiscardConfirm => 'Discard';
+
+  @override
+  String get platformActionEditData => 'Edit details';
+
+  @override
+  String get platformActionAddBranch => 'Add branch';
+
+  @override
+  String get platformActionCreateAdmin => 'Create administrator';
+
+  @override
+  String get platformBranchFormTitle => 'New branch';
+
+  @override
+  String get platformBranchFormName => 'Branch name';
+
+  @override
+  String get platformBranchFormAddress => 'Address';
+
+  @override
+  String get platformBranchFormPhone => 'Phone (optional)';
+
+  @override
+  String get platformBranchFormCreate => 'Create branch';
+
+  @override
+  String get platformLocationTitle => 'Location on the map';
+
+  @override
+  String get platformLocationHint =>
+      'Tap the map to place the marker or type the coordinates. Optional: without a location the branch does not appear on the app map.';
+
+  @override
+  String get platformLocationLatitude => 'Latitude';
+
+  @override
+  String get platformLocationLongitude => 'Longitude';
+
+  @override
+  String get platformLocationUseMine => 'Use my location';
+
+  @override
+  String get platformLocationLocating => 'Finding your location…';
+
+  @override
+  String get platformLocationUnavailable =>
+      'We could not get your location. Check the permission and GPS.';
+
+  @override
+  String get platformLocationMapSemantics =>
+      'Map to choose the location. Tap a point to move the marker.';
+
+  @override
+  String get platformLocationMarkerSemantics => 'Branch marker';
+
+  @override
+  String get platformAdminFormTitle => 'New administrator';
+
+  @override
+  String get platformAdminFormCargo => 'Role: restaurant administrator';
+
+  @override
+  String get platformAdminFormIdentification => 'ID number';
+
+  @override
+  String get platformAdminFormNames => 'First names';
+
+  @override
+  String get platformAdminFormSurnames => 'Last names';
+
+  @override
+  String get platformAdminFormEmail => 'Email';
+
+  @override
+  String get platformAdminFormPhone => 'Phone (optional)';
+
+  @override
+  String get platformAdminFormPassword => 'Initial password';
+
+  @override
+  String get platformAdminFormCreate => 'Create administrator';
+
+  @override
+  String get platformSectionAdmins => 'Administrators';
+
+  @override
+  String get platformAdminsEmpty => 'This restaurant has no administrator yet.';
+
+  @override
+  String get platformAdminsError =>
+      'Could not load the administrators. Pull down to retry.';
+
+  @override
+  String get msgEnterAdminIdentification => 'Enter the ID number.';
+
+  @override
+  String get msgEnterAdminNames => 'Enter the first names.';
+
+  @override
+  String get msgEnterAdminSurnames => 'Enter the last names.';
+
+  @override
+  String get msgEnterAdminEmail => 'Enter the email.';
 }

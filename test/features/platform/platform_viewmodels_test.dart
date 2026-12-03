@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/membership_rules.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_admins_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_branches_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurants_usecase.dart';
@@ -110,6 +111,7 @@ void main() {
         SetMembershipExpiryUseCase(repo),
         SuspendRestaurantUseCase(repo),
         ReactivateRestaurantUseCase(repo),
+        GetRestaurantAdminsUseCase(repo),
         restaurantId: id,
         onChanged: () => changes++,
         now: () => DateTime.utc(2026, 12, 3, 15),

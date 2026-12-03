@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/membership_rules.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_state.dart';
@@ -14,9 +15,24 @@ import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
-/// Datos, membresía, sucursales y acciones de un restaurante.
+/// Abre un formulario del superadmin; devuelve `true` si guardó algo.
+typedef FormLauncher = Future<bool?> Function();
+
+/// Abre el formulario de edición del [Restaurant] indicado.
+typedef EditLauncher = Future<bool?> Function(Restaurant restaurant);
+
+/// Datos, membresía, sucursales, administradores y acciones de un restaurante.
 class RestaurantDetailView extends StatelessWidget {
-  const RestaurantDetailView({super.key});
+  const RestaurantDetailView({
+    required this.onEdit,
+    required this.onAddBranch,
+    required this.onAddAdmin,
+    super.key,
+  });
+
+  final EditLauncher onEdit;
+  final FormLauncher onAddBranch;
+  final FormLauncher onAddAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +59,13 @@ class RestaurantDetailView extends StatelessWidget {
             RestaurantDetailStatus.ready when restaurant != null =>
               RefreshIndicator(
                 onRefresh: viewModel.load,
-                child: _Body(state: state, restaurant: restaurant),
+                child: _Body(
+                  state: state,
+                  restaurant: restaurant,
+                  onEdit: onEdit,
+                  onAddBranch: onAddBranch,
+                  onAddAdmin: onAddAdmin,
+                ),
               ),
             _ => const LoadingView(),
           },
@@ -54,10 +76,34 @@ class RestaurantDetailView extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.state, required this.restaurant});
+  const _Body({
+    required this.state,
+    required this.restaurant,
+    required this.onEdit,
+    required this.onAddBranch,
+    required this.onAddAdmin,
+  });
 
   final RestaurantDetailState state;
   final Restaurant restaurant;
+  final EditLauncher onEdit;
+  final FormLauncher onAddBranch;
+  final FormLauncher onAddAdmin;
+
+  /// Abre un formulario; si guardó, recarga el detalle y la lista y avisa.
+  Future<void> _openForm(
+    BuildContext context,
+    Future<bool?> Function() launch,
+    String message,
+  ) async {
+    final viewModel = context.read<RestaurantDetailViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (await launch() != true) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+    await viewModel.changed();
+  }
 
   Future<void> _saved(BuildContext context, Future<bool> action) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -130,6 +176,22 @@ class _Body extends StatelessWidget {
             _Field(label: l10n.platformFieldRuc, value: restaurant.ruc),
             _Field(label: l10n.platformFieldPhone, value: restaurant.telefono),
             _Field(label: l10n.platformFieldEmail, value: restaurant.correo),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const Key('action_edit'),
+                onPressed: busy
+                    ? null
+                    : () => _openForm(
+                        context,
+                        () => onEdit(restaurant),
+                        l10n.platformSaved,
+                      ),
+                icon: const Icon(Icons.edit_outlined),
+                label: Text(l10n.platformActionEditData),
+              ),
+            ),
           ],
         ),
         _Section(
@@ -198,6 +260,58 @@ class _Body extends StatelessWidget {
               )
             else
               for (final branch in state.branches) _BranchTile(branch: branch),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.tonalIcon(
+                key: const Key('action_add_branch'),
+                onPressed: busy
+                    ? null
+                    : () => _openForm(
+                        context,
+                        onAddBranch,
+                        l10n.platformFormCreated,
+                      ),
+                icon: const Icon(Icons.add_business_outlined),
+                label: Text(l10n.platformActionAddBranch),
+              ),
+            ),
+          ],
+        ),
+        _Section(
+          title: l10n.platformSectionAdmins,
+          children: [
+            if (state.adminsFailed)
+              Text(
+                l10n.platformAdminsError,
+                key: const Key('admins_error'),
+                style: textTheme.bodyMedium?.copyWith(color: colors.danger),
+              )
+            else if (state.admins.isEmpty)
+              Text(
+                l10n.platformAdminsEmpty,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colors.textSecondary,
+                ),
+              )
+            else
+              for (final admin in state.admins) _AdminTile(admin: admin),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilledButton.tonalIcon(
+                key: const Key('action_create_admin'),
+                onPressed: busy
+                    ? null
+                    : () => _openForm(
+                        context,
+                        onAddAdmin,
+                        l10n.platformFormCreated,
+                      ),
+                icon: const Icon(Icons.person_add_alt_outlined),
+                label: Text(l10n.platformActionCreateAdmin),
+              ),
+            ),
           ],
         ),
       ],
@@ -313,6 +427,36 @@ class _BranchTile extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AdminTile extends StatelessWidget {
+  const _AdminTile({required this.admin});
+
+  final RestaurantAdmin admin;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      key: Key('admin_${admin.id}'),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            admin.fullName,
+            style: textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            admin.correo,
+            style: textTheme.bodyMedium?.copyWith(
+              color: context.colors.textSecondary,
+            ),
           ),
         ],
       ),

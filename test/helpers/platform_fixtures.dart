@@ -1,5 +1,6 @@
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/repositories/platform_repository.dart';
 
@@ -27,7 +28,12 @@ Restaurant restaurant(
 class FakePlatformRepository implements PlatformRepository {
   List<Restaurant> restaurants = [];
   List<PlatformBranch> branches = [];
+  List<RestaurantAdmin> admins = [];
+
+  /// Cuando es no nulo, solo `getAdmins` falla con este error.
+  Failure? adminsFailure;
   Failure? failure;
+  final inputs = <Object>[];
   final calls = <String>[];
 
   Result<T> _r<T>(T value) =>
@@ -75,5 +81,61 @@ class FakePlatformRepository implements PlatformRepository {
   Future<Result<Restaurant>> reactivate(int id) async {
     calls.add('reactivate$id');
     return _r(_find(id));
+  }
+
+  @override
+  Future<Result<Restaurant>> createRestaurant(RestaurantInput input) async {
+    calls.add('createRestaurant');
+    inputs.add(input);
+    return _r(restaurant(99, nombre: input.nombre));
+  }
+
+  @override
+  Future<Result<Restaurant>> updateRestaurant(
+    int id,
+    RestaurantInput input,
+  ) async {
+    calls.add('updateRestaurant$id');
+    inputs.add(input);
+    return _r(restaurant(id, nombre: input.nombre));
+  }
+
+  @override
+  Future<Result<PlatformBranch>> createBranch(BranchInput input) async {
+    calls.add('createBranch');
+    inputs.add(input);
+    return _r(
+      PlatformBranch(
+        id: 77,
+        restauranteId: input.restauranteId,
+        nombre: input.nombre,
+        direccion: input.direccion,
+        activa: true,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<RestaurantAdmin>> createAdmin(
+    RestaurantAdminInput input,
+  ) async {
+    calls.add('createAdmin');
+    inputs.add(input);
+    return _r(
+      RestaurantAdmin(
+        id: 55,
+        restauranteId: input.restauranteId,
+        nombres: input.nombres,
+        apellidos: input.apellidos,
+        correo: input.correo,
+      ),
+    );
+  }
+
+  @override
+  Future<Result<List<RestaurantAdmin>>> getAdmins(int restaurantId) async {
+    calls.add('admins$restaurantId');
+    if (adminsFailure != null) return Failed(adminsFailure!);
+    return _r(admins.where((a) => a.restauranteId == restaurantId).toList());
   }
 }

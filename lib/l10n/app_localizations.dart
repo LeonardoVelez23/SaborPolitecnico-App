@@ -2995,6 +2995,336 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Reactivar'**
   String get platformReactivateConfirm;
+
+  /// No description provided for @msgEnterRestaurantName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre del restaurante.'**
+  String get msgEnterRestaurantName;
+
+  /// No description provided for @msgEnterBranchName.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el nombre de la sucursal.'**
+  String get msgEnterBranchName;
+
+  /// No description provided for @msgEnterAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa la dirección.'**
+  String get msgEnterAddress;
+
+  /// No description provided for @msgInvalidRuc.
+  ///
+  /// In es, this message translates to:
+  /// **'El RUC debe tener 13 dígitos.'**
+  String get msgInvalidRuc;
+
+  /// No description provided for @msgFieldTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El texto es demasiado largo.'**
+  String get msgFieldTooLong;
+
+  /// No description provided for @msgInvalidLatitude.
+  ///
+  /// In es, this message translates to:
+  /// **'La latitud debe ser un número entre -90 y 90.'**
+  String get msgInvalidLatitude;
+
+  /// No description provided for @msgInvalidLongitude.
+  ///
+  /// In es, this message translates to:
+  /// **'La longitud debe ser un número entre -180 y 180.'**
+  String get msgInvalidLongitude;
+
+  /// No description provided for @msgCoordinatesTogether.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa la latitud y la longitud, o deja ambas vacías.'**
+  String get msgCoordinatesTogether;
+
+  /// No description provided for @platformNewRestaurant.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo restaurante'**
+  String get platformNewRestaurant;
+
+  /// No description provided for @platformFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar restaurante'**
+  String get platformFormEditTitle;
+
+  /// No description provided for @platformFormName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get platformFormName;
+
+  /// No description provided for @platformFormRuc.
+  ///
+  /// In es, this message translates to:
+  /// **'RUC (opcional)'**
+  String get platformFormRuc;
+
+  /// No description provided for @platformFormRucHelper.
+  ///
+  /// In es, this message translates to:
+  /// **'13 dígitos'**
+  String get platformFormRucHelper;
+
+  /// No description provided for @platformFormPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get platformFormPhone;
+
+  /// No description provided for @platformFormEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo (opcional)'**
+  String get platformFormEmail;
+
+  /// No description provided for @platformFormCreateRestaurant.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear restaurante'**
+  String get platformFormCreateRestaurant;
+
+  /// No description provided for @platformFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get platformFormSave;
+
+  /// No description provided for @platformFormCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'Creado correctamente'**
+  String get platformFormCreated;
+
+  /// No description provided for @platformDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios?'**
+  String get platformDiscardTitle;
+
+  /// No description provided for @platformDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Si sales ahora perderás lo que escribiste.'**
+  String get platformDiscardMessage;
+
+  /// No description provided for @platformDiscardKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir editando'**
+  String get platformDiscardKeep;
+
+  /// No description provided for @platformDiscardConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get platformDiscardConfirm;
+
+  /// No description provided for @platformActionEditData.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar datos'**
+  String get platformActionEditData;
+
+  /// No description provided for @platformActionAddBranch.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar sucursal'**
+  String get platformActionAddBranch;
+
+  /// No description provided for @platformActionCreateAdmin.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear administrador'**
+  String get platformActionCreateAdmin;
+
+  /// No description provided for @platformBranchFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva sucursal'**
+  String get platformBranchFormTitle;
+
+  /// No description provided for @platformBranchFormName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre de la sucursal'**
+  String get platformBranchFormName;
+
+  /// No description provided for @platformBranchFormAddress.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección'**
+  String get platformBranchFormAddress;
+
+  /// No description provided for @platformBranchFormPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get platformBranchFormPhone;
+
+  /// No description provided for @platformBranchFormCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear sucursal'**
+  String get platformBranchFormCreate;
+
+  /// No description provided for @platformLocationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación en el mapa'**
+  String get platformLocationTitle;
+
+  /// No description provided for @platformLocationHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el mapa para colocar el marcador o escribe las coordenadas. Es opcional: sin ubicación la sucursal no aparece en el mapa de la app.'**
+  String get platformLocationHint;
+
+  /// No description provided for @platformLocationLatitude.
+  ///
+  /// In es, this message translates to:
+  /// **'Latitud'**
+  String get platformLocationLatitude;
+
+  /// No description provided for @platformLocationLongitude.
+  ///
+  /// In es, this message translates to:
+  /// **'Longitud'**
+  String get platformLocationLongitude;
+
+  /// No description provided for @platformLocationUseMine.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar mi ubicación'**
+  String get platformLocationUseMine;
+
+  /// No description provided for @platformLocationLocating.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando tu ubicación…'**
+  String get platformLocationLocating;
+
+  /// No description provided for @platformLocationUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos obtener tu ubicación. Revisa el permiso y el GPS.'**
+  String get platformLocationUnavailable;
+
+  /// No description provided for @platformLocationMapSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa para elegir la ubicación. Toca un punto para mover el marcador.'**
+  String get platformLocationMapSemantics;
+
+  /// No description provided for @platformLocationMarkerSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcador de la sucursal'**
+  String get platformLocationMarkerSemantics;
+
+  /// No description provided for @platformAdminFormTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo administrador'**
+  String get platformAdminFormTitle;
+
+  /// No description provided for @platformAdminFormCargo.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargo: administrador del restaurante'**
+  String get platformAdminFormCargo;
+
+  /// No description provided for @platformAdminFormIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Identificación'**
+  String get platformAdminFormIdentification;
+
+  /// No description provided for @platformAdminFormNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombres'**
+  String get platformAdminFormNames;
+
+  /// No description provided for @platformAdminFormSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellidos'**
+  String get platformAdminFormSurnames;
+
+  /// No description provided for @platformAdminFormEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Correo electrónico'**
+  String get platformAdminFormEmail;
+
+  /// No description provided for @platformAdminFormPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get platformAdminFormPhone;
+
+  /// No description provided for @platformAdminFormPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña inicial'**
+  String get platformAdminFormPassword;
+
+  /// No description provided for @platformAdminFormCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear administrador'**
+  String get platformAdminFormCreate;
+
+  /// No description provided for @platformSectionAdmins.
+  ///
+  /// In es, this message translates to:
+  /// **'Administradores'**
+  String get platformSectionAdmins;
+
+  /// No description provided for @platformAdminsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Este restaurante aún no tiene administrador.'**
+  String get platformAdminsEmpty;
+
+  /// No description provided for @platformAdminsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los administradores. Desliza hacia abajo para reintentar.'**
+  String get platformAdminsError;
+
+  /// No description provided for @msgEnterAdminIdentification.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa la identificación.'**
+  String get msgEnterAdminIdentification;
+
+  /// No description provided for @msgEnterAdminNames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa los nombres.'**
+  String get msgEnterAdminNames;
+
+  /// No description provided for @msgEnterAdminSurnames.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa los apellidos.'**
+  String get msgEnterAdminSurnames;
+
+  /// No description provided for @msgEnterAdminEmail.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa el correo electrónico.'**
+  String get msgEnterAdminEmail;
 }
 
 class _AppLocalizationsDelegate

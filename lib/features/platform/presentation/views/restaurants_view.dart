@@ -12,15 +12,28 @@ import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 
 /// Restaurantes y membresías de la plataforma (solo superadmin).
 class RestaurantsView extends StatelessWidget {
-  const RestaurantsView({required this.onOpen, super.key});
+  const RestaurantsView({
+    required this.onOpen,
+    required this.onCreate,
+    super.key,
+  });
 
   final ValueChanged<int> onOpen;
+
+  /// Abre el formulario de restaurante nuevo.
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context) {
     final viewModel = context.read<RestaurantsViewModel>();
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.platformTitle)),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('new_restaurant'),
+        onPressed: onCreate,
+        icon: const Icon(Icons.add),
+        label: Text(context.l10n.platformNewRestaurant),
+      ),
       body: BlocBuilder<RestaurantsViewModel, RestaurantsState>(
         builder: (context, state) => switch (state.status) {
           RestaurantsStatus.loading => const LoadingView(),
@@ -79,7 +92,7 @@ class _RestaurantListState extends State<_RestaurantList> {
     final visible = state.visible;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: context.centered(const EdgeInsets.all(16)),
+      padding: context.centered(const EdgeInsets.fromLTRB(16, 16, 16, 88)),
       children: [
         Wrap(
           spacing: 8,

@@ -2,6 +2,7 @@ import 'package:sabor_politecnico/core/errors/exception_mapper.dart';
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/platform/data/datasources/platform_remote_datasource.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/repositories/platform_repository.dart';
 
@@ -53,4 +54,24 @@ class PlatformRepositoryImpl implements PlatformRepository {
     await _remote.setState(id, suspended: false);
     return _remote.getRestaurant(id);
   });
+
+  @override
+  Future<Result<Restaurant>> createRestaurant(RestaurantInput input) =>
+      _guard(() => _remote.createRestaurant(input));
+
+  @override
+  Future<Result<Restaurant>> updateRestaurant(int id, RestaurantInput input) =>
+      _guard(() => _remote.updateRestaurant(id, input));
+
+  @override
+  Future<Result<PlatformBranch>> createBranch(BranchInput input) =>
+      _guard(() => _remote.createBranch(input));
+
+  @override
+  Future<Result<RestaurantAdmin>> createAdmin(RestaurantAdminInput input) =>
+      _guard(() => _remote.createAdmin(input));
+
+  @override
+  Future<Result<List<RestaurantAdmin>>> getAdmins(int restaurantId) =>
+      _guard(() => _remote.getAdmins(restaurantId));
 }

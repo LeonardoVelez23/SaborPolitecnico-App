@@ -1,5 +1,8 @@
 import 'package:sabor_politecnico/core/network/api_client.dart';
+import 'package:sabor_politecnico/features/platform/data/models/platform_bodies.dart';
+import 'package:sabor_politecnico/features/platform/data/models/restaurant_admin_model.dart';
 import 'package:sabor_politecnico/features/platform/data/models/restaurant_model.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/domain/membership_rules.dart';
 
@@ -15,6 +18,16 @@ abstract interface class PlatformRemoteDataSource {
   Future<void> setExpiry(int id, DateTime? date);
 
   Future<void> setState(int id, {required bool suspended, String? reason});
+
+  Future<Restaurant> createRestaurant(RestaurantInput input);
+
+  Future<Restaurant> updateRestaurant(int id, RestaurantInput input);
+
+  Future<PlatformBranch> createBranch(BranchInput input);
+
+  Future<RestaurantAdmin> createAdmin(RestaurantAdminInput input);
+
+  Future<List<RestaurantAdmin>> getAdmins(int restaurantId);
 }
 
 class PlatformRemoteDataSourceImpl implements PlatformRemoteDataSource {
@@ -61,5 +74,39 @@ class PlatformRemoteDataSourceImpl implements PlatformRemoteDataSource {
           'estado': suspended ? 'suspendido' : 'activo',
           if (suspended && reason != null) 'motivo_suspension': reason,
         },
+      );
+
+  @override
+  Future<Restaurant> createRestaurant(RestaurantInput input) async =>
+      RestaurantModel.fromJson(
+        await _client.post('restaurantes', data: PlatformBodies.create(input)),
+      );
+
+  @override
+  Future<Restaurant> updateRestaurant(int id, RestaurantInput input) async =>
+      RestaurantModel.fromJson(
+        await _client.put(
+          'restaurantes/$id',
+          data: PlatformBodies.update(input),
+        ),
+      );
+
+  @override
+  Future<PlatformBranch> createBranch(BranchInput input) async =>
+      PlatformBranchModel.fromJson(
+        await _client.post('sucursales', data: PlatformBodies.branch(input)),
+      );
+
+  @override
+  Future<RestaurantAdmin> createAdmin(RestaurantAdminInput input) async =>
+      RestaurantAdminModel.fromJson(
+        await _client.post('empleados', data: PlatformBodies.admin(input)),
+      );
+
+  @override
+  Future<List<RestaurantAdmin>> getAdmins(int restaurantId) async =>
+      RestaurantAdminModel.listFromJson(
+        await _client.get('empleados'),
+        restaurantId: restaurantId,
       );
 }

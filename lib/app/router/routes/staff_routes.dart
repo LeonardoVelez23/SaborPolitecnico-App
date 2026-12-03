@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/admin_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/branch_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/admin_form_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/branch_form_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_form_view.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_detail_view.dart';
@@ -30,6 +39,12 @@ class StaffRouteFactories {
     required this.createRestaurantStatus,
     required this.createRestaurants,
     required this.createRestaurantDetail,
+    required this.createRestaurantForm,
+    required this.createBranchForm,
+    required this.createAdminForm,
+    required this.createTileProvider,
+    required this.locationProvider,
+    required this.openUrl,
   });
 
   final StaffOrdersViewModel Function(StaffActor actor) createOrders;
@@ -40,6 +55,16 @@ class StaffRouteFactories {
   final RestaurantsViewModel Function() createRestaurants;
   final RestaurantDetailViewModel Function(int id, VoidCallback onChanged)
   createRestaurantDetail;
+
+  /// `editingId` solo al editar.
+  final RestaurantFormViewModel Function(int? editingId) createRestaurantForm;
+  final BranchFormViewModel Function(int restaurantId) createBranchForm;
+  final AdminFormViewModel Function(int restaurantId) createAdminForm;
+  final TileProvider Function() createTileProvider;
+  final LocationProvider Function() locationProvider;
+
+  /// Abre un enlace externo (atribución del mapa).
+  final Future<bool> Function(Uri url) openUrl;
 }
 
 /// Ramas del shell del personal siguiendo el orden de [StaffTab].
@@ -64,10 +89,29 @@ List<StatefulShellBranch> staffBranches({
             StaffTab.perfil => const StaffProfileView(),
             StaffTab.restaurantes => RestaurantsView(
               onOpen: (id) => context.push(AppRoutes.staffRestaurant(id)),
+              onCreate: () => context.push(AppRoutes.staffRestaurantNew),
             ),
           },
           routes: [
-            if (tab == StaffTab.restaurantes)
+            if (tab == StaffTab.restaurantes) ...[
+              GoRoute(
+                path: 'nuevo',
+                builder: (context, state) {
+                  final list = context.read<RestaurantsViewModel>();
+                  return BlocProvider(
+                    create: (_) => factories.createRestaurantForm(null),
+                    child: RestaurantFormView(
+                      // Abre el detalle del restaurante recién creado.
+                      onSaved: (restaurant) {
+                        list.load();
+                        context.pushReplacement(
+                          AppRoutes.staffRestaurant(restaurant.id),
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
               GoRoute(
                 path: ':id',
                 builder: (context, state) {
@@ -77,10 +121,68 @@ List<StatefulShellBranch> staffBranches({
                   return BlocProvider(
                     create: (_) =>
                         factories.createRestaurantDetail(id, list.load)..load(),
-                    child: const RestaurantDetailView(),
+                    child: RestaurantDetailView(
+                      onEdit: (restaurant) => context.push<bool>(
+                        AppRoutes.staffRestaurantEdit(id),
+                        extra: restaurant,
+                      ),
+                      onAddBranch: () => context.push<bool>(
+                        AppRoutes.staffRestaurantBranchNew(id),
+                      ),
+                      onAddAdmin: () => context.push<bool>(
+                        AppRoutes.staffRestaurantAdminNew(id),
+                      ),
+                    ),
                   );
                 },
+                routes: [
+                  GoRoute(
+                    path: 'editar',
+                    builder: (context, state) {
+                      final id = int.tryParse(state.pathParameters['id'] ?? '');
+                      final restaurant = state.extra;
+                      if (id == null || restaurant is! Restaurant) {
+                        return const NotFoundView();
+                      }
+                      return BlocProvider(
+                        create: (_) => factories.createRestaurantForm(id),
+                        child: RestaurantFormView(
+                          initial: restaurant,
+                          onSaved: (_) => context.pop(true),
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'sucursal',
+                    builder: (context, state) {
+                      final id = int.tryParse(state.pathParameters['id'] ?? '');
+                      if (id == null) return const NotFoundView();
+                      return BlocProvider(
+                        create: (_) => factories.createBranchForm(id),
+                        child: BranchFormView(
+                          locationProvider: factories.locationProvider(),
+                          tileProvider: factories.createTileProvider(),
+                          openUrl: factories.openUrl,
+                          onSaved: (_) => context.pop(true),
+                        ),
+                      );
+                    },
+                  ),
+                  GoRoute(
+                    path: 'administrador',
+                    builder: (context, state) {
+                      final id = int.tryParse(state.pathParameters['id'] ?? '');
+                      if (id == null) return const NotFoundView();
+                      return BlocProvider(
+                        create: (_) => factories.createAdminForm(id),
+                        child: AdminFormView(onSaved: (_) => context.pop(true)),
+                      );
+                    },
+                  ),
+                ],
               ),
+            ],
             if (tab == StaffTab.mesas)
               GoRoute(
                 path: ':id',

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_admins_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_branches_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurant_usecase.dart';
 import 'package:sabor_politecnico/features/platform/domain/usecases/get_restaurants_usecase.dart';
@@ -81,17 +82,22 @@ void main() {
     late FakePlatformRepository repo;
     late RestaurantsViewModel vm;
     int? opened;
+    var created = 0;
 
     Future<void> pump(WidgetTester tester) async {
       _bigScreen(tester);
       repo = _repo();
       vm = RestaurantsViewModel(GetRestaurantsUseCase(repo))..load();
       opened = null;
+      created = 0;
       await tester.pumpWidget(
         _app(
           BlocProvider.value(
             value: vm,
-            child: RestaurantsView(onOpen: (id) => opened = id),
+            child: RestaurantsView(
+              onOpen: (id) => opened = id,
+              onCreate: () => created++,
+            ),
           ),
         ),
       );
@@ -187,7 +193,7 @@ void main() {
         _app(
           BlocProvider.value(
             value: vm,
-            child: RestaurantsView(onOpen: (_) {}),
+            child: RestaurantsView(onOpen: (_) {}, onCreate: () {}),
           ),
         ),
       );
@@ -204,7 +210,7 @@ void main() {
         _app(
           BlocProvider.value(
             value: vm,
-            child: RestaurantsView(onOpen: (_) {}),
+            child: RestaurantsView(onOpen: (_) {}, onCreate: () {}),
           ),
         ),
       );
@@ -230,13 +236,21 @@ void main() {
         SetMembershipExpiryUseCase(repo),
         SuspendRestaurantUseCase(repo),
         ReactivateRestaurantUseCase(repo),
+        GetRestaurantAdminsUseCase(repo),
         restaurantId: id,
         onChanged: () => changes++,
         now: () => DateTime.utc(2026, 12, 3, 15),
       )..load();
       await tester.pumpWidget(
         _app(
-          BlocProvider.value(value: vm, child: const RestaurantDetailView()),
+          BlocProvider.value(
+            value: vm,
+            child: RestaurantDetailView(
+              onEdit: (_) async => false,
+              onAddBranch: () async => false,
+              onAddAdmin: () async => false,
+            ),
+          ),
         ),
       );
       await tester.pumpAndSettle();

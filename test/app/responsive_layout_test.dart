@@ -88,9 +88,23 @@ import 'package:sabor_politecnico/features/platform/presentation/viewmodels/rest
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_state.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_detail_view.dart';
+import 'package:sabor_politecnico/features/platform/domain/entities/platform_inputs.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_branch_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_restaurant_admin_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/create_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/domain/usecases/update_restaurant_usecase.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/admin_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/branch_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/admin_form_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/branch_form_view.dart';
+import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_form_view.dart';
+
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurants_view.dart';
 
 import '../helpers/fake_tile_provider.dart';
+import '../helpers/location_fakes.dart';
+import '../helpers/platform_fixtures.dart';
 import '../helpers/menu_fixtures.dart';
 
 /// Comprueba que las pantallas se adaptan a teléfonos pequeños y grandes,
@@ -701,13 +715,22 @@ final _screens = <String, Widget Function()>{
         restaurants: _platformRestaurants,
       ),
     ),
-    child: RestaurantsView(onOpen: (_) {}),
+    child: RestaurantsView(onOpen: (_) {}, onCreate: () {}),
   ),
   'Restaurante (detalle)': () => BlocProvider<RestaurantDetailViewModel>.value(
     value: _RestaurantDetail(
       RestaurantDetailState(
         status: RestaurantDetailStatus.ready,
         restaurant: _platformRestaurants.first,
+        admins: const [
+          RestaurantAdmin(
+            id: 1,
+            restauranteId: 1,
+            nombres: 'María de los Ángeles Guadalupe',
+            apellidos: 'Zambrano Vélez de la Cruz',
+            correo: 'administrador.del.restaurante@plazamayor.com.ec',
+          ),
+        ],
         branches: const [
           PlatformBranch(
             id: 1,
@@ -726,8 +749,62 @@ final _screens = <String, Widget Function()>{
         ],
       ),
     ),
-    child: const RestaurantDetailView(),
+    child: RestaurantDetailView(
+      onEdit: (_) async => false,
+      onAddBranch: () async => false,
+      onAddAdmin: () async => false,
+    ),
   ),
+  'Restaurante nuevo (formulario)': () {
+    final viewModel = RestaurantFormViewModel(
+      CreateRestaurantUseCase(FakePlatformRepository()),
+      UpdateRestaurantUseCase(FakePlatformRepository()),
+    )..submit(name: '', ruc: '123', phone: '', email: 'sin-arroba');
+    return BlocProvider.value(
+      value: viewModel,
+      child: RestaurantFormView(onSaved: (_) {}),
+    );
+  },
+  'Sucursal nueva (formulario con mapa)': () {
+    final viewModel =
+        BranchFormViewModel(
+          CreateBranchUseCase(FakePlatformRepository()),
+          restaurantId: 1,
+        )..submit(
+          name: '',
+          address: '',
+          phone: '',
+          latitude: '-0.8',
+          longitude: '',
+        );
+    return BlocProvider.value(
+      value: viewModel,
+      child: BranchFormView(
+        onSaved: (_) {},
+        locationProvider: FakeLocationProvider(),
+        tileProvider: FakeTileProvider(),
+        openUrl: (_) async => true,
+      ),
+    );
+  },
+  'Administrador nuevo (formulario)': () {
+    final viewModel =
+        AdminFormViewModel(
+          CreateRestaurantAdminUseCase(FakePlatformRepository()),
+          restaurantId: 1,
+        )..submit(
+          identification: '',
+          names: '',
+          surnames: '',
+          email: 'sin-arroba',
+          phone: '',
+          password: 'abc',
+        );
+    return BlocProvider.value(
+      value: viewModel,
+      child: AdminFormView(onSaved: (_) {}),
+    );
+  },
   'Aviso de membresía': () => Scaffold(
     body: SafeArea(
       child: MembershipNoticeBanner(

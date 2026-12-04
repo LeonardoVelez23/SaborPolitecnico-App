@@ -134,7 +134,9 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
   - **App v1.1.1**: ubicación precisa (GPS de alta precisión hasta 50 m o 10 s; `ACCESS_FINE_LOCATION`), papelera separada y `− cantidad +` en el menú y el carrito con «Deshacer».
   - **Panel web publicado** en Firebase Hosting: https://saborhub-74a63.web.app (`firebase.json`; publicación automática al pasar a `main` cuando exista el secreto `FIREBASE_SERVICE_ACCOUNT`). `CORS_ORIGIN` de Railway con los dominios de Firebase. Selector de ubicación con Leaflet para las sucursales.
   - 481 tests backend, 267 admin, 683 app.
-- [x] **Reseñas en Google, RF-88** (04-12-2026): `google_place_id` opcional por sucursal (backend, migración `20261204000003`, aún sin aplicar en Supabase; validación RN-75; solo admin de restaurante y superadmin). Panel: campo «ID de Google Maps (opcional)» con «Probar en Google Maps». App: «Ver reseñas en Google» en Locales y, en pedidos entregados, «Deja tu reseña en Google» sin premio (RN-76). 495 tests backend, 274 admin, 696 app.
+- [x] **Reseñas en Google, RF-88** (04-12-2026): `google_place_id` opcional por sucursal (backend, migración `20261204000003`, aplicada en Supabase; validación RN-75; solo admin de restaurante y superadmin). Panel: campo «ID de Google Maps (opcional)» con «Probar en Google Maps». App: «Ver reseñas en Google» en Locales y, en pedidos entregados, «Deja tu reseña en Google» sin premio (RN-76). 495 tests backend, 274 admin, 696 app.
+
+- [x] **Fotos de producto sin obligación de crédito** (04-12-2026): las 18 fotos CC BY / CC BY-SA de Wikimedia se reemplazaron por fotos CC0 o de dominio público (Wikimedia Commons, Flickr, rawpixel y WordPress Photo Directory, buscadas con Openverse), recortadas a 600×600 en WebP. Así la app puede publicarse sin mostrar «Licencias y créditos». `CREDITOS_IMAGENES.md` e `image_credits.dart` conservan el origen.
 
 ## Pendiente
 
@@ -157,4 +159,4 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 - [ ] Supabase: cambiar las contraseñas por defecto del seed (`admin123`, etc.) y rotar la contraseña de la base.
 - [ ] **Google Play automático** (02-12-2026): `release.yml` tiene el job `play` que compila el AAB firmado y lo sube a la prueba interna (borrador hasta la primera publicación). Labels `release:*` creadas y permisos de Actions en *Read and write*. Falta: primera versión a mano en Play Console, cuenta de servicio y los 5 secretos (`docs/store/play/publicacion-automatica.md`).
 - [ ] Al publicar en las tiendas: poner `<servidor>/legal/privacidad` como URL de la política, `<servidor>/legal/eliminar-cuenta` como enlace de eliminación (Google Play), y llenar "Seguridad de los datos" (Google) y "Privacidad de la app" (Apple).
-- [ ] Antes de publicar: reemplazar las fotos de Wikimedia por fotos reales subidas desde el panel (o mantener los créditos).
+- [ ] Cuando cada restaurante tenga fotos propias, subirlas desde el panel (las de la app son genéricas, CC0 o de dominio público).

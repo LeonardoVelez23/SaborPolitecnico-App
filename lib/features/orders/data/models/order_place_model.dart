@@ -8,7 +8,12 @@ abstract final class OrderPlaceModel {
       'nombre': final String sucursal,
       'restaurante': {'nombre': final String restaurante},
     }) {
-      return OrderPlace(restaurante: restaurante, sucursal: sucursal);
+      final id = json['id'];
+      return OrderPlace(
+        restaurante: restaurante,
+        sucursal: sucursal,
+        sucursalId: id is int ? id : null,
+      );
     }
     return null;
   }

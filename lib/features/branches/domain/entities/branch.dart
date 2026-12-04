@@ -15,6 +15,7 @@ class Branch extends Equatable {
     this.latitud,
     this.longitud,
     this.horario,
+    this.googlePlaceId,
   });
 
   final int id;
@@ -34,6 +35,9 @@ class Branch extends Equatable {
   /// Horario semanal del local (`null` = sin restricción de horario).
   final BranchSchedule? horario;
 
+  /// Identificador del local en Google Maps (RF-88); `null` si no lo tiene.
+  final String? googlePlaceId;
+
   /// Ubicación del local, si se conocen ambas coordenadas.
   GeoPoint? get location => switch ((latitud, longitud)) {
     (final double lat, final double lng) => GeoPoint(lat, lng),
@@ -52,5 +56,6 @@ class Branch extends Equatable {
     latitud,
     longitud,
     horario,
+    googlePlaceId,
   ];
 }

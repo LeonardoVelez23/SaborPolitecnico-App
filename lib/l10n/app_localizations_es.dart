@@ -777,6 +777,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get locationDirections => 'Cómo llegar';
 
   @override
+  String get locationReviews => 'Ver reseñas en Google';
+
+  @override
+  String get orderReviewTitle => '¿Cómo te fue?';
+
+  @override
+  String get orderReviewBody => 'Deja tu reseña en Google';
+
+  @override
+  String get orderReviewAction => 'Escribir reseña';
+
+  @override
+  String get reviewOpenError => 'No se pudo abrir Google.';
+
+  @override
   String locationsMapSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

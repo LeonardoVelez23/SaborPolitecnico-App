@@ -9,6 +9,7 @@ import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/google_review_links.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/locations_filter.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
@@ -163,6 +164,21 @@ class _LocationsViewState extends State<LocationsView>
       ScaffoldMessenger.of(
         context,
       ).showAppSnackBar(content: Text(context.l10n.locationsOpenMapError));
+    }
+  }
+
+  /// Botón «Ver reseñas en Google» solo si la sucursal tiene identificador.
+  VoidCallback? _reviewsCallback(Branch branch) =>
+      googleReviewsViewUri(branch) == null ? null : () => _onReviews(branch);
+
+  Future<void> _onReviews(Branch branch) async {
+    final url = googleReviewsViewUri(branch);
+    if (url == null) return;
+    final opened = await widget.launchUri(url);
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showAppSnackBar(content: Text(context.l10n.reviewOpenError));
     }
   }
 
@@ -329,6 +345,7 @@ class _LocationsViewState extends State<LocationsView>
                             now: widget.now,
                             onChoose: () => widget.onChoose(branch),
                             onDirections: () => _onDirections(branch),
+                            onReviews: _reviewsCallback(branch),
                             onClose: locationsVm.clearSelection,
                           ),
                         ),
@@ -388,6 +405,7 @@ class _LocationsViewState extends State<LocationsView>
                       now: widget.now,
                       onChoose: () => widget.onChoose(branch),
                       onDirections: () => _onDirections(branch),
+                      onReviews: _reviewsCallback(branch),
                       onClose: locationsVm.clearSelection,
                     ),
                   ),
@@ -480,6 +498,7 @@ class _LocationsViewState extends State<LocationsView>
                 onTap: () => onRowTap(branch),
                 onChoose: () => widget.onChoose(branch),
                 onDirections: () => _onDirections(branch),
+                onReviews: _reviewsCallback(branch),
               );
             },
           ),

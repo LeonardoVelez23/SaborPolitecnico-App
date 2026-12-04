@@ -29,8 +29,15 @@ Map<String, dynamic> pedidoJson({
   int id = 42,
   String estado = 'solicitado',
   Map<String, dynamic>? pago,
+  int? sucursalId,
 }) => {
   'id': id,
+  if (sucursalId != null)
+    'sucursal': {
+      'id': sucursalId,
+      'nombre': 'Principal',
+      'restaurante': {'id': 1, 'nombre': 'Sabor Politécnico'},
+    },
   'fecha': '2026-11-13',
   'hora': '12:05:00',
   'modalidad': 'en línea',
@@ -66,7 +73,10 @@ Order pedido({
   int id = 42,
   String estado = 'solicitado',
   Map<String, dynamic>? pago,
-}) => OrderModel.fromJson(pedidoJson(id: id, estado: estado, pago: pago));
+  int? sucursalId,
+}) => OrderModel.fromJson(
+  pedidoJson(id: id, estado: estado, pago: pago, sucursalId: sucursalId),
+);
 
 class _MockRepository extends Mock implements OrdersRepository {}
 
@@ -420,6 +430,7 @@ void main() {
       String location = '/pedidos',
       Result<List<Order>>? answer,
       bool cardPaymentEnabled = true,
+      Uri? Function(int)? reviewUriOf,
     }) async {
       when(getMyOrders.call).thenAnswer((_) async => answer ?? Success(orders));
       await viewModel.load();
@@ -436,6 +447,11 @@ void main() {
                 builder: (_, state) => OrderDetailView(
                   orderId: int.parse(state.pathParameters['id']!),
                   cardPaymentEnabled: cardPaymentEnabled,
+                  reviewUriOf: reviewUriOf,
+                  openLink: (url) async {
+                    opened.add(url);
+                    return true;
+                  },
                   openPage: (url) async {
                     opened.add(url);
                     return true;
@@ -533,6 +549,71 @@ void main() {
         matchesSemantics(label: 'Entregado: pendiente'),
       );
       semantics.dispose();
+    });
+
+    group('reseña en Google (RF-88, RN-76)', () {
+      final reviewUrl = Uri.parse(
+        'https://search.google.com/local/writereview?placeid=ChIJx',
+      );
+      Uri? Function(int) withId(List<int> asked) => (id) {
+        asked.add(id);
+        return id == 7 ? reviewUrl : null;
+      };
+
+      testWidgets('un pedido entregado con id de Google invita y abre el '
+          'formulario', (tester) async {
+        final asked = <int>[];
+        await pump(tester, [
+          pedido(estado: 'entregado', sucursalId: 7),
+        ], reviewUriOf: withId(asked));
+        await tester.tap(find.byKey(const Key('order_42')));
+        await tester.pumpAndSettle();
+
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('order_review_card')),
+          200,
+        );
+        expect(find.text('¿Cómo te fue?'), findsOneWidget);
+        expect(asked, contains(7));
+        await tester.ensureVisible(
+          find.byKey(const Key('order_review_action')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('order_review_action')));
+        await tester.pumpAndSettle();
+        expect(opened, [reviewUrl]);
+      });
+
+      testWidgets('no aparece en pedidos en curso ni cancelados', (
+        tester,
+      ) async {
+        for (final estado in ['solicitado', 'listo', 'cancelado']) {
+          await pump(tester, [
+            pedido(estado: estado, sucursalId: 7),
+          ], reviewUriOf: withId([]));
+          await tester.tap(find.byKey(const Key('order_42')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const Key('order_review_card')), findsNothing);
+        }
+      });
+
+      testWidgets('no aparece sin id de Google ni sin sucursal', (
+        tester,
+      ) async {
+        await pump(tester, [
+          pedido(estado: 'entregado', sucursalId: 8),
+        ], reviewUriOf: withId([]));
+        await tester.tap(find.byKey(const Key('order_42')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('order_review_card')), findsNothing);
+
+        await pump(tester, [
+          pedido(estado: 'entregado'),
+        ], reviewUriOf: withId([]));
+        await tester.tap(find.byKey(const Key('order_42')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('order_review_card')), findsNothing);
+      });
     });
 
     testWidgets('un pedido cancelado lo explica', (tester) async {

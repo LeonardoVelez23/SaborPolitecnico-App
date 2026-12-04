@@ -27,6 +27,8 @@ class OrderDetailView extends StatelessWidget {
     required this.orderId,
     this.openPage = openPaymentPage,
     this.cardPaymentEnabled = true,
+    this.reviewUriOf,
+    this.openLink,
     super.key,
   });
 
@@ -36,8 +38,22 @@ class OrderDetailView extends StatelessWidget {
   /// tarjeta y se indica pagar en caja. El backend aplica sus reglas igual.
   final bool cardPaymentEnabled;
 
+  /// Formulario de reseña de Google de la sucursal del pedido, o `null` si no
+  /// tiene (RF-88). Lo arma `app/router`: `orders` no conoce `branches`.
+  final Uri? Function(int sucursalId)? reviewUriOf;
+
+  /// Abre un enlace fuera de la app.
+  final Future<bool> Function(Uri url)? openLink;
+
   /// Abre la página de pago de Payphone (en los tests, una función falsa).
   final OpenPaymentPage openPage;
+
+  /// Solo pedidos entregados con sucursal que tenga id de Google (RN-76).
+  Uri? _reviewUri(Order order) {
+    final branchId = order.place?.sucursalId;
+    if (order.estado != OrderStatus.entregado || branchId == null) return null;
+    return reviewUriOf?.call(branchId);
+  }
 
   void _pay(BuildContext context, int id) =>
       unawaited(_payImpl(context, id, openPage));
@@ -55,6 +71,8 @@ class OrderDetailView extends StatelessWidget {
                 paying: state.payingOrderId == order.id,
                 onPay: () => _pay(context, order.id),
                 cardPaymentEnabled: cardPaymentEnabled,
+                reviewUri: _reviewUri(order),
+                openLink: openLink,
               ),
               (OrdersStatus.loading, _) => const LoadingView(),
               _ => MessageView(
@@ -96,8 +114,12 @@ class _Detail extends StatelessWidget {
     required this.paying,
     required this.onPay,
     required this.cardPaymentEnabled,
+    this.reviewUri,
+    this.openLink,
   });
 
+  final Uri? reviewUri;
+  final Future<bool> Function(Uri url)? openLink;
   final Order order;
   final bool paying;
   final VoidCallback onPay;
@@ -262,7 +284,68 @@ class _Detail extends StatelessWidget {
             ],
           ),
         ),
+        if (reviewUri case final url?) ...[
+          const SizedBox(height: 24),
+          _ReviewInvite(url: url, openLink: openLink),
+        ],
       ],
+    );
+  }
+}
+
+/// Invitación discreta a reseñar en Google (RF-88). Nunca ofrece nada a
+/// cambio (RN-76).
+class _ReviewInvite extends StatelessWidget {
+  const _ReviewInvite({required this.url, required this.openLink});
+
+  final Uri url;
+  final Future<bool> Function(Uri url)? openLink;
+
+  Future<void> _open(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.l10n.reviewOpenError;
+    final opened = await (openLink?.call(url) ?? Future.value(false));
+    if (opened) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showAppSnackBar(content: Text(message));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    return Card(
+      key: const Key('order_review_card'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.orderReviewTitle,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.orderReviewBody,
+              style: textTheme.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('order_review_action'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+              onPressed: () => unawaited(_open(context)),
+              icon: const Icon(Icons.star_outline, size: 18),
+              label: Text(l10n.orderReviewAction),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

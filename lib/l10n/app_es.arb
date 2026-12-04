@@ -326,6 +326,11 @@
   "locationNearest": "Más cercano",
   "locationChoose": "Elegir",
   "locationDirections": "Cómo llegar",
+  "locationReviews": "Ver reseñas en Google",
+  "orderReviewTitle": "¿Cómo te fue?",
+  "orderReviewBody": "Deja tu reseña en Google",
+  "orderReviewAction": "Escribir reseña",
+  "reviewOpenError": "No se pudo abrir Google.",
   "locationsMapSummary": "{count, plural, =0{Mapa sin locales con ubicación} =1{Mapa con 1 local} other{Mapa con {count} locales}}",
   "@locationsMapSummary": {
     "placeholders": {

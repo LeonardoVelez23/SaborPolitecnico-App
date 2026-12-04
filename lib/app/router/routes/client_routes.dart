@@ -171,6 +171,11 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                 orderId: id,
                 cardPaymentEnabled: factories.settings().cardPaymentEnabled,
                 openPage: factories.urlLauncher.openInAppBrowser,
+                reviewUriOf: (branchId) => factories.coordinator.reviewWriteUri(
+                  context.read<BranchViewModel>(),
+                  branchId,
+                ),
+                openLink: factories.urlLauncher.openExternal,
               );
             },
             routes: [
@@ -257,6 +262,12 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                     orderId: id,
                     cardPaymentEnabled: factories.settings().cardPaymentEnabled,
                     openPage: factories.urlLauncher.openInAppBrowser,
+                    reviewUriOf: (branchId) =>
+                        factories.coordinator.reviewWriteUri(
+                          context.read<BranchViewModel>(),
+                          branchId,
+                        ),
+                    openLink: factories.urlLauncher.openExternal,
                   );
                 },
               ),

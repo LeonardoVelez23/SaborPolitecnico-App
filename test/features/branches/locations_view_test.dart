@@ -50,6 +50,19 @@ final _centro = Branch(
   horario: _centroSchedule,
 );
 
+final _centroResenas = Branch(
+  id: 10,
+  nombre: 'Centro',
+  direccion: 'Calle Bolívar 123',
+  restauranteId: 1,
+  restauranteNombre: 'Sabor Politécnico',
+  abierta: true,
+  latitud: -0.8462,
+  longitud: -80.1652,
+  horario: _centroSchedule,
+  googlePlaceId: 'ChIJcentro',
+);
+
 final _campus = Branch(
   id: 11,
   nombre: 'Campus',
@@ -838,6 +851,103 @@ void main() {
         );
       },
     );
+  });
+
+  group('reseñas de Google (RF-88)', () {
+    testWidgets('el botón aparece solo con id y abre Google fuera de la app', (
+      tester,
+    ) async {
+      final vm = _viewModel(
+        FakeBranchesRepository(branches: [_centroResenas, _parrilla]),
+      );
+      addTearDown(vm.close);
+      await vm.load();
+      final opened = <Uri>[];
+      await tester.pumpWidget(
+        _app(
+          viewModel: vm,
+          onChoose: (_) async {},
+          launchUri: (uri) async {
+            opened.add(uri);
+            return true;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+
+      expect(find.byKey(const Key('location_reviews_10')), findsOneWidget);
+      expect(find.byKey(const Key('location_reviews_13')), findsNothing);
+      expect(find.text('Ver reseñas en Google'), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('location_reviews_10'))).height,
+        greaterThanOrEqualTo(48),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('location_reviews_10')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('location_reviews_10')));
+      await tester.pumpAndSettle();
+      expect(opened.single.queryParameters['query_place_id'], 'ChIJcentro');
+    });
+
+    testWidgets('la tarjeta flotante también lo ofrece solo con id', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      Future<void> open(Branch branch) async {
+        final vm = _viewModel(
+          FakeBranchesRepository(branches: [branch]),
+          _FakeLocation(_phone),
+        );
+        addTearDown(vm.close);
+        await vm.load();
+        await tester.pumpWidget(
+          _app(
+            viewModel: vm,
+            onChoose: (_) async {},
+            launchUri: (uri) async {
+              opened.add(uri);
+              return true;
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('location_pin_10')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('location_floating_card')), findsOneWidget);
+      }
+
+      await open(_centro);
+      expect(
+        find.byKey(const Key('location_floating_reviews_10')),
+        findsNothing,
+      );
+
+      await open(_centroResenas);
+      await tester.tap(find.byKey(const Key('location_floating_reviews_10')));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
+      expect(opened.single.host, 'www.google.com');
+    });
+
+    testWidgets('si no se puede abrir Google avisa', (tester) async {
+      final vm = _viewModel(FakeBranchesRepository(branches: [_centroResenas]));
+      addTearDown(vm.close);
+      await vm.load();
+      await tester.pumpWidget(
+        _app(
+          viewModel: vm,
+          onChoose: (_) async {},
+          launchUri: (_) async => false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+      await tester.tap(find.byKey(const Key('location_reviews_10')));
+      await tester.pumpAndSettle();
+      expect(find.text('No se pudo abrir Google.'), findsOneWidget);
+    });
   });
 
   group('openBranchDirections', () {

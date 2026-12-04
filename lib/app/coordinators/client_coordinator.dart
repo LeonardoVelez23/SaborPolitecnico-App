@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/push/catalog_sync.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/google_review_links.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
@@ -115,6 +116,15 @@ class ClientCoordinator {
     return branch == null
         ? null
         : '${branch.restauranteNombre} · ${branch.nombre}';
+  }
+
+  /// Formulario de reseña de Google de una sucursal cargada; `null` si no
+  /// existe o no tiene identificador de Google (RF-88).
+  Uri? reviewWriteUri(BranchViewModel branches, int branchId) {
+    final branch = branches.state.branches
+        .where((b) => b.id == branchId)
+        .firstOrNull;
+    return branch == null ? null : googleReviewWriteUri(branch.googlePlaceId);
   }
 
   /// Con el JWT aún válido: el servidor deja de avisar a este teléfono (RF-47).

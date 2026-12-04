@@ -19,6 +19,7 @@ class LocationFloatingCard extends StatelessWidget {
     required this.isNearest,
     required this.onChoose,
     required this.onDirections,
+    this.onReviews,
     required this.onClose,
     this.distance,
     this.now,
@@ -31,6 +32,9 @@ class LocationFloatingCard extends StatelessWidget {
   final DateTime? now;
   final VoidCallback onChoose;
   final VoidCallback onDirections;
+
+  /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
+  final VoidCallback? onReviews;
   final VoidCallback onClose;
 
   @override
@@ -173,6 +177,16 @@ class LocationFloatingCard extends StatelessWidget {
                       icon: const Icon(Icons.directions_outlined, size: 18),
                       label: Text(l10n.locationDirections),
                     ),
+                    if (onReviews != null)
+                      OutlinedButton.icon(
+                        key: Key('location_floating_reviews_${branch.id}'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        onPressed: onReviews,
+                        icon: const Icon(Icons.star_outline, size: 18),
+                        label: Text(l10n.locationReviews),
+                      ),
                   ],
                 ),
               ),

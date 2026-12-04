@@ -37,9 +37,16 @@ abstract final class BranchModel {
         latitud: _coordinate(json['latitud'], 90),
         longitud: _coordinate(json['longitud'], 180),
         horario: BranchSchedule.fromJson(json['horario']),
+        googlePlaceId: _text(json['google_place_id']),
       );
     }
     throw _invalid;
+  }
+
+  static String? _text(Object? value) {
+    if (value is! String) return null;
+    final text = value.trim();
+    return text.isEmpty ? null : text;
   }
 
   /// Número (o texto numérico, como envía Postgres los decimales) dentro de

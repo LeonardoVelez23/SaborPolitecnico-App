@@ -21,6 +21,7 @@ class LocationCard extends StatelessWidget {
     required this.onTap,
     required this.onChoose,
     required this.onDirections,
+    this.onReviews,
     this.distance,
     this.now,
     super.key,
@@ -34,6 +35,9 @@ class LocationCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onChoose;
   final VoidCallback onDirections;
+
+  /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
+  final VoidCallback? onReviews;
 
   @override
   Widget build(BuildContext context) {
@@ -149,6 +153,16 @@ class LocationCard extends StatelessWidget {
                     icon: const Icon(Icons.directions_outlined, size: 18),
                     label: Text(l10n.locationDirections),
                   ),
+                  if (onReviews != null)
+                    OutlinedButton.icon(
+                      key: Key('location_reviews_${branch.id}'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      onPressed: onReviews,
+                      icon: const Icon(Icons.star_outline, size: 18),
+                      label: Text(l10n.locationReviews),
+                    ),
                 ],
               ),
             ],

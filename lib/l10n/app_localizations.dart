@@ -1490,6 +1490,36 @@ abstract class AppLocalizations {
   /// **'Cómo llegar'**
   String get locationDirections;
 
+  /// No description provided for @locationReviews.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver reseñas en Google'**
+  String get locationReviews;
+
+  /// No description provided for @orderReviewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo te fue?'**
+  String get orderReviewTitle;
+
+  /// No description provided for @orderReviewBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja tu reseña en Google'**
+  String get orderReviewBody;
+
+  /// No description provided for @orderReviewAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir reseña'**
+  String get orderReviewAction;
+
+  /// No description provided for @reviewOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir Google.'**
+  String get reviewOpenError;
+
   /// No description provided for @locationsMapSummary.
   ///
   /// In es, this message translates to:

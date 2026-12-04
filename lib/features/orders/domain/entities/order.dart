@@ -110,16 +110,23 @@ class Payment extends Equatable {
 
 /// Restaurante y sucursal donde se hizo un pedido (DERCAS 12).
 class OrderPlace extends Equatable {
-  const OrderPlace({required this.restaurante, required this.sucursal});
+  const OrderPlace({
+    required this.restaurante,
+    required this.sucursal,
+    this.sucursalId,
+  });
 
   final String restaurante;
   final String sucursal;
+
+  /// Id de la sucursal; `null` si el servidor no lo envió.
+  final int? sucursalId;
 
   /// "Restaurante · Sucursal".
   String get label => '$restaurante · $sucursal';
 
   @override
-  List<Object?> get props => [restaurante, sucursal];
+  List<Object?> get props => [restaurante, sucursal, sucursalId];
 }
 
 /// Pedido del cliente (RF-26, RF-28).

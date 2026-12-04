@@ -246,6 +246,11 @@
   "locationNearest": "Nearest",
   "locationChoose": "Choose",
   "locationDirections": "Directions",
+  "locationReviews": "See reviews on Google",
+  "orderReviewTitle": "How did it go?",
+  "orderReviewBody": "Leave your review on Google",
+  "orderReviewAction": "Write a review",
+  "reviewOpenError": "Could not open Google.",
   "locationsMapSummary": "{count, plural, =0{Map with no located branches} =1{Map with 1 location} other{Map with {count} locations}}",
   "@locationsMapSummary": {
     "placeholders": {

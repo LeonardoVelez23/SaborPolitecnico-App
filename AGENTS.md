@@ -219,7 +219,7 @@ assets/
 - La ruta se arma con `AppAssets.producto(imagenCodigo)`, que devuelve `null` si no hay código o es inválido. Mostrar con `Image.asset(..., errorBuilder: ...)` y un placeholder si falta el archivo.
 - Formato **WebP**, cuadrado (recomendado 600×600) y liviano (< 100 KB). El nombre del archivo debe ser exactamente el `imagen_codigo`.
 - Un producto nuevo con imagen nueva requiere publicar una versión nueva de la app.
-- Las 22 fotos actuales son de Wikimedia Commons con licencia libre. **Cada foto lleva su crédito** en `lib/core/constants/image_credits.dart` (registrado en el `LicenseRegistry`; desde el 01-12-2026 Perfil ya no muestra «Licencias y créditos», así que **antes de publicar hay que reemplazar las fotos CC BY / CC BY-SA por fotos propias** o volver a mostrar los créditos) y en `CREDITOS_IMAGENES.md`; un test exige que coincidan con los archivos. Al cambiar una foto, actualizar ambos.
+- Las 22 fotos actuales son **CC0 o de dominio público** (desde el 04-12-2026; Wikimedia Commons, Flickr, rawpixel y WordPress Photo Directory): ninguna exige mostrar créditos. Igual se deja su origen en `lib/core/constants/image_credits.dart` (registrado en el `LicenseRegistry`) y en `CREDITOS_IMAGENES.md`; un test exige que coincidan con los archivos. Al cambiar una foto, actualizar ambos y usar solo fotos CC0, de dominio público o propias.
 
 ## Convenciones de nombres
 

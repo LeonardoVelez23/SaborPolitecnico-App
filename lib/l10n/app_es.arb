@@ -1214,5 +1214,27 @@
         "type": "int"
       }
     }
-  }
+  },
+  "menuSearchLabel": "Buscar en el menú",
+  "menuSearchClear": "Limpiar búsqueda",
+  "menuSearchEmptyTitle": "No encontramos «{query}»",
+  "@menuSearchEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSearchEmptyMessage": "Prueba con otro nombre o ingrediente.",
+  "menuSearchOtherCategoriesMessage": "Hay coincidencias en otras categorías del menú.",
+  "menuSearchAllCategories": "Ver en todas las categorías",
+  "favoritesChip": "Favoritos",
+  "favoriteAdd": "Agregar a favoritos",
+  "favoriteRemove": "Quitar de favoritos",
+  "favoriteAdded": "Guardado en favoritos",
+  "favoriteRemoved": "Quitado de favoritos",
+  "menuFavoritesEmptyTitle": "Aún no tienes favoritos aquí",
+  "menuFavoritesEmptyMessage": "Toca el corazón de un producto para guardarlo aquí",
+  "locationsFavoritesEmptyTitle": "Aún no tienes locales favoritos",
+  "locationsFavoritesEmptyMessage": "Toca el corazón de un local para guardarlo aquí."
 }

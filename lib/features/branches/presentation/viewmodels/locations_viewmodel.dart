@@ -29,6 +29,9 @@ class LocationsViewModel extends Cubit<LocationsState> {
 
   void toggleOnlyOpen() => emit(state.copyWith(onlyOpen: !state.onlyOpen));
 
+  void toggleOnlyFavorites() =>
+      emit(state.copyWith(onlyFavorites: !state.onlyFavorites));
+
   void toggleRestaurant(int id) => emit(
     state.copyWith(restaurantId: () => state.restaurantId == id ? null : id),
   );
@@ -46,6 +49,7 @@ class LocationsViewModel extends Cubit<LocationsState> {
     emit(
       state.copyWith(
         onlyOpen: false,
+        onlyFavorites: false,
         restaurantId: () => null,
         searchQuery: '',
         recommendations: const [],

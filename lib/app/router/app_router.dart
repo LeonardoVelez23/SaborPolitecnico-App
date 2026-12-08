@@ -73,6 +73,7 @@ StatefulShellRoute _clientShell(ClientRouteFactories factories) {
         BlocProvider(create: (_) => factories.createBranch()..load()),
         BlocProvider(create: (_) => factories.createMenu()),
         BlocProvider(create: (_) => factories.createCart()..load()),
+        BlocProvider(create: (_) => factories.createFavorites()..load()),
         BlocProvider(create: (_) => factories.createOrders()..load()),
         BlocProvider(create: (_) => factories.createProfile()..load()),
         // Las pantallas del cliente se crean en cada inicio de sesión:

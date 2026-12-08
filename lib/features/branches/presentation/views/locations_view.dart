@@ -35,6 +35,8 @@ import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 class LocationsView extends StatefulWidget {
   const LocationsView({
     required this.onChoose,
+    this.favoriteBranchIds = const <int>{},
+    this.favoriteAction,
     this.tileProvider,
     this.showMapTiles = true,
     this.launchUri = defaultExternalLauncher,
@@ -47,6 +49,13 @@ class LocationsView extends StatefulWidget {
   /// Acción al tocar "Elegir" en un local (selecciona la sucursal y abre el
   /// menú, respetando la regla del carrito de otra sucursal).
   final Future<void> Function(Branch branch) onChoose;
+
+  /// IDs de sucursales marcadas como favoritas en el teléfono.
+  final Set<int> favoriteBranchIds;
+
+  /// Botón de favorito por local. [floating] es `true` en la tarjeta flotante
+  /// sobre el mapa y `false` en la lista.
+  final Widget Function(Branch branch, {bool floating})? favoriteAction;
 
   /// Proveedor de teselas del mapa; en pruebas se inyecta un doble sin red.
   final TileProvider? tileProvider;
@@ -239,6 +248,8 @@ class _LocationsViewState extends State<LocationsView>
       state.branches,
       distances: state.distances,
       onlyOpen: locState.onlyOpen,
+      onlyFavorites: locState.onlyFavorites,
+      favoriteIds: widget.favoriteBranchIds,
       restaurantId: locState.restaurantId,
       searchQuery: locState.searchQuery,
       now: widget.now,
@@ -347,6 +358,10 @@ class _LocationsViewState extends State<LocationsView>
                             onChoose: () => widget.onChoose(branch),
                             onDirections: () => _onDirections(branch),
                             onReviews: _reviewsCallback(branch),
+                            favoriteButton: widget.favoriteAction?.call(
+                              branch,
+                              floating: true,
+                            ),
                             onClose: locationsVm.clearSelection,
                           ),
                         ),
@@ -407,6 +422,10 @@ class _LocationsViewState extends State<LocationsView>
                       onChoose: () => widget.onChoose(branch),
                       onDirections: () => _onDirections(branch),
                       onReviews: _reviewsCallback(branch),
+                      favoriteButton: widget.favoriteAction?.call(
+                        branch,
+                        floating: true,
+                      ),
                       onClose: locationsVm.clearSelection,
                     ),
                   ),
@@ -471,6 +490,7 @@ class _LocationsViewState extends State<LocationsView>
               _searchController.clear();
               locationsVm.setSearchQuery('');
             },
+            onToggleFavorites: locationsVm.toggleOnlyFavorites,
             onToggleOpenNow: locationsVm.toggleOnlyOpen,
             onToggleRestaurant: locationsVm.toggleRestaurant,
           ),
@@ -492,7 +512,14 @@ class _LocationsViewState extends State<LocationsView>
         SliverToBoxAdapter(
           child: Padding(
             padding: listPadding,
-            child: EmptyFilteredLocations(onClearFilters: _clearFilters),
+            child: EmptyFilteredLocations(
+              onClearFilters: _clearFilters,
+              onlyFavoritesEmpty:
+                  locState.onlyFavorites &&
+                  !locState.onlyOpen &&
+                  locState.restaurantId == null &&
+                  locState.searchQuery.trim().isEmpty,
+            ),
           ),
         )
       else
@@ -513,6 +540,10 @@ class _LocationsViewState extends State<LocationsView>
                 onChoose: () => widget.onChoose(branch),
                 onDirections: () => _onDirections(branch),
                 onReviews: _reviewsCallback(branch),
+                favoriteButton: widget.favoriteAction?.call(
+                  branch,
+                  floating: false,
+                ),
               );
             },
           ),

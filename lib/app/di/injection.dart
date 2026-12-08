@@ -61,6 +61,9 @@ import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_repository.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_repository_impl.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
 import 'package:sabor_politecnico/core/images/cached_remote_image_provider.dart';
 import 'package:sabor_politecnico/core/images/remote_image_provider.dart';
 import 'package:sabor_politecnico/core/network/cache_policy.dart';
@@ -219,6 +222,7 @@ void configureDependencies({
   AppConfig? appConfig,
   CrashReporter? crashReporter,
   KeyValueStore? keyValueStore,
+  FavoritesRepository? favoritesRepository,
   PushMessaging? pushMessaging,
   AppSettingsOpener? appSettingsOpener,
   UrlLauncher? urlLauncher,
@@ -241,6 +245,7 @@ void configureDependencies({
     crashReporter: crashReporter,
     keyValueStore: keyValueStore,
   );
+  _registerFavorites(favoritesRepository: favoritesRepository);
   _registerAuth(
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
@@ -453,6 +458,15 @@ void _registerAppConfig({
     ..registerFactory(() => UpdateNoticeViewModel(sl(), sl()));
 }
 
+/// Favoritos locales del dispositivo (productos y sucursales).
+void _registerFavorites({FavoritesRepository? favoritesRepository}) {
+  sl
+    ..registerLazySingleton<FavoritesRepository>(
+      () => favoritesRepository ?? FavoritesRepositoryImpl(sl()),
+    )
+    ..registerFactory(() => FavoritesViewModel(sl()));
+}
+
 /// Notificaciones push del pedido (RF-46, RF-47).
 void _registerNotifications({
   PushMessaging? pushMessaging,
@@ -646,6 +660,7 @@ void _registerRouter() {
         createLocations: () => sl<LocationsViewModel>(),
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
+        createFavorites: () => sl<FavoritesViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
         createOrderRating: (orderId) =>
             sl<OrderRatingViewModel>(param1: orderId),

@@ -6,7 +6,9 @@ import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/app/shell/branch_menu_view.dart';
+import 'package:sabor_politecnico/app/shell/favorite_actions.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
 import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
@@ -53,6 +55,7 @@ class ClientRouteFactories {
     required this.createLocations,
     required this.createMenu,
     required this.createCart,
+    required this.createFavorites,
     required this.createOrders,
     required this.createOrderRating,
     required this.createProfile,
@@ -75,6 +78,7 @@ class ClientRouteFactories {
   final LocationsViewModel Function() createLocations;
   final MenuViewModel Function() createMenu;
   final CartViewModel Function() createCart;
+  final FavoritesViewModel Function() createFavorites;
   final OrdersViewModel Function() createOrders;
   final OrderRatingViewModel Function(int orderId) createOrderRating;
   final ProfileViewModel Function() createProfile;
@@ -99,19 +103,44 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     routes: [
       GoRoute(
         path: AppRoutes.locations,
-        builder: (context, state) => BlocProvider(
-          create: (_) => factories.createLocations(),
-          child: LocationsView(
-            tileProvider: factories.createTileProvider(),
-            launchUri: factories.urlLauncher.openExternal,
-            onChoose: (branch) async {
-              if (await _chooseBranch(context, branch, factories.coordinator) &&
-                  context.mounted) {
-                context.go(AppRoutes.menu);
-              }
-            },
-          ),
-        ),
+        builder: (context, state) {
+          final tileProvider = factories.createTileProvider();
+          return BlocProvider(
+            create: (_) => factories.createLocations(),
+            child: Builder(
+              builder: (context) {
+                final favoriteBranchIds = context
+                    .select<FavoritesViewModel, Set<int>>(
+                      (vm) => vm.state.branchIds,
+                    );
+                return LocationsView(
+                  favoriteBranchIds: favoriteBranchIds,
+                  favoriteAction: (branch, {floating = false}) =>
+                      BranchFavoriteButton(
+                        key: Key(
+                          floating
+                              ? 'location_floating_favorite_${branch.id}'
+                              : 'location_favorite_${branch.id}',
+                        ),
+                        branchId: branch.id,
+                      ),
+                  tileProvider: tileProvider,
+                  launchUri: factories.urlLauncher.openExternal,
+                  onChoose: (branch) async {
+                    if (await _chooseBranch(
+                          context,
+                          branch,
+                          factories.coordinator,
+                        ) &&
+                        context.mounted) {
+                      context.go(AppRoutes.menu);
+                    }
+                  },
+                );
+              },
+            ),
+          );
+        },
       ),
     ],
   ),

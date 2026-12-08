@@ -4,7 +4,8 @@ import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/locations_filter.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_state.dart';
 
-/// Buscador y chips de filtro rápido («Abiertos ahora» y restaurante) de Locales.
+/// Buscador y chips de filtro rápido («Favoritos», «Abiertos ahora» y
+/// restaurante) de Locales.
 class LocationsFiltersBar extends StatelessWidget {
   const LocationsFiltersBar({
     required this.searchController,
@@ -12,6 +13,7 @@ class LocationsFiltersBar extends StatelessWidget {
     required this.restaurants,
     required this.onSearchChanged,
     required this.onClearSearch,
+    required this.onToggleFavorites,
     required this.onToggleOpenNow,
     required this.onToggleRestaurant,
     super.key,
@@ -22,6 +24,7 @@ class LocationsFiltersBar extends StatelessWidget {
   final List<RestaurantOption> restaurants;
   final ValueChanged<String> onSearchChanged;
   final VoidCallback onClearSearch;
+  final VoidCallback onToggleFavorites;
   final VoidCallback onToggleOpenNow;
   final ValueChanged<int> onToggleRestaurant;
 
@@ -60,6 +63,23 @@ class LocationsFiltersBar extends StatelessWidget {
           runSpacing: 4,
           children: [
             FilterChip(
+              key: const Key('locations_filter_favorites'),
+              avatar: Icon(
+                locState.onlyFavorites ? Icons.favorite : Icons.favorite_border,
+                size: 18,
+                color: locState.onlyFavorites
+                    ? colors.highlight
+                    : colors.textSecondary,
+              ),
+              label: Text(l10n.favoritesChip),
+              selected: locState.onlyFavorites,
+              onSelected: (_) => onToggleFavorites(),
+              materialTapTargetSize: MaterialTapTargetSize.padded,
+              selectedColor: colors.accentMuted,
+              checkmarkColor: colors.accent,
+              showCheckmark: false,
+            ),
+            FilterChip(
               key: const Key('locations_filter_open'),
               label: Text(l10n.locationsFilterOpenNow),
               selected: locState.onlyOpen,
@@ -88,9 +108,14 @@ class LocationsFiltersBar extends StatelessWidget {
 
 /// Estado vacío cuando los filtros activos no dejan locales visibles.
 class EmptyFilteredLocations extends StatelessWidget {
-  const EmptyFilteredLocations({required this.onClearFilters, super.key});
+  const EmptyFilteredLocations({
+    required this.onClearFilters,
+    this.onlyFavoritesEmpty = false,
+    super.key,
+  });
 
   final VoidCallback onClearFilters;
+  final bool onlyFavoritesEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -104,16 +129,24 @@ class EmptyFilteredLocations extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off, size: 40, color: colors.textMuted),
+          Icon(
+            onlyFavoritesEmpty ? Icons.favorite_border : Icons.search_off,
+            size: 40,
+            color: colors.textMuted,
+          ),
           const SizedBox(height: 12),
           Text(
-            l10n.locationsFilterEmptyTitle,
+            onlyFavoritesEmpty
+                ? l10n.locationsFavoritesEmptyTitle
+                : l10n.locationsFilterEmptyTitle,
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
           Text(
-            l10n.locationsFilterEmptyMessage,
+            onlyFavoritesEmpty
+                ? l10n.locationsFavoritesEmptyMessage
+                : l10n.locationsFilterEmptyMessage,
             textAlign: TextAlign.center,
             style: textTheme.bodyMedium?.copyWith(color: colors.textSecondary),
           ),

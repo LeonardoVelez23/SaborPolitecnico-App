@@ -739,7 +739,8 @@ void main() {
             const Offset(0, -350),
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.byKey(const Key('location_row_10')));
+          final row10 = find.byKey(const Key('location_row_10'));
+          await tester.tapAt(tester.getTopLeft(row10) + const Offset(24, 24));
           await tester.pumpAndSettle();
           expect(
             find.byKey(const Key('location_floating_card')),

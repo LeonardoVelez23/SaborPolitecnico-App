@@ -9,8 +9,10 @@ import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/order_rating_card.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
@@ -29,6 +31,7 @@ class OrderDetailView extends StatelessWidget {
     this.cardPaymentEnabled = true,
     this.reviewUriOf,
     this.openLink,
+    this.createRatingViewModel,
     super.key,
   });
 
@@ -44,6 +47,10 @@ class OrderDetailView extends StatelessWidget {
 
   /// Abre un enlace fuera de la app.
   final Future<bool> Function(Uri url)? openLink;
+
+  /// Crea el viewmodel para calificar el pedido; `null` oculta la tarjeta de
+  /// calificar (la calificación ya hecha sí se muestra).
+  final OrderRatingViewModel Function(int orderId)? createRatingViewModel;
 
   /// Abre la página de pago de Payphone (en los tests, una función falsa).
   final OpenPaymentPage openPage;
@@ -73,6 +80,9 @@ class OrderDetailView extends StatelessWidget {
                 cardPaymentEnabled: cardPaymentEnabled,
                 reviewUri: _reviewUri(order),
                 openLink: openLink,
+                createRatingViewModel: createRatingViewModel,
+                onRated: () =>
+                    unawaited(context.read<OrdersViewModel>().load()),
               ),
               (OrdersStatus.loading, _) => const LoadingView(),
               _ => MessageView(
@@ -114,9 +124,14 @@ class _Detail extends StatelessWidget {
     required this.paying,
     required this.onPay,
     required this.cardPaymentEnabled,
+    required this.onRated,
+    this.createRatingViewModel,
     this.reviewUri,
     this.openLink,
   });
+
+  final OrderRatingViewModel Function(int orderId)? createRatingViewModel;
+  final VoidCallback onRated;
 
   final Uri? reviewUri;
   final Future<bool> Function(Uri url)? openLink;
@@ -284,6 +299,15 @@ class _Detail extends StatelessWidget {
             ],
           ),
         ),
+        if (order.canRate && createRatingViewModel != null ||
+            order.calificacion != null) ...[
+          const SizedBox(height: 24),
+          OrderRatingCard(
+            order: order,
+            createViewModel: createRatingViewModel,
+            onRated: onRated,
+          ),
+        ],
         if (reviewUri case final url?) ...[
           const SizedBox(height: 24),
           _ReviewInvite(url: url, openLink: openLink),

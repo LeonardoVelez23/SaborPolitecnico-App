@@ -689,5 +689,66 @@
   "msgEnterAdminIdentification": "Enter the ID number.",
   "msgEnterAdminNames": "Enter the first names.",
   "msgEnterAdminSurnames": "Enter the last names.",
-  "msgEnterAdminEmail": "Enter the email."
+  "msgEnterAdminEmail": "Enter the email.",
+  "branchRatingLabel": "{rating} ★ ({count})",
+  "@branchRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "branchRatingSemantics": "{rating} out of 5 stars, {count, plural, one{{count} rating} other{{count} ratings}}",
+  "@branchRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cuisineMariscos": "Seafood",
+  "cuisineComidaTipica": "Local cuisine",
+  "cuisineParrilla": "Grill",
+  "cuisinePollo": "Chicken",
+  "cuisinePizza": "Pizza",
+  "cuisineHamburguesas": "Burgers",
+  "cuisineComidaRapida": "Fast food",
+  "cuisineCafeteria": "Café",
+  "cuisinePostres": "Desserts",
+  "cuisineVegetariana": "Vegetarian",
+  "cuisineInternacional": "International",
+  "cuisineBebidas": "Drinks",
+  "recommendationsTitle": "Recommended for “{query}”",
+  "@recommendationsTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRateTitle": "How was your order?",
+  "orderRateSubmit": "Submit rating",
+  "orderRateThanks": "Thanks for your rating!",
+  "orderRated": "You rated {count, plural, one{1 star} other{{count} stars}}",
+  "@orderRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStars": "{count, plural, one{1 star} other{{count} stars}}",
+  "@ratingStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

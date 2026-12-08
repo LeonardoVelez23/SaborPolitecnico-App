@@ -3355,6 +3355,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ingresa el correo electrónico.'**
   String get msgEnterAdminEmail;
+
+  /// No description provided for @branchRatingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'{rating} ★ ({count})'**
+  String branchRatingLabel(String rating, int count);
+
+  /// No description provided for @branchRatingSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'{rating} de 5 estrellas, {count, plural, one{{count} calificación} other{{count} calificaciones}}'**
+  String branchRatingSemantics(String rating, int count);
+
+  /// No description provided for @cuisineMariscos.
+  ///
+  /// In es, this message translates to:
+  /// **'Mariscos'**
+  String get cuisineMariscos;
+
+  /// No description provided for @cuisineComidaTipica.
+  ///
+  /// In es, this message translates to:
+  /// **'Comida típica'**
+  String get cuisineComidaTipica;
+
+  /// No description provided for @cuisineParrilla.
+  ///
+  /// In es, this message translates to:
+  /// **'Parrilla'**
+  String get cuisineParrilla;
+
+  /// No description provided for @cuisinePollo.
+  ///
+  /// In es, this message translates to:
+  /// **'Pollo'**
+  String get cuisinePollo;
+
+  /// No description provided for @cuisinePizza.
+  ///
+  /// In es, this message translates to:
+  /// **'Pizza'**
+  String get cuisinePizza;
+
+  /// No description provided for @cuisineHamburguesas.
+  ///
+  /// In es, this message translates to:
+  /// **'Hamburguesas'**
+  String get cuisineHamburguesas;
+
+  /// No description provided for @cuisineComidaRapida.
+  ///
+  /// In es, this message translates to:
+  /// **'Comida rápida'**
+  String get cuisineComidaRapida;
+
+  /// No description provided for @cuisineCafeteria.
+  ///
+  /// In es, this message translates to:
+  /// **'Cafetería'**
+  String get cuisineCafeteria;
+
+  /// No description provided for @cuisinePostres.
+  ///
+  /// In es, this message translates to:
+  /// **'Postres'**
+  String get cuisinePostres;
+
+  /// No description provided for @cuisineVegetariana.
+  ///
+  /// In es, this message translates to:
+  /// **'Vegetariana'**
+  String get cuisineVegetariana;
+
+  /// No description provided for @cuisineInternacional.
+  ///
+  /// In es, this message translates to:
+  /// **'Internacional'**
+  String get cuisineInternacional;
+
+  /// No description provided for @cuisineBebidas.
+  ///
+  /// In es, this message translates to:
+  /// **'Bebidas'**
+  String get cuisineBebidas;
+
+  /// No description provided for @recommendationsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recomendados para «{query}»'**
+  String recommendationsTitle(String query);
+
+  /// No description provided for @orderRateTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cómo estuvo tu pedido?'**
+  String get orderRateTitle;
+
+  /// No description provided for @orderRateSubmit.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar calificación'**
+  String get orderRateSubmit;
+
+  /// No description provided for @orderRateThanks.
+  ///
+  /// In es, this message translates to:
+  /// **'¡Gracias por tu calificación!'**
+  String get orderRateThanks;
+
+  /// No description provided for @orderRated.
+  ///
+  /// In es, this message translates to:
+  /// **'Calificaste con {count, plural, one{1 estrella} other{{count} estrellas}}'**
+  String orderRated(int count);
+
+  /// No description provided for @ratingStars.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{1 estrella} other{{count} estrellas}}'**
+  String ratingStars(int count);
 }
 
 class _AppLocalizationsDelegate

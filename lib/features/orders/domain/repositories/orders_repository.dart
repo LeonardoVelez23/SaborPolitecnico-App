@@ -12,4 +12,8 @@ abstract interface class OrdersRepository {
 
   /// Pagos del cliente ("Mis pagos"), del más reciente al más antiguo.
   Future<Result<List<PaymentRecord>>> getMyPayments();
+
+  /// Califica con 1 a 5 estrellas un pedido entregado; devuelve las
+  /// estrellas guardadas. El servidor rechaza una segunda calificación.
+  Future<Result<int>> rateOrder(int orderId, int stars);
 }

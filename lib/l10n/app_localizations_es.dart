@@ -1913,4 +1913,92 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get msgEnterAdminEmail => 'Ingresa el correo electrónico.';
+
+  @override
+  String branchRatingLabel(String rating, int count) {
+    return '$rating ★ ($count)';
+  }
+
+  @override
+  String branchRatingSemantics(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count calificaciones',
+      one: '$count calificación',
+    );
+    return '$rating de 5 estrellas, $_temp0';
+  }
+
+  @override
+  String get cuisineMariscos => 'Mariscos';
+
+  @override
+  String get cuisineComidaTipica => 'Comida típica';
+
+  @override
+  String get cuisineParrilla => 'Parrilla';
+
+  @override
+  String get cuisinePollo => 'Pollo';
+
+  @override
+  String get cuisinePizza => 'Pizza';
+
+  @override
+  String get cuisineHamburguesas => 'Hamburguesas';
+
+  @override
+  String get cuisineComidaRapida => 'Comida rápida';
+
+  @override
+  String get cuisineCafeteria => 'Cafetería';
+
+  @override
+  String get cuisinePostres => 'Postres';
+
+  @override
+  String get cuisineVegetariana => 'Vegetariana';
+
+  @override
+  String get cuisineInternacional => 'Internacional';
+
+  @override
+  String get cuisineBebidas => 'Bebidas';
+
+  @override
+  String recommendationsTitle(String query) {
+    return 'Recomendados para «$query»';
+  }
+
+  @override
+  String get orderRateTitle => '¿Cómo estuvo tu pedido?';
+
+  @override
+  String get orderRateSubmit => 'Enviar calificación';
+
+  @override
+  String get orderRateThanks => '¡Gracias por tu calificación!';
+
+  @override
+  String orderRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrellas',
+      one: '1 estrella',
+    );
+    return 'Calificaste con $_temp0';
+  }
+
+  @override
+  String ratingStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrellas',
+      one: '1 estrella',
+    );
+    return '$_temp0';
+  }
 }

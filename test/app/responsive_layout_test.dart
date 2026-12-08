@@ -27,6 +27,8 @@ import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_recommendation.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
@@ -46,6 +48,9 @@ import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_vie
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
 import 'package:sabor_politecnico/features/orders/data/models/order_model.dart';
 import 'package:sabor_politecnico/features/orders/data/models/payment_record_model.dart';
+import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/rate_order_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_state.dart';
@@ -122,6 +127,15 @@ class _Branches extends MockCubit<BranchState> implements BranchViewModel {
     whenListen(this, const Stream<BranchState>.empty(), initialState: state);
   }
 }
+
+class _Locations extends MockCubit<LocationsState>
+    implements LocationsViewModel {
+  _Locations(LocationsState state) {
+    whenListen(this, const Stream<LocationsState>.empty(), initialState: state);
+  }
+}
+
+class _RatingRepository extends Mock implements OrdersRepository {}
 
 class _Cart extends MockCubit<CartState> implements CartViewModel {
   _Cart(CartState state) {
@@ -338,6 +352,33 @@ const _branches = [
     restauranteId: 2,
     restauranteNombre: 'Cafetería',
     abierta: false,
+  ),
+];
+
+const _ratedBranches = [
+  Branch(
+    id: 1,
+    nombre: 'Sucursal Campus Politécnico Bloque Norte',
+    direccion: 'Av. 10 de Agosto y calle Granda Centeno',
+    restauranteId: 1,
+    restauranteNombre: 'Restaurante Sabor Politécnico de Calceta',
+    abierta: true,
+    latitud: -0.8462,
+    longitud: -80.1652,
+    cuisineTags: ['mariscos', 'comida_tipica', 'parrilla', 'bebidas'],
+    ratingAverage: 4.6,
+    ratingCount: 1234,
+  ),
+  Branch(
+    id: 2,
+    nombre: 'Centro',
+    direccion: 'Calle Bolívar',
+    restauranteId: 2,
+    restauranteNombre: 'Cafetería',
+    abierta: false,
+    cuisineTags: ['cafeteria'],
+    ratingAverage: 3.0,
+    ratingCount: 1,
   ),
 ];
 
@@ -630,6 +671,68 @@ final _screens = <String, Widget Function()>{
   'Mis pedidos': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),
     child: const OrdersView(),
+  ),
+  'Locales con recomendados': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<BranchViewModel>.value(
+        value: _Branches(
+          BranchState(
+            status: BranchStatus.ready,
+            branches: _ratedBranches,
+            selected: _ratedBranches.first,
+            userLocation: const GeoPoint(-0.8460, -80.1650),
+            distances: const {1: 1234567},
+          ),
+        ),
+      ),
+      BlocProvider<LocationsViewModel>.value(
+        value: _Locations(
+          LocationsState(
+            searchQuery: 'ceviche',
+            recommendationsQuery: 'ceviche',
+            recommendations: [
+              for (final branch in _ratedBranches)
+                BranchRecommendation(
+                  branch: branch,
+                  score: 5,
+                  distanceKm: 1234.5,
+                  matches: const [
+                    'Producto: Ceviche de camarón con patacones y mucho más',
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    ],
+    child: LocationsView(
+      onChoose: (_) async {},
+      tileProvider: FakeTileProvider(),
+    ),
+  ),
+  'Detalle del pedido (calificar)': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(_ordersState),
+    child: OrderDetailView(
+      orderId: 41,
+      createRatingViewModel: (id) => OrderRatingViewModel(
+        RateOrderUseCase(_RatingRepository()),
+        orderId: id,
+      ),
+    ),
+  ),
+  'Detalle del pedido (calificado)': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(
+      OrdersState(
+        status: OrdersStatus.ready,
+        orders: [
+          OrderModel.fromJson({
+            ..._pedidoJson(41, 'entregado', pagado: true),
+            'calificacion': 4,
+          }),
+        ],
+      ),
+    ),
+    child: const OrderDetailView(orderId: 41),
   ),
   'Detalle del pedido': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),

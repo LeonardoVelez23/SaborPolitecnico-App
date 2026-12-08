@@ -138,6 +138,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 - [x] **Fotos de producto sin obligación de crédito** (04-12-2026): las 18 fotos CC BY / CC BY-SA de Wikimedia se reemplazaron por fotos CC0 o de dominio público (Wikimedia Commons, Flickr, rawpixel y WordPress Photo Directory, buscadas con Openverse), recortadas a 600×600 en WebP. Así la app puede publicarse sin mostrar «Licencias y créditos». `CREDITOS_IMAGENES.md` e `image_credits.dart` conservan el origen.
 
+- [x] **Recomendador de locales, fase 1** (08-12-2026; RF-89 a RF-91): calificar con 1–5 estrellas un pedido entregado (`OrderRatingCard`, `POST pedidos/:id/calificacion`), nota «4,6 ★ (32)» y tipo de cocina en Locales, y «Recomendados para «texto»» al buscar (`GET sucursales/recomendadas`, debounce 400 ms, error silencioso). Backend: etiquetas de cocina por restaurante, tabla `CalificacionesPedido` (migraciones `20261208000001` y `20261208000002`, sin aplicar en Supabase) y puntaje con nota bayesiana. Panel: etiquetas en el restaurante, «Mi restaurante» para el admin de restaurante y calificación por sucursal. Sin la nota de Google (Places API de pago y con restricciones). 549 tests backend, 292 admin, 743 app.
+
 ## Pendiente
 
 - [x] **Módulo de administración web**: construido en Angular 22 y publicado en https://saborhub-74a63.web.app (03-12-2026); `CORS_ORIGIN` de Railway ya tiene su dominio.

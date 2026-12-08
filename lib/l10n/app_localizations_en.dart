@@ -1903,4 +1903,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgEnterAdminEmail => 'Enter the email.';
+
+  @override
+  String branchRatingLabel(String rating, int count) {
+    return '$rating ★ ($count)';
+  }
+
+  @override
+  String branchRatingSemantics(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '$count rating',
+    );
+    return '$rating out of 5 stars, $_temp0';
+  }
+
+  @override
+  String get cuisineMariscos => 'Seafood';
+
+  @override
+  String get cuisineComidaTipica => 'Local cuisine';
+
+  @override
+  String get cuisineParrilla => 'Grill';
+
+  @override
+  String get cuisinePollo => 'Chicken';
+
+  @override
+  String get cuisinePizza => 'Pizza';
+
+  @override
+  String get cuisineHamburguesas => 'Burgers';
+
+  @override
+  String get cuisineComidaRapida => 'Fast food';
+
+  @override
+  String get cuisineCafeteria => 'Café';
+
+  @override
+  String get cuisinePostres => 'Desserts';
+
+  @override
+  String get cuisineVegetariana => 'Vegetarian';
+
+  @override
+  String get cuisineInternacional => 'International';
+
+  @override
+  String get cuisineBebidas => 'Drinks';
+
+  @override
+  String recommendationsTitle(String query) {
+    return 'Recommended for “$query”';
+  }
+
+  @override
+  String get orderRateTitle => 'How was your order?';
+
+  @override
+  String get orderRateSubmit => 'Submit rating';
+
+  @override
+  String get orderRateThanks => 'Thanks for your rating!';
+
+  @override
+  String orderRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return 'You rated $_temp0';
+  }
+
+  @override
+  String ratingStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
 }

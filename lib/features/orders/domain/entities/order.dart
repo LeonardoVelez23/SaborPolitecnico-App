@@ -140,6 +140,7 @@ class Order extends Equatable {
     required this.lines,
     this.payment,
     this.place,
+    this.calificacion,
   });
 
   final int id;
@@ -154,6 +155,12 @@ class Order extends Equatable {
 
   /// Dónde se hizo; `null` si el servidor no lo envió.
   final OrderPlace? place;
+
+  /// Estrellas (1 a 5) con que el cliente calificó el pedido; `null` si no.
+  final int? calificacion;
+
+  /// Se puede calificar: entregado y todavía sin calificación.
+  bool get canRate => estado == OrderStatus.entregado && calificacion == null;
 
   bool get isActive => !estado.isFinal;
 
@@ -175,5 +182,6 @@ class Order extends Equatable {
     lines,
     payment,
     place,
+    calificacion,
   ];
 }

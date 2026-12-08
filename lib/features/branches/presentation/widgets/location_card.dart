@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
 /// Tarjeta de un local en la lista de «Locales».
@@ -100,6 +101,14 @@ class LocationCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+              if (branch.hasRating) ...[
+                const SizedBox(height: 4),
+                BranchRatingText(branch: branch),
+              ],
+              if (branch.cuisineTags.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                BranchCuisineText(branch: branch),
+              ],
               const SizedBox(height: 4),
               Text(
                 branch.direccion,

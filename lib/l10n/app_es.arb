@@ -994,5 +994,66 @@
   "msgEnterAdminIdentification": "Ingresa la identificación.",
   "msgEnterAdminNames": "Ingresa los nombres.",
   "msgEnterAdminSurnames": "Ingresa los apellidos.",
-  "msgEnterAdminEmail": "Ingresa el correo electrónico."
+  "msgEnterAdminEmail": "Ingresa el correo electrónico.",
+  "branchRatingLabel": "{rating} ★ ({count})",
+  "@branchRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "branchRatingSemantics": "{rating} de 5 estrellas, {count, plural, one{{count} calificación} other{{count} calificaciones}}",
+  "@branchRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cuisineMariscos": "Mariscos",
+  "cuisineComidaTipica": "Comida típica",
+  "cuisineParrilla": "Parrilla",
+  "cuisinePollo": "Pollo",
+  "cuisinePizza": "Pizza",
+  "cuisineHamburguesas": "Hamburguesas",
+  "cuisineComidaRapida": "Comida rápida",
+  "cuisineCafeteria": "Cafetería",
+  "cuisinePostres": "Postres",
+  "cuisineVegetariana": "Vegetariana",
+  "cuisineInternacional": "Internacional",
+  "cuisineBebidas": "Bebidas",
+  "recommendationsTitle": "Recomendados para «{query}»",
+  "@recommendationsTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRateTitle": "¿Cómo estuvo tu pedido?",
+  "orderRateSubmit": "Enviar calificación",
+  "orderRateThanks": "¡Gracias por tu calificación!",
+  "orderRated": "Calificaste con {count, plural, one{1 estrella} other{{count} estrellas}}",
+  "@orderRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStars": "{count, plural, one{1 estrella} other{{count} estrellas}}",
+  "@ratingStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

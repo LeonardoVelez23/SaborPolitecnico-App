@@ -117,6 +117,7 @@ import 'package:sabor_politecnico/features/branches/data/repositories/branches_r
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/recommend_branches_usecase.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
@@ -144,7 +145,9 @@ import 'package:sabor_politecnico/features/orders/domain/repositories/orders_rep
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_payments_usecase.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/rate_order_usecase.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/start_card_payment_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/profile_repository_impl.dart';
@@ -372,7 +375,8 @@ void _registerBranches({
     ..registerLazySingleton(() => LocateBranchesUseCase(sl()))
     ..registerLazySingleton(SwitchBranchUseCase.new)
     ..registerFactory(() => BranchViewModel(sl(), sl(), sl()))
-    ..registerFactory(LocationsViewModel.new);
+    ..registerLazySingleton(() => RecommendBranchesUseCase(sl()))
+    ..registerFactory(() => LocationsViewModel(recommend: sl()));
 }
 
 void _registerMenu() {
@@ -531,6 +535,10 @@ void _registerOrders() {
     ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
     ..registerLazySingleton(() => GetMyOrdersUseCase(sl()))
     ..registerLazySingleton(() => StartCardPaymentUseCase(sl()))
+    ..registerLazySingleton(() => RateOrderUseCase(sl()))
+    ..registerFactoryParam<OrderRatingViewModel, int, void>(
+      (orderId, _) => OrderRatingViewModel(sl(), orderId: orderId),
+    )
     // El intervalo de Mis pedidos viene de Remote Config (RF-53).
     ..registerFactory(
       () => OrdersViewModel(
@@ -637,6 +645,8 @@ void _registerRouter() {
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
+        createOrderRating: (orderId) =>
+            sl<OrderRatingViewModel>(param1: orderId),
         createProfile: () => sl<ProfileViewModel>(),
         createBiometricOffer: () => sl<BiometricOfferViewModel>(),
         createTileProvider: () => sl<TileProvider>(),

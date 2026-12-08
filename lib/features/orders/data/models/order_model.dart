@@ -7,7 +7,7 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 /// Pedido de `GET /pedidos/mios`: `{id, fecha: 'AAAA-MM-DD', hora:
 /// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
 /// {fecha, valor, metodo_pago, numero_referencia, estado}, sucursal: {nombre,
-/// restaurante: {nombre}}}`.
+/// restaurante: {nombre}}, calificacion: 1..5 | null}`.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -39,10 +39,15 @@ abstract final class OrderModel {
         lines: [for (final d in detalles) _line(d)],
         payment: _payment(json['pago']),
         place: OrderPlaceModel.fromJson(json['sucursal']),
+        calificacion: _rating(json['calificacion']),
       );
     }
     throw _invalid;
   }
+
+  /// Estrellas 1 a 5; cualquier otra cosa es "sin calificar".
+  static int? _rating(Object? value) =>
+      value is int && value >= 1 && value <= 5 ? value : null;
 
   static OrderLine _line(Object? json) {
     if (json case {

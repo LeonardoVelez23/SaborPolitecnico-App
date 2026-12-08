@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_card.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
@@ -105,6 +106,19 @@ class LocationFloatingCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (branch.hasRating || branch.cuisineTags.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8, bottom: 2),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      BranchRatingText(branch: branch),
+                      BranchCuisineText(branch: branch),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 8),

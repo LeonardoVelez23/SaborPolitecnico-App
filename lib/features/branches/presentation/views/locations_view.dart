@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/branches/presentation/widgets/locatio
 import 'package:sabor_politecnico/features/branches/presentation/widgets/locations_sheet.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/map_camera_animator.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/open_directions.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/recommendations_section.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
@@ -464,7 +465,8 @@ class _LocationsViewState extends State<LocationsView>
             searchController: _searchController,
             locState: locState,
             restaurants: restaurants,
-            onSearchChanged: locationsVm.setSearchQuery,
+            onSearchChanged: (query) =>
+                locationsVm.setSearchQuery(query, location: state.userLocation),
             onClearSearch: () {
               _searchController.clear();
               locationsVm.setSearchQuery('');
@@ -474,6 +476,18 @@ class _LocationsViewState extends State<LocationsView>
           ),
         ),
       ),
+      if (locState.searchQuery.trim().length >= 2 &&
+          locState.recommendations.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: listPadding.copyWith(top: 0, bottom: 12),
+            child: RecommendationsSection(
+              query: locState.recommendationsQuery,
+              recommendations: locState.recommendations,
+              onChoose: (branch) => widget.onChoose(branch),
+            ),
+          ),
+        ),
       if (filtered.isEmpty)
         SliverToBoxAdapter(
           child: Padding(

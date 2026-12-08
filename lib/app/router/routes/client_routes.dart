@@ -25,6 +25,7 @@ import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dar
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
@@ -51,6 +52,7 @@ class ClientRouteFactories {
     required this.createMenu,
     required this.createCart,
     required this.createOrders,
+    required this.createOrderRating,
     required this.createProfile,
     required this.createBiometricOffer,
     required this.createTileProvider,
@@ -72,6 +74,7 @@ class ClientRouteFactories {
   final MenuViewModel Function() createMenu;
   final CartViewModel Function() createCart;
   final OrdersViewModel Function() createOrders;
+  final OrderRatingViewModel Function(int orderId) createOrderRating;
   final ProfileViewModel Function() createProfile;
   final BiometricOfferViewModel Function() createBiometricOffer;
   final TileProvider Function() createTileProvider;
@@ -176,6 +179,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                   branchId,
                 ),
                 openLink: factories.urlLauncher.openExternal,
+                createRatingViewModel: factories.createOrderRating,
               );
             },
             routes: [
@@ -268,6 +272,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                           branchId,
                         ),
                     openLink: factories.urlLauncher.openExternal,
+                    createRatingViewModel: factories.createOrderRating,
                   );
                 },
               ),

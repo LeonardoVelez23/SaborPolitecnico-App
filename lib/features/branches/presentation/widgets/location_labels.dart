@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/travel_time.dart';
 import 'package:sabor_politecnico/l10n/app_localizations.dart';
@@ -66,3 +67,43 @@ List<String> travelTimeParts(AppLocalizations l10n, double straightLineMeters) {
   final labels = travelTimeLabels(l10n, estimateTravelTime(straightLineMeters));
   return [?labels.walk, labels.drive];
 }
+
+String _ratingNumber(AppLocalizations l10n, double average) =>
+    NumberFormat.decimalPatternDigits(
+      locale: l10n.localeName,
+      decimalDigits: 1,
+    ).format(average);
+
+/// «4,6 ★ (32)» (coma o punto según el idioma).
+String branchRatingLabel(AppLocalizations l10n, double average, int count) =>
+    l10n.branchRatingLabel(_ratingNumber(l10n, average), count);
+
+/// «4,6 de 5 estrellas, 32 calificaciones» para el lector de pantalla.
+String branchRatingSemantics(
+  AppLocalizations l10n,
+  double average,
+  int count,
+) => l10n.branchRatingSemantics(_ratingNumber(l10n, average), count);
+
+/// Nombre traducido de una etiqueta de cocina; `null` si la clave no se
+/// conoce (la app no la muestra).
+String? cuisineTagLabel(AppLocalizations l10n, String tag) => switch (tag) {
+  'mariscos' => l10n.cuisineMariscos,
+  'comida_tipica' => l10n.cuisineComidaTipica,
+  'parrilla' => l10n.cuisineParrilla,
+  'pollo' => l10n.cuisinePollo,
+  'pizza' => l10n.cuisinePizza,
+  'hamburguesas' => l10n.cuisineHamburguesas,
+  'comida_rapida' => l10n.cuisineComidaRapida,
+  'cafeteria' => l10n.cuisineCafeteria,
+  'postres' => l10n.cuisinePostres,
+  'vegetariana' => l10n.cuisineVegetariana,
+  'internacional' => l10n.cuisineInternacional,
+  'bebidas' => l10n.cuisineBebidas,
+  _ => null,
+};
+
+/// Nombres traducidos de las etiquetas conocidas, en el orden recibido.
+List<String> cuisineTagLabels(AppLocalizations l10n, List<String> tags) => [
+  for (final tag in tags) ?cuisineTagLabel(l10n, tag),
+];

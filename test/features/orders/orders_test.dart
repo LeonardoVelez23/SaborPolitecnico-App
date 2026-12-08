@@ -14,6 +14,7 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/start_card_payment_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
@@ -431,6 +432,7 @@ void main() {
       Result<List<Order>>? answer,
       bool cardPaymentEnabled = true,
       Uri? Function(int)? reviewUriOf,
+      OrderRatingViewModel Function(int)? createRatingViewModel,
     }) async {
       when(getMyOrders.call).thenAnswer((_) async => answer ?? Success(orders));
       await viewModel.load();
@@ -448,6 +450,7 @@ void main() {
                   orderId: int.parse(state.pathParameters['id']!),
                   cardPaymentEnabled: cardPaymentEnabled,
                   reviewUriOf: reviewUriOf,
+                  createRatingViewModel: createRatingViewModel,
                   openLink: (url) async {
                     opened.add(url);
                     return true;

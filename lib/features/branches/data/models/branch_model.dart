@@ -5,7 +5,8 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch_sched
 
 /// Sucursal de `GET /sucursales`: `{id, nombre, direccion, telefono,
 /// horario, abierta, latitud, longitud, restaurante: {id, nombre}}`.
-/// `latitud`, `longitud` y `horario` pueden faltar o ser `null`.
+/// `latitud`, `longitud` y `horario` pueden faltar o ser `null`; también
+/// `etiquetas_cocina`, `calificacion_promedio` y `calificaciones_total`.
 abstract final class BranchModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -38,9 +39,42 @@ abstract final class BranchModel {
         longitud: _coordinate(json['longitud'], 180),
         horario: BranchSchedule.fromJson(json['horario']),
         googlePlaceId: _text(json['google_place_id']),
+        cuisineTags: _tags(json['etiquetas_cocina']),
+        ratingAverage: _rating(json['calificacion_promedio']),
+        ratingCount: _count(json['calificaciones_total']),
       );
     }
     throw _invalid;
+  }
+
+  /// Lista de textos; cualquier otra cosa es "sin etiquetas".
+  static List<String> _tags(Object? value) => value is List
+      ? [
+          for (final tag in value)
+            if (tag is String && tag.trim().isNotEmpty) tag.trim(),
+        ]
+      : const [];
+
+  /// Nota entre 0 y 5 (número o texto numérico); si no, `null`.
+  static double? _rating(Object? value) {
+    final number = switch (value) {
+      final num n => n.toDouble(),
+      final String s => double.tryParse(s),
+      _ => null,
+    };
+    if (number == null || !number.isFinite || number < 0 || number > 5) {
+      return null;
+    }
+    return number;
+  }
+
+  static int _count(Object? value) {
+    final number = switch (value) {
+      final num n => n.toInt(),
+      final String s => int.tryParse(s),
+      _ => null,
+    };
+    return number == null || number < 0 ? 0 : number;
   }
 
   static String? _text(Object? value) {

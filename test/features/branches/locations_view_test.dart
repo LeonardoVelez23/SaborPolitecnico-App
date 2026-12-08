@@ -9,9 +9,11 @@ import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_recommendation.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/recommend_branches_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
@@ -132,6 +134,7 @@ Widget _app({
   bool disableAnimations = false,
   MapController? mapController,
   DateTime? now,
+  LocationsViewModel Function()? createLocations,
 }) => MaterialApp(
   theme: theme ?? AppTheme.light,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,7 +149,9 @@ Widget _app({
   home: MultiBlocProvider(
     providers: [
       BlocProvider.value(value: viewModel),
-      BlocProvider(create: (_) => LocationsViewModel()),
+      BlocProvider(
+        create: (_) => createLocations?.call() ?? LocationsViewModel(),
+      ),
     ],
     child: LocationsView(
       onChoose: onChoose,
@@ -974,6 +979,171 @@ void main() {
         contains('Cafeter%C3%ADa+Central'),
       );
       expect(directionsAndroidGeoUri(_cafeteria).scheme, 'geo');
+    });
+  });
+
+  group('nota, cocina y recomendados', () {
+    final rated = Branch(
+      id: 10,
+      nombre: 'Centro',
+      direccion: 'Calle Bolívar 123',
+      restauranteId: 1,
+      restauranteNombre: 'Sabor Politécnico',
+      abierta: true,
+      latitud: -0.8462,
+      longitud: -80.1652,
+      horario: _centroSchedule,
+      cuisineTags: const ['mariscos', 'marciana', 'pizza'],
+      ratingAverage: 4.6,
+      ratingCount: 32,
+    );
+
+    LocationsViewModel Function() withRecommendations(
+      FakeBranchesRepository repo,
+    ) =>
+        () => LocationsViewModel(
+          recommend: RecommendBranchesUseCase(repo),
+          debounce: const Duration(milliseconds: 400),
+        );
+
+    testWidgets('la lista muestra «4,6 ★ (32)» con semántica y las cocinas '
+        'conocidas', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final vm = _viewModel(FakeBranchesRepository(branches: [rated, _campus]));
+      addTearDown(vm.close);
+      await vm.load();
+      await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+
+      expect(find.text('4,6 ★ (32)'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.byKey(const Key('branch_rating_10'))).label,
+        contains('4,6 de 5 estrellas, 32 calificaciones'),
+      );
+      expect(find.text('Mariscos · Pizza'), findsOneWidget);
+      // Sin calificaciones no hay nota.
+      expect(find.byKey(const Key('branch_rating_11')), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('la tarjeta flotante también muestra la nota', (tester) async {
+      final vm = _viewModel(FakeBranchesRepository(branches: [rated]));
+      addTearDown(vm.close);
+      await vm.load();
+      await tester.pumpWidget(_app(viewModel: vm, onChoose: (_) async {}));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('location_marker_10')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('location_floating_card')),
+          matching: find.text('4,6 ★ (32)'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('al buscar muestra «Recomendados para» con hasta 3 tarjetas y '
+        'Elegir reutiliza la acción', (tester) async {
+      final repo = FakeBranchesRepository(
+        branches: [rated, _campus],
+        recommendations: [
+          BranchRecommendation(
+            branch: rated,
+            score: 9,
+            distanceKm: 1.2,
+            matches: const ['Etiqueta: Mariscos', 'Producto: Ceviche'],
+          ),
+          BranchRecommendation(branch: _campus, score: 3),
+        ],
+      );
+      final vm = _viewModel(repo);
+      addTearDown(vm.close);
+      await vm.load();
+      final chosen = <int>[];
+      await tester.pumpWidget(
+        _app(
+          viewModel: vm,
+          onChoose: (b) async => chosen.add(b.id),
+          createLocations: withRecommendations(repo),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+
+      expect(find.byKey(const Key('recommendations_section')), findsNothing);
+      await tester.enterText(
+        find.byKey(const Key('locations_search_field')),
+        'ceviche',
+      );
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Recomendados para «ceviche»'), findsOneWidget);
+      expect(find.byKey(const Key('recommendation_10')), findsOneWidget);
+      expect(find.text('Etiqueta: Mariscos'), findsOneWidget);
+      expect(find.text('Producto: Ceviche'), findsNothing);
+      expect(find.text('a 1,2 km'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('recommendation_choose_10')));
+      await tester.pump();
+      expect(chosen, [10]);
+    });
+
+    testWidgets('sin resultados o con error no muestra la sección y el filtro '
+        'local sigue', (tester) async {
+      final repo = FakeBranchesRepository(
+        branches: [rated, _campus],
+        recommendFailure: const NetworkFailure('sin red'),
+      );
+      final vm = _viewModel(repo);
+      addTearDown(vm.close);
+      await vm.load();
+      await tester.pumpWidget(
+        _app(
+          viewModel: vm,
+          onChoose: (_) async {},
+          createLocations: withRecommendations(repo),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('locations_search_field')),
+        'campus',
+      );
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+
+      expect(repo.recommendCalls, hasLength(1));
+      expect(find.byKey(const Key('recommendations_section')), findsNothing);
+      expect(find.byKey(const Key('location_row_11')), findsOneWidget);
+      expect(find.byKey(const Key('location_row_10')), findsNothing);
+    });
+
+    testWidgets('con un solo carácter no consulta', (tester) async {
+      final repo = FakeBranchesRepository(branches: [rated]);
+      final vm = _viewModel(repo);
+      addTearDown(vm.close);
+      await vm.load();
+      await tester.pumpWidget(
+        _app(
+          viewModel: vm,
+          onChoose: (_) async {},
+          createLocations: withRecommendations(repo),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _expandSheet(tester);
+      await tester.enterText(
+        find.byKey(const Key('locations_search_field')),
+        'c',
+      );
+      await tester.pump(const Duration(milliseconds: 450));
+      expect(repo.recommendCalls, isEmpty);
     });
   });
 }

@@ -1,6 +1,10 @@
 import 'package:equatable/equatable.dart';
+import 'package:sabor_politecnico/core/utils/search_text.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
+
+export 'package:sabor_politecnico/core/utils/search_text.dart'
+    show normalizeSearchText;
 
 /// Restaurante disponible para los chips de filtro de la pantalla Locales.
 class RestaurantOption extends Equatable {
@@ -12,18 +16,6 @@ class RestaurantOption extends Equatable {
   @override
   List<Object?> get props => [id, name];
 }
-
-/// Normaliza un texto para búsquedas sin distinguir mayúsculas ni tildes.
-String normalizeSearchText(String input) => input
-    .trim()
-    .toLowerCase()
-    .replaceAll('á', 'a')
-    .replaceAll('é', 'e')
-    .replaceAll('í', 'i')
-    .replaceAll('ó', 'o')
-    .replaceAll('ú', 'u')
-    .replaceAll('ü', 'u')
-    .replaceAll('ñ', 'n');
 
 /// Lista de restaurantes distintos ordenados alfabéticamente por nombre.
 List<RestaurantOption> distinctRestaurants(List<Branch> branches) {
@@ -43,14 +35,17 @@ List<RestaurantOption> distinctRestaurants(List<Branch> branches) {
 }
 
 /// Filtra y ordena sucursales para la pantalla Locales:
-/// - Filtros: abiertos ahora, por restaurante y búsqueda en restaurante,
-///   sucursal o dirección.
-/// - Orden: primero los abiertos; dentro de cada grupo, por distancia ascendente
-///   si hay ubicación, o alfabéticamente por nombre si no hay ubicación.
+/// - Filtros: solo favoritos, abiertos ahora, por restaurante y búsqueda en
+///   restaurante, sucursal o dirección.
+/// - Orden: primero los abiertos; dentro de cada grupo (abiertos/cerrados),
+///   primero los favoritos, y luego por distancia ascendente si hay ubicación
+///   o alfabéticamente por nombre si no hay ubicación.
 List<Branch> filterAndSortLocations(
   List<Branch> branches, {
   Map<int, double> distances = const {},
   bool onlyOpen = false,
+  bool onlyFavorites = false,
+  Set<int> favoriteIds = const {},
   int? restaurantId,
   String searchQuery = '',
   DateTime? now,
@@ -63,6 +58,7 @@ List<Branch> filterAndSortLocations(
   final filtered = <Branch>[
     for (final branch in branches)
       if ((!onlyOpen || openById[branch.id]!) &&
+          (!onlyFavorites || favoriteIds.contains(branch.id)) &&
           (restaurantId == null || branch.restauranteId == restaurantId) &&
           (normalizedQuery.isEmpty || _matchesQuery(branch, normalizedQuery)))
         branch,
@@ -76,6 +72,10 @@ List<Branch> filterAndSortLocations(
     final openA = openById[a.id]!;
     final openB = openById[b.id]!;
     if (openA != openB) return openA ? -1 : 1;
+
+    final favA = favoriteIds.contains(a.id);
+    final favB = favoriteIds.contains(b.id);
+    if (favA != favB) return favA ? -1 : 1;
 
     if (hasDistances) {
       final distA = distances[a.id] ?? double.infinity;

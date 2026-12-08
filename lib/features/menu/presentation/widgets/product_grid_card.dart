@@ -13,6 +13,7 @@ class ProductGridCard extends StatelessWidget {
     required this.product,
     required this.imageSize,
     this.action,
+    this.favoriteButton,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class ProductGridCard extends StatelessWidget {
 
   /// Control para pedirlo; solo se muestra si el producto se puede pedir.
   final Widget? action;
+
+  /// Botón opcional para guardar o quitar el producto de favoritos.
+  final Widget? favoriteButton;
 
   static const double padding = 8;
 
@@ -39,6 +43,15 @@ class ProductGridCard extends StatelessWidget {
       size: imageSize,
       semanticLabel: product.nombre,
     );
+    final photo = canOrder ? image : Opacity(opacity: 0.45, child: image);
+    final header = favoriteButton == null
+        ? photo
+        : Stack(
+            children: [
+              photo,
+              Positioned(top: 0, right: 0, child: favoriteButton!),
+            ],
+          );
     return Card(
       key: Key('product_grid_card_${product.id}'),
       margin: EdgeInsets.zero,
@@ -47,7 +60,7 @@ class ProductGridCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (canOrder) image else Opacity(opacity: 0.45, child: image),
+            header,
             const SizedBox(height: 8),
             // Se anuncia en una sola frase: «Nombre, precio, estado».
             Semantics(

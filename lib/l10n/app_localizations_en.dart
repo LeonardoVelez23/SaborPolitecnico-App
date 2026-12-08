@@ -1991,4 +1991,54 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get menuSearchLabel => 'Search the menu';
+
+  @override
+  String get menuSearchClear => 'Clear search';
+
+  @override
+  String menuSearchEmptyTitle(String query) {
+    return 'We couldn\'t find “$query”';
+  }
+
+  @override
+  String get menuSearchEmptyMessage => 'Try another name or ingredient.';
+
+  @override
+  String get menuSearchOtherCategoriesMessage =>
+      'There are matches in other categories of the menu.';
+
+  @override
+  String get menuSearchAllCategories => 'See in all categories';
+
+  @override
+  String get favoritesChip => 'Favorites';
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get favoriteAdded => 'Saved to favorites';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get menuFavoritesEmptyTitle => 'No favorites here yet';
+
+  @override
+  String get menuFavoritesEmptyMessage =>
+      'Tap the heart on a product to save it here';
+
+  @override
+  String get locationsFavoritesEmptyTitle => 'No favorite locations yet';
+
+  @override
+  String get locationsFavoritesEmptyMessage =>
+      'Tap the heart on a location to save it here.';
 }

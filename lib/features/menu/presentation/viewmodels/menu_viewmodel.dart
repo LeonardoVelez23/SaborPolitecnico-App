@@ -88,6 +88,17 @@ class MenuViewModel extends Cubit<MenuState> {
     }
   }
 
-  void selectCategory(int? categoryId) =>
-      emit(state.copyWith(selectedCategoryId: () => categoryId));
+  void selectCategory(int? categoryId) => emit(
+    state.copyWith(selectedCategoryId: () => categoryId, onlyFavorites: false),
+  );
+
+  void selectFavorites() =>
+      emit(state.copyWith(selectedCategoryId: () => null, onlyFavorites: true));
+
+  void setQuery(String query) {
+    if (query == state.query) return;
+    emit(state.copyWith(query: query));
+  }
+
+  void clearQuery() => setQuery('');
 }

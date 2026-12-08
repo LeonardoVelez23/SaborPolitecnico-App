@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch_recom
 class LocationsState extends Equatable {
   const LocationsState({
     this.onlyOpen = false,
+    this.onlyFavorites = false,
     this.restaurantId,
     this.searchQuery = '',
     this.selectedBranchId,
@@ -13,6 +14,7 @@ class LocationsState extends Equatable {
   });
 
   final bool onlyOpen;
+  final bool onlyFavorites;
   final int? restaurantId;
   final String searchQuery;
 
@@ -25,10 +27,14 @@ class LocationsState extends Equatable {
   final String recommendationsQuery;
 
   bool get hasActiveFilters =>
-      onlyOpen || restaurantId != null || searchQuery.trim().isNotEmpty;
+      onlyOpen ||
+      onlyFavorites ||
+      restaurantId != null ||
+      searchQuery.trim().isNotEmpty;
 
   LocationsState copyWith({
     bool? onlyOpen,
+    bool? onlyFavorites,
     int? Function()? restaurantId,
     String? searchQuery,
     int? Function()? selectedBranchId,
@@ -36,6 +42,7 @@ class LocationsState extends Equatable {
     String? recommendationsQuery,
   }) => LocationsState(
     onlyOpen: onlyOpen ?? this.onlyOpen,
+    onlyFavorites: onlyFavorites ?? this.onlyFavorites,
     restaurantId: restaurantId != null ? restaurantId() : this.restaurantId,
     searchQuery: searchQuery ?? this.searchQuery,
     selectedBranchId: selectedBranchId != null
@@ -48,6 +55,7 @@ class LocationsState extends Equatable {
   @override
   List<Object?> get props => [
     onlyOpen,
+    onlyFavorites,
     restaurantId,
     searchQuery,
     selectedBranchId,

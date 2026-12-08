@@ -23,6 +23,7 @@ class LocationCard extends StatelessWidget {
     required this.onChoose,
     required this.onDirections,
     this.onReviews,
+    this.favoriteButton,
     this.distance,
     this.now,
     super.key,
@@ -39,6 +40,9 @@ class LocationCard extends StatelessWidget {
 
   /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
   final VoidCallback? onReviews;
+
+  /// Botón opcional para guardar o quitar el local de favoritos.
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -69,21 +73,29 @@ class LocationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LocationStatusBadge(
-                    open: scheduleStatus.isOpen,
-                    label: scheduleText,
-                  ),
-                  if (isNearest)
-                    LocationTagChip(
-                      label: l10n.locationNearest,
-                      background: colors.accentMuted,
-                      foreground: colors.accent,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        LocationStatusBadge(
+                          open: scheduleStatus.isOpen,
+                          label: scheduleText,
+                        ),
+                        if (isNearest)
+                          LocationTagChip(
+                            label: l10n.locationNearest,
+                            background: colors.accentMuted,
+                            foreground: colors.accent,
+                          ),
+                      ],
                     ),
+                  ),
+                  ?favoriteButton,
                 ],
               ),
               const SizedBox(height: 8),

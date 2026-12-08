@@ -2001,4 +2001,54 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get menuSearchLabel => 'Buscar en el menú';
+
+  @override
+  String get menuSearchClear => 'Limpiar búsqueda';
+
+  @override
+  String menuSearchEmptyTitle(String query) {
+    return 'No encontramos «$query»';
+  }
+
+  @override
+  String get menuSearchEmptyMessage => 'Prueba con otro nombre o ingrediente.';
+
+  @override
+  String get menuSearchOtherCategoriesMessage =>
+      'Hay coincidencias en otras categorías del menú.';
+
+  @override
+  String get menuSearchAllCategories => 'Ver en todas las categorías';
+
+  @override
+  String get favoritesChip => 'Favoritos';
+
+  @override
+  String get favoriteAdd => 'Agregar a favoritos';
+
+  @override
+  String get favoriteRemove => 'Quitar de favoritos';
+
+  @override
+  String get favoriteAdded => 'Guardado en favoritos';
+
+  @override
+  String get favoriteRemoved => 'Quitado de favoritos';
+
+  @override
+  String get menuFavoritesEmptyTitle => 'Aún no tienes favoritos aquí';
+
+  @override
+  String get menuFavoritesEmptyMessage =>
+      'Toca el corazón de un producto para guardarlo aquí';
+
+  @override
+  String get locationsFavoritesEmptyTitle => 'Aún no tienes locales favoritos';
+
+  @override
+  String get locationsFavoritesEmptyMessage =>
+      'Toca el corazón de un local para guardarlo aquí.';
 }

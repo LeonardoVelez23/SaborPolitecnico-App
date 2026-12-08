@@ -3475,6 +3475,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, one{1 estrella} other{{count} estrellas}}'**
   String ratingStars(int count);
+
+  /// No description provided for @menuSearchLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el menú'**
+  String get menuSearchLabel;
+
+  /// No description provided for @menuSearchClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar búsqueda'**
+  String get menuSearchClear;
+
+  /// No description provided for @menuSearchEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos «{query}»'**
+  String menuSearchEmptyTitle(String query);
+
+  /// No description provided for @menuSearchEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba con otro nombre o ingrediente.'**
+  String get menuSearchEmptyMessage;
+
+  /// No description provided for @menuSearchOtherCategoriesMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay coincidencias en otras categorías del menú.'**
+  String get menuSearchOtherCategoriesMessage;
+
+  /// No description provided for @menuSearchAllCategories.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en todas las categorías'**
+  String get menuSearchAllCategories;
+
+  /// No description provided for @favoritesChip.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos'**
+  String get favoritesChip;
+
+  /// No description provided for @favoriteAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a favoritos'**
+  String get favoriteAdd;
+
+  /// No description provided for @favoriteRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get favoriteRemove;
+
+  /// No description provided for @favoriteAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en favoritos'**
+  String get favoriteAdded;
+
+  /// No description provided for @favoriteRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitado de favoritos'**
+  String get favoriteRemoved;
+
+  /// No description provided for @menuFavoritesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes favoritos aquí'**
+  String get menuFavoritesEmptyTitle;
+
+  /// No description provided for @menuFavoritesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el corazón de un producto para guardarlo aquí'**
+  String get menuFavoritesEmptyMessage;
+
+  /// No description provided for @locationsFavoritesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes locales favoritos'**
+  String get locationsFavoritesEmptyTitle;
+
+  /// No description provided for @locationsFavoritesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el corazón de un local para guardarlo aquí.'**
+  String get locationsFavoritesEmptyMessage;
 }
 
 class _AppLocalizationsDelegate

@@ -7,6 +7,7 @@ const bebidas = Category(id: 2, nombre: 'Bebidas');
 Product product({
   required int id,
   required String nombre,
+  String? descripcion,
   int categoriaId = 1,
   double precio = 3.5,
   int stock = 20,
@@ -15,6 +16,7 @@ Product product({
   id: id,
   codigo: 'P$id',
   nombre: nombre,
+  descripcion: descripcion,
   precio: precio,
   stock: stock,
   disponible: disponible,

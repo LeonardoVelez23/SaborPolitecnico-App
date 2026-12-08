@@ -69,6 +69,7 @@ import 'package:sabor_politecnico/features/profile/presentation/views/edit_profi
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
+import 'package:sabor_politecnico/shared/widgets/favorite_button.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/restaurant_status.dart';
@@ -630,7 +631,17 @@ final _screens = <String, Widget Function()>{
       notice:
           'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no '
           'recibirá pedidos hasta que abra.',
+      favoriteProductIds: const {1},
+      favoriteAction: (p, {overImage = false}) => FavoriteButton(
+        isFavorite: p.id == 1,
+        elevated: overImage,
+        onPressed: () {},
+      ),
     ),
+  ),
+  'Menú (búsqueda vacía)': () => BlocProvider<MenuViewModel>.value(
+    value: _Menu(_menuState.copyWith(query: 'ceviche de camarón')),
+    child: MenuView(title: BranchTitle(branch: _branches.first, onTap: () {})),
   ),
   'Locales': () => MultiBlocProvider(
     providers: [
@@ -648,6 +659,9 @@ final _screens = <String, Widget Function()>{
       BlocProvider(create: (_) => LocationsViewModel()),
     ],
     child: LocationsView(
+      favoriteBranchIds: const {1},
+      favoriteAction: (branch, {floating = false}) =>
+          FavoriteButton(isFavorite: branch.id == 1, onPressed: () {}),
       onChoose: (_) async {},
       tileProvider: FakeTileProvider(),
     ),

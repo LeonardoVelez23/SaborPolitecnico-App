@@ -21,6 +21,7 @@ class LocationFloatingCard extends StatelessWidget {
     required this.onChoose,
     required this.onDirections,
     this.onReviews,
+    this.favoriteButton,
     required this.onClose,
     this.distance,
     this.now,
@@ -36,6 +37,9 @@ class LocationFloatingCard extends StatelessWidget {
 
   /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
   final VoidCallback? onReviews;
+
+  /// Botón opcional para guardar o quitar el local de favoritos.
+  final Widget? favoriteButton;
   final VoidCallback onClose;
 
   @override
@@ -94,6 +98,7 @@ class LocationFloatingCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ?favoriteButton,
                   IconButton(
                     key: const Key('location_floating_card_close'),
                     onPressed: onClose,

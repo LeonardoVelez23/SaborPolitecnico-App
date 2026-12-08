@@ -140,6 +140,8 @@ Registro de lo que ya está hecho. Actualizar al terminar cada tarea (y hacer co
 
 - [x] **Recomendador de locales, fase 1** (08-12-2026; RF-89 a RF-91): calificar con 1–5 estrellas un pedido entregado (`OrderRatingCard`, `POST pedidos/:id/calificacion`), nota «4,6 ★ (32)» y tipo de cocina en Locales, y «Recomendados para «texto»» al buscar (`GET sucursales/recomendadas`, debounce 400 ms, error silencioso). Backend: etiquetas de cocina por restaurante, tabla `CalificacionesPedido` (migraciones `20261208000001` y `20261208000002`, sin aplicar en Supabase) y puntaje con nota bayesiana. Panel: etiquetas en el restaurante, «Mi restaurante» para el admin de restaurante y calificación por sucursal. Sin la nota de Google (Places API de pago y con restricciones). 549 tests backend, 292 admin, 743 app.
 
+- [x] **Mejoras de pedidos** (08-12-2026; RF-92 a RF-97): hora de retiro («Lo antes posible» o programada hoy/mañana, 15 min–24 h y dentro del horario; cocina ordenada por retiro), notas por producto (140 caracteres, en carrito, pedido y cocina), «Pedir de nuevo» desde un pedido entregado o cancelado, buscador del menú sin tildes, tiempo estimado «~N min» y «Listo aprox. a las HH:MM», y favoritos de productos y locales solo en el teléfono. Backend: migración `20261208000003` (sin aplicar en Supabase). 584 tests backend, 303 admin, 847 app.
+
 ## Pendiente
 
 - [x] **Módulo de administración web**: construido en Angular 22 y publicado en https://saborhub-74a63.web.app (03-12-2026); `CORS_ORIGIN` de Railway ya tiene su dominio.

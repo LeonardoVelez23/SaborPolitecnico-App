@@ -19,6 +19,7 @@ class Branch extends Equatable {
     this.cuisineTags = const [],
     this.ratingAverage,
     this.ratingCount = 0,
+    this.estimatedMinutes,
   });
 
   final int id;
@@ -50,6 +51,10 @@ class Branch extends Equatable {
   /// Cantidad de calificaciones recibidas.
   final int ratingCount;
 
+  /// Minutos aproximados de preparación (`tiempo_estimado_min`); `null` si el
+  /// local no lo informa.
+  final int? estimatedMinutes;
+
   /// Hay nota que mostrar.
   bool get hasRating => ratingCount > 0 && ratingAverage != null;
 
@@ -75,5 +80,6 @@ class Branch extends Equatable {
     cuisineTags,
     ratingAverage,
     ratingCount,
+    estimatedMinutes,
   ];
 }

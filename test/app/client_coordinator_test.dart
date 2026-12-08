@@ -1,4 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/menu/domain/entities/menu.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:sabor_politecnico/app/coordinators/reorder_usecase.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
 import 'package:sabor_politecnico/app/coordinators/menu_cart_mapper.dart';
 import 'package:sabor_politecnico/core/config/key_value_store.dart';
@@ -17,10 +24,13 @@ import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecas
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/menu/domain/entities/product.dart';
+import 'package:sabor_politecnico/features/menu/domain/usecases/get_menu_usecase.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 
 import '../helpers/branch_fixtures.dart';
 import '../helpers/push_fakes.dart';
+
+class _MockMenu extends Mock implements GetMenuUseCase {}
 
 class _RecordingCrashReporter extends NoopCrashReporter {
   final keys = <String, Object>{};
@@ -41,8 +51,11 @@ class _FakeCartRepo implements CartRepository {
   Future<Result<void>> saveCart(Cart cart) async => const Success(null);
 
   @override
-  Future<Result<PlacedOrder>> placeOrder(Cart cart, OrderMode mode) =>
-      throw UnimplementedError();
+  Future<Result<PlacedOrder>> placeOrder(
+    Cart cart,
+    OrderMode mode, {
+    DateTime? pickupAt,
+  }) => throw UnimplementedError();
 }
 
 void main() {
@@ -83,8 +96,10 @@ void main() {
     late FakeBranchesRepository branchRepo;
     late BranchViewModel branches;
     late CartViewModel cart;
+    late _MockMenu menu;
 
     setUp(() async {
+      menu = _MockMenu();
       push = FakePushMessaging();
       crashReporter = _RecordingCrashReporter();
       final prefs = StoreCatalogTopicPreferences(MemoryKeyValueStore());
@@ -96,6 +111,7 @@ void main() {
       );
       coordinator = ClientCoordinator(
         switchBranch: const SwitchBranchUseCase(),
+        reorder: ReorderUseCase(menu),
         catalogSync: catalogSync,
         crashReporter: crashReporter,
         pushNotifications: pushNotifications,
@@ -184,6 +200,188 @@ void main() {
         'Sabor Politécnico · Norte',
       );
       expect(coordinator.branchDisplayName(branches, 99), isNull);
+    });
+
+    group('reorder («Pedir de nuevo»)', () {
+      Product dish(int id, String name, {double price = 4, int stock = 10}) =>
+          Product(
+            id: id,
+            codigo: 'P$id',
+            nombre: name,
+            precio: price,
+            stock: stock,
+            disponible: true,
+            categoriaId: 1,
+            sucursalId: 1,
+          );
+
+      Order order({int? branchId = 1}) => Order(
+        id: 9,
+        createdAt: DateTime(2026, 12, 8, 12),
+        modalidad: OrderModality.enLinea,
+        estado: OrderStatus.entregado,
+        total: 12,
+        place: branchId == null
+            ? null
+            : OrderPlace(
+                restaurante: 'Sabor Politécnico',
+                sucursal: 'Principal',
+                sucursalId: branchId,
+              ),
+        lines: const [
+          OrderLine(
+            productoId: 1,
+            nombre: 'Seco',
+            cantidad: 2,
+            precioUnitario: 4,
+            subtotal: 8,
+            nota: 'sin cebolla',
+          ),
+          OrderLine(
+            productoId: 2,
+            nombre: 'Jugo',
+            cantidad: 5,
+            precioUnitario: 1,
+            subtotal: 5,
+          ),
+          OrderLine(
+            productoId: 3,
+            nombre: 'Postre',
+            cantidad: 1,
+            precioUnitario: 2,
+            subtotal: 2,
+          ),
+          OrderLine(
+            productoId: 4,
+            nombre: 'Café',
+            cantidad: 1,
+            precioUnitario: 1,
+            subtotal: 1,
+          ),
+        ],
+      );
+
+      void menuReturns(List<Product> products) =>
+          when(() => menu(any())).thenAnswer(
+            (_) async =>
+                Success(Menu(categories: const [], products: products)),
+          );
+
+      Future<Result<bool>> run({
+        Order? pedido,
+        Future<bool> Function()? confirm,
+      }) => coordinator.reorder(
+        order: pedido ?? order(),
+        branches: branches,
+        cart: cart,
+        confirmClearCart: confirm ?? () async => true,
+      );
+
+      test('llena el carrito: omite agotados e inexistentes, ajusta al stock, '
+          'avisa del precio y conserva las notas', () async {
+        menuReturns([
+          dish(1, 'Seco', price: 4.5),
+          dish(2, 'Jugo', price: 1, stock: 3),
+          dish(3, 'Postre', stock: 0),
+        ]);
+
+        final result = await run();
+
+        expect(result, const Success(true));
+        verify(() => menu(1)).called(1);
+        final items = cart.state.cart.items;
+        expect(items.map((i) => (i.product.id, i.cantidad)), [(1, 2), (2, 3)]);
+        expect(items.first.nota, 'sin cebolla');
+        expect(
+          cart.state.reorderNotice,
+          const ReorderNotice(
+            added: 2,
+            unavailable: ['Postre', 'Café'],
+            priceChanged: ['Seco'],
+            adjusted: ['Jugo'],
+          ),
+        );
+        // El menú sigue la sucursal del pedido.
+        await Future<void>.delayed(Duration.zero);
+        expect(branches.state.selected, principal);
+      });
+
+      test(
+        'con un carrito de otra sucursal pide confirmar y lo reemplaza',
+        () async {
+          menuReturns([dish(1, 'Seco')]);
+          cart.add(
+            const CartProduct(
+              id: 50,
+              nombre: 'Otro',
+              precio: 1,
+              stock: 5,
+              sucursalId: 2,
+            ),
+          );
+
+          final cancelled = await run(confirm: () async => false);
+          expect(cancelled, const Success(false));
+          expect(cart.state.cart.items.single.product.id, 50);
+
+          final done = await run(confirm: () async => true);
+          expect(done, const Success(true));
+          expect(cart.state.cart.items.map((i) => i.product.id), [1]);
+        },
+      );
+
+      test(
+        'del mismo carrito suma las cantidades sin pedir confirmar',
+        () async {
+          menuReturns([dish(1, 'Seco')]);
+          cart.add(toCartProduct(dish(1, 'Seco')));
+          var asked = false;
+
+          await run(
+            confirm: () async {
+              asked = true;
+              return true;
+            },
+          );
+
+          expect(asked, isFalse);
+          expect(cart.state.cart.quantityOf(1), 3);
+        },
+      );
+
+      test('si nada está disponible, falla sin tocar el carrito', () async {
+        menuReturns([dish(9, 'Otro')]);
+
+        final result = await run();
+
+        expect((result as Failed).failure.code, MessageCode.reorderNothing);
+        expect(cart.state.cart.isEmpty, isTrue);
+      });
+
+      test('sin red devuelve el error para reintentar', () async {
+        when(
+          () => menu(any()),
+        ).thenAnswer((_) async => const Failed(NetworkFailure('sin red')));
+
+        final result = await run();
+
+        expect((result as Failed).failure, isA<NetworkFailure>());
+        expect(cart.state.cart.isEmpty, isTrue);
+      });
+
+      test('sin sucursal en el pedido falla', () async {
+        final result = await run(pedido: order(branchId: null));
+        expect(result, isA<Failed<bool>>());
+        verifyNever(() => menu(any()));
+      });
+    });
+
+    test('pickupInfo usa el horario y el tiempo estimado de la sucursal', () {
+      final info = coordinator.pickupInfo(branches, 1);
+      expect(info.isOpenNow, isTrue);
+      expect(info.isOpenAt, isNull);
+      expect(coordinator.pickupInfo(branches, 2).isOpenNow, isFalse);
+      expect(coordinator.pickupInfo(branches, 99).isOpenNow, isTrue);
     });
   });
 }

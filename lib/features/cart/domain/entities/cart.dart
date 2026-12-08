@@ -4,10 +4,15 @@ import 'package:equatable/equatable.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 
 class CartItem extends Equatable {
-  const CartItem({required this.product, required this.cantidad});
+  const CartItem({required this.product, required this.cantidad, this.nota});
 
   final CartProduct product;
   final int cantidad;
+
+  /// Indicación para la cocina («sin cebolla»); `null` si no hay.
+  final String? nota;
+
+  bool get hasNote => nota != null;
 
   double get subtotal => product.precio * cantidad;
 
@@ -17,7 +22,7 @@ class CartItem extends Equatable {
   bool get canIncrease => cantidad < maxCantidad;
 
   @override
-  List<Object?> get props => [product, cantidad];
+  List<Object?> get props => [product, cantidad, nota];
 }
 
 /// Carrito de compras (RF-13). Inmutable: cada cambio devuelve uno nuevo.
@@ -28,6 +33,18 @@ class Cart extends Equatable {
 
   /// Igual que el backend: máximo 50 unidades de un producto por pedido.
   static const maxPorProducto = 50;
+
+  /// Largo máximo de la nota de un producto (igual que el backend).
+  static const maxNota = 140;
+
+  /// Nota sin espacios sobrantes y recortada al máximo; `null` si queda vacía.
+  static String? cleanNote(String? raw) {
+    final text = raw?.trim() ?? '';
+    if (text.isEmpty) return null;
+    return text.length > maxNota
+        ? text.substring(0, maxNota).trimRight()
+        : text;
+  }
 
   static int topeDe(CartProduct product) =>
       max(0, min(product.stock, maxPorProducto));
@@ -68,12 +85,34 @@ class Cart extends Equatable {
     if (nueva == 0) {
       if (index >= 0) next.removeAt(index);
     } else if (index >= 0) {
-      next[index] = CartItem(product: product, cantidad: nueva);
+      next[index] = CartItem(
+        product: product,
+        cantidad: nueva,
+        nota: next[index].nota,
+      );
     } else {
       next.add(CartItem(product: product, cantidad: nueva));
     }
     return Cart(next);
   }
+
+  /// Nota de un producto del carrito ([nota] vacía la quita). Si el producto
+  /// no está, no cambia nada.
+  Cart setNote(int productId, String? nota) {
+    final index = items.indexWhere((i) => i.product.id == productId);
+    if (index < 0) return this;
+    final next = [...items];
+    next[index] = CartItem(
+      product: next[index].product,
+      cantidad: next[index].cantidad,
+      nota: cleanNote(nota),
+    );
+    return Cart(next);
+  }
+
+  /// Nota de un producto, o `null`.
+  String? noteOf(int productId) =>
+      items.where((i) => i.product.id == productId).firstOrNull?.nota;
 
   /// Este carrito más los productos de [other] que no tiene (los de este
   /// mandan). Se usa para no perder lo guardado en el servidor.

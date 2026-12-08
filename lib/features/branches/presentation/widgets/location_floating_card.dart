@@ -106,7 +106,9 @@ class LocationFloatingCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (branch.hasRating || branch.cuisineTags.isNotEmpty)
+              if (branch.hasRating ||
+                  branch.cuisineTags.isNotEmpty ||
+                  showsEstimate(branch, isOpen: scheduleStatus.isOpen))
                 Padding(
                   padding: const EdgeInsets.only(right: 8, bottom: 2),
                   child: Wrap(
@@ -116,6 +118,10 @@ class LocationFloatingCard extends StatelessWidget {
                     children: [
                       BranchRatingText(branch: branch),
                       BranchCuisineText(branch: branch),
+                      BranchEstimateText(
+                        branch: branch,
+                        isOpen: scheduleStatus.isOpen,
+                      ),
                     ],
                   ),
                 ),

@@ -7,7 +7,8 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 /// Pedido de `GET /pedidos/mios`: `{id, fecha: 'AAAA-MM-DD', hora:
 /// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
 /// {fecha, valor, metodo_pago, numero_referencia, estado}, sucursal: {nombre,
-/// restaurante: {nombre}}, calificacion: 1..5 | null}`.
+/// restaurante: {nombre}}, calificacion: 1..5 | null, hora_retiro?,
+/// listo_estimado_en?}`; cada detalle puede traer `producto_id` y `nota`.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -40,10 +41,16 @@ abstract final class OrderModel {
         payment: _payment(json['pago']),
         place: OrderPlaceModel.fromJson(json['sucursal']),
         calificacion: _rating(json['calificacion']),
+        horaRetiro: _instant(json['hora_retiro']),
+        listoEstimadoEn: _instant(json['listo_estimado_en']),
       );
     }
     throw _invalid;
   }
+
+  /// Instante ISO 8601 (con zona) en hora local; `null` si falta o no se lee.
+  static DateTime? _instant(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
   /// Estrellas 1 a 5; cualquier otra cosa es "sin calificar".
   static int? _rating(Object? value) =>
@@ -65,6 +72,15 @@ abstract final class OrderModel {
         imageUrl: producto is Map
             ? parseImageUrl(producto['imagen_url'])
             : null,
+        productoId: switch ((json['producto_id'], producto)) {
+          (final int id, _) => id,
+          (_, {'id': final int id}) => id,
+          _ => null,
+        },
+        nota: switch (json['nota']) {
+          final String nota when nota.trim().isNotEmpty => nota.trim(),
+          _ => null,
+        },
         cantidad: cantidad,
         precioUnitario: precio.toDouble(),
         subtotal: subtotal.toDouble(),

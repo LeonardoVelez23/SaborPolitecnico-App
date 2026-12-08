@@ -3475,6 +3475,252 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, one{1 estrella} other{{count} estrellas}}'**
   String ratingStars(int count);
+
+  /// No description provided for @msgPickupTooSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una hora con al menos 15 minutos de anticipación.'**
+  String get msgPickupTooSoon;
+
+  /// No description provided for @msgPickupTooFar.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo puedes programar el retiro dentro de las próximas 24 horas.'**
+  String get msgPickupTooFar;
+
+  /// No description provided for @msgPickupOutsideHours.
+  ///
+  /// In es, this message translates to:
+  /// **'El local está cerrado a esa hora. Elige una hora dentro de su horario.'**
+  String get msgPickupOutsideHours;
+
+  /// No description provided for @msgPickupClosedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'El local está cerrado ahora. Programa una hora de retiro.'**
+  String get msgPickupClosedNow;
+
+  /// No description provided for @msgReorderNothing.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto de ese pedido está disponible ahora.'**
+  String get msgReorderNothing;
+
+  /// No description provided for @cartPickupTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuándo lo retiras?'**
+  String get cartPickupTitle;
+
+  /// No description provided for @cartPickupAsap.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo antes posible'**
+  String get cartPickupAsap;
+
+  /// No description provided for @cartPickupSchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Programar'**
+  String get cartPickupSchedule;
+
+  /// No description provided for @cartPickupAsapReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo en unos {minutes} min'**
+  String cartPickupAsapReady(int minutes);
+
+  /// No description provided for @cartPickupAsapPlain.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo preparan apenas llegue tu pedido.'**
+  String get cartPickupAsapPlain;
+
+  /// No description provided for @cartPickupClosedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Este local está cerrado ahora. Programa una hora de retiro.'**
+  String get cartPickupClosedNow;
+
+  /// No description provided for @cartPickupChosen.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro: {when}'**
+  String cartPickupChosen(String when);
+
+  /// No description provided for @cartPickupChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar hora'**
+  String get cartPickupChange;
+
+  /// No description provided for @cartPickupToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get cartPickupToday;
+
+  /// No description provided for @cartPickupTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get cartPickupTomorrow;
+
+  /// No description provided for @cartPickupWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'{day} a las {time}'**
+  String cartPickupWhen(String day, String time);
+
+  /// No description provided for @cartPickupPickerTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora de retiro'**
+  String get cartPickupPickerTitle;
+
+  /// No description provided for @cartPickupPickTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir hora: {time}'**
+  String cartPickupPickTime(String time);
+
+  /// No description provided for @cartPickupConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get cartPickupConfirm;
+
+  /// No description provided for @cartPickupHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre 15 minutos y 24 horas desde ahora.'**
+  String get cartPickupHint;
+
+  /// No description provided for @cartNoteAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar nota'**
+  String get cartNoteAdd;
+
+  /// No description provided for @cartNoteEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar nota'**
+  String get cartNoteEdit;
+
+  /// No description provided for @cartNoteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota para la cocina'**
+  String get cartNoteTitle;
+
+  /// No description provided for @cartNoteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ej.: sin cebolla'**
+  String get cartNoteHint;
+
+  /// No description provided for @cartNoteSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get cartNoteSave;
+
+  /// No description provided for @cartNoteRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar nota'**
+  String get cartNoteRemove;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: {note}'**
+  String noteLabel(String note);
+
+  /// No description provided for @orderReorder.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir de nuevo'**
+  String get orderReorder;
+
+  /// No description provided for @orderReorderBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Preparando tu carrito…'**
+  String get orderReorderBusy;
+
+  /// No description provided for @reorderAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, one{Agregamos 1 producto} other{Agregamos {count} productos}}'**
+  String reorderAdded(int count);
+
+  /// No description provided for @reorderUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No disponibles: {names}'**
+  String reorderUnavailable(String names);
+
+  /// No description provided for @reorderPriceChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambió el precio de {names}'**
+  String reorderPriceChanged(String names);
+
+  /// No description provided for @reorderAdjusted.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustamos la cantidad de {names}'**
+  String reorderAdjusted(String names);
+
+  /// No description provided for @reorderDismiss.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar resumen'**
+  String get reorderDismiss;
+
+  /// No description provided for @orderPickupAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Retiro programado: {when}'**
+  String orderPickupAt(String when);
+
+  /// No description provided for @orderReadyEstimate.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo aprox. a las {time}'**
+  String orderReadyEstimate(String time);
+
+  /// No description provided for @staffPickupAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Retira a las {time}'**
+  String staffPickupAt(String time);
+
+  /// No description provided for @staffPickupAtDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Retira {day} a las {time}'**
+  String staffPickupAtDay(String day, String time);
+
+  /// No description provided for @staffNoteLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota: {note}'**
+  String staffNoteLabel(String note);
+
+  /// No description provided for @branchEstimateLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'~{minutes} min'**
+  String branchEstimateLabel(int minutes);
+
+  /// No description provided for @branchEstimateSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo estimado {minutes, plural, one{1 minuto} other{{minutes} minutos}}'**
+  String branchEstimateSemantics(int minutes);
 }
 
 class _AppLocalizationsDelegate

@@ -27,6 +27,8 @@ import 'package:sabor_politecnico/features/notifications/presentation/viewmodels
 import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
@@ -155,6 +157,10 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
             context.read<BranchViewModel>(),
             id,
           ),
+          pickupInfoOf: (id) => factories.coordinator.pickupInfo(
+            context.read<BranchViewModel>(),
+            id,
+          ),
         ),
       ),
     ],
@@ -180,6 +186,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                 ),
                 openLink: factories.urlLauncher.openExternal,
                 createRatingViewModel: factories.createOrderRating,
+                onReorder: _reorderOf(context, factories.coordinator),
               );
             },
             routes: [
@@ -273,6 +280,7 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                         ),
                     openLink: factories.urlLauncher.openExternal,
                     createRatingViewModel: factories.createOrderRating,
+                    onReorder: _reorderOf(context, factories.coordinator),
                   );
                 },
               ),
@@ -302,6 +310,18 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     ],
   ),
 ];
+
+/// «Pedir de nuevo» del detalle de un pedido (une orders, menu y cart).
+Future<Result<bool>> Function(Order order) _reorderOf(
+  BuildContext context,
+  ClientCoordinator coordinator,
+) =>
+    (order) => coordinator.reorder(
+      order: order,
+      branches: context.read<BranchViewModel>(),
+      cart: context.read<CartViewModel>(),
+      confirmClearCart: () => showBranchSwitchDialog(context),
+    );
 
 Future<bool> _chooseBranch(
   BuildContext context,

@@ -2001,4 +2001,177 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get msgPickupTooSoon =>
+      'Elige una hora con al menos 15 minutos de anticipación.';
+
+  @override
+  String get msgPickupTooFar =>
+      'Solo puedes programar el retiro dentro de las próximas 24 horas.';
+
+  @override
+  String get msgPickupOutsideHours =>
+      'El local está cerrado a esa hora. Elige una hora dentro de su horario.';
+
+  @override
+  String get msgPickupClosedNow =>
+      'El local está cerrado ahora. Programa una hora de retiro.';
+
+  @override
+  String get msgReorderNothing =>
+      'Ningún producto de ese pedido está disponible ahora.';
+
+  @override
+  String get cartPickupTitle => '¿Cuándo lo retiras?';
+
+  @override
+  String get cartPickupAsap => 'Lo antes posible';
+
+  @override
+  String get cartPickupSchedule => 'Programar';
+
+  @override
+  String cartPickupAsapReady(int minutes) {
+    return 'Listo en unos $minutes min';
+  }
+
+  @override
+  String get cartPickupAsapPlain => 'Lo preparan apenas llegue tu pedido.';
+
+  @override
+  String get cartPickupClosedNow =>
+      'Este local está cerrado ahora. Programa una hora de retiro.';
+
+  @override
+  String cartPickupChosen(String when) {
+    return 'Retiro: $when';
+  }
+
+  @override
+  String get cartPickupChange => 'Cambiar hora';
+
+  @override
+  String get cartPickupToday => 'Hoy';
+
+  @override
+  String get cartPickupTomorrow => 'Mañana';
+
+  @override
+  String cartPickupWhen(String day, String time) {
+    return '$day a las $time';
+  }
+
+  @override
+  String get cartPickupPickerTitle => 'Hora de retiro';
+
+  @override
+  String cartPickupPickTime(String time) {
+    return 'Elegir hora: $time';
+  }
+
+  @override
+  String get cartPickupConfirm => 'Confirmar';
+
+  @override
+  String get cartPickupHint => 'Entre 15 minutos y 24 horas desde ahora.';
+
+  @override
+  String get cartNoteAdd => 'Agregar nota';
+
+  @override
+  String get cartNoteEdit => 'Editar nota';
+
+  @override
+  String get cartNoteTitle => 'Nota para la cocina';
+
+  @override
+  String get cartNoteHint => 'Ej.: sin cebolla';
+
+  @override
+  String get cartNoteSave => 'Guardar';
+
+  @override
+  String get cartNoteRemove => 'Quitar nota';
+
+  @override
+  String noteLabel(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String get orderReorder => 'Pedir de nuevo';
+
+  @override
+  String get orderReorderBusy => 'Preparando tu carrito…';
+
+  @override
+  String reorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Agregamos $count productos',
+      one: 'Agregamos 1 producto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reorderUnavailable(String names) {
+    return 'No disponibles: $names';
+  }
+
+  @override
+  String reorderPriceChanged(String names) {
+    return 'Cambió el precio de $names';
+  }
+
+  @override
+  String reorderAdjusted(String names) {
+    return 'Ajustamos la cantidad de $names';
+  }
+
+  @override
+  String get reorderDismiss => 'Cerrar resumen';
+
+  @override
+  String orderPickupAt(String when) {
+    return 'Retiro programado: $when';
+  }
+
+  @override
+  String orderReadyEstimate(String time) {
+    return 'Listo aprox. a las $time';
+  }
+
+  @override
+  String staffPickupAt(String time) {
+    return 'Retira a las $time';
+  }
+
+  @override
+  String staffPickupAtDay(String day, String time) {
+    return 'Retira $day a las $time';
+  }
+
+  @override
+  String staffNoteLabel(String note) {
+    return 'Nota: $note';
+  }
+
+  @override
+  String branchEstimateLabel(int minutes) {
+    return '~$minutes min';
+  }
+
+  @override
+  String branchEstimateSemantics(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutos',
+      one: '1 minuto',
+    );
+    return 'Tiempo estimado $_temp0';
+  }
 }

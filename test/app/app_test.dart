@@ -68,8 +68,11 @@ class _FakeCartRepository implements CartRepository {
   Future<Result<void>> saveCart(Cart cart) async => const Success(null);
 
   @override
-  Future<Result<PlacedOrder>> placeOrder(Cart cart, OrderMode mode) =>
-      throw UnimplementedError();
+  Future<Result<PlacedOrder>> placeOrder(
+    Cart cart,
+    OrderMode mode, {
+    DateTime? pickupAt,
+  }) => throw UnimplementedError();
 }
 
 /// Como [testWidgets], pero al final cierra la sesión para cancelar sus

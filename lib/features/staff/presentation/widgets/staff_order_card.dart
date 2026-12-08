@@ -102,12 +102,26 @@ class StaffOrderCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            if (order.horaRetiro case final pickup?) ...[
+              _PickupLine(pickup: pickup, now: now),
+              const SizedBox(height: 4),
+            ],
             for (final line in order.lines)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Text(
-                  '${line.cantidad} × ${line.nombre}',
-                  style: textTheme.bodyLarge,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${line.cantidad} × ${line.nombre}',
+                      style: textTheme.bodyLarge,
+                    ),
+                    if (line.nota case final nota?)
+                      _KitchenNote(
+                        key: Key('staff_note_${order.id}'),
+                        note: nota,
+                      ),
+                  ],
                 ),
               ),
             const SizedBox(height: 8),
@@ -164,6 +178,91 @@ class StaffOrderCard extends StatelessWidget {
                 ],
               ),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// «Retira a las 13:30» (con el día si no es hoy).
+class _PickupLine extends StatelessWidget {
+  const _PickupLine({required this.pickup, required this.now});
+
+  final DateTime pickup;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final material = MaterialLocalizations.of(context);
+    final time = material.formatTimeOfDay(
+      TimeOfDay.fromDateTime(pickup),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final sameDay =
+        pickup.year == now.year &&
+        pickup.month == now.month &&
+        pickup.day == now.day;
+    final text = sameDay
+        ? l10n.staffPickupAt(time)
+        : l10n.staffPickupAtDay(material.formatShortDate(pickup), time);
+    return Row(
+      key: const Key('staff_pickup'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.schedule, size: 18, color: context.colors.textPrimary),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: context.colors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Nota del cliente para la cocina, destacada: ícono, fondo de advertencia y
+/// «Nota: …» para el lector de pantalla.
+class _KitchenNote extends StatelessWidget {
+  const _KitchenNote({required this.note, super.key});
+
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = context.l10n.staffNoteLabel(note);
+    final colors = context.colors;
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 2, bottom: 4, left: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        decoration: BoxDecoration(
+          color: colors.warningMuted,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.sticky_note_2_outlined, size: 18, color: colors.warning),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: colors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
           ],
         ),
       ),

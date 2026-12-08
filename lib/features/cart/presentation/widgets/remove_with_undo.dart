@@ -14,6 +14,7 @@ void removeWithUndo(
 ) {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  final note = viewModel.state.cart.noteOf(product.id);
   viewModel.remove(product.id);
   messenger
     ..hideCurrentSnackBar()
@@ -21,7 +22,10 @@ void removeWithUndo(
       content: Text(l10n.cartItemRemoved(product.nombre)),
       action: SnackBarAction(
         label: l10n.undo,
-        onPressed: () => viewModel.setQuantity(product, quantity),
+        onPressed: () {
+          viewModel.setQuantity(product, quantity);
+          if (note != null) viewModel.setNote(product.id, note);
+        },
       ),
     );
 }

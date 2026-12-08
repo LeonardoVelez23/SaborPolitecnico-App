@@ -42,6 +42,7 @@ abstract final class BranchModel {
         cuisineTags: _tags(json['etiquetas_cocina']),
         ratingAverage: _rating(json['calificacion_promedio']),
         ratingCount: _count(json['calificaciones_total']),
+        estimatedMinutes: _minutes(json['tiempo_estimado_min']),
       );
     }
     throw _invalid;
@@ -75,6 +76,16 @@ abstract final class BranchModel {
       _ => null,
     };
     return number == null || number < 0 ? 0 : number;
+  }
+
+  /// Minutos enteros positivos (número o texto); si no, `null`.
+  static int? _minutes(Object? value) {
+    final number = switch (value) {
+      final num n when n.isFinite => n.round(),
+      final String s => int.tryParse(s.trim()),
+      _ => null,
+    };
+    return number == null || number <= 0 ? null : number;
   }
 
   static String? _text(Object? value) {

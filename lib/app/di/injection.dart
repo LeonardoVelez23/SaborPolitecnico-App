@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
+import 'package:sabor_politecnico/app/coordinators/reorder_usecase.dart';
 import 'package:sabor_politecnico/app/di/legal_version_adapter.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
 import 'package:sabor_politecnico/app/router/app_router.dart';
@@ -619,6 +620,7 @@ void _registerRouter() {
     ..registerLazySingleton(
       () => ClientCoordinator(
         switchBranch: sl(),
+        reorder: ReorderUseCase(sl()),
         catalogSync: sl(),
         crashReporter: sl(),
         pushNotifications: sl(),

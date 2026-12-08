@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
@@ -35,6 +36,8 @@ import 'package:sabor_politecnico/features/branches/presentation/views/locations
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
@@ -269,11 +272,16 @@ final _menuState = MenuState(
   ],
 );
 
+const _notaLarga =
+    'Sin cebolla ni picante, bien cocido y todo separado por favor, '
+    'es para una persona alérgica al maní';
+
 const _cartState = CartState(
   cart: Cart([
     CartItem(
       product: CartProduct(id: 1, nombre: _largo, precio: 14.9, stock: 50),
       cantidad: 50,
+      nota: _notaLarga,
     ),
     CartItem(
       product: CartProduct(id: 2, nombre: 'Jugo', precio: 1, stock: 3),
@@ -294,12 +302,15 @@ Map<String, dynamic> _pedidoJson(
   'estado': estado,
   'valor_total': 1234.5,
   'sucursal': _sucursalJson,
+  'hora_retiro': '2026-11-13T18:30:00.000Z',
+  if (estado == 'en preparación') 'listo_estimado_en': '2026-11-13T18:45:00Z',
   'detalles': [
     {
       'id': 1,
       'cantidad': 50,
       'precio_unitario': 14.9,
       'subtotal': 745,
+      'nota': _notaLarga,
       'producto': {'id': 1, 'nombre': _largo, 'imagen_codigo': 'bandeja_paisa'},
     },
     {
@@ -551,8 +562,15 @@ StaffOrder _staffOrder(int id, StaffOrderStatus estado, {TableRef? mesa}) =>
       clienteNombre: mesa == null
           ? 'María de los Ángeles Guadalupe Zambrano Vélez de la Cruz'
           : null,
+      horaRetiro: mesa == null
+          ? _staffNow.add(const Duration(minutes: 40))
+          : null,
       lines: const [
-        StaffOrderLine(nombre: 'Canastitas de Verde con Camarón', cantidad: 12),
+        StaffOrderLine(
+          nombre: 'Canastitas de Verde con Camarón',
+          cantidad: 12,
+          nota: _notaLarga,
+        ),
         StaffOrderLine(nombre: 'Limonada de Coco Frappé', cantidad: 3),
       ],
     );
@@ -668,6 +686,28 @@ final _screens = <String, Widget Function()>{
     value: _Cart(_cartState),
     child: const CartView(),
   ),
+  'Carrito (hora programada y aviso de pedir de nuevo)': () =>
+      BlocProvider<CartViewModel>.value(
+        value: _Cart(
+          CartState(
+            cart: _cartState.cart,
+            pickupAt: DateTime.now().add(const Duration(hours: 2)),
+            reorderNotice: const ReorderNotice(
+              added: 2,
+              unavailable: [_largo, 'Postre de la casa'],
+              priceChanged: ['Jugo'],
+              adjusted: [_largo],
+            ),
+          ),
+        ),
+        child: CartView(
+          pickupInfoOf: (_) => const PickupInfo(estimatedMinutes: 25),
+        ),
+      ),
+  'Carrito (local cerrado)': () => BlocProvider<CartViewModel>.value(
+    value: _Cart(_cartState),
+    child: CartView(pickupInfoOf: (_) => const PickupInfo(isOpenNow: false)),
+  ),
   'Mis pedidos': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),
     child: const OrdersView(),
@@ -714,6 +754,7 @@ final _screens = <String, Widget Function()>{
     value: _Orders(_ordersState),
     child: OrderDetailView(
       orderId: 41,
+      onReorder: (_) async => const Success(true),
       createRatingViewModel: (id) => OrderRatingViewModel(
         RateOrderUseCase(_RatingRepository()),
         orderId: id,

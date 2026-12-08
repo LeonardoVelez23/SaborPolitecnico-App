@@ -51,3 +51,39 @@ class BranchCuisineText extends StatelessWidget {
     );
   }
 }
+
+/// Tiempo estimado de preparación, «~15 min», solo con el local abierto. El
+/// lector de pantalla oye «Tiempo estimado 15 minutos».
+class BranchEstimateText extends StatelessWidget {
+  const BranchEstimateText({
+    required this.branch,
+    required this.isOpen,
+    super.key,
+  });
+
+  final Branch branch;
+  final bool isOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = branch.estimatedMinutes;
+    if (!isOpen || minutes == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return Semantics(
+      label: l10n.branchEstimateSemantics(minutes),
+      excludeSemantics: true,
+      child: Text(
+        l10n.branchEstimateLabel(minutes),
+        key: Key('branch_estimate_${branch.id}'),
+        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+          color: context.colors.textSecondary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// Hay tiempo estimado que mostrar ([isOpen] = el local atiende ahora).
+bool showsEstimate(Branch branch, {required bool isOpen}) =>
+    isOpen && branch.estimatedMinutes != null;

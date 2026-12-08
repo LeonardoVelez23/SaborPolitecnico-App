@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
 /// Tarjeta de un local en la lista de «Locales».
@@ -22,6 +23,7 @@ class LocationCard extends StatelessWidget {
     required this.onChoose,
     required this.onDirections,
     this.onReviews,
+    this.favoriteButton,
     this.distance,
     this.now,
     super.key,
@@ -38,6 +40,9 @@ class LocationCard extends StatelessWidget {
 
   /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
   final VoidCallback? onReviews;
+
+  /// Botón opcional para guardar o quitar el local de favoritos.
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -68,21 +73,29 @@ class LocationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LocationStatusBadge(
-                    open: scheduleStatus.isOpen,
-                    label: scheduleText,
-                  ),
-                  if (isNearest)
-                    LocationTagChip(
-                      label: l10n.locationNearest,
-                      background: colors.accentMuted,
-                      foreground: colors.accent,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        LocationStatusBadge(
+                          open: scheduleStatus.isOpen,
+                          label: scheduleText,
+                        ),
+                        if (isNearest)
+                          LocationTagChip(
+                            label: l10n.locationNearest,
+                            background: colors.accentMuted,
+                            foreground: colors.accent,
+                          ),
+                      ],
                     ),
+                  ),
+                  ?favoriteButton,
                 ],
               ),
               const SizedBox(height: 8),
@@ -100,6 +113,18 @@ class LocationCard extends StatelessWidget {
                   fontWeight: FontWeight.w500,
                 ),
               ),
+              if (branch.hasRating) ...[
+                const SizedBox(height: 4),
+                BranchRatingText(branch: branch),
+              ],
+              if (branch.cuisineTags.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                BranchCuisineText(branch: branch),
+              ],
+              if (showsEstimate(branch, isOpen: scheduleStatus.isOpen)) ...[
+                const SizedBox(height: 2),
+                BranchEstimateText(branch: branch, isOpen: true),
+              ],
               const SizedBox(height: 4),
               Text(
                 branch.direccion,

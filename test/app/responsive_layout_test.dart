@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
@@ -27,12 +28,16 @@ import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_recommendation.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
@@ -46,6 +51,9 @@ import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_vie
 import 'package:sabor_politecnico/features/menu/presentation/views/menu_view.dart';
 import 'package:sabor_politecnico/features/orders/data/models/order_model.dart';
 import 'package:sabor_politecnico/features/orders/data/models/payment_record_model.dart';
+import 'package:sabor_politecnico/features/orders/domain/repositories/orders_repository.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/rate_order_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_state.dart';
@@ -64,6 +72,7 @@ import 'package:sabor_politecnico/features/profile/presentation/views/edit_profi
 import 'package:sabor_politecnico/features/profile/presentation/views/privacy_view.dart';
 import 'package:sabor_politecnico/features/profile/presentation/views/profile_view.dart';
 import 'package:sabor_politecnico/features/menu/presentation/widgets/product_grid_card.dart';
+import 'package:sabor_politecnico/shared/widgets/favorite_button.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/restaurant_status.dart';
@@ -122,6 +131,15 @@ class _Branches extends MockCubit<BranchState> implements BranchViewModel {
     whenListen(this, const Stream<BranchState>.empty(), initialState: state);
   }
 }
+
+class _Locations extends MockCubit<LocationsState>
+    implements LocationsViewModel {
+  _Locations(LocationsState state) {
+    whenListen(this, const Stream<LocationsState>.empty(), initialState: state);
+  }
+}
+
+class _RatingRepository extends Mock implements OrdersRepository {}
 
 class _Cart extends MockCubit<CartState> implements CartViewModel {
   _Cart(CartState state) {
@@ -255,11 +273,16 @@ final _menuState = MenuState(
   ],
 );
 
+const _notaLarga =
+    'Sin cebolla ni picante, bien cocido y todo separado por favor, '
+    'es para una persona alérgica al maní';
+
 const _cartState = CartState(
   cart: Cart([
     CartItem(
       product: CartProduct(id: 1, nombre: _largo, precio: 14.9, stock: 50),
       cantidad: 50,
+      nota: _notaLarga,
     ),
     CartItem(
       product: CartProduct(id: 2, nombre: 'Jugo', precio: 1, stock: 3),
@@ -280,12 +303,15 @@ Map<String, dynamic> _pedidoJson(
   'estado': estado,
   'valor_total': 1234.5,
   'sucursal': _sucursalJson,
+  'hora_retiro': '2026-11-13T18:30:00.000Z',
+  if (estado == 'en preparación') 'listo_estimado_en': '2026-11-13T18:45:00Z',
   'detalles': [
     {
       'id': 1,
       'cantidad': 50,
       'precio_unitario': 14.9,
       'subtotal': 745,
+      'nota': _notaLarga,
       'producto': {'id': 1, 'nombre': _largo, 'imagen_codigo': 'bandeja_paisa'},
     },
     {
@@ -338,6 +364,33 @@ const _branches = [
     restauranteId: 2,
     restauranteNombre: 'Cafetería',
     abierta: false,
+  ),
+];
+
+const _ratedBranches = [
+  Branch(
+    id: 1,
+    nombre: 'Sucursal Campus Politécnico Bloque Norte',
+    direccion: 'Av. 10 de Agosto y calle Granda Centeno',
+    restauranteId: 1,
+    restauranteNombre: 'Restaurante Sabor Politécnico de Calceta',
+    abierta: true,
+    latitud: -0.8462,
+    longitud: -80.1652,
+    cuisineTags: ['mariscos', 'comida_tipica', 'parrilla', 'bebidas'],
+    ratingAverage: 4.6,
+    ratingCount: 1234,
+  ),
+  Branch(
+    id: 2,
+    nombre: 'Centro',
+    direccion: 'Calle Bolívar',
+    restauranteId: 2,
+    restauranteNombre: 'Cafetería',
+    abierta: false,
+    cuisineTags: ['cafeteria'],
+    ratingAverage: 3.0,
+    ratingCount: 1,
   ),
 ];
 
@@ -510,8 +563,15 @@ StaffOrder _staffOrder(int id, StaffOrderStatus estado, {TableRef? mesa}) =>
       clienteNombre: mesa == null
           ? 'María de los Ángeles Guadalupe Zambrano Vélez de la Cruz'
           : null,
+      horaRetiro: mesa == null
+          ? _staffNow.add(const Duration(minutes: 40))
+          : null,
       lines: const [
-        StaffOrderLine(nombre: 'Canastitas de Verde con Camarón', cantidad: 12),
+        StaffOrderLine(
+          nombre: 'Canastitas de Verde con Camarón',
+          cantidad: 12,
+          nota: _notaLarga,
+        ),
         StaffOrderLine(nombre: 'Limonada de Coco Frappé', cantidad: 3),
       ],
     );
@@ -589,7 +649,17 @@ final _screens = <String, Widget Function()>{
       notice:
           'Esta sucursal está cerrada ahora. Puedes ver el menú, pero no '
           'recibirá pedidos hasta que abra.',
+      favoriteProductIds: const {1},
+      favoriteAction: (p, {overImage = false}) => FavoriteButton(
+        isFavorite: p.id == 1,
+        elevated: overImage,
+        onPressed: () {},
+      ),
     ),
+  ),
+  'Menú (búsqueda vacía)': () => BlocProvider<MenuViewModel>.value(
+    value: _Menu(_menuState.copyWith(query: 'ceviche de camarón')),
+    child: MenuView(title: BranchTitle(branch: _branches.first, onTap: () {})),
   ),
   'Locales': () => MultiBlocProvider(
     providers: [
@@ -607,6 +677,9 @@ final _screens = <String, Widget Function()>{
       BlocProvider(create: (_) => LocationsViewModel()),
     ],
     child: LocationsView(
+      favoriteBranchIds: const {1},
+      favoriteAction: (branch, {floating = false}) =>
+          FavoriteButton(isFavorite: branch.id == 1, onPressed: () {}),
       onChoose: (_) async {},
       tileProvider: FakeTileProvider(),
     ),
@@ -627,9 +700,94 @@ final _screens = <String, Widget Function()>{
     value: _Cart(_cartState),
     child: const CartView(),
   ),
+  'Carrito (hora programada y aviso de pedir de nuevo)': () =>
+      BlocProvider<CartViewModel>.value(
+        value: _Cart(
+          CartState(
+            cart: _cartState.cart,
+            pickupAt: DateTime.now().add(const Duration(hours: 2)),
+            reorderNotice: const ReorderNotice(
+              added: 2,
+              unavailable: [_largo, 'Postre de la casa'],
+              priceChanged: ['Jugo'],
+              adjusted: [_largo],
+            ),
+          ),
+        ),
+        child: CartView(
+          pickupInfoOf: (_) => const PickupInfo(estimatedMinutes: 25),
+        ),
+      ),
+  'Carrito (local cerrado)': () => BlocProvider<CartViewModel>.value(
+    value: _Cart(_cartState),
+    child: CartView(pickupInfoOf: (_) => const PickupInfo(isOpenNow: false)),
+  ),
   'Mis pedidos': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),
     child: const OrdersView(),
+  ),
+  'Locales con recomendados': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<BranchViewModel>.value(
+        value: _Branches(
+          BranchState(
+            status: BranchStatus.ready,
+            branches: _ratedBranches,
+            selected: _ratedBranches.first,
+            userLocation: const GeoPoint(-0.8460, -80.1650),
+            distances: const {1: 1234567},
+          ),
+        ),
+      ),
+      BlocProvider<LocationsViewModel>.value(
+        value: _Locations(
+          LocationsState(
+            searchQuery: 'ceviche',
+            recommendationsQuery: 'ceviche',
+            recommendations: [
+              for (final branch in _ratedBranches)
+                BranchRecommendation(
+                  branch: branch,
+                  score: 5,
+                  distanceKm: 1234.5,
+                  matches: const [
+                    'Producto: Ceviche de camarón con patacones y mucho más',
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    ],
+    child: LocationsView(
+      onChoose: (_) async {},
+      tileProvider: FakeTileProvider(),
+    ),
+  ),
+  'Detalle del pedido (calificar)': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(_ordersState),
+    child: OrderDetailView(
+      orderId: 41,
+      onReorder: (_) async => const Success(true),
+      createRatingViewModel: (id) => OrderRatingViewModel(
+        RateOrderUseCase(_RatingRepository()),
+        orderId: id,
+      ),
+    ),
+  ),
+  'Detalle del pedido (calificado)': () => BlocProvider<OrdersViewModel>.value(
+    value: _Orders(
+      OrdersState(
+        status: OrdersStatus.ready,
+        orders: [
+          OrderModel.fromJson({
+            ..._pedidoJson(41, 'entregado', pagado: true),
+            'calificacion': 4,
+          }),
+        ],
+      ),
+    ),
+    child: const OrderDetailView(orderId: 41),
   ),
   'Detalle del pedido': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),

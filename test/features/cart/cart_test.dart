@@ -14,6 +14,7 @@ import 'package:sabor_politecnico/features/cart/data/models/cart_model.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
@@ -70,6 +71,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const Cart());
     registerFallbackValue(OrderMode.enLinea);
+    registerFallbackValue(const PickupInfo());
   });
 
   group('Cart', () {
@@ -167,7 +169,13 @@ void main() {
       );
 
       expect((result as Failed).failure.code, MessageCode.cartEmpty);
-      verifyNever(() => repository.placeOrder(any(), any()));
+      verifyNever(
+        () => repository.placeOrder(
+          any(),
+          any(),
+          pickupAt: any(named: 'pickupAt'),
+        ),
+      );
     });
 
     test(
@@ -222,7 +230,13 @@ void main() {
     blocTest<CartViewModel, CartState>(
       'al enviar con éxito vacía el carrito y guarda el pedido',
       setUp: () => when(
-        () => placeOrder(any(), any()),
+        () => placeOrder(
+          any(),
+          any(),
+          pickupAt: any(named: 'pickupAt'),
+          pickup: any(named: 'pickup'),
+          now: any(named: 'now'),
+        ),
       ).thenAnswer((_) async => const Success(PlacedOrder(id: 42, total: 2.5))),
       build: build,
       seed: () => CartState(cart: const Cart().add(almuerzo)),
@@ -241,9 +255,18 @@ void main() {
 
     blocTest<CartViewModel, CartState>(
       'si el servidor rechaza, conserva el carrito y muestra el error',
-      setUp: () => when(() => placeOrder(any(), any())).thenAnswer(
-        (_) async => const Failed(ServerFailure('Stock insuficiente')),
-      ),
+      setUp: () =>
+          when(
+            () => placeOrder(
+              any(),
+              any(),
+              pickupAt: any(named: 'pickupAt'),
+              pickup: any(named: 'pickup'),
+              now: any(named: 'now'),
+            ),
+          ).thenAnswer(
+            (_) async => const Failed(ServerFailure('Stock insuficiente')),
+          ),
       build: build,
       seed: () => CartState(cart: const Cart().add(almuerzo)),
       act: (vm) => vm.placeOrder(),
@@ -449,7 +472,15 @@ void main() {
           orden.add('guardar');
           return guardando.future;
         });
-        when(() => placeOrder(any(), any())).thenAnswer((_) async {
+        when(
+          () => placeOrder(
+            any(),
+            any(),
+            pickupAt: any(named: 'pickupAt'),
+            pickup: any(named: 'pickup'),
+            now: any(named: 'now'),
+          ),
+        ).thenAnswer((_) async {
           orden.add('pedido');
           return const Success(PlacedOrder(id: 7, total: 2.5));
         });
@@ -704,7 +735,15 @@ void main() {
     testWidgets('el carrito muestra el total y envía el pedido', (
       tester,
     ) async {
-      when(() => placeOrder(any(), any())).thenAnswer(
+      when(
+        () => placeOrder(
+          any(),
+          any(),
+          pickupAt: any(named: 'pickupAt'),
+          pickup: any(named: 'pickup'),
+          now: any(named: 'now'),
+        ),
+      ).thenAnswer(
         (_) async => const Failed(ServerFailure('Stock insuficiente')),
       );
       viewModel
@@ -717,11 +756,20 @@ void main() {
       expect(find.text('Almuerzo'), findsOneWidget);
 
       await tester.tap(find.text('Consumir aquí'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('cart_place_order')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('cart_place_order')));
       await tester.pumpAndSettle();
 
       final enviado = verify(
-        () => placeOrder(captureAny(), captureAny()),
+        () => placeOrder(
+          captureAny(),
+          captureAny(),
+          pickupAt: any(named: 'pickupAt'),
+          pickup: any(named: 'pickup'),
+          now: any(named: 'now'),
+        ),
       ).captured;
       expect((enviado[0] as Cart).unidades, 3);
       expect(enviado[1], OrderMode.presencial);

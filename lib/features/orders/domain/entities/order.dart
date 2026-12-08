@@ -63,7 +63,16 @@ class OrderLine extends Equatable {
     required this.subtotal,
     this.imagenCodigo,
     this.imageUrl,
+    this.productoId,
+    this.nota,
   });
+
+  /// Id del producto (para «Pedir de nuevo»); `null` si el servidor no lo
+  /// envió.
+  final int? productoId;
+
+  /// Indicación para la cocina que pidió el cliente; `null` si no hay.
+  final String? nota;
 
   final String nombre;
   final int cantidad;
@@ -82,6 +91,8 @@ class OrderLine extends Equatable {
     subtotal,
     imagenCodigo,
     imageUrl,
+    productoId,
+    nota,
   ];
 }
 
@@ -140,6 +151,9 @@ class Order extends Equatable {
     required this.lines,
     this.payment,
     this.place,
+    this.calificacion,
+    this.horaRetiro,
+    this.listoEstimadoEn,
   });
 
   final int id;
@@ -154,6 +168,29 @@ class Order extends Equatable {
 
   /// Dónde se hizo; `null` si el servidor no lo envió.
   final OrderPlace? place;
+
+  /// Estrellas (1 a 5) con que el cliente calificó el pedido; `null` si no.
+  final int? calificacion;
+
+  /// Hora de retiro programada (`hora_retiro`); `null` = lo antes posible.
+  final DateTime? horaRetiro;
+
+  /// Cuándo se estima que estará listo (`listo_estimado_en`); `null` si ya
+  /// está listo, terminó o el servidor no lo calcula.
+  final DateTime? listoEstimadoEn;
+
+  /// Se muestra la hora estimada: solo pedidos que aún no están listos.
+  bool get showsReadyEstimate =>
+      listoEstimadoEn != null &&
+      (estado == OrderStatus.solicitado ||
+          estado == OrderStatus.confirmado ||
+          estado == OrderStatus.enPreparacion);
+
+  /// Se puede pedir de nuevo: ya terminó (entregado o cancelado).
+  bool get canReorder => estado.isFinal;
+
+  /// Se puede calificar: entregado y todavía sin calificación.
+  bool get canRate => estado == OrderStatus.entregado && calificacion == null;
 
   bool get isActive => !estado.isFinal;
 
@@ -175,5 +212,8 @@ class Order extends Equatable {
     lines,
     payment,
     place,
+    calificacion,
+    horaRetiro,
+    listoEstimadoEn,
   ];
 }

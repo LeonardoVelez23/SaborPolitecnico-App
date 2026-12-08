@@ -994,5 +994,247 @@
   "msgEnterAdminIdentification": "Ingresa la identificación.",
   "msgEnterAdminNames": "Ingresa los nombres.",
   "msgEnterAdminSurnames": "Ingresa los apellidos.",
-  "msgEnterAdminEmail": "Ingresa el correo electrónico."
+  "msgEnterAdminEmail": "Ingresa el correo electrónico.",
+  "branchRatingLabel": "{rating} ★ ({count})",
+  "@branchRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "branchRatingSemantics": "{rating} de 5 estrellas, {count, plural, one{{count} calificación} other{{count} calificaciones}}",
+  "@branchRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cuisineMariscos": "Mariscos",
+  "cuisineComidaTipica": "Comida típica",
+  "cuisineParrilla": "Parrilla",
+  "cuisinePollo": "Pollo",
+  "cuisinePizza": "Pizza",
+  "cuisineHamburguesas": "Hamburguesas",
+  "cuisineComidaRapida": "Comida rápida",
+  "cuisineCafeteria": "Cafetería",
+  "cuisinePostres": "Postres",
+  "cuisineVegetariana": "Vegetariana",
+  "cuisineInternacional": "Internacional",
+  "cuisineBebidas": "Bebidas",
+  "recommendationsTitle": "Recomendados para «{query}»",
+  "@recommendationsTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRateTitle": "¿Cómo estuvo tu pedido?",
+  "orderRateSubmit": "Enviar calificación",
+  "orderRateThanks": "¡Gracias por tu calificación!",
+  "orderRated": "Calificaste con {count, plural, one{1 estrella} other{{count} estrellas}}",
+  "@orderRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStars": "{count, plural, one{1 estrella} other{{count} estrellas}}",
+  "@ratingStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msgPickupTooSoon": "Elige una hora con al menos 15 minutos de anticipación.",
+  "msgPickupTooFar": "Solo puedes programar el retiro dentro de las próximas 24 horas.",
+  "msgPickupOutsideHours": "El local está cerrado a esa hora. Elige una hora dentro de su horario.",
+  "msgPickupClosedNow": "El local está cerrado ahora. Programa una hora de retiro.",
+  "msgReorderNothing": "Ningún producto de ese pedido está disponible ahora.",
+  "cartPickupTitle": "¿Cuándo lo retiras?",
+  "cartPickupAsap": "Lo antes posible",
+  "cartPickupSchedule": "Programar",
+  "cartPickupAsapReady": "Listo en unos {minutes} min",
+  "@cartPickupAsapReady": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPickupAsapPlain": "Lo preparan apenas llegue tu pedido.",
+  "cartPickupClosedNow": "Este local está cerrado ahora. Programa una hora de retiro.",
+  "cartPickupChosen": "Retiro: {when}",
+  "@cartPickupChosen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupChange": "Cambiar hora",
+  "cartPickupToday": "Hoy",
+  "cartPickupTomorrow": "Mañana",
+  "cartPickupWhen": "{day} a las {time}",
+  "@cartPickupWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupPickerTitle": "Hora de retiro",
+  "cartPickupPickTime": "Elegir hora: {time}",
+  "@cartPickupPickTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupConfirm": "Confirmar",
+  "cartPickupHint": "Entre 15 minutos y 24 horas desde ahora.",
+  "cartNoteAdd": "Agregar nota",
+  "cartNoteEdit": "Editar nota",
+  "cartNoteTitle": "Nota para la cocina",
+  "cartNoteHint": "Ej.: sin cebolla",
+  "cartNoteSave": "Guardar",
+  "cartNoteRemove": "Quitar nota",
+  "noteLabel": "Nota: {note}",
+  "@noteLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReorder": "Pedir de nuevo",
+  "orderReorderBusy": "Preparando tu carrito…",
+  "reorderAdded": "{count, plural, one{Agregamos 1 producto} other{Agregamos {count} productos}}",
+  "@reorderAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderUnavailable": "No disponibles: {names}",
+  "@reorderUnavailable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderPriceChanged": "Cambió el precio de {names}",
+  "@reorderPriceChanged": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderAdjusted": "Ajustamos la cantidad de {names}",
+  "@reorderAdjusted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderDismiss": "Cerrar resumen",
+  "orderPickupAt": "Retiro programado: {when}",
+  "@orderPickupAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReadyEstimate": "Listo aprox. a las {time}",
+  "@orderReadyEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupAt": "Retira a las {time}",
+  "@staffPickupAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupAtDay": "Retira {day} a las {time}",
+  "@staffPickupAtDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNoteLabel": "Nota: {note}",
+  "@staffNoteLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "branchEstimateLabel": "~{minutes} min",
+  "@branchEstimateLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "branchEstimateSemantics": "Tiempo estimado {minutes, plural, one{1 minuto} other{{minutes} minutos}}",
+  "@branchEstimateSemantics": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "menuSearchLabel": "Buscar en el menú",
+  "menuSearchClear": "Limpiar búsqueda",
+  "menuSearchEmptyTitle": "No encontramos «{query}»",
+  "@menuSearchEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSearchEmptyMessage": "Prueba con otro nombre o ingrediente.",
+  "menuSearchOtherCategoriesMessage": "Hay coincidencias en otras categorías del menú.",
+  "menuSearchAllCategories": "Ver en todas las categorías",
+  "favoritesChip": "Favoritos",
+  "favoriteAdd": "Agregar a favoritos",
+  "favoriteRemove": "Quitar de favoritos",
+  "favoriteAdded": "Guardado en favoritos",
+  "favoriteRemoved": "Quitado de favoritos",
+  "menuFavoritesEmptyTitle": "Aún no tienes favoritos aquí",
+  "menuFavoritesEmptyMessage": "Toca el corazón de un producto para guardarlo aquí",
+  "locationsFavoritesEmptyTitle": "Aún no tienes locales favoritos",
+  "locationsFavoritesEmptyMessage": "Toca el corazón de un local para guardarlo aquí."
 }

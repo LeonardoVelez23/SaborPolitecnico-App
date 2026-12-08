@@ -26,7 +26,7 @@ int? _int(Object? value) => switch (value) {
 /// Pedido de `GET /pedidos` para el personal: `{id, fecha, hora, modalidad,
 /// estado, valor_total, empleado_id, empleado_preparacion_id, cliente:
 /// {nombres, apellidos, es_consumidor_final}, mesa: {id, nombre}, detalles:
-/// [{cantidad, producto: {nombre}}]}`.
+/// [{cantidad, nota?, producto: {nombre}}], hora_retiro?}`.
 abstract final class StaffOrderModel {
   static List<StaffOrder> listFromJson(Object? json) =>
       _list(json).map(fromJson).toList();
@@ -52,6 +52,10 @@ abstract final class StaffOrderModel {
                 _ => '',
               },
               cantidad: _int(d['cantidad']) ?? 0,
+              nota: switch (d['nota']) {
+                final String nota when nota.trim().isNotEmpty => nota.trim(),
+                _ => null,
+              },
             ),
       ],
       mesa: switch (json['mesa']) {
@@ -63,6 +67,10 @@ abstract final class StaffOrderModel {
       clienteNombre: _clientName(json['cliente']),
       empleadoId: _int(json['empleado_id']),
       preparacionId: _int(json['empleado_preparacion_id']),
+      horaRetiro: switch (json['hora_retiro']) {
+        final String iso => DateTime.tryParse(iso)?.toLocal(),
+        _ => null,
+      },
     );
   }
 

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/coordinators/menu_cart_mapper.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/app/shell/favorite_actions.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/widgets/open_store.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/widgets/remote_notices.dart';
@@ -71,6 +73,10 @@ class _BranchMenuViewState extends State<BranchMenuView> {
           final offline = context.select<MenuViewModel, bool>(
             (vm) => vm.state.fromOfflineCache,
           );
+          final favoriteProductIds = context
+              .select<FavoritesViewModel, Set<int>>(
+                (vm) => vm.state.productIds,
+              );
           return MenuView(
             title: BranchTitle(branch: branch, onTap: widget.onOpenBranches),
             notice: !branch.abierta
@@ -85,6 +91,13 @@ class _BranchMenuViewState extends State<BranchMenuView> {
                 open: widget.openStore,
               ),
             ),
+            favoriteProductIds: favoriteProductIds,
+            favoriteAction: (product, {overImage = false}) =>
+                ProductFavoriteButton(
+                  key: Key('product_favorite_${product.id}'),
+                  productId: product.id,
+                  elevated: overImage,
+                ),
             productAction: (product) => AddToCartButton(
               product: toCartProduct(product),
               closed: !branch.abierta,

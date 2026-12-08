@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_card.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
@@ -20,6 +21,7 @@ class LocationFloatingCard extends StatelessWidget {
     required this.onChoose,
     required this.onDirections,
     this.onReviews,
+    this.favoriteButton,
     required this.onClose,
     this.distance,
     this.now,
@@ -35,6 +37,9 @@ class LocationFloatingCard extends StatelessWidget {
 
   /// Abre las reseñas de Google; `null` si la sucursal no tiene id (RF-88).
   final VoidCallback? onReviews;
+
+  /// Botón opcional para guardar o quitar el local de favoritos.
+  final Widget? favoriteButton;
   final VoidCallback onClose;
 
   @override
@@ -93,6 +98,7 @@ class LocationFloatingCard extends StatelessWidget {
                       ),
                     ),
                   ),
+                  ?favoriteButton,
                   IconButton(
                     key: const Key('location_floating_card_close'),
                     onPressed: onClose,
@@ -105,6 +111,25 @@ class LocationFloatingCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (branch.hasRating ||
+                  branch.cuisineTags.isNotEmpty ||
+                  showsEstimate(branch, isOpen: scheduleStatus.isOpen))
+                Padding(
+                  padding: const EdgeInsets.only(right: 8, bottom: 2),
+                  child: Wrap(
+                    spacing: 12,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      BranchRatingText(branch: branch),
+                      BranchCuisineText(branch: branch),
+                      BranchEstimateText(
+                        branch: branch,
+                        isOpen: scheduleStatus.isOpen,
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 8),

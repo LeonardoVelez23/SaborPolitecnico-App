@@ -5,7 +5,7 @@ import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 
 /// Respuesta de `GET/PUT carrito`:
-/// `{items: [{producto_id, cantidad, producto: {...}}]}`.
+/// `{items: [{producto_id, cantidad, nota?, producto: {...}}]}`.
 abstract final class CartModel {
   static Cart fromJson(Object? json) {
     if (json case {'items': final List<Object?> items}) {
@@ -15,13 +15,14 @@ abstract final class CartModel {
           .map(_item)
           .fold<Cart>(
             const Cart(),
-            (cart, item) => cart.setQuantity(item.$1, item.$2),
+            (cart, item) =>
+                cart.setQuantity(item.$1, item.$2).setNote(item.$1.id, item.$3),
           );
     }
     throw const ServerException.of(MessageCode.unexpectedResponse);
   }
 
-  static (CartProduct, int) _item(Object? json) {
+  static (CartProduct, int, String?) _item(Object? json) {
     if (json case {
       'cantidad': final int cantidad,
       'producto':
@@ -50,6 +51,10 @@ abstract final class CartModel {
           },
         ),
         cantidad,
+        switch (json) {
+          {'nota': final String nota} => Cart.cleanNote(nota),
+          _ => null,
+        },
       );
     }
     throw const ServerException.of(MessageCode.unexpectedResponse);
@@ -59,7 +64,11 @@ abstract final class CartModel {
   static Map<String, Object> toJson(Cart cart) => {
     'items': [
       for (final item in cart.items)
-        {'producto_id': item.product.id, 'cantidad': item.cantidad},
+        {
+          'producto_id': item.product.id,
+          'cantidad': item.cantidad,
+          'nota': ?item.nota,
+        },
     ],
   };
 }

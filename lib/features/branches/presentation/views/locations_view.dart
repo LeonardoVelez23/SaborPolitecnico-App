@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/branches/presentation/widgets/locatio
 import 'package:sabor_politecnico/features/branches/presentation/widgets/locations_sheet.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/map_camera_animator.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/open_directions.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/recommendations_section.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
@@ -34,6 +35,8 @@ import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 class LocationsView extends StatefulWidget {
   const LocationsView({
     required this.onChoose,
+    this.favoriteBranchIds = const <int>{},
+    this.favoriteAction,
     this.tileProvider,
     this.showMapTiles = true,
     this.launchUri = defaultExternalLauncher,
@@ -46,6 +49,13 @@ class LocationsView extends StatefulWidget {
   /// Acción al tocar "Elegir" en un local (selecciona la sucursal y abre el
   /// menú, respetando la regla del carrito de otra sucursal).
   final Future<void> Function(Branch branch) onChoose;
+
+  /// IDs de sucursales marcadas como favoritas en el teléfono.
+  final Set<int> favoriteBranchIds;
+
+  /// Botón de favorito por local. [floating] es `true` en la tarjeta flotante
+  /// sobre el mapa y `false` en la lista.
+  final Widget Function(Branch branch, {bool floating})? favoriteAction;
 
   /// Proveedor de teselas del mapa; en pruebas se inyecta un doble sin red.
   final TileProvider? tileProvider;
@@ -238,6 +248,8 @@ class _LocationsViewState extends State<LocationsView>
       state.branches,
       distances: state.distances,
       onlyOpen: locState.onlyOpen,
+      onlyFavorites: locState.onlyFavorites,
+      favoriteIds: widget.favoriteBranchIds,
       restaurantId: locState.restaurantId,
       searchQuery: locState.searchQuery,
       now: widget.now,
@@ -346,6 +358,10 @@ class _LocationsViewState extends State<LocationsView>
                             onChoose: () => widget.onChoose(branch),
                             onDirections: () => _onDirections(branch),
                             onReviews: _reviewsCallback(branch),
+                            favoriteButton: widget.favoriteAction?.call(
+                              branch,
+                              floating: true,
+                            ),
                             onClose: locationsVm.clearSelection,
                           ),
                         ),
@@ -406,6 +422,10 @@ class _LocationsViewState extends State<LocationsView>
                       onChoose: () => widget.onChoose(branch),
                       onDirections: () => _onDirections(branch),
                       onReviews: _reviewsCallback(branch),
+                      favoriteButton: widget.favoriteAction?.call(
+                        branch,
+                        floating: true,
+                      ),
                       onClose: locationsVm.clearSelection,
                     ),
                   ),
@@ -464,21 +484,42 @@ class _LocationsViewState extends State<LocationsView>
             searchController: _searchController,
             locState: locState,
             restaurants: restaurants,
-            onSearchChanged: locationsVm.setSearchQuery,
+            onSearchChanged: (query) =>
+                locationsVm.setSearchQuery(query, location: state.userLocation),
             onClearSearch: () {
               _searchController.clear();
               locationsVm.setSearchQuery('');
             },
+            onToggleFavorites: locationsVm.toggleOnlyFavorites,
             onToggleOpenNow: locationsVm.toggleOnlyOpen,
             onToggleRestaurant: locationsVm.toggleRestaurant,
           ),
         ),
       ),
+      if (locState.searchQuery.trim().length >= 2 &&
+          locState.recommendations.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: listPadding.copyWith(top: 0, bottom: 12),
+            child: RecommendationsSection(
+              query: locState.recommendationsQuery,
+              recommendations: locState.recommendations,
+              onChoose: (branch) => widget.onChoose(branch),
+            ),
+          ),
+        ),
       if (filtered.isEmpty)
         SliverToBoxAdapter(
           child: Padding(
             padding: listPadding,
-            child: EmptyFilteredLocations(onClearFilters: _clearFilters),
+            child: EmptyFilteredLocations(
+              onClearFilters: _clearFilters,
+              onlyFavoritesEmpty:
+                  locState.onlyFavorites &&
+                  !locState.onlyOpen &&
+                  locState.restaurantId == null &&
+                  locState.searchQuery.trim().isEmpty,
+            ),
           ),
         )
       else
@@ -499,6 +540,10 @@ class _LocationsViewState extends State<LocationsView>
                 onChoose: () => widget.onChoose(branch),
                 onDirections: () => _onDirections(branch),
                 onReviews: _reviewsCallback(branch),
+                favoriteButton: widget.favoriteAction?.call(
+                  branch,
+                  floating: false,
+                ),
               );
             },
           ),

@@ -9,13 +9,21 @@ import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 /// Producto en formato de lista: se usa en pantallas angostas (≤360 dp) y
 /// con letra grande, donde la cuadrícula no cabe.
 class ProductCard extends StatelessWidget {
-  const ProductCard({required this.product, this.action, super.key});
+  const ProductCard({
+    required this.product,
+    this.action,
+    this.favoriteButton,
+    super.key,
+  });
 
   final Product product;
 
   /// Control para pedirlo (p. ej. "Agregar" al carrito); solo se muestra si
   /// el producto se puede pedir.
   final Widget? action;
+
+  /// Botón opcional para guardar o quitar el producto de favoritos.
+  final Widget? favoriteButton;
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +49,20 @@ class ProductCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    product.nombre,
-                    style: textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: mutedText,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          product.nombre,
+                          style: textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: mutedText,
+                          ),
+                        ),
+                      ),
+                      ?favoriteButton,
+                    ],
                   ),
                   if (product.descripcion case final descripcion?) ...[
                     const SizedBox(height: 2),

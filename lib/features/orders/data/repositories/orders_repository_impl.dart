@@ -37,4 +37,13 @@ class OrdersRepositoryImpl implements OrdersRepository {
       return Failed(e.toFailure());
     }
   }
+
+  @override
+  Future<Result<int>> rateOrder(int orderId, int stars) async {
+    try {
+      return Success(await _remote.rateOrder(orderId, stars));
+    } on AppException catch (e) {
+      return Failed(e.toFailure());
+    }
+  }
 }

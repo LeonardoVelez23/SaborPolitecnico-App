@@ -1903,4 +1903,315 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get msgEnterAdminEmail => 'Enter the email.';
+
+  @override
+  String branchRatingLabel(String rating, int count) {
+    return '$rating ★ ($count)';
+  }
+
+  @override
+  String branchRatingSemantics(String rating, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ratings',
+      one: '$count rating',
+    );
+    return '$rating out of 5 stars, $_temp0';
+  }
+
+  @override
+  String get cuisineMariscos => 'Seafood';
+
+  @override
+  String get cuisineComidaTipica => 'Local cuisine';
+
+  @override
+  String get cuisineParrilla => 'Grill';
+
+  @override
+  String get cuisinePollo => 'Chicken';
+
+  @override
+  String get cuisinePizza => 'Pizza';
+
+  @override
+  String get cuisineHamburguesas => 'Burgers';
+
+  @override
+  String get cuisineComidaRapida => 'Fast food';
+
+  @override
+  String get cuisineCafeteria => 'Café';
+
+  @override
+  String get cuisinePostres => 'Desserts';
+
+  @override
+  String get cuisineVegetariana => 'Vegetarian';
+
+  @override
+  String get cuisineInternacional => 'International';
+
+  @override
+  String get cuisineBebidas => 'Drinks';
+
+  @override
+  String recommendationsTitle(String query) {
+    return 'Recommended for “$query”';
+  }
+
+  @override
+  String get orderRateTitle => 'How was your order?';
+
+  @override
+  String get orderRateSubmit => 'Submit rating';
+
+  @override
+  String get orderRateThanks => 'Thanks for your rating!';
+
+  @override
+  String orderRated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return 'You rated $_temp0';
+  }
+
+  @override
+  String ratingStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get msgPickupTooSoon => 'Pick a time at least 15 minutes from now.';
+
+  @override
+  String get msgPickupTooFar =>
+      'You can only schedule pickup within the next 24 hours.';
+
+  @override
+  String get msgPickupOutsideHours =>
+      'The place is closed at that time. Pick a time within its opening hours.';
+
+  @override
+  String get msgPickupClosedNow =>
+      'The place is closed right now. Schedule a pickup time.';
+
+  @override
+  String get msgReorderNothing =>
+      'None of the products in that order are available right now.';
+
+  @override
+  String get cartPickupTitle => 'When will you pick it up?';
+
+  @override
+  String get cartPickupAsap => 'As soon as possible';
+
+  @override
+  String get cartPickupSchedule => 'Schedule';
+
+  @override
+  String cartPickupAsapReady(int minutes) {
+    return 'Ready in about $minutes min';
+  }
+
+  @override
+  String get cartPickupAsapPlain =>
+      'They start preparing as soon as your order arrives.';
+
+  @override
+  String get cartPickupClosedNow =>
+      'This place is closed right now. Schedule a pickup time.';
+
+  @override
+  String cartPickupChosen(String when) {
+    return 'Pickup: $when';
+  }
+
+  @override
+  String get cartPickupChange => 'Change time';
+
+  @override
+  String get cartPickupToday => 'Today';
+
+  @override
+  String get cartPickupTomorrow => 'Tomorrow';
+
+  @override
+  String cartPickupWhen(String day, String time) {
+    return '$day at $time';
+  }
+
+  @override
+  String get cartPickupPickerTitle => 'Pickup time';
+
+  @override
+  String cartPickupPickTime(String time) {
+    return 'Choose time: $time';
+  }
+
+  @override
+  String get cartPickupConfirm => 'Confirm';
+
+  @override
+  String get cartPickupHint => 'Between 15 minutes and 24 hours from now.';
+
+  @override
+  String get cartNoteAdd => 'Add note';
+
+  @override
+  String get cartNoteEdit => 'Edit note';
+
+  @override
+  String get cartNoteTitle => 'Note for the kitchen';
+
+  @override
+  String get cartNoteHint => 'E.g. no onions';
+
+  @override
+  String get cartNoteSave => 'Save';
+
+  @override
+  String get cartNoteRemove => 'Remove note';
+
+  @override
+  String noteLabel(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String get orderReorder => 'Order again';
+
+  @override
+  String get orderReorderBusy => 'Preparing your cart…';
+
+  @override
+  String reorderAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'We added $count products',
+      one: 'We added 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String reorderUnavailable(String names) {
+    return 'Unavailable: $names';
+  }
+
+  @override
+  String reorderPriceChanged(String names) {
+    return 'The price changed for $names';
+  }
+
+  @override
+  String reorderAdjusted(String names) {
+    return 'We adjusted the quantity of $names';
+  }
+
+  @override
+  String get reorderDismiss => 'Dismiss summary';
+
+  @override
+  String orderPickupAt(String when) {
+    return 'Scheduled pickup: $when';
+  }
+
+  @override
+  String orderReadyEstimate(String time) {
+    return 'Ready around $time';
+  }
+
+  @override
+  String staffPickupAt(String time) {
+    return 'Pickup at $time';
+  }
+
+  @override
+  String staffPickupAtDay(String day, String time) {
+    return 'Pickup $day at $time';
+  }
+
+  @override
+  String staffNoteLabel(String note) {
+    return 'Note: $note';
+  }
+
+  @override
+  String branchEstimateLabel(int minutes) {
+    return '~$minutes min';
+  }
+
+  @override
+  String branchEstimateSemantics(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return 'Estimated time $_temp0';
+  }
+
+  @override
+  String get menuSearchLabel => 'Search the menu';
+
+  @override
+  String get menuSearchClear => 'Clear search';
+
+  @override
+  String menuSearchEmptyTitle(String query) {
+    return 'We couldn\'t find “$query”';
+  }
+
+  @override
+  String get menuSearchEmptyMessage => 'Try another name or ingredient.';
+
+  @override
+  String get menuSearchOtherCategoriesMessage =>
+      'There are matches in other categories of the menu.';
+
+  @override
+  String get menuSearchAllCategories => 'See in all categories';
+
+  @override
+  String get favoritesChip => 'Favorites';
+
+  @override
+  String get favoriteAdd => 'Add to favorites';
+
+  @override
+  String get favoriteRemove => 'Remove from favorites';
+
+  @override
+  String get favoriteAdded => 'Saved to favorites';
+
+  @override
+  String get favoriteRemoved => 'Removed from favorites';
+
+  @override
+  String get menuFavoritesEmptyTitle => 'No favorites here yet';
+
+  @override
+  String get menuFavoritesEmptyMessage =>
+      'Tap the heart on a product to save it here';
+
+  @override
+  String get locationsFavoritesEmptyTitle => 'No favorite locations yet';
+
+  @override
+  String get locationsFavoritesEmptyMessage =>
+      'Tap the heart on a location to save it here.';
 }

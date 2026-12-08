@@ -6,14 +6,19 @@ import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/order_rating_card.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
+import 'package:sabor_politecnico/shared/widgets/note_text.dart';
+import 'package:sabor_politecnico/shared/widgets/pickup_label.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
@@ -29,10 +34,22 @@ class OrderDetailView extends StatelessWidget {
     this.cardPaymentEnabled = true,
     this.reviewUriOf,
     this.openLink,
+    this.createRatingViewModel,
+    this.onReorder,
+    this.clock,
     super.key,
   });
 
   final int orderId;
+
+  /// «Pedir de nuevo»: arma el carrito con los productos del pedido. Devuelve
+  /// `Success(true)` si quedó listo, `Success(false)` si el cliente canceló y
+  /// `Failed` si no se pudo. Lo arma `app/router`: `orders` no conoce `cart`
+  /// ni `menu`. `null` oculta el botón.
+  final Future<Result<bool>> Function(Order order)? onReorder;
+
+  /// Reloj (en los tests, uno fijo).
+  final DateTime Function()? clock;
 
   /// Si es falso (Remote Config, RF-53, CA-52), no se ofrece pagar con
   /// tarjeta y se indica pagar en caja. El backend aplica sus reglas igual.
@@ -44,6 +61,10 @@ class OrderDetailView extends StatelessWidget {
 
   /// Abre un enlace fuera de la app.
   final Future<bool> Function(Uri url)? openLink;
+
+  /// Crea el viewmodel para calificar el pedido; `null` oculta la tarjeta de
+  /// calificar (la calificación ya hecha sí se muestra).
+  final OrderRatingViewModel Function(int orderId)? createRatingViewModel;
 
   /// Abre la página de pago de Payphone (en los tests, una función falsa).
   final OpenPaymentPage openPage;
@@ -73,6 +94,11 @@ class OrderDetailView extends StatelessWidget {
                 cardPaymentEnabled: cardPaymentEnabled,
                 reviewUri: _reviewUri(order),
                 openLink: openLink,
+                createRatingViewModel: createRatingViewModel,
+                onReorder: onReorder,
+                now: (clock ?? DateTime.now)(),
+                onRated: () =>
+                    unawaited(context.read<OrdersViewModel>().load()),
               ),
               (OrdersStatus.loading, _) => const LoadingView(),
               _ => MessageView(
@@ -114,9 +140,18 @@ class _Detail extends StatelessWidget {
     required this.paying,
     required this.onPay,
     required this.cardPaymentEnabled,
+    required this.onRated,
+    required this.now,
+    this.onReorder,
+    this.createRatingViewModel,
     this.reviewUri,
     this.openLink,
   });
+
+  final OrderRatingViewModel Function(int orderId)? createRatingViewModel;
+  final VoidCallback onRated;
+  final Future<Result<bool>> Function(Order order)? onReorder;
+  final DateTime now;
 
   final Uri? reviewUri;
   final Future<bool> Function(Uri url)? openLink;
@@ -154,6 +189,29 @@ class _Detail extends StatelessWidget {
           const SizedBox(height: 8),
           _PlaceLine(place: place),
         ],
+        if (order.horaRetiro case final pickup? when order.isActive) ...[
+          const SizedBox(height: 8),
+          _InfoLine(
+            key: const Key('order_pickup'),
+            icon: Icons.schedule,
+            text: context.l10n.orderPickupAt(pickupLabel(context, pickup, now)),
+          ),
+        ],
+        if (order.showsReadyEstimate) ...[
+          const SizedBox(height: 8),
+          _InfoLine(
+            key: const Key('order_ready_estimate'),
+            icon: Icons.timer_outlined,
+            text: context.l10n.orderReadyEstimate(
+              MaterialLocalizations.of(context).formatTimeOfDay(
+                TimeOfDay.fromDateTime(order.listoEstimadoEn!),
+                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
+                  context,
+                ),
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         if (order.estado == OrderStatus.cancelado)
           InfoBanner(message: l10n.orderCancelledInfo)
@@ -183,8 +241,14 @@ class _Detail extends StatelessWidget {
                     semanticLabel: line.nombre,
                   ),
                   title: Text(line.nombre),
-                  subtitle: Text(
-                    '${line.cantidad} × ${formatMoney(line.precioUnitario)}',
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${line.cantidad} × ${formatMoney(line.precioUnitario)}',
+                      ),
+                      if (line.nota case final nota?) NoteText(note: nota),
+                    ],
                   ),
                   trailing: Text(
                     formatMoney(line.subtotal),
@@ -284,6 +348,19 @@ class _Detail extends StatelessWidget {
             ],
           ),
         ),
+        if (order.canReorder && onReorder != null) ...[
+          const SizedBox(height: 24),
+          _ReorderButton(order: order, onReorder: onReorder!),
+        ],
+        if (order.canRate && createRatingViewModel != null ||
+            order.calificacion != null) ...[
+          const SizedBox(height: 24),
+          OrderRatingCard(
+            order: order,
+            createViewModel: createRatingViewModel,
+            onRated: onRated,
+          ),
+        ],
         if (reviewUri case final url?) ...[
           const SizedBox(height: 24),
           _ReviewInvite(url: url, openLink: openLink),
@@ -291,6 +368,79 @@ class _Detail extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Una línea con ícono (retiro programado, hora estimada).
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.text, super.key});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Icon(icon, size: 18, color: context.colors.textMuted),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: context.colors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// «Pedir de nuevo»: llena el carrito con los productos del pedido y lleva a
+/// él; si falla avisa con «Reintentar».
+class _ReorderButton extends StatefulWidget {
+  const _ReorderButton({required this.order, required this.onReorder});
+
+  final Order order;
+  final Future<Result<bool>> Function(Order order) onReorder;
+
+  @override
+  State<_ReorderButton> createState() => _ReorderButtonState();
+}
+
+class _ReorderButtonState extends State<_ReorderButton> {
+  bool _busy = false;
+
+  Future<void> _reorder() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final router = GoRouter.maybeOf(context);
+    final result = await widget.onReorder(widget.order);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result) {
+      case Success(value: true):
+        router?.go(AppRoutes.cart);
+      case Success():
+        break;
+      case Failed(:final failure):
+        messenger.showAppSnackBar(
+          content: Text(l10n.failure(failure)),
+          action: failure.code == MessageCode.reorderNothing
+              ? null
+              : SnackBarAction(label: l10n.retry, onPressed: _reorder),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => BusyButton(
+    key: const Key('order_reorder'),
+    label: context.l10n.orderReorder,
+    busy: _busy,
+    onPressed: _reorder,
+  );
 }
 
 /// Invitación discreta a reseñar en Google (RF-88). Nunca ofrece nada a

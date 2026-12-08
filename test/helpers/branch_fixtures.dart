@@ -1,6 +1,8 @@
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_recommendation.dart';
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 
@@ -29,15 +31,33 @@ class FakeBranchesRepository implements BranchesRepository {
     this.branches = const [principal],
     this.savedId,
     this.failure,
+    this.recommendations = const [],
+    this.recommendFailure,
   });
 
   List<Branch> branches;
   int? savedId;
   Failure? failure;
+  List<BranchRecommendation> recommendations;
+  Failure? recommendFailure;
+
+  /// Consultas recibidas por `recommendBranches` (texto y ubicación).
+  final List<(String, GeoPoint?)> recommendCalls = [];
 
   @override
   Future<Result<List<Branch>>> getBranches() async =>
       failure != null ? Failed(failure!) : Success(branches);
+
+  @override
+  Future<Result<List<BranchRecommendation>>> recommendBranches(
+    String query, {
+    GeoPoint? location,
+  }) async {
+    recommendCalls.add((query, location));
+    return recommendFailure != null
+        ? Failed(recommendFailure!)
+        : Success(recommendations);
+  }
 
   @override
   Future<int?> getSavedBranchId() async => savedId;

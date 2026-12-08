@@ -12,6 +12,8 @@ abstract interface class OrdersRemoteDataSource {
   Future<Uri> startCardPayment(int orderId);
 
   Future<List<PaymentRecord>> getMyPayments();
+
+  Future<int> rateOrder(int orderId, int stars);
 }
 
 class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
@@ -40,4 +42,14 @@ class OrdersRemoteDataSourceImpl implements OrdersRemoteDataSource {
   @override
   Future<List<PaymentRecord>> getMyPayments() async =>
       PaymentRecordModel.listFromJson(await _client.get('pagos/mios'));
+
+  @override
+  Future<int> rateOrder(int orderId, int stars) async {
+    final data = await _client.post(
+      'pedidos/$orderId/calificacion',
+      data: {'estrellas': stars},
+    );
+    final saved = data is Map ? data['estrellas'] : null;
+    return saved is int && saved >= 1 && saved <= 5 ? saved : stars;
+  }
 }

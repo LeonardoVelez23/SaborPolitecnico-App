@@ -1,6 +1,11 @@
 import 'dart:async';
 
+import 'package:sabor_politecnico/app/coordinators/reorder_usecase.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/core/push/catalog_sync.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/google_review_links.dart';
@@ -18,12 +23,14 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 class ClientCoordinator {
   const ClientCoordinator({
     required this._switchBranch,
+    required this._reorder,
     required this.catalogSync,
     required this._crashReporter,
     required this.pushNotifications,
   });
 
   final SwitchBranchUseCase _switchBranch;
+  final ReorderUseCase _reorder;
   final CatalogSync catalogSync;
   final CrashReporter _crashReporter;
   final PushNotifications pushNotifications;
@@ -44,6 +51,49 @@ class ClientCoordinator {
       selectBranch: branches.select,
     );
     return outcome.changed;
+  }
+
+  /// «Pedir de nuevo»: llena el carrito con los productos de [order] según el
+  /// menú vigente de su sucursal. Si el carrito es de otra sucursal pide
+  /// confirmar ([confirmClearCart]) y lo reemplaza. Devuelve `Success(true)`
+  /// si quedó listo, `Success(false)` si el cliente no quiso y `Failed` si no
+  /// se pudo (sin red, nada disponible).
+  Future<Result<bool>> reorder({
+    required Order order,
+    required BranchViewModel branches,
+    required CartViewModel cart,
+    required Future<bool> Function() confirmClearCart,
+  }) async {
+    final planned = await _reorder(order);
+    if (planned case Failed(:final failure)) return Failed(failure);
+    final plan = (planned as Success<ReorderPlan>).value;
+    final cartBranch = cart.state.cart.sucursalId;
+    final replace = cartBranch != null && cartBranch != plan.branchId;
+    if (replace && !await confirmClearCart()) return const Success(false);
+    cart.applyReorder(plan.items, plan.notice, replace: replace);
+    unawaited(branches.selectById(plan.branchId));
+    return const Success(true);
+  }
+
+  /// Horario y tiempo estimado de una sucursal cargada, para la hora de
+  /// retiro del carrito (sin restricción si no se conoce).
+  PickupInfo pickupInfo(BranchViewModel branches, int branchId) {
+    final branch = branches.state.branches
+        .where((b) => b.id == branchId)
+        .firstOrNull;
+    if (branch == null) return const PickupInfo();
+    final schedule = branch.horario;
+    return PickupInfo(
+      estimatedMinutes: branch.estimatedMinutes,
+      isOpenNow: branchScheduleStatus(branch).isOpen,
+      isOpenAt: schedule == null
+          ? null
+          : (moment) => evaluateBranchSchedule(
+              schedule,
+              fallbackOpen: true,
+              now: moment,
+            ).isOpen,
+    );
   }
 
   /// Un carrito guardado (quizá desde otro teléfono) manda: el menú muestra

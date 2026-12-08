@@ -8,12 +8,17 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/note_sheet.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/pickup_section.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/quantity_stepper.dart';
+import 'package:sabor_politecnico/features/cart/presentation/widgets/reorder_notice_banner.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/remove_with_undo.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
 import 'package:sabor_politecnico/shared/widgets/error_banner.dart';
+import 'package:sabor_politecnico/shared/widgets/note_text.dart';
 import 'package:sabor_politecnico/shared/widgets/product_image.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
@@ -23,9 +28,22 @@ import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 class CartView extends StatelessWidget {
   const CartView({
     this.branchNameOf,
+    this.pickupInfoOf,
+    this.pickPickup = showPickupSheet,
+    this.clock,
     this.cardPaymentEnabled = true,
     super.key,
   });
+
+  /// Lo que se sabe de la sucursal del carrito para la hora de retiro
+  /// (horario y tiempo estimado); lo arma el router (RF-37).
+  final PickupInfo Function(int sucursalId)? pickupInfoOf;
+
+  /// Selector de la hora de retiro (en los tests, uno falso).
+  final PickupPicker pickPickup;
+
+  /// Reloj (en los tests, uno fijo).
+  final DateTime Function()? clock;
 
   /// Si es falso (Remote Config, RF-53), la nota remite solo a la caja.
   final bool cardPaymentEnabled;
@@ -74,6 +92,12 @@ class CartView extends StatelessWidget {
           : _CartContent(
               cardPaymentEnabled: cardPaymentEnabled,
               state: state,
+              pickupInfo: switch (state.cart.sucursalId) {
+                final id? => pickupInfoOf?.call(id) ?? const PickupInfo(),
+                null => const PickupInfo(),
+              },
+              pickPickup: pickPickup,
+              clock: clock ?? DateTime.now,
               branchName: switch (state.cart.sucursalId) {
                 final id? => branchNameOf?.call(id),
                 null => null,
@@ -111,10 +135,16 @@ class _CartContent extends StatelessWidget {
   const _CartContent({
     required this.state,
     required this.cardPaymentEnabled,
+    required this.pickupInfo,
+    required this.pickPickup,
+    required this.clock,
     this.branchName,
   });
 
   final CartState state;
+  final PickupInfo pickupInfo;
+  final PickupPicker pickPickup;
+  final DateTime Function() clock;
   final bool cardPaymentEnabled;
 
   /// Sucursal donde se hará el pedido; `null` si no se conoce.
@@ -125,7 +155,21 @@ class _CartContent extends StatelessWidget {
     final l10n = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final viewModel = context.read<CartViewModel>();
+    final now = clock();
+    Future<void> schedule() async {
+      final picked = await pickPickup(context, now, state.pickupAt);
+      if (picked != null) viewModel.selectPickup(picked);
+    }
+
     final items = [
+      if (state.reorderNotice case final notice?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: ReorderNoticeBanner(
+            notice: notice,
+            onDismiss: viewModel.dismissReorderNotice,
+          ),
+        ),
       if (branchName case final name?)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -191,6 +235,17 @@ class _CartContent extends StatelessWidget {
                     ? null
                     : (selection) => viewModel.selectMode(selection.first),
               ),
+              if (state.mode == OrderMode.enLinea) ...[
+                const SizedBox(height: 12),
+                PickupSection(
+                  pickupAt: state.pickupAt,
+                  info: pickupInfo,
+                  now: now,
+                  enabled: !state.isSubmitting,
+                  onAsap: () => viewModel.selectPickup(null),
+                  onSchedule: schedule,
+                ),
+              ],
               const SizedBox(height: 16),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -222,7 +277,7 @@ class _CartContent extends StatelessWidget {
                 key: const Key('cart_place_order'),
                 label: l10n.cartPlaceOrder,
                 busy: state.isSubmitting,
-                onPressed: viewModel.placeOrder,
+                onPressed: () => viewModel.placeOrder(pickup: pickupInfo),
               ),
             ],
           ),
@@ -273,7 +328,7 @@ class _CartContent extends StatelessWidget {
 }
 
 /// Alto mínimo para dejar el total y el botón fijos abajo.
-const double _minHeightForFixedSummary = 520;
+const double _minHeightForFixedSummary = 680;
 
 class _CartItemTile extends StatelessWidget {
   const _CartItemTile({required this.item, required this.busy});
@@ -353,6 +408,10 @@ class _CartItemTile extends StatelessWidget {
                               color: colors.textMuted,
                             ),
                           ),
+                        if (item.nota case final nota?) ...[
+                          const SizedBox(height: 4),
+                          NoteText(note: nota),
+                        ],
                       ],
                     ),
                   ),
@@ -379,6 +438,28 @@ class _CartItemTile extends StatelessWidget {
                 onIncrease: busy || !item.canIncrease
                     ? null
                     : () => viewModel.add(item.product),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: Key('cart_note_${item.product.id}'),
+                  style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          final note = await showNoteSheet(
+                            context,
+                            initial: item.nota,
+                          );
+                          if (note != null) {
+                            viewModel.setNote(item.product.id, note);
+                          }
+                        },
+                  icon: const Icon(Icons.edit_note, size: 20),
+                  label: Text(
+                    item.hasNote ? l10n.cartNoteEdit : l10n.cartNoteAdd,
+                  ),
+                ),
               ),
             ],
           ),

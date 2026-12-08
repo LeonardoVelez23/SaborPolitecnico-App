@@ -11,9 +11,16 @@ abstract final class StaffRules {
     StaffOrderStatus.enPreparacion,
   };
 
-  /// Cola de cocina (RF-58): por preparar, del más antiguo al más nuevo.
+  /// Cola de cocina (RF-58): por preparar, ordenada por la hora en que debe
+  /// estar listo (`COALESCE(hora_retiro, creación)`): primero el retiro más
+  /// próximo; los pedidos sin hora cuentan desde que se hicieron.
   static List<StaffOrder> kitchenQueue(Iterable<StaffOrder> orders) =>
-      _oldestFirst(orders.where((o) => _kitchen.contains(o.estado)));
+      orders.where((o) => _kitchen.contains(o.estado)).toList()..sort((a, b) {
+        final byDue = a.dueAt.compareTo(b.dueAt);
+        if (byDue != 0) return byDue;
+        final byDate = a.createdAt.compareTo(b.createdAt);
+        return byDate != 0 ? byDate : a.id.compareTo(b.id);
+      });
 
   /// Listos para servir (RF-57), del más antiguo al más nuevo.
   static List<StaffOrder> readyQueue(Iterable<StaffOrder> orders) =>

@@ -13,9 +13,13 @@ class CartRepositoryImpl implements CartRepository {
   final CartRemoteDataSource _remote;
 
   @override
-  Future<Result<PlacedOrder>> placeOrder(Cart cart, OrderMode mode) async {
+  Future<Result<PlacedOrder>> placeOrder(
+    Cart cart,
+    OrderMode mode, {
+    DateTime? pickupAt,
+  }) async {
     try {
-      return Success(await _remote.placeOrder(cart, mode));
+      return Success(await _remote.placeOrder(cart, mode, pickupAt: pickupAt));
     } on AppException catch (e) {
       return Failed(e.toFailure());
     }

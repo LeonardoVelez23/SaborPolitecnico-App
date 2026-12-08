@@ -689,5 +689,247 @@
   "msgEnterAdminIdentification": "Enter the ID number.",
   "msgEnterAdminNames": "Enter the first names.",
   "msgEnterAdminSurnames": "Enter the last names.",
-  "msgEnterAdminEmail": "Enter the email."
+  "msgEnterAdminEmail": "Enter the email.",
+  "branchRatingLabel": "{rating} ★ ({count})",
+  "@branchRatingLabel": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "branchRatingSemantics": "{rating} out of 5 stars, {count, plural, one{{count} rating} other{{count} ratings}}",
+  "@branchRatingSemantics": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cuisineMariscos": "Seafood",
+  "cuisineComidaTipica": "Local cuisine",
+  "cuisineParrilla": "Grill",
+  "cuisinePollo": "Chicken",
+  "cuisinePizza": "Pizza",
+  "cuisineHamburguesas": "Burgers",
+  "cuisineComidaRapida": "Fast food",
+  "cuisineCafeteria": "Café",
+  "cuisinePostres": "Desserts",
+  "cuisineVegetariana": "Vegetarian",
+  "cuisineInternacional": "International",
+  "cuisineBebidas": "Drinks",
+  "recommendationsTitle": "Recommended for “{query}”",
+  "@recommendationsTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "orderRateTitle": "How was your order?",
+  "orderRateSubmit": "Submit rating",
+  "orderRateThanks": "Thanks for your rating!",
+  "orderRated": "You rated {count, plural, one{1 star} other{{count} stars}}",
+  "@orderRated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ratingStars": "{count, plural, one{1 star} other{{count} stars}}",
+  "@ratingStars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "msgPickupTooSoon": "Pick a time at least 15 minutes from now.",
+  "msgPickupTooFar": "You can only schedule pickup within the next 24 hours.",
+  "msgPickupOutsideHours": "The place is closed at that time. Pick a time within its opening hours.",
+  "msgPickupClosedNow": "The place is closed right now. Schedule a pickup time.",
+  "msgReorderNothing": "None of the products in that order are available right now.",
+  "cartPickupTitle": "When will you pick it up?",
+  "cartPickupAsap": "As soon as possible",
+  "cartPickupSchedule": "Schedule",
+  "cartPickupAsapReady": "Ready in about {minutes} min",
+  "@cartPickupAsapReady": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPickupAsapPlain": "They start preparing as soon as your order arrives.",
+  "cartPickupClosedNow": "This place is closed right now. Schedule a pickup time.",
+  "cartPickupChosen": "Pickup: {when}",
+  "@cartPickupChosen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupChange": "Change time",
+  "cartPickupToday": "Today",
+  "cartPickupTomorrow": "Tomorrow",
+  "cartPickupWhen": "{day} at {time}",
+  "@cartPickupWhen": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupPickerTitle": "Pickup time",
+  "cartPickupPickTime": "Choose time: {time}",
+  "@cartPickupPickTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupConfirm": "Confirm",
+  "cartPickupHint": "Between 15 minutes and 24 hours from now.",
+  "cartNoteAdd": "Add note",
+  "cartNoteEdit": "Edit note",
+  "cartNoteTitle": "Note for the kitchen",
+  "cartNoteHint": "E.g. no onions",
+  "cartNoteSave": "Save",
+  "cartNoteRemove": "Remove note",
+  "noteLabel": "Note: {note}",
+  "@noteLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReorder": "Order again",
+  "orderReorderBusy": "Preparing your cart…",
+  "reorderAdded": "{count, plural, one{We added 1 product} other{We added {count} products}}",
+  "@reorderAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reorderUnavailable": "Unavailable: {names}",
+  "@reorderUnavailable": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderPriceChanged": "The price changed for {names}",
+  "@reorderPriceChanged": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderAdjusted": "We adjusted the quantity of {names}",
+  "@reorderAdjusted": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderDismiss": "Dismiss summary",
+  "orderPickupAt": "Scheduled pickup: {when}",
+  "@orderPickupAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReadyEstimate": "Ready around {time}",
+  "@orderReadyEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupAt": "Pickup at {time}",
+  "@staffPickupAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupAtDay": "Pickup {day} at {time}",
+  "@staffPickupAtDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffNoteLabel": "Note: {note}",
+  "@staffNoteLabel": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "branchEstimateLabel": "~{minutes} min",
+  "@branchEstimateLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "branchEstimateSemantics": "Estimated time {minutes, plural, one{1 minute} other{{minutes} minutes}}",
+  "@branchEstimateSemantics": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "menuSearchLabel": "Search the menu",
+  "menuSearchClear": "Clear search",
+  "menuSearchEmptyTitle": "We couldn't find “{query}”",
+  "@menuSearchEmptyTitle": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "menuSearchEmptyMessage": "Try another name or ingredient.",
+  "menuSearchOtherCategoriesMessage": "There are matches in other categories of the menu.",
+  "menuSearchAllCategories": "See in all categories",
+  "favoritesChip": "Favorites",
+  "favoriteAdd": "Add to favorites",
+  "favoriteRemove": "Remove from favorites",
+  "favoriteAdded": "Saved to favorites",
+  "favoriteRemoved": "Removed from favorites",
+  "menuFavoritesEmptyTitle": "No favorites here yet",
+  "menuFavoritesEmptyMessage": "Tap the heart on a product to save it here",
+  "locationsFavoritesEmptyTitle": "No favorite locations yet",
+  "locationsFavoritesEmptyMessage": "Tap the heart on a location to save it here."
 }

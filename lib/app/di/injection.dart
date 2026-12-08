@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
+import 'package:sabor_politecnico/app/coordinators/reorder_usecase.dart';
 import 'package:sabor_politecnico/app/di/legal_version_adapter.dart';
 import 'package:sabor_politecnico/app/di/staff_menu_adapter.dart';
 import 'package:sabor_politecnico/app/router/app_router.dart';
@@ -60,6 +61,9 @@ import 'package:sabor_politecnico/core/config/remote_app_config.dart';
 import 'package:sabor_politecnico/core/crash/crash_preferences.dart';
 import 'package:sabor_politecnico/core/crash/crash_reporter.dart';
 import 'package:sabor_politecnico/core/crash/firebase_crash_reporter.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_repository.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_repository_impl.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
 import 'package:sabor_politecnico/core/images/cached_remote_image_provider.dart';
 import 'package:sabor_politecnico/core/images/remote_image_provider.dart';
 import 'package:sabor_politecnico/core/network/cache_policy.dart';
@@ -117,6 +121,7 @@ import 'package:sabor_politecnico/features/branches/data/repositories/branches_r
 import 'package:sabor_politecnico/features/branches/domain/repositories/branches_repository.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_usecases.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/nearest_branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/usecases/recommend_branches_usecase.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
@@ -144,7 +149,9 @@ import 'package:sabor_politecnico/features/orders/domain/repositories/orders_rep
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_orders_usecase.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/get_my_payments_usecase.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
+import 'package:sabor_politecnico/features/orders/domain/usecases/rate_order_usecase.dart';
 import 'package:sabor_politecnico/features/orders/domain/usecases/start_card_payment_usecase.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/profile/data/datasources/profile_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/profile_repository_impl.dart';
@@ -215,6 +222,7 @@ void configureDependencies({
   AppConfig? appConfig,
   CrashReporter? crashReporter,
   KeyValueStore? keyValueStore,
+  FavoritesRepository? favoritesRepository,
   PushMessaging? pushMessaging,
   AppSettingsOpener? appSettingsOpener,
   UrlLauncher? urlLauncher,
@@ -237,6 +245,7 @@ void configureDependencies({
     crashReporter: crashReporter,
     keyValueStore: keyValueStore,
   );
+  _registerFavorites(favoritesRepository: favoritesRepository);
   _registerAuth(
     biometricAuthenticator: biometricAuthenticator,
     biometricStorage: biometricStorage,
@@ -372,7 +381,8 @@ void _registerBranches({
     ..registerLazySingleton(() => LocateBranchesUseCase(sl()))
     ..registerLazySingleton(SwitchBranchUseCase.new)
     ..registerFactory(() => BranchViewModel(sl(), sl(), sl()))
-    ..registerFactory(LocationsViewModel.new);
+    ..registerLazySingleton(() => RecommendBranchesUseCase(sl()))
+    ..registerFactory(() => LocationsViewModel(recommend: sl()));
 }
 
 void _registerMenu() {
@@ -446,6 +456,15 @@ void _registerAppConfig({
     ..registerLazySingleton(() => CrashReportingSettings(sl(), sl()))
     ..registerFactory(() => CrashReportsViewModel(sl()))
     ..registerFactory(() => UpdateNoticeViewModel(sl(), sl()));
+}
+
+/// Favoritos locales del dispositivo (productos y sucursales).
+void _registerFavorites({FavoritesRepository? favoritesRepository}) {
+  sl
+    ..registerLazySingleton<FavoritesRepository>(
+      () => favoritesRepository ?? FavoritesRepositoryImpl(sl()),
+    )
+    ..registerFactory(() => FavoritesViewModel(sl()));
 }
 
 /// Notificaciones push del pedido (RF-46, RF-47).
@@ -531,6 +550,10 @@ void _registerOrders() {
     ..registerLazySingleton<OrdersRepository>(() => OrdersRepositoryImpl(sl()))
     ..registerLazySingleton(() => GetMyOrdersUseCase(sl()))
     ..registerLazySingleton(() => StartCardPaymentUseCase(sl()))
+    ..registerLazySingleton(() => RateOrderUseCase(sl()))
+    ..registerFactoryParam<OrderRatingViewModel, int, void>(
+      (orderId, _) => OrderRatingViewModel(sl(), orderId: orderId),
+    )
     // El intervalo de Mis pedidos viene de Remote Config (RF-53).
     ..registerFactory(
       () => OrdersViewModel(
@@ -611,6 +634,7 @@ void _registerRouter() {
     ..registerLazySingleton(
       () => ClientCoordinator(
         switchBranch: sl(),
+        reorder: ReorderUseCase(sl()),
         catalogSync: sl(),
         crashReporter: sl(),
         pushNotifications: sl(),
@@ -636,7 +660,10 @@ void _registerRouter() {
         createLocations: () => sl<LocationsViewModel>(),
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
+        createFavorites: () => sl<FavoritesViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
+        createOrderRating: (orderId) =>
+            sl<OrderRatingViewModel>(param1: orderId),
         createProfile: () => sl<ProfileViewModel>(),
         createBiometricOffer: () => sl<BiometricOfferViewModel>(),
         createTileProvider: () => sl<TileProvider>(),

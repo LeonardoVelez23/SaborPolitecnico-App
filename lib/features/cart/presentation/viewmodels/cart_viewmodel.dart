@@ -5,6 +5,8 @@ import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
@@ -20,7 +22,11 @@ class CartViewModel extends Cubit<CartState> {
     this._saveCart, {
     this.saveDelay = const Duration(milliseconds: 500),
     this.retryDelay = const Duration(seconds: 10),
-  }) : super(const CartState());
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now,
+       super(const CartState());
+
+  final DateTime Function() _clock;
 
   final PlaceOrderUseCase _placeOrder;
   final LoadCartUseCase _loadCart;
@@ -73,9 +79,41 @@ class CartViewModel extends Cubit<CartState> {
 
   void clear() => _edit(const Cart());
 
+  /// Nota de un producto del carrito (vacía = sin nota), hasta 140
+  /// caracteres.
+  void setNote(int productId, String? nota) =>
+      _edit(state.cart.setNote(productId, nota));
+
   void selectMode(OrderMode mode) => emit(state.copyWith(mode: mode));
 
-  Future<void> placeOrder() async {
+  /// Hora de retiro programada; `null` vuelve a «lo antes posible».
+  void selectPickup(DateTime? pickupAt) =>
+      emit(state.copyWith(pickupAt: () => pickupAt, error: () => null));
+
+  /// «Pedir de nuevo»: pone [items] en el carrito (sumándolos si ya hay de la
+  /// misma sucursal; [replace] lo vacía antes) y deja el resumen [notice].
+  void applyReorder(
+    List<ReorderItem> items,
+    ReorderNotice notice, {
+    bool replace = false,
+  }) {
+    var cart = replace ? const Cart() : state.cart;
+    for (final item in items) {
+      cart = cart.setQuantity(
+        item.product,
+        cart.quantityOf(item.product.id) + item.cantidad,
+      );
+      if (item.nota != null) cart = cart.setNote(item.product.id, item.nota);
+    }
+    _edit(cart);
+    emit(state.copyWith(reorderNotice: () => notice));
+  }
+
+  void dismissReorderNotice() =>
+      emit(state.copyWith(reorderNotice: () => null));
+
+  /// [pickup] trae lo que se sabe de la sucursal para validar la hora.
+  Future<void> placeOrder({PickupInfo pickup = const PickupInfo()}) async {
     if (state.isSubmitting) return;
     emit(
       state.copyWith(
@@ -88,7 +126,13 @@ class CartViewModel extends Cubit<CartState> {
     // (volvería a llenar el carrito que el servidor vació).
     _saveTimer?.cancel();
     await _saving;
-    final result = await _placeOrder(state.cart, state.mode);
+    final result = await _placeOrder(
+      state.cart,
+      state.mode,
+      pickupAt: state.pickupAt,
+      pickup: pickup,
+      now: _clock(),
+    );
     if (isClosed) return;
     switch (result) {
       case Success(:final value):

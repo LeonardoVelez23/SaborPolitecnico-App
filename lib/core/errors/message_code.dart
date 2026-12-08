@@ -32,6 +32,11 @@ enum MessageCode {
   invalidLatitude,
   invalidLongitude,
   coordinatesTogether,
+  pickupTooSoon,
+  pickupTooFar,
+  pickupOutsideHours,
+  pickupClosedNow,
+  reorderNothing,
 
   // Reglas de la app
   staffNotAllowed,

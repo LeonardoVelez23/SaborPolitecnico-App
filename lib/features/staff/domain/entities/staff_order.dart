@@ -57,13 +57,20 @@ class StaffPayment extends Equatable {
 }
 
 class StaffOrderLine extends Equatable {
-  const StaffOrderLine({required this.nombre, required this.cantidad});
+  const StaffOrderLine({
+    required this.nombre,
+    required this.cantidad,
+    this.nota,
+  });
 
   final String nombre;
   final int cantidad;
 
+  /// Indicación del cliente para la cocina («sin cebolla»); `null` si no hay.
+  final String? nota;
+
   @override
-  List<Object?> get props => [nombre, cantidad];
+  List<Object?> get props => [nombre, cantidad, nota];
 }
 
 /// Mesa de un pedido: solo id y nombre.
@@ -91,6 +98,7 @@ class StaffOrder extends Equatable {
     this.empleadoId,
     this.preparacionId,
     this.payment,
+    this.horaRetiro,
   });
 
   final int id;
@@ -115,6 +123,15 @@ class StaffOrder extends Equatable {
   /// Solo se conoce para caja (los demás roles no leen pagos).
   final StaffPayment? payment;
 
+  /// Hora de retiro programada por el cliente; `null` = lo antes posible.
+  final DateTime? horaRetiro;
+
+  /// Cuándo debe estar listo: la hora de retiro o, si no hay, la de creación.
+  /// Ordena la cola de cocina.
+  DateTime get dueAt => horaRetiro ?? createdAt;
+
+  bool get hasNotes => lines.any((l) => l.nota != null);
+
   bool get isPaid => payment?.estado == StaffPaymentStatus.aprobado;
 
   StaffOrder withPayment(StaffPayment? payment) => StaffOrder(
@@ -129,6 +146,7 @@ class StaffOrder extends Equatable {
     empleadoId: empleadoId,
     preparacionId: preparacionId,
     payment: payment,
+    horaRetiro: horaRetiro,
   );
 
   @override
@@ -144,6 +162,7 @@ class StaffOrder extends Equatable {
     empleadoId,
     preparacionId,
     payment,
+    horaRetiro,
   ];
 }
 

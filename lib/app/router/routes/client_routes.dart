@@ -6,7 +6,9 @@ import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/app/shell/branch_menu_view.dart';
+import 'package:sabor_politecnico/app/shell/favorite_actions.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
+import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
 import 'package:sabor_politecnico/core/platform/url_launcher.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
@@ -25,7 +27,10 @@ import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dar
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
+import 'package:sabor_politecnico/features/orders/presentation/viewmodels/order_rating_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
+import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/payments_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/order_detail_view.dart';
 import 'package:sabor_politecnico/features/orders/presentation/views/orders_view.dart';
@@ -50,7 +55,9 @@ class ClientRouteFactories {
     required this.createLocations,
     required this.createMenu,
     required this.createCart,
+    required this.createFavorites,
     required this.createOrders,
+    required this.createOrderRating,
     required this.createProfile,
     required this.createBiometricOffer,
     required this.createTileProvider,
@@ -71,7 +78,9 @@ class ClientRouteFactories {
   final LocationsViewModel Function() createLocations;
   final MenuViewModel Function() createMenu;
   final CartViewModel Function() createCart;
+  final FavoritesViewModel Function() createFavorites;
   final OrdersViewModel Function() createOrders;
+  final OrderRatingViewModel Function(int orderId) createOrderRating;
   final ProfileViewModel Function() createProfile;
   final BiometricOfferViewModel Function() createBiometricOffer;
   final TileProvider Function() createTileProvider;
@@ -94,19 +103,44 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     routes: [
       GoRoute(
         path: AppRoutes.locations,
-        builder: (context, state) => BlocProvider(
-          create: (_) => factories.createLocations(),
-          child: LocationsView(
-            tileProvider: factories.createTileProvider(),
-            launchUri: factories.urlLauncher.openExternal,
-            onChoose: (branch) async {
-              if (await _chooseBranch(context, branch, factories.coordinator) &&
-                  context.mounted) {
-                context.go(AppRoutes.menu);
-              }
-            },
-          ),
-        ),
+        builder: (context, state) {
+          final tileProvider = factories.createTileProvider();
+          return BlocProvider(
+            create: (_) => factories.createLocations(),
+            child: Builder(
+              builder: (context) {
+                final favoriteBranchIds = context
+                    .select<FavoritesViewModel, Set<int>>(
+                      (vm) => vm.state.branchIds,
+                    );
+                return LocationsView(
+                  favoriteBranchIds: favoriteBranchIds,
+                  favoriteAction: (branch, {floating = false}) =>
+                      BranchFavoriteButton(
+                        key: Key(
+                          floating
+                              ? 'location_floating_favorite_${branch.id}'
+                              : 'location_favorite_${branch.id}',
+                        ),
+                        branchId: branch.id,
+                      ),
+                  tileProvider: tileProvider,
+                  launchUri: factories.urlLauncher.openExternal,
+                  onChoose: (branch) async {
+                    if (await _chooseBranch(
+                          context,
+                          branch,
+                          factories.coordinator,
+                        ) &&
+                        context.mounted) {
+                      context.go(AppRoutes.menu);
+                    }
+                  },
+                );
+              },
+            ),
+          );
+        },
       ),
     ],
   ),
@@ -152,6 +186,10 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
             context.read<BranchViewModel>(),
             id,
           ),
+          pickupInfoOf: (id) => factories.coordinator.pickupInfo(
+            context.read<BranchViewModel>(),
+            id,
+          ),
         ),
       ),
     ],
@@ -176,6 +214,8 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                   branchId,
                 ),
                 openLink: factories.urlLauncher.openExternal,
+                createRatingViewModel: factories.createOrderRating,
+                onReorder: _reorderOf(context, factories.coordinator),
               );
             },
             routes: [
@@ -268,6 +308,8 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                           branchId,
                         ),
                     openLink: factories.urlLauncher.openExternal,
+                    createRatingViewModel: factories.createOrderRating,
+                    onReorder: _reorderOf(context, factories.coordinator),
                   );
                 },
               ),
@@ -297,6 +339,18 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     ],
   ),
 ];
+
+/// «Pedir de nuevo» del detalle de un pedido (une orders, menu y cart).
+Future<Result<bool>> Function(Order order) _reorderOf(
+  BuildContext context,
+  ClientCoordinator coordinator,
+) =>
+    (order) => coordinator.reorder(
+      order: order,
+      branches: context.read<BranchViewModel>(),
+      cart: context.read<CartViewModel>(),
+      confirmClearCart: () => showBranchSwitchDialog(context),
+    );
 
 Future<bool> _chooseBranch(
   BuildContext context,

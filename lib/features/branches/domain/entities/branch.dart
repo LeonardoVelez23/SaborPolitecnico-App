@@ -16,6 +16,10 @@ class Branch extends Equatable {
     this.longitud,
     this.horario,
     this.googlePlaceId,
+    this.cuisineTags = const [],
+    this.ratingAverage,
+    this.ratingCount = 0,
+    this.estimatedMinutes,
   });
 
   final int id;
@@ -38,6 +42,22 @@ class Branch extends Equatable {
   /// Identificador del local en Google Maps (RF-88); `null` si no lo tiene.
   final String? googlePlaceId;
 
+  /// Claves del catálogo de cocinas (`etiquetas_cocina`), p. ej. `mariscos`.
+  final List<String> cuisineTags;
+
+  /// Nota promedio de los clientes (1 decimal); `null` si nadie calificó.
+  final double? ratingAverage;
+
+  /// Cantidad de calificaciones recibidas.
+  final int ratingCount;
+
+  /// Minutos aproximados de preparación (`tiempo_estimado_min`); `null` si el
+  /// local no lo informa.
+  final int? estimatedMinutes;
+
+  /// Hay nota que mostrar.
+  bool get hasRating => ratingCount > 0 && ratingAverage != null;
+
   /// Ubicación del local, si se conocen ambas coordenadas.
   GeoPoint? get location => switch ((latitud, longitud)) {
     (final double lat, final double lng) => GeoPoint(lat, lng),
@@ -57,5 +77,9 @@ class Branch extends Equatable {
     longitud,
     horario,
     googlePlaceId,
+    cuisineTags,
+    ratingAverage,
+    ratingCount,
+    estimatedMinutes,
   ];
 }

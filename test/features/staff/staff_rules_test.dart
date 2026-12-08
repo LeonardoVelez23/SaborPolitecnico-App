@@ -41,7 +41,11 @@ void main() {
     expect(StaffRole.superadmin.tabs, [StaffTab.restaurantes, StaffTab.perfil]);
     expect(StaffRole.superadmin.home, StaffTab.restaurantes);
     expect(StaffRole.superadmin.usesOrders, isFalse);
-    expect(StaffRole.adminRestaurante.tabs, StaffRole.admin.tabs);
+    expect(StaffRole.adminRestaurante.tabs, [
+      StaffTab.pedidos,
+      StaffTab.mesas,
+      StaffTab.perfil,
+    ]);
     expect(StaffRole.adminRestaurante.isCashier, isTrue);
     expect(StaffRole.superadmin.isCashier, isFalse);
     expect(StaffRole.superadmin.scope, StaffScope.platform);

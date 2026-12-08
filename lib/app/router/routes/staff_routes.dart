@@ -19,10 +19,14 @@ import 'package:sabor_politecnico/features/platform/presentation/viewmodels/rest
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurant_detail_view.dart';
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurants_view.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/new_order_sound_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_products_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/take_order_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_products_view.dart';
 import 'package:sabor_politecnico/features/staff/presentation/views/staff_profile_view.dart';
 import 'package:sabor_politecnico/features/staff/presentation/views/staff_queue_views.dart';
 import 'package:sabor_politecnico/features/staff/presentation/views/table_detail_view.dart';
@@ -37,6 +41,9 @@ class StaffRouteFactories {
     required this.createTables,
     required this.createTakeOrder,
     required this.createRestaurantStatus,
+    required this.createBranchPause,
+    required this.createProducts,
+    required this.createNewOrderSound,
     required this.createRestaurants,
     required this.createRestaurantDetail,
     required this.createRestaurantForm,
@@ -52,6 +59,15 @@ class StaffRouteFactories {
   final TakeOrderViewModel Function(int sucursalId, int tableId)
   createTakeOrder;
   final RestaurantStatusViewModel Function() createRestaurantStatus;
+
+  /// Pausa de pedidos de la sucursal (RF-100).
+  final BranchPauseViewModel Function(int sucursalId) createBranchPause;
+
+  /// Productos de la sucursal con su interruptor (RF-99).
+  final StaffProductsViewModel Function(int sucursalId) createProducts;
+
+  /// Interruptor del sonido de pedidos nuevos (RF-101).
+  final NewOrderSoundViewModel Function() createNewOrderSound;
   final RestaurantsViewModel Function() createRestaurants;
   final RestaurantDetailViewModel Function(int id, VoidCallback onChanged)
   createRestaurantDetail;
@@ -78,13 +94,30 @@ List<StatefulShellBranch> staffBranches({
         GoRoute(
           path: AppRoutes.staffTab(tab),
           builder: (context, state) => switch (tab) {
-            StaffTab.pedidos => const StaffBoardView(),
-            StaffTab.cocina => const KitchenView(),
+            StaffTab.pedidos => StaffBoardView(
+              pauseControls: _managesAvailability(session),
+            ),
+            StaffTab.cocina => KitchenView(
+              pauseControls: _managesAvailability(session),
+            ),
+            StaffTab.productos
+                when !_managesAvailability(session) ||
+                    session.user?.sucursalId == null =>
+              NoBranchView(title: context.l10n.staffProductsTitle),
+            StaffTab.productos => BlocProvider(
+              create: (_) =>
+                  factories.createProducts(session.user!.sucursalId!)..load(),
+              child: const StaffProductsView(),
+            ),
             StaffTab.listos => const ReadyView(),
             StaffTab.mesas when session.user?.sucursalId == null =>
               NoBranchView(title: context.l10n.staffTablesTitle),
             StaffTab.mesas => TablesView(
               onOpen: (table) => context.push(AppRoutes.staffTable(table.id)),
+            ),
+            StaffTab.perfil when _hearsNewOrders(session) => BlocProvider(
+              create: (_) => factories.createNewOrderSound()..load(),
+              child: const StaffProfileView(showSoundSwitch: true),
             ),
             StaffTab.perfil => const StaffProfileView(),
             StaffTab.restaurantes => RestaurantsView(
@@ -226,6 +259,21 @@ List<StatefulShellBranch> staffBranches({
       ],
     ),
 ];
+
+StaffRole? _roleOf(SessionCubit session) {
+  final user = session.user;
+  return StaffRole.of(user?.rol, cargo: user?.cargo);
+}
+
+/// El rol de la sesión marca productos y pausa pedidos (RF-99, RF-100) y
+/// tiene sucursal.
+bool _managesAvailability(SessionCubit session) =>
+    (_roleOf(session)?.canManageAvailability ?? false) &&
+    session.user?.sucursalId != null;
+
+/// El rol de la sesión oye el aviso de pedidos nuevos (RF-101).
+bool _hearsNewOrders(SessionCubit session) =>
+    _roleOf(session)?.hearsNewOrders ?? false;
 
 /// Nombre de la mesa según la lista cargada ("Mesa N" si aún no está).
 String _tableName(BuildContext context, int id) {

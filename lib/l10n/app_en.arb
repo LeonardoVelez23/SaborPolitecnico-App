@@ -931,5 +931,110 @@
   "menuFavoritesEmptyTitle": "No favorites here yet",
   "menuFavoritesEmptyMessage": "Tap the heart on a product to save it here",
   "locationsFavoritesEmptyTitle": "No favorite locations yet",
-  "locationsFavoritesEmptyMessage": "Tap the heart on a location to save it here."
+  "locationsFavoritesEmptyMessage": "Tap the heart on a location to save it here.",
+  "orderPickupCodeTitle": "Your pickup code",
+  "orderPickupCodeHint": "Say it at the counter when you pick up",
+  "orderPickupCodeSemantics": "Your pickup code: {digits}. Say it at the counter when you pick up.",
+  "@orderPickupCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPickupCodeShort": "Pickup code: {code}",
+  "@orderPickupCodeShort": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupCodeTitle": "Pickup code",
+  "staffPickupCodeMessage": "Ask the customer for the 4-digit code of order #{id}.",
+  "@staffPickupCodeMessage": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPickupCodeLabel": "4-digit code",
+  "staffPickupCodeConfirm": "Hand over",
+  "staffPickupCodeFormat": "Enter the 4 digits.",
+  "staffPickupCodeCancel": "Cancel",
+  "msgPickupCodeRequired": "Ask the customer for their pickup code.",
+  "staffNavProducts": "Products",
+  "staffProductsTitle": "Products",
+  "staffProductsSearch": "Search product",
+  "staffProductsEmpty": "This branch has no products.",
+  "staffProductsNoMatch": "No product matches “{query}”.",
+  "@staffProductsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "staffProductsHint": "Turn a product off when it runs out: customers stop seeing it on the menu.",
+  "staffProductAvailable": "Available",
+  "staffProductUnavailable": "Sold out",
+  "staffPauseAction": "Pause orders",
+  "staffPauseSheetTitle": "Pause orders",
+  "staffPauseSheetMessage": "Customers won't be able to order online during this time.",
+  "staffPauseMinutes": "{minutes} min",
+  "@staffPauseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPauseReasonLabel": "Reason (optional)",
+  "staffPauseConfirm": "Pause",
+  "staffPausedBanner": "Orders paused until {time}",
+  "@staffPausedBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPauseResume": "Resume",
+  "staffPauseResumed": "Orders resumed.",
+  "branchPausedUntil": "Not taking orders until {time}",
+  "@branchPausedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupPausedNow": "This place isn't taking orders until {time}. Schedule your pickup after the pause.",
+  "@cartPickupPausedNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgPickupBranchPaused": "The place paused orders for now. Schedule a pickup time after the pause.",
+  "msgPickupBeforePauseEnds": "Choose a time after the pause ends.",
+  "staffNewOrderSoundTitle": "New order sound",
+  "staffNewOrderSoundSubtitle": "Plays a sound and vibrates when a new order reaches your queue.",
+  "newOrderChannelName": "New orders",
+  "newOrderChannelDescription": "Sound alert when a new order reaches the restaurant.",
+  "newOrderNotificationTitle": "{count, plural, =1{New order} other{{count} new orders}}",
+  "@newOrderNotificationTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newOrderNotificationBody": "Check the order queue.",
+  "staffPickupCodeSkip": "Hand over without code",
+  "staffPickupCodeSkipConfirm": "Confirm that you checked the order with the customer",
+  "staffPickupCodeBlocked": "Ask an administrator to hand over this order",
+  "staffPickupCodeSkipAccept": "Confirm"
 }

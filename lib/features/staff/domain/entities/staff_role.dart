@@ -8,6 +8,9 @@ enum StaffTab {
 
   /// Solo el superadmin: restaurantes y membresías de la plataforma.
   restaurantes,
+
+  /// Productos y pausa de pedidos (cocinero, cajero y admin de sucursal).
+  productos,
 }
 
 /// Hasta dónde llega el cargo (RN-21).
@@ -76,6 +79,19 @@ enum StaffRole {
     _ => StaffScope.branch,
   };
 
+  /// Marca productos como agotados y pausa los pedidos de su sucursal
+  /// (RF-99, RF-100): cocinero, cajero, empleado (caja) y admin de sucursal;
+  /// el mesero no.
+  bool get canManageAvailability =>
+      this == admin || this == cajero || this == cocinero || this == empleado;
+
+  /// Oye el aviso de pedidos nuevos (RF-101): cocina y caja.
+  bool get hearsNewOrders => canManageAvailability;
+
+  /// Entrega un pedido sin su código de retiro cuando se agotaron los
+  /// intentos: solo el admin de sucursal.
+  bool get canDeliverWithoutCode => this == admin;
+
   /// Toma pedidos de mesa (RF-56).
   bool get canTakeOrders => isCashier || this == mesero;
 
@@ -83,7 +99,13 @@ enum StaffRole {
   List<StaffTab> get tabs => switch (this) {
     superadmin => const [StaffTab.restaurantes, StaffTab.perfil],
     mesero => const [StaffTab.mesas, StaffTab.listos, StaffTab.perfil],
-    cocinero => const [StaffTab.cocina, StaffTab.perfil],
+    cocinero => const [StaffTab.cocina, StaffTab.productos, StaffTab.perfil],
+    admin || cajero || empleado => const [
+      StaffTab.pedidos,
+      StaffTab.mesas,
+      StaffTab.productos,
+      StaffTab.perfil,
+    ],
     _ => const [StaffTab.pedidos, StaffTab.mesas, StaffTab.perfil],
   };
 

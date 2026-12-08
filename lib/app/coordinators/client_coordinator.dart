@@ -83,7 +83,9 @@ class ClientCoordinator {
         .firstOrNull;
     if (branch == null) return const PickupInfo();
     final schedule = branch.horario;
+    final now = DateTime.now();
     return PickupInfo(
+      pausedUntil: branch.isPausedAt(now) ? branch.pausadaHasta : null,
       estimatedMinutes: branch.estimatedMinutes,
       isOpenNow: branchScheduleStatus(branch).isOpen,
       isOpenAt: schedule == null

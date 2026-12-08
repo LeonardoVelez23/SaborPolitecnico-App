@@ -2224,4 +2224,162 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get locationsFavoritesEmptyMessage =>
       'Toca el corazón de un local para guardarlo aquí.';
+
+  @override
+  String get orderPickupCodeTitle => 'Tu código de retiro';
+
+  @override
+  String get orderPickupCodeHint => 'Dilo en caja al retirar';
+
+  @override
+  String orderPickupCodeSemantics(String digits) {
+    return 'Tu código de retiro: $digits. Dilo en caja al retirar.';
+  }
+
+  @override
+  String orderPickupCodeShort(String code) {
+    return 'Código de retiro: $code';
+  }
+
+  @override
+  String get staffPickupCodeTitle => 'Código de retiro';
+
+  @override
+  String staffPickupCodeMessage(int id) {
+    return 'Pide al cliente el código de 4 dígitos del pedido n.º $id.';
+  }
+
+  @override
+  String get staffPickupCodeLabel => 'Código de 4 dígitos';
+
+  @override
+  String get staffPickupCodeConfirm => 'Entregar';
+
+  @override
+  String get staffPickupCodeFormat => 'Escribe los 4 dígitos.';
+
+  @override
+  String get staffPickupCodeCancel => 'Cancelar';
+
+  @override
+  String get msgPickupCodeRequired => 'Pide al cliente su código de retiro.';
+
+  @override
+  String get staffNavProducts => 'Productos';
+
+  @override
+  String get staffProductsTitle => 'Productos';
+
+  @override
+  String get staffProductsSearch => 'Buscar producto';
+
+  @override
+  String get staffProductsEmpty => 'Esta sucursal no tiene productos.';
+
+  @override
+  String staffProductsNoMatch(String query) {
+    return 'Ningún producto coincide con «$query».';
+  }
+
+  @override
+  String get staffProductsHint =>
+      'Apaga un producto cuando se acabe: los clientes dejan de verlo en el menú.';
+
+  @override
+  String get staffProductAvailable => 'Disponible';
+
+  @override
+  String get staffProductUnavailable => 'Agotado';
+
+  @override
+  String get staffPauseAction => 'Pausar pedidos';
+
+  @override
+  String get staffPauseSheetTitle => 'Pausar pedidos';
+
+  @override
+  String get staffPauseSheetMessage =>
+      'Los clientes no podrán pedir en línea durante este tiempo.';
+
+  @override
+  String staffPauseMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get staffPauseReasonLabel => 'Motivo (opcional)';
+
+  @override
+  String get staffPauseConfirm => 'Pausar';
+
+  @override
+  String staffPausedBanner(String time) {
+    return 'Pedidos pausados hasta $time';
+  }
+
+  @override
+  String get staffPauseResume => 'Reanudar';
+
+  @override
+  String get staffPauseResumed => 'Pedidos reanudados.';
+
+  @override
+  String branchPausedUntil(String time) {
+    return 'No recibe pedidos hasta las $time';
+  }
+
+  @override
+  String cartPickupPausedNow(String time) {
+    return 'Este local no recibe pedidos hasta las $time. Programa tu retiro después de la pausa.';
+  }
+
+  @override
+  String get msgPickupBranchPaused =>
+      'El local pausó los pedidos por ahora. Programa una hora de retiro después de la pausa.';
+
+  @override
+  String get msgPickupBeforePauseEnds =>
+      'Elige una hora posterior al fin de la pausa.';
+
+  @override
+  String get staffNewOrderSoundTitle => 'Sonido de pedidos nuevos';
+
+  @override
+  String get staffNewOrderSoundSubtitle =>
+      'Suena y vibra cuando llega un pedido nuevo a tu cola.';
+
+  @override
+  String get newOrderChannelName => 'Pedidos nuevos';
+
+  @override
+  String get newOrderChannelDescription =>
+      'Aviso con sonido cuando llega un pedido nuevo al local.';
+
+  @override
+  String newOrderNotificationTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pedidos nuevos',
+      one: 'Pedido nuevo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newOrderNotificationBody => 'Revisa la cola de pedidos.';
+
+  @override
+  String get staffPickupCodeSkip => 'Entregar sin código';
+
+  @override
+  String get staffPickupCodeSkipConfirm =>
+      'Confirma que verificaste el pedido con el cliente';
+
+  @override
+  String get staffPickupCodeBlocked =>
+      'Pide a un administrador que entregue este pedido';
+
+  @override
+  String get staffPickupCodeSkipAccept => 'Confirmar';
 }

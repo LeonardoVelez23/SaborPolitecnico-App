@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
@@ -186,6 +187,7 @@ StatefulShellRoute _staffShell(
     );
     final branchId = user.sucursalId;
     final withTables = role.tabs.contains(StaffTab.mesas) && branchId != null;
+    final withPause = role.canManageAvailability && branchId != null;
     return MultiBlocProvider(
       providers: [
         if (role.usesOrders)
@@ -199,6 +201,10 @@ StatefulShellRoute _staffShell(
           BlocProvider(
             create: (_) => factories.createTables(branchId)..start(),
           ),
+        if (withPause)
+          BlocProvider(
+            create: (_) => factories.createBranchPause(branchId)..start(),
+          ),
       ],
       child: Builder(
         builder: (context) => StaffAutoRefresh(
@@ -206,11 +212,13 @@ StatefulShellRoute _staffShell(
             if (role.usesOrders) context.read<StaffOrdersViewModel>().pause();
             context.read<RestaurantStatusViewModel>().pause();
             if (withTables) context.read<TablesViewModel>().pause();
+            if (withPause) context.read<BranchPauseViewModel>().pause();
           },
           onResume: () {
             if (role.usesOrders) context.read<StaffOrdersViewModel>().resume();
             context.read<RestaurantStatusViewModel>().resume();
             if (withTables) context.read<TablesViewModel>().resume();
+            if (withPause) context.read<BranchPauseViewModel>().resume();
           },
           child: StaffShell(navigationShell: shell, role: role),
         ),

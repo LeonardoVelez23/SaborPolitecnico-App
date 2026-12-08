@@ -9,6 +9,7 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_state.dart';
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/pickup_code_card.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
@@ -177,6 +178,11 @@ class _OrderCard extends StatelessWidget {
                       color: context.colors.textSecondary,
                     ),
                   ),
+                if (order.codigoRetiro case final code?
+                    when order.showsPickupCode) ...[
+                  const SizedBox(height: 8),
+                  PickupCodeLine(code: code),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [

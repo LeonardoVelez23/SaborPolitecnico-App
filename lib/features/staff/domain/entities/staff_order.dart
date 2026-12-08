@@ -99,6 +99,8 @@ class StaffOrder extends Equatable {
     this.preparacionId,
     this.payment,
     this.horaRetiro,
+    this.requiereCodigo,
+    this.codigoBloqueado = false,
   });
 
   final int id;
@@ -126,6 +128,16 @@ class StaffOrder extends Equatable {
   /// Hora de retiro programada por el cliente; `null` = lo antes posible.
   final DateTime? horaRetiro;
 
+  /// El servidor pide el código de retiro al entregarlo (`requiere_codigo`);
+  /// `null` si no lo informó (entonces vale ser en línea).
+  final bool? requiereCodigo;
+
+  /// Ya se agotaron los intentos del código (`codigo_bloqueado`).
+  final bool codigoBloqueado;
+
+  /// Entregarlo exige el código de retiro del cliente.
+  bool get needsPickupCode => requiereCodigo ?? enLinea;
+
   /// Cuándo debe estar listo: la hora de retiro o, si no hay, la de creación.
   /// Ordena la cola de cocina.
   DateTime get dueAt => horaRetiro ?? createdAt;
@@ -147,6 +159,8 @@ class StaffOrder extends Equatable {
     preparacionId: preparacionId,
     payment: payment,
     horaRetiro: horaRetiro,
+    requiereCodigo: requiereCodigo,
+    codigoBloqueado: codigoBloqueado,
   );
 
   @override
@@ -163,6 +177,8 @@ class StaffOrder extends Equatable {
     preparacionId,
     payment,
     horaRetiro,
+    requiereCodigo,
+    codigoBloqueado,
   ];
 }
 
@@ -172,12 +188,28 @@ class StaffOrderUpdate extends Equatable {
     required this.estado,
     this.empleadoId,
     this.preparacionId,
+    this.codigoRetiro,
+    this.entregaSinCodigo = false,
   });
 
   final StaffOrderStatus estado;
   final int? empleadoId;
   final int? preparacionId;
 
+  /// Código de retiro que dicta el cliente; solo al entregar un pedido en
+  /// línea (RF-98).
+  final String? codigoRetiro;
+
+  /// Entrega sin código tras agotar los intentos (`entrega_sin_codigo`); solo
+  /// el admin de sucursal.
+  final bool entregaSinCodigo;
+
   @override
-  List<Object?> get props => [estado, empleadoId, preparacionId];
+  List<Object?> get props => [
+    estado,
+    empleadoId,
+    preparacionId,
+    codigoRetiro,
+    entregaSinCodigo,
+  ];
 }

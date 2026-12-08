@@ -16,7 +16,9 @@ import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_rating_card.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/order_status_chip.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
+import 'package:sabor_politecnico/features/orders/presentation/widgets/pickup_code_card.dart';
 import 'package:sabor_politecnico/shared/widgets/busy_button.dart';
+import 'package:sabor_politecnico/shared/widgets/clock_time.dart';
 import 'package:sabor_politecnico/shared/widgets/note_text.dart';
 import 'package:sabor_politecnico/shared/widgets/pickup_label.dart';
 import 'package:sabor_politecnico/shared/widgets/info_banner.dart';
@@ -194,7 +196,7 @@ class _Detail extends StatelessWidget {
           _InfoLine(
             key: const Key('order_pickup'),
             icon: Icons.schedule,
-            text: context.l10n.orderPickupAt(pickupLabel(context, pickup, now)),
+            text: context.l10n.orderPickupAt(pickupLabel(context, pickup, now, ecuador: true)),
           ),
         ],
         if (order.showsReadyEstimate) ...[
@@ -203,14 +205,13 @@ class _Detail extends StatelessWidget {
             key: const Key('order_ready_estimate'),
             icon: Icons.timer_outlined,
             text: context.l10n.orderReadyEstimate(
-              MaterialLocalizations.of(context).formatTimeOfDay(
-                TimeOfDay.fromDateTime(order.listoEstimadoEn!),
-                alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(
-                  context,
-                ),
-              ),
+              clockTime(context, order.listoEstimadoEn!)
             ),
           ),
+        ],
+        if (order.codigoRetiro case final code? when order.showsPickupCode) ...[
+          const SizedBox(height: 16),
+          PickupCodeCard(code: code),
         ],
         const SizedBox(height: 16),
         if (order.estado == OrderStatus.cancelado)

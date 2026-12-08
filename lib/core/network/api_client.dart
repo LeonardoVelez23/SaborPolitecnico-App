@@ -98,6 +98,15 @@ class ApiClient {
         ),
       );
 
+  Future<dynamic> patch(
+    String path, {
+    Object? data,
+    bool requiresAuth = true,
+  }) => _send(
+    () =>
+        _dio.patch<dynamic>(path, data: data, options: _options(requiresAuth)),
+  );
+
   Future<dynamic> delete(
     String path, {
     Object? data,

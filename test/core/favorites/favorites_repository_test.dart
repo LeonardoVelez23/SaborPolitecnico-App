@@ -36,10 +36,7 @@ void main() {
       () async {
         await repository.saveFavoriteBranches({12, 3});
 
-        expect(
-          await store.read(FavoritesRepositoryImpl.branchesKey),
-          '[3,12]',
-        );
+        expect(await store.read(FavoritesRepositoryImpl.branchesKey), '[3,12]');
         expect(await repository.getFavoriteBranches(), {3, 12});
         expect(await repository.getFavoriteProducts(), isEmpty);
       },

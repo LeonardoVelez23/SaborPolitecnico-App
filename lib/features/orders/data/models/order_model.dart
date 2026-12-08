@@ -8,7 +8,7 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 /// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
 /// {fecha, valor, metodo_pago, numero_referencia, estado}, sucursal: {nombre,
 /// restaurante: {nombre}}, calificacion: 1..5 | null, hora_retiro?,
-/// listo_estimado_en?}`; cada detalle puede traer `producto_id` y `nota`.
+/// listo_estimado_en?, codigo_retiro?}`; cada detalle puede traer `producto_id` y `nota`.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -43,6 +43,7 @@ abstract final class OrderModel {
         calificacion: _rating(json['calificacion']),
         horaRetiro: _instant(json['hora_retiro']),
         listoEstimadoEn: _instant(json['listo_estimado_en']),
+        codigoRetiro: _pickupCode(json['codigo_retiro']),
       );
     }
     throw _invalid;
@@ -51,6 +52,10 @@ abstract final class OrderModel {
   /// Instante ISO 8601 (con zona) en hora local; `null` si falta o no se lee.
   static DateTime? _instant(Object? value) =>
       value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+  /// Código de retiro de 4 dígitos; cualquier otra cosa es «sin código».
+  static String? _pickupCode(Object? value) =>
+      value is String && RegExp(r'^\d{4}$').hasMatch(value) ? value : null;
 
   /// Estrellas 1 a 5; cualquier otra cosa es "sin calificar".
   static int? _rating(Object? value) =>

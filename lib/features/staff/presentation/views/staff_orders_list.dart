@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
+import 'package:sabor_politecnico/core/errors/failures.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
+import 'package:sabor_politecnico/features/staff/domain/staff_rules.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_state.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/charge_sheet.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/pickup_code_dialog.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_order_card.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
@@ -69,8 +72,7 @@ class StaffOrdersList extends StatelessWidget {
                             now: state.updatedAt ?? DateTime.now(),
                             busy: state.busyIds.contains(order.id),
                             paymentsKnown: state.paymentsKnown,
-                            onAdvance: (to) =>
-                                viewModel.changeStatus(order, to),
+                            onAdvance: (to) => _advance(context, order, to),
                             onCharge: () => _charge(context, order),
                             onCancel: () => _cancel(context, order),
                           ),
@@ -78,6 +80,47 @@ class StaffOrdersList extends StatelessWidget {
                     ),
             );
         }
+      },
+    );
+  }
+
+  /// Avanza [order]; entregar un pedido en línea pide antes el código de
+  /// retiro del cliente (RF-98).
+  Future<void> _advance(
+    BuildContext context,
+    StaffOrder order,
+    StaffOrderStatus to,
+  ) async {
+    final viewModel = context.read<StaffOrdersViewModel>();
+    if (!StaffRules.requiresPickupCode(order, to)) {
+      await viewModel.changeStatus(order, to);
+      return;
+    }
+    final l10n = context.l10n;
+    final role = viewModel.actor.role;
+    String? errorOf() {
+      // El error se muestra en el diálogo, no detrás de él.
+      final failure = viewModel.state.actionFailure;
+      viewModel.clearActionFailure();
+      return failure == null ? l10n.loadError : l10n.failure(failure);
+    }
+
+    await showPickupCodeDialog(
+      context,
+      orderId: order.id,
+      blocked: order.codigoBloqueado,
+      canBypass: role.canDeliverWithoutCode,
+      onSubmit: (code) async {
+        final ok = await viewModel.changeStatus(order, to, pickupCode: code);
+        if (ok) return const PickupAttempt();
+        final tooMany =
+            viewModel.state.actionFailure is ServerFailure &&
+            (viewModel.state.actionFailure! as ServerFailure).statusCode == 429;
+        return PickupAttempt(error: errorOf(), blocked: tooMany);
+      },
+      onBypass: () async {
+        final ok = await viewModel.changeStatus(order, to, withoutCode: true);
+        return ok ? null : errorOf();
       },
     );
   }

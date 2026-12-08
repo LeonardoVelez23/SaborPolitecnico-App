@@ -67,6 +67,10 @@ abstract final class StaffOrderModel {
       clienteNombre: _clientName(json['cliente']),
       empleadoId: _int(json['empleado_id']),
       preparacionId: _int(json['empleado_preparacion_id']),
+      requiereCodigo: json['requiere_codigo'] is bool
+          ? json['requiere_codigo'] as bool
+          : null,
+      codigoBloqueado: json['codigo_bloqueado'] == true,
       horaRetiro: switch (json['hora_retiro']) {
         final String iso => DateTime.tryParse(iso)?.toLocal(),
         _ => null,

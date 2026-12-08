@@ -4,12 +4,17 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/presentation/widgets/new_order_sound_tile.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_labels.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Perfil del personal: quién es, su rol y su sucursal, y cerrar sesión.
 class StaffProfileView extends StatelessWidget {
-  const StaffProfileView({super.key});
+  const StaffProfileView({this.showSoundSwitch = false, super.key});
+
+  /// Muestra «Sonido de pedidos nuevos» (cocina y caja, RF-101); exige un
+  /// `NewOrderSoundViewModel` arriba en el árbol.
+  final bool showSoundSwitch;
 
   Future<void> _logout(BuildContext context) async {
     final session = context.read<SessionCubit>();
@@ -97,6 +102,7 @@ class StaffProfileView extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Divider(),
+          if (showSoundSwitch) ...[const NewOrderSoundTile(), const Divider()],
           ListTile(
             key: const Key('staff_logout'),
             leading: Icon(Icons.logout, color: context.colors.danger),

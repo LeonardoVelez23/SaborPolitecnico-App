@@ -15,17 +15,33 @@ class ChangeOrderStatusUseCase {
   Future<Result<void>> call(
     StaffOrder order,
     StaffOrderStatus to,
-    StaffActor actor,
-  ) async {
+    StaffActor actor, {
+    String? pickupCode,
+    bool withoutCode = false,
+  }) async {
     final allowed = to == StaffOrderStatus.cancelado
         ? StaffRules.canCancel(order, actor.role)
         : StaffRules.nextStatuses(order, actor.role).contains(to);
     if (!allowed) {
       return Failed(ForbiddenFailure(MessageCode.orderChangeNotAllowed));
     }
+    // Un pedido en línea no se entrega sin el código del cliente (RF-98).
+    final needsCode = StaffRules.requiresPickupCode(order, to);
+    if (needsCode && withoutCode && !actor.role.canDeliverWithoutCode) {
+      return Failed(ForbiddenFailure(MessageCode.orderChangeNotAllowed));
+    }
+    if (needsCode && !withoutCode && !StaffRules.isPickupCode(pickupCode)) {
+      return Failed(ValidationFailure(MessageCode.pickupCodeRequired));
+    }
     return _repository.updateOrder(
       order.id,
-      StaffRules.changesFor(order, to, actor),
+      StaffRules.changesFor(
+        order,
+        to,
+        actor,
+        pickupCode: pickupCode,
+        withoutCode: withoutCode,
+      ),
     );
   }
 }

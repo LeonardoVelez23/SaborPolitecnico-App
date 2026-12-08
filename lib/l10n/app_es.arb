@@ -1236,5 +1236,110 @@
   "menuFavoritesEmptyTitle": "Aún no tienes favoritos aquí",
   "menuFavoritesEmptyMessage": "Toca el corazón de un producto para guardarlo aquí",
   "locationsFavoritesEmptyTitle": "Aún no tienes locales favoritos",
-  "locationsFavoritesEmptyMessage": "Toca el corazón de un local para guardarlo aquí."
+  "locationsFavoritesEmptyMessage": "Toca el corazón de un local para guardarlo aquí.",
+  "orderPickupCodeTitle": "Tu código de retiro",
+  "orderPickupCodeHint": "Dilo en caja al retirar",
+  "orderPickupCodeSemantics": "Tu código de retiro: {digits}. Dilo en caja al retirar.",
+  "@orderPickupCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPickupCodeShort": "Código de retiro: {code}",
+  "@orderPickupCodeShort": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPickupCodeTitle": "Código de retiro",
+  "staffPickupCodeMessage": "Pide al cliente el código de 4 dígitos del pedido n.º {id}.",
+  "@staffPickupCodeMessage": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPickupCodeLabel": "Código de 4 dígitos",
+  "staffPickupCodeConfirm": "Entregar",
+  "staffPickupCodeFormat": "Escribe los 4 dígitos.",
+  "staffPickupCodeCancel": "Cancelar",
+  "msgPickupCodeRequired": "Pide al cliente su código de retiro.",
+  "staffNavProducts": "Productos",
+  "staffProductsTitle": "Productos",
+  "staffProductsSearch": "Buscar producto",
+  "staffProductsEmpty": "Esta sucursal no tiene productos.",
+  "staffProductsNoMatch": "Ningún producto coincide con «{query}».",
+  "@staffProductsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "staffProductsHint": "Apaga un producto cuando se acabe: los clientes dejan de verlo en el menú.",
+  "staffProductAvailable": "Disponible",
+  "staffProductUnavailable": "Agotado",
+  "staffPauseAction": "Pausar pedidos",
+  "staffPauseSheetTitle": "Pausar pedidos",
+  "staffPauseSheetMessage": "Los clientes no podrán pedir en línea durante este tiempo.",
+  "staffPauseMinutes": "{minutes} min",
+  "@staffPauseMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "staffPauseReasonLabel": "Motivo (opcional)",
+  "staffPauseConfirm": "Pausar",
+  "staffPausedBanner": "Pedidos pausados hasta {time}",
+  "@staffPausedBanner": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "staffPauseResume": "Reanudar",
+  "staffPauseResumed": "Pedidos reanudados.",
+  "branchPausedUntil": "No recibe pedidos hasta las {time}",
+  "@branchPausedUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupPausedNow": "Este local no recibe pedidos hasta las {time}. Programa tu retiro después de la pausa.",
+  "@cartPickupPausedNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "msgPickupBranchPaused": "El local pausó los pedidos por ahora. Programa una hora de retiro después de la pausa.",
+  "msgPickupBeforePauseEnds": "Elige una hora posterior al fin de la pausa.",
+  "staffNewOrderSoundTitle": "Sonido de pedidos nuevos",
+  "staffNewOrderSoundSubtitle": "Suena y vibra cuando llega un pedido nuevo a tu cola.",
+  "newOrderChannelName": "Pedidos nuevos",
+  "newOrderChannelDescription": "Aviso con sonido cuando llega un pedido nuevo al local.",
+  "newOrderNotificationTitle": "{count, plural, =1{Pedido nuevo} other{{count} pedidos nuevos}}",
+  "@newOrderNotificationTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newOrderNotificationBody": "Revisa la cola de pedidos.",
+  "staffPickupCodeSkip": "Entregar sin código",
+  "staffPickupCodeSkipConfirm": "Confirma que verificaste el pedido con el cliente",
+  "staffPickupCodeBlocked": "Pide a un administrador que entregue este pedido",
+  "staffPickupCodeSkipAccept": "Confirmar"
 }

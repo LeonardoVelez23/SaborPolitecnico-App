@@ -76,7 +76,19 @@ import 'package:sabor_politecnico/shared/widgets/favorite_button.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/restaurant_status.dart';
+import 'package:sabor_politecnico/core/config/key_value_store.dart';
+import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/store_new_order_sound_preferences.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/new_order_sound_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/branch_pause.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/staff_product.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_state.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_products_state.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_products_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_products_view.dart';
+import 'package:sabor_politecnico/features/staff/presentation/views/staff_profile_view.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/restaurant_suspended_banner.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/take_order_product.dart';
@@ -111,6 +123,8 @@ import 'package:sabor_politecnico/features/platform/presentation/views/restauran
 
 import 'package:sabor_politecnico/features/platform/presentation/views/restaurants_view.dart';
 
+import '../helpers/fake_session_controller.dart';
+import '../helpers/fake_token_storage.dart';
 import '../helpers/fake_tile_provider.dart';
 import '../helpers/location_fakes.dart';
 import '../helpers/platform_fixtures.dart';
@@ -304,6 +318,7 @@ Map<String, dynamic> _pedidoJson(
   'valor_total': 1234.5,
   'sucursal': _sucursalJson,
   'hora_retiro': '2026-11-13T18:30:00.000Z',
+  'codigo_retiro': '4821',
   if (estado == 'en preparación') 'listo_estimado_en': '2026-11-13T18:45:00Z',
   'detalles': [
     {
@@ -487,6 +502,28 @@ class _StaffOrders extends MockCubit<StaffOrdersState>
   final StaffActor actor;
 }
 
+class _StaffProducts extends MockCubit<StaffProductsState>
+    implements StaffProductsViewModel {
+  _StaffProducts(StaffProductsState state) {
+    whenListen(
+      this,
+      const Stream<StaffProductsState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
+class _BranchPause extends MockCubit<BranchPauseState>
+    implements BranchPauseViewModel {
+  _BranchPause(BranchPauseState state) {
+    whenListen(
+      this,
+      const Stream<BranchPauseState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
 class _Tables extends MockCubit<TablesState> implements TablesViewModel {
   _Tables(TablesState state) {
     whenListen(this, const Stream<TablesState>.empty(), initialState: state);
@@ -659,7 +696,9 @@ final _screens = <String, Widget Function()>{
   ),
   'Menú (búsqueda vacía)': () => BlocProvider<MenuViewModel>.value(
     value: _Menu(_menuState.copyWith(query: 'ceviche de camarón')),
-    child: MenuView(title: BranchTitle(branch: _branches.first, onTap: () {})),
+    child: MenuView(
+      title: BranchTitle(branch: _branches.first, onTap: () {}),
+    ),
   ),
   'Locales': () => MultiBlocProvider(
     providers: [
@@ -682,6 +721,50 @@ final _screens = <String, Widget Function()>{
           FavoriteButton(isFavorite: branch.id == 1, onPressed: () {}),
       onChoose: (_) async {},
       tileProvider: FakeTileProvider(),
+    ),
+  ),
+  'Locales (en pausa de pedidos)': () {
+    final paused = [
+      for (final branch in _branches)
+        Branch(
+          id: branch.id,
+          nombre: branch.nombre,
+          direccion: branch.direccion,
+          restauranteId: branch.restauranteId,
+          restauranteNombre: branch.restauranteNombre,
+          abierta: true,
+          latitud: branch.latitud,
+          longitud: branch.longitud,
+          pausadaHasta: DateTime.now().add(const Duration(hours: 2)),
+          motivoPausa: 'Se acabó el gas y estamos esperando el cilindro nuevo',
+        ),
+    ];
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<BranchViewModel>.value(
+          value: _Branches(
+            BranchState(
+              status: BranchStatus.ready,
+              branches: paused,
+              selected: paused.first,
+              userLocation: const GeoPoint(-0.8460, -80.1650),
+              distances: const {1: 1234567},
+            ),
+          ),
+        ),
+        BlocProvider(create: (_) => LocationsViewModel()),
+      ],
+      child: LocationsView(
+        onChoose: (_) async {},
+        tileProvider: FakeTileProvider(),
+      ),
+    );
+  },
+  'Carrito (local en pausa)': () => BlocProvider<CartViewModel>.value(
+    value: _Cart(_cartState),
+    child: CartView(
+      pickupInfoOf: (_) =>
+          PickupInfo(pausedUntil: DateTime.now().add(const Duration(hours: 2))),
     ),
   ),
   'Sucursales': () => BlocProvider<BranchViewModel>.value(
@@ -832,6 +915,96 @@ final _screens = <String, Widget Function()>{
   'Cocina': () => BlocProvider<StaffOrdersViewModel>.value(
     value: _staffOrdersVm(StaffRole.cocinero),
     child: const KitchenView(),
+  ),
+  'Productos (personal)': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<StaffProductsViewModel>.value(
+        value: _StaffProducts(
+          StaffProductsState(
+            status: StaffProductsStatus.ready,
+            products: [
+              const StaffProduct(
+                id: 1,
+                nombre: 'Limonada de Coco Frappé con Hielo y Menta Fresca',
+                disponible: false,
+                categoria: 'Bebidas frías y naturales de temporada',
+                precio: 1234.5,
+              ),
+              for (var i = 2; i <= 7; i++)
+                StaffProduct(
+                  id: i,
+                  nombre: 'Bandeja Paisa Especial de la Casa $i',
+                  disponible: i.isOdd,
+                  categoria: 'Almuerzos',
+                  precio: 14.9,
+                ),
+            ],
+          ),
+        ),
+      ),
+      BlocProvider<BranchPauseViewModel>.value(
+        value: _BranchPause(const BranchPauseState()),
+      ),
+    ],
+    child: const StaffProductsView(),
+  ),
+  'Productos (personal, con pausa)': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<StaffProductsViewModel>.value(
+        value: _StaffProducts(
+          const StaffProductsState(
+            status: StaffProductsStatus.ready,
+            products: [
+              StaffProduct(id: 1, nombre: 'Limonada', disponible: true),
+            ],
+          ),
+        ),
+      ),
+      BlocProvider<BranchPauseViewModel>.value(
+        value: _BranchPause(
+          BranchPauseState(
+            pause: BranchPause(
+              until: DateTime.now().add(const Duration(minutes: 30)),
+              reason: 'Se acabó el gas y estamos esperando el cilindro nuevo',
+            ),
+            now: DateTime.now(),
+          ),
+        ),
+      ),
+    ],
+    child: const StaffProductsView(),
+  ),
+  'Cocina (con pausa)': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<StaffOrdersViewModel>.value(
+        value: _staffOrdersVm(StaffRole.cocinero),
+      ),
+      BlocProvider<BranchPauseViewModel>.value(
+        value: _BranchPause(
+          BranchPauseState(
+            pause: BranchPause(
+              until: DateTime.now().add(const Duration(minutes: 30)),
+              reason: 'Se acabó el gas y estamos esperando el cilindro nuevo',
+            ),
+            now: DateTime.now(),
+          ),
+        ),
+      ),
+    ],
+    child: const KitchenView(pauseControls: true),
+  ),
+  'Perfil del personal (sonido de pedidos)': () => MultiBlocProvider(
+    providers: [
+      BlocProvider<SessionCubit>.value(
+        value: createTestSessionCubit(FakeTokenStorage()),
+      ),
+      BlocProvider<NewOrderSoundViewModel>.value(
+        value: NewOrderSoundViewModel(
+          StoreNewOrderSoundPreferences(MemoryKeyValueStore()),
+        ),
+      ),
+    ],
+    child: const StaffProfileView(showSoundSwitch: true),
   ),
   'Mesas': () => BlocProvider<TablesViewModel>.value(
     value: _Tables(

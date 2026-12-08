@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
+import 'package:sabor_politecnico/shared/widgets/clock_time.dart';
 import 'package:sabor_politecnico/shared/widgets/pickup_label.dart';
 
 /// Elige la hora de retiro: devuelve la hora o `null` si se canceló.
@@ -40,9 +41,12 @@ class PickupSection extends StatelessWidget {
     final scheduled = pickupAt;
     final minutes = info.estimatedMinutes;
     final problem = PickupRules.validate(scheduled, now: now, info: info);
+    final asapAvailable = info.canAsapAt(now);
     final String detail;
     if (scheduled != null) {
       detail = l10n.cartPickupChosen(pickupLabel(context, scheduled, now));
+    } else if (info.isOpenNow && info.isPausedAt(now)) {
+      detail = l10n.cartPickupPausedNow(clockTime(context, info.pausedUntil!));
     } else if (!info.isOpenNow) {
       detail = l10n.cartPickupClosedNow;
     } else if (minutes != null) {
@@ -62,7 +66,7 @@ class PickupSection extends StatelessWidget {
           segments: [
             ButtonSegment(
               value: false,
-              enabled: info.isOpenNow,
+              enabled: asapAvailable,
               icon: const Icon(Icons.bolt_outlined),
               label: Text(l10n.cartPickupAsap),
             ),
@@ -72,9 +76,7 @@ class PickupSection extends StatelessWidget {
               label: Text(l10n.cartPickupSchedule),
             ),
           ],
-          selected: {
-            if (scheduled != null) true else if (info.isOpenNow) false,
-          },
+          selected: {if (scheduled != null) true else if (asapAvailable) false},
           onSelectionChanged: !enabled
               ? null
               : (selection) {

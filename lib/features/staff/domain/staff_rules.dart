@@ -22,6 +22,20 @@ abstract final class StaffRules {
         return byDate != 0 ? byDate : a.id.compareTo(b.id);
       });
 
+  /// Pedidos de [orders] que llegan a la cola de [role] y merecen un aviso
+  /// sonoro (RF-101): cocina, los que entran a su cola; caja, los
+  /// solicitados. Los demás roles no reciben avisos.
+  static List<StaffOrder> alertQueue(
+    Iterable<StaffOrder> orders,
+    StaffRole role,
+  ) {
+    if (!role.hearsNewOrders) return const [];
+    if (role == StaffRole.cocinero) return kitchenQueue(orders);
+    return orders
+        .where((o) => o.estado == StaffOrderStatus.solicitado)
+        .toList();
+  }
+
   /// Listos para servir (RF-57), del más antiguo al más nuevo.
   static List<StaffOrder> readyQueue(Iterable<StaffOrder> orders) =>
       _oldestFirst(orders.where((o) => o.estado == StaffOrderStatus.listo));
@@ -77,9 +91,20 @@ abstract final class StaffRules {
   static StaffOrderUpdate changesFor(
     StaffOrder order,
     StaffOrderStatus to,
-    StaffActor actor,
-  ) {
-    if (actor.role == StaffRole.mesero) return StaffOrderUpdate(estado: to);
+    StaffActor actor, {
+    String? pickupCode,
+    bool withoutCode = false,
+  }) {
+    final needsCode = requiresPickupCode(order, to);
+    final code = needsCode && !withoutCode ? pickupCode : null;
+    final skip = needsCode && withoutCode;
+    if (actor.role == StaffRole.mesero) {
+      return StaffOrderUpdate(
+        estado: to,
+        codigoRetiro: code,
+        entregaSinCodigo: skip,
+      );
+    }
     final needsOwner =
         to != StaffOrderStatus.cancelado && order.empleadoId == null;
     final cookStarts =
@@ -90,8 +115,20 @@ abstract final class StaffRules {
       estado: to,
       empleadoId: needsOwner ? actor.id : null,
       preparacionId: cookStarts ? actor.id : null,
+      codigoRetiro: code,
+      entregaSinCodigo: skip,
     );
   }
+
+  /// Entregar un pedido en línea exige el código de retiro del cliente
+  /// (RF-98); los presenciales y los que el servidor marca sin código
+  /// (`requiere_codigo` falso) se entregan directo.
+  static bool requiresPickupCode(StaffOrder order, StaffOrderStatus to) =>
+      to == StaffOrderStatus.entregado && order.needsPickupCode;
+
+  /// Código de retiro bien formado: exactamente 4 dígitos.
+  static bool isPickupCode(String? code) =>
+      code != null && RegExp(r'^\d{4}$').hasMatch(code);
 
   /// Solo caja cancela, y solo pedidos no finalizados (RN-03).
   static bool canCancel(StaffOrder order, StaffRole role) =>

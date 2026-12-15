@@ -4063,6 +4063,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Confirmar'**
   String get staffPickupCodeSkipAccept;
+
+  /// No description provided for @staffDelayNoticeTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin confirmar'**
+  String get staffDelayNoticeTag;
+
+  /// No description provided for @staffDelayNoticeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido demorado: aún sin confirmar'**
+  String get staffDelayNoticeSemantics;
+
+  /// No description provided for @staffDelayAlertsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de pedidos demorados'**
+  String get staffDelayAlertsTitle;
+
+  /// No description provided for @staffDelayAlertsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos cuando un pedido lleve varios minutos sin confirmar, aunque la app esté cerrada.'**
+  String get staffDelayAlertsSubtitle;
+
+  /// No description provided for @staffDelayAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Te avisamos de pedidos demorados?'**
+  String get staffDelayAskTitle;
+
+  /// No description provided for @staffDelayAskMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe un aviso cuando un pedido de tu sucursal lleve varios minutos sin confirmar, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.'**
+  String get staffDelayAskMessage;
+
+  /// No description provided for @staffDelayPushFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un pedido demorado sin confirmar.'**
+  String get staffDelayPushFallback;
 }
 
 class _AppLocalizationsDelegate

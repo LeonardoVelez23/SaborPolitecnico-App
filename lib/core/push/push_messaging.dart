@@ -50,6 +50,9 @@ class PushMessage {
 
   /// `true` cuando es un aviso silencioso de cambio de catálogo.
   bool get isCatalog => type == 'catalogo' && branchId != null;
+
+  /// Aviso al personal: un pedido lleva tiempo sin confirmar (RF-102).
+  bool get isDelayedOrder => type == 'pedido_demorado';
 }
 
 /// Notificaciones push del dispositivo (Firebase Cloud Messaging). Los

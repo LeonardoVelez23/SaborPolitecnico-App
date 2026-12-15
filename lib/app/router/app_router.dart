@@ -8,6 +8,7 @@ import 'package:sabor_politecnico/app/router/routes/staff_routes.dart';
 import 'package:sabor_politecnico/app/router/stream_listenable.dart';
 import 'package:sabor_politecnico/app/shell/catalog_auto_refresh.dart';
 import 'package:sabor_politecnico/app/shell/main_shell.dart';
+import 'package:sabor_politecnico/app/shell/staff_push_listener.dart';
 import 'package:sabor_politecnico/app/shell/staff_shell.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
@@ -188,6 +189,7 @@ StatefulShellRoute _staffShell(
     final branchId = user.sucursalId;
     final withTables = role.tabs.contains(StaffTab.mesas) && branchId != null;
     final withPause = role.canManageAvailability && branchId != null;
+    final withDelayAlerts = receivesDelayAlerts(user);
     return MultiBlocProvider(
       providers: [
         if (role.usesOrders)
@@ -220,7 +222,15 @@ StatefulShellRoute _staffShell(
             if (withTables) context.read<TablesViewModel>().resume();
             if (withPause) context.read<BranchPauseViewModel>().resume();
           },
-          child: StaffShell(navigationShell: shell, role: role),
+          child: withDelayAlerts
+              ? StaffPushListener(
+                  push: factories.push,
+                  registrar: factories.delayAlertsRegistrar,
+                  // Un aviso con la app abierta: los pedidos se recargan.
+                  onMessage: () => context.read<StaffOrdersViewModel>().load(),
+                  child: StaffShell(navigationShell: shell, role: role),
+                )
+              : StaffShell(navigationShell: shell, role: role),
         ),
       ),
     );

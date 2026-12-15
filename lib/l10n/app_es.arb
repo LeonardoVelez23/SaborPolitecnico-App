@@ -1341,5 +1341,12 @@
   "staffPickupCodeSkip": "Entregar sin código",
   "staffPickupCodeSkipConfirm": "Confirma que verificaste el pedido con el cliente",
   "staffPickupCodeBlocked": "Pide a un administrador que entregue este pedido",
-  "staffPickupCodeSkipAccept": "Confirmar"
+  "staffPickupCodeSkipAccept": "Confirmar",
+  "staffDelayNoticeTag": "Sin confirmar",
+  "staffDelayNoticeSemantics": "Pedido demorado: aún sin confirmar",
+  "staffDelayAlertsTitle": "Avisos de pedidos demorados",
+  "staffDelayAlertsSubtitle": "Te avisamos cuando un pedido lleve varios minutos sin confirmar, aunque la app esté cerrada.",
+  "staffDelayAskTitle": "¿Te avisamos de pedidos demorados?",
+  "staffDelayAskMessage": "Recibe un aviso cuando un pedido de tu sucursal lleve varios minutos sin confirmar, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.",
+  "staffDelayPushFallback": "Hay un pedido demorado sin confirmar."
 }

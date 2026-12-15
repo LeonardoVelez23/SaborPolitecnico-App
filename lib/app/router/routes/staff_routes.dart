@@ -7,6 +7,11 @@ import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
+import 'package:sabor_politecnico/core/session/session_user.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
+import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
 import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/admin_form_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/branch_form_viewmodel.dart';
@@ -44,6 +49,9 @@ class StaffRouteFactories {
     required this.createBranchPause,
     required this.createProducts,
     required this.createNewOrderSound,
+    required this.push,
+    required this.delayAlertsRegistrar,
+    required this.createDelayAlertsSettings,
     required this.createRestaurants,
     required this.createRestaurantDetail,
     required this.createRestaurantForm,
@@ -68,6 +76,15 @@ class StaffRouteFactories {
 
   /// Interruptor del sonido de pedidos nuevos (RF-101).
   final NewOrderSoundViewModel Function() createNewOrderSound;
+
+  /// Recibe los avisos tocados y de primer plano (RF-102).
+  final PushNotifications push;
+
+  /// Registro del token FCM del personal que recibe avisos de demora.
+  final PushRegistrar delayAlertsRegistrar;
+
+  /// Interruptor «Avisos de pedidos demorados» de Perfil (RF-102).
+  final NotificationsSettingsViewModel Function() createDelayAlertsSettings;
   final RestaurantsViewModel Function() createRestaurants;
   final RestaurantDetailViewModel Function(int id, VoidCallback onChanged)
   createRestaurantDetail;
@@ -115,11 +132,7 @@ List<StatefulShellBranch> staffBranches({
             StaffTab.mesas => TablesView(
               onOpen: (table) => context.push(AppRoutes.staffTable(table.id)),
             ),
-            StaffTab.perfil when _hearsNewOrders(session) => BlocProvider(
-              create: (_) => factories.createNewOrderSound()..load(),
-              child: const StaffProfileView(showSoundSwitch: true),
-            ),
-            StaffTab.perfil => const StaffProfileView(),
+            StaffTab.perfil => _profile(context, session, factories),
             StaffTab.restaurantes => RestaurantsView(
               onOpen: (id) => context.push(AppRoutes.staffRestaurant(id)),
               onCreate: () => context.push(AppRoutes.staffRestaurantNew),
@@ -270,6 +283,48 @@ StaffRole? _roleOf(SessionCubit session) {
 bool _managesAvailability(SessionCubit session) =>
     (_roleOf(session)?.canManageAvailability ?? false) &&
     session.user?.sucursalId != null;
+
+/// Perfil del personal con los interruptores que su rol tiene: sonido de
+/// pedidos nuevos (RF-101) y avisos de pedidos demorados (RF-102).
+Widget _profile(
+  BuildContext context,
+  SessionCubit session,
+  StaffRouteFactories factories,
+) {
+  final withSound = _hearsNewOrders(session);
+  final withDelayAlerts = receivesDelayAlerts(session.user);
+  final profile = StaffProfileView(
+    showSoundSwitch: withSound,
+    delayAlertsTile: withDelayAlerts
+        ? BlocProvider(
+            create: (_) => factories.createDelayAlertsSettings()..load(),
+            child: NotificationsSwitch(
+              key: const Key('delay_alerts_switch'),
+              copy: NotificationsSwitchCopy(
+                title: context.l10n.staffDelayAlertsTitle,
+                subtitle: context.l10n.staffDelayAlertsSubtitle,
+              ),
+            ),
+          )
+        : null,
+    // Con el JWT aún válido: el servidor deja de avisar a este teléfono.
+    beforeLogout: withDelayAlerts
+        ? factories.delayAlertsRegistrar.signOut
+        : null,
+  );
+  if (!withSound) return profile;
+  return BlocProvider(
+    create: (_) => factories.createNewOrderSound()..load(),
+    child: profile,
+  );
+}
+
+/// Quién recibe el aviso de pedidos demorados (RF-102): admin de sucursal,
+/// cajero y empleado, y solo si tienen sucursal.
+bool receivesDelayAlerts(SessionUser? user) =>
+    (StaffRole.of(user?.rol, cargo: user?.cargo)?.receivesDelayAlerts ??
+        false) &&
+    user?.sucursalId != null;
 
 /// El rol de la sesión oye el aviso de pedidos nuevos (RF-101).
 bool _hearsNewOrders(SessionCubit session) =>

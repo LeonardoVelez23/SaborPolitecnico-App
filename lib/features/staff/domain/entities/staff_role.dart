@@ -88,6 +88,13 @@ enum StaffRole {
   /// Oye el aviso de pedidos nuevos (RF-101): cocina y caja.
   bool get hearsNewOrders => canManageAvailability;
 
+  /// Recibe el aviso de pedidos demorados sin confirmar (RF-102): admin de
+  /// sucursal, cajero y empleado (caja). Además necesita sucursal, lo que
+  /// decide quien lo usa; ni cocina, ni mesero, ni el alcance de restaurante
+  /// o plataforma.
+  bool get receivesDelayAlerts =>
+      this == admin || this == cajero || this == empleado;
+
   /// Entrega un pedido sin su código de retiro cuando se agotaron los
   /// intentos: solo el admin de sucursal.
   bool get canDeliverWithoutCode => this == admin;

@@ -10,7 +10,20 @@ import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 
 /// Perfil del personal: quién es, su rol y su sucursal, y cerrar sesión.
 class StaffProfileView extends StatelessWidget {
-  const StaffProfileView({this.showSoundSwitch = false, super.key});
+  const StaffProfileView({
+    this.showSoundSwitch = false,
+    this.delayAlertsTile,
+    this.beforeLogout,
+    super.key,
+  });
+
+  /// «Avisos de pedidos demorados» (RF-102); lo arma el router porque
+  /// `staff` no conoce el feature de notificaciones. `null` si el rol no los
+  /// recibe.
+  final Widget? delayAlertsTile;
+
+  /// Con el JWT aún válido: el servidor deja de avisar a este teléfono.
+  final Future<void> Function()? beforeLogout;
 
   /// Muestra «Sonido de pedidos nuevos» (cocina y caja, RF-101); exige un
   /// `NewOrderSoundViewModel` arriba en el árbol.
@@ -37,7 +50,10 @@ class StaffProfileView extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed ?? false) await session.end();
+    if (confirmed ?? false) {
+      await beforeLogout?.call();
+      await session.end();
+    }
   }
 
   @override
@@ -103,6 +119,7 @@ class StaffProfileView extends StatelessWidget {
           const SizedBox(height: 16),
           const Divider(),
           if (showSoundSwitch) ...[const NewOrderSoundTile(), const Divider()],
+          if (delayAlertsTile case final tile?) ...[tile, const Divider()],
           ListTile(
             key: const Key('staff_logout'),
             leading: Icon(Icons.logout, color: context.colors.danger),

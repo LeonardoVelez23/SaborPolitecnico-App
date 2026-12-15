@@ -103,6 +103,10 @@ class StaffOrderCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (order.hasDelayNotice) ...[
+              const SizedBox(height: 8),
+              DelayNoticeTag(key: Key('staff_delay_${order.id}')),
+            ],
             const SizedBox(height: 8),
             if (order.horaRetiro case final pickup?) ...[
               _PickupLine(pickup: pickup, now: now),
@@ -296,6 +300,45 @@ class _Elapsed extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(child: Text('$label · $text', style: style)),
       ],
+    );
+  }
+}
+
+/// «Demorado»: el pedido sigue sin confirmar tras el aviso al local (RF-102).
+/// Texto e ícono, no solo color, con semántica para el lector de pantalla.
+class DelayNoticeTag extends StatelessWidget {
+  const DelayNoticeTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Semantics(
+      label: l10n.staffDelayNoticeSemantics,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: colors.warningMuted,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.hourglass_top, size: 16, color: colors.warning),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n.staffDelayNoticeTag,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.warning,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1036,5 +1036,12 @@
   "staffPickupCodeSkip": "Hand over without code",
   "staffPickupCodeSkipConfirm": "Confirm that you checked the order with the customer",
   "staffPickupCodeBlocked": "Ask an administrator to hand over this order",
-  "staffPickupCodeSkipAccept": "Confirm"
+  "staffPickupCodeSkipAccept": "Confirm",
+  "staffDelayNoticeTag": "Not confirmed",
+  "staffDelayNoticeSemantics": "Delayed order: still unconfirmed",
+  "staffDelayAlertsTitle": "Delayed order alerts",
+  "staffDelayAlertsSubtitle": "We'll let you know when an order has gone several minutes without confirmation, even if the app is closed.",
+  "staffDelayAskTitle": "Want alerts for delayed orders?",
+  "staffDelayAskMessage": "Get a notification when an order at your branch has gone several minutes without confirmation, even with the app closed. You can turn it off in Profile.",
+  "staffDelayPushFallback": "An order is delayed and still unconfirmed."
 }

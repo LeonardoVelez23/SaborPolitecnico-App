@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
-import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/devices_repository.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 
 /// Avisos del pedido en este dispositivo (RF-46, RF-47, RN-31).
 ///
@@ -13,15 +13,21 @@ import 'package:sabor_politecnico/features/notifications/domain/repositories/pus
 /// - Se borra al cerrar sesión, al desactivar los avisos y al eliminar la
 ///   cuenta. Cerrar la app o que venza la sesión **no** lo borra: los avisos
 ///   tienen que llegar con la app cerrada (CA-43).
+/// - El registro del token es de [PushRegistrar]; esta clase recibe los
+///   avisos tocados y los reparte: del cliente ([pendingOrder]) y del personal
+///   ([hasPendingStaffAlert]), sin mezclarlos.
 /// - El aviso tocado deja el pedido en [pendingOrder] (y lo emite en
 ///   [pendingOrders]); las pantallas del cliente lo abren cuando hay sesión
 ///   (con la app cerrada, primero hay que iniciar sesión).
-class PushNotifications {
-  PushNotifications(this._messaging, this._devices, this._preferences);
+class PushNotifications implements PushSettings, PushPrompt {
+  PushNotifications(
+    this._messaging,
+    DevicesRepository devices,
+    PushPreferences preferences,
+  ) : _registrar = PushRegistrar(_messaging, devices, preferences);
 
   final PushMessaging _messaging;
-  final DevicesRepository _devices;
-  final PushPreferences _preferences;
+  final PushRegistrar _registrar;
   final StreamController<int> _pending = StreamController.broadcast();
 
   /// Pedido del último aviso tocado, hasta que se abre ([orderOpened]).
@@ -31,14 +37,25 @@ class PushNotifications {
   /// Emite cada pedido de un aviso tocado.
   Stream<int> get pendingOrders => _pending.stream;
 
-  String? _registeredToken;
-  bool _clientSession = false;
-  StreamSubscription<String>? _refresh;
+  /// Último aviso de pedido demorado tocado (para el personal), hasta que
+  /// se abre ([staffAlertOpened]).
+  bool get hasPendingStaffAlert => _pendingStaffAlert;
+  bool _pendingStaffAlert = false;
+
+  /// Emite cada aviso de pedido demorado tocado.
+  Stream<void> get staffAlertsOpened => _staffPending.stream;
+  final StreamController<void> _staffPending = StreamController.broadcast();
+
   StreamSubscription<PushMessage>? _opened;
 
-  /// Avisos recibidos con la app abierta (excluye los silenciosos de catálogo).
-  Stream<PushMessage> get foregroundMessages =>
-      _messaging.onForegroundMessage.where((m) => !m.isCatalog);
+  /// Avisos del cliente recibidos con la app abierta (excluye los silenciosos
+  /// de catálogo y los del personal).
+  Stream<PushMessage> get foregroundMessages => _messaging.onForegroundMessage
+      .where((m) => !m.isCatalog && !m.isDelayedOrder);
+
+  /// Avisos de pedidos demorados recibidos con la app abierta (personal).
+  Stream<PushMessage> get staffForegroundMessages =>
+      _messaging.onForegroundMessage.where((m) => m.isDelayedOrder);
 
   /// Al arrancar la app: escucha los avisos tocados (también el que la abrió).
   Future<void> start() async {
@@ -54,6 +71,12 @@ class PushNotifications {
 
   void _openOrder(PushMessage message) {
     if (message.isCatalog) return;
+    // El aviso del personal nunca abre un pedido del cliente.
+    if (message.isDelayedOrder) {
+      _pendingStaffAlert = true;
+      _staffPending.add(null);
+      return;
+    }
     if (message.orderId case final id?) {
       _pendingOrder = id;
       _pending.add(id);
@@ -63,102 +86,44 @@ class PushNotifications {
   /// El pedido pendiente ya se abrió.
   void orderOpened() => _pendingOrder = null;
 
+  /// El aviso del personal ya se abrió.
+  void staffAlertOpened() => _pendingStaffAlert = false;
+
   /// Se abrieron las pantallas del cliente (inicio de sesión).
   Future<void> clientSessionStarted() async {
-    _clientSession = true;
-    if (!await _preferences.readEnabled()) return;
-    if (await _messaging.permission() != PushPermission.granted) return;
-    await _register();
+    // Un aviso del personal que quedó sin abrir no es de esta sesión.
+    _pendingStaffAlert = false;
+    await _registrar.sessionStarted();
   }
 
   /// Se cerraron las pantallas del cliente. El token queda registrado.
-  void clientSessionEnded() {
-    _clientSession = false;
-    unawaited(_refresh?.cancel());
-    _refresh = null;
-  }
+  void clientSessionEnded() => _registrar.sessionEnded();
 
-  /// Si conviene explicar y pedir el permiso (una sola vez, nunca se
-  /// insiste): el cliente quiere avisos, no lo negó antes y aún no está.
-  Future<bool> shouldAsk() async =>
-      await _preferences.readEnabled() &&
-      !await _preferences.readPrompted() &&
-      await _messaging.permission() != PushPermission.granted;
+  @override
+  Future<bool> shouldAsk() => _registrar.shouldAsk();
 
-  /// El cliente aceptó la explicación: se pide el permiso del sistema.
-  Future<bool> ask() async {
-    await _preferences.savePrompted();
-    final granted =
-        await _messaging.requestPermission() == PushPermission.granted;
-    if (granted && _clientSession) await _register();
-    return granted;
-  }
+  @override
+  Future<bool> ask() => _registrar.ask();
 
-  /// "Ahora no": no se vuelve a preguntar (se activa desde Perfil).
-  Future<void> declineAsk() => _preferences.savePrompted();
+  @override
+  Future<void> declineAsk() => _registrar.declineAsk();
 
-  Future<bool> isEnabled() => _preferences.readEnabled();
+  @override
+  Future<bool> isEnabled() => _registrar.isEnabled();
 
-  Future<PushPermission> permission() => _messaging.permission();
+  @override
+  Future<PushPermission> permission() => _registrar.permission();
 
-  /// Activa los avisos desde Perfil. Si el sistema ya no muestra su
-  /// diálogo, devuelve [PushPermission.denied] (hay que ir a los ajustes).
-  Future<PushPermission> enable() async {
-    await _preferences.saveEnabled(enabled: true);
-    var permission = await _messaging.permission();
-    if (permission != PushPermission.granted) {
-      await _preferences.savePrompted();
-      permission = await _messaging.requestPermission();
-    }
-    if (permission == PushPermission.granted && _clientSession) {
-      await _register();
-    }
-    return permission;
-  }
+  @override
+  Future<PushPermission> enable() => _registrar.enable();
 
-  /// Desactiva los avisos desde Perfil: borra el token del servidor.
-  Future<void> disable() async {
-    await _preferences.saveEnabled(enabled: false);
-    await _unregister();
-  }
+  @override
+  Future<void> disable() => _registrar.disable();
 
   /// Cierre de sesión manual: antes de terminar la sesión (hace falta el
   /// JWT para `DELETE /dispositivos`).
-  Future<void> signOut() async {
-    clientSessionEnded();
-    await _unregister();
-  }
+  Future<void> signOut() => _registrar.signOut();
 
   /// La cuenta se eliminó: el servidor ya borró sus dispositivos.
-  Future<void> accountDeleted() async {
-    clientSessionEnded();
-    _registeredToken = null;
-    await _messaging.deleteToken();
-  }
-
-  Future<void> _register() async {
-    final token = await _messaging.token();
-    if (token == null) return;
-    if (await _send(token)) _registeredToken = token;
-    _refresh ??= _messaging.onTokenRefresh.listen((token) async {
-      if (_clientSession && await _send(token)) _registeredToken = token;
-    });
-  }
-
-  Future<bool> _send(String token) async {
-    final result = await _devices.register(
-      token: token,
-      platform: _messaging.platform,
-    );
-    return result is Success;
-  }
-
-  Future<void> _unregister() async {
-    unawaited(_refresh?.cancel());
-    _refresh = null;
-    final token = _registeredToken ?? await _messaging.token();
-    _registeredToken = null;
-    if (token != null) await _devices.unregister(token);
-    await _messaging.deleteToken();
-  }
+  Future<void> accountDeleted() => _registrar.accountDeleted();
 }

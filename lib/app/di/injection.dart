@@ -97,6 +97,7 @@ import 'package:sabor_politecnico/features/notifications/data/repositories/push_
 import 'package:sabor_politecnico/features/notifications/domain/repositories/devices_repository.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/data/repositories/update_preferences_impl.dart';
 import 'package:sabor_politecnico/features/app_update/domain/repositories/update_preferences.dart';
@@ -512,9 +513,20 @@ void _registerNotifications({
       () => StoreCatalogTopicPreferences(sl()),
     )
     ..registerLazySingleton(() => PushNotifications(sl(), sl(), sl()))
+    // Avisos de pedidos demorados del personal (RF-102): su propio registro
+    // del token y su propia preferencia, independientes de los del cliente.
+    ..registerLazySingleton<PushRegistrar>(
+      () => PushRegistrar(sl(), sl(), PushPreferencesImpl.staff(sl())),
+      instanceName: _staffPushName,
+    )
     ..registerLazySingleton(() => CatalogSync(sl(), sl()))
-    ..registerFactory(() => NotificationsSettingsViewModel(sl(), sl()));
+    ..registerFactory(
+      () => NotificationsSettingsViewModel(sl<PushNotifications>(), sl()),
+    );
 }
+
+/// Nombre del registro de avisos del personal en `get_it`.
+const _staffPushName = 'staff_push';
 
 void _registerProfile() {
   sl
@@ -751,6 +763,12 @@ void _registerRouter() {
         createProducts: (branchId) =>
             sl<StaffProductsViewModel>(param1: branchId),
         createNewOrderSound: () => sl<NewOrderSoundViewModel>(),
+        push: sl<PushNotifications>(),
+        delayAlertsRegistrar: sl<PushRegistrar>(instanceName: _staffPushName),
+        createDelayAlertsSettings: () => NotificationsSettingsViewModel(
+          sl<PushRegistrar>(instanceName: _staffPushName),
+          sl(),
+        ),
         createRestaurants: () => sl<RestaurantsViewModel>(),
         createRestaurantDetail: (id, onChanged) => RestaurantDetailViewModel(
           sl(),

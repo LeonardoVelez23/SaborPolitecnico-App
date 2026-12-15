@@ -2382,4 +2382,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get staffPickupCodeSkipAccept => 'Confirmar';
+
+  @override
+  String get staffDelayNoticeTag => 'Sin confirmar';
+
+  @override
+  String get staffDelayNoticeSemantics => 'Pedido demorado: aún sin confirmar';
+
+  @override
+  String get staffDelayAlertsTitle => 'Avisos de pedidos demorados';
+
+  @override
+  String get staffDelayAlertsSubtitle =>
+      'Te avisamos cuando un pedido lleve varios minutos sin confirmar, aunque la app esté cerrada.';
+
+  @override
+  String get staffDelayAskTitle => '¿Te avisamos de pedidos demorados?';
+
+  @override
+  String get staffDelayAskMessage =>
+      'Recibe un aviso cuando un pedido de tu sucursal lleve varios minutos sin confirmar, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.';
+
+  @override
+  String get staffDelayPushFallback => 'Hay un pedido demorado sin confirmar.';
 }

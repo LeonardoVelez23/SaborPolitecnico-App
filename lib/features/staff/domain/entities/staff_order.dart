@@ -101,6 +101,7 @@ class StaffOrder extends Equatable {
     this.horaRetiro,
     this.requiereCodigo,
     this.codigoBloqueado = false,
+    this.avisoDemoraEn,
   });
 
   final int id;
@@ -135,6 +136,14 @@ class StaffOrder extends Equatable {
   /// Ya se agotaron los intentos del código (`codigo_bloqueado`).
   final bool codigoBloqueado;
 
+  /// Cuándo se avisó al local que seguía sin confirmar (`aviso_demora_en`);
+  /// `null` si no hubo aviso.
+  final DateTime? avisoDemoraEn;
+
+  /// Se avisó la demora y aún no se confirma (RF-102).
+  bool get hasDelayNotice =>
+      avisoDemoraEn != null && estado == StaffOrderStatus.solicitado;
+
   /// Entregarlo exige el código de retiro del cliente.
   bool get needsPickupCode => requiereCodigo ?? enLinea;
 
@@ -161,6 +170,7 @@ class StaffOrder extends Equatable {
     horaRetiro: horaRetiro,
     requiereCodigo: requiereCodigo,
     codigoBloqueado: codigoBloqueado,
+    avisoDemoraEn: avisoDemoraEn,
   );
 
   @override
@@ -179,6 +189,7 @@ class StaffOrder extends Equatable {
     horaRetiro,
     requiereCodigo,
     codigoBloqueado,
+    avisoDemoraEn,
   ];
 }
 

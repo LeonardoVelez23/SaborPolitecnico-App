@@ -2371,4 +2371,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffPickupCodeSkipAccept => 'Confirm';
+
+  @override
+  String get staffDelayNoticeTag => 'Not confirmed';
+
+  @override
+  String get staffDelayNoticeSemantics => 'Delayed order: still unconfirmed';
+
+  @override
+  String get staffDelayAlertsTitle => 'Delayed order alerts';
+
+  @override
+  String get staffDelayAlertsSubtitle =>
+      'We\'ll let you know when an order has gone several minutes without confirmation, even if the app is closed.';
+
+  @override
+  String get staffDelayAskTitle => 'Want alerts for delayed orders?';
+
+  @override
+  String get staffDelayAskMessage =>
+      'Get a notification when an order at your branch has gone several minutes without confirmation, even with the app closed. You can turn it off in Profile.';
+
+  @override
+  String get staffDelayPushFallback =>
+      'An order is delayed and still unconfirmed.';
 }

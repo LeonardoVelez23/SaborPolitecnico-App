@@ -6,6 +6,7 @@ import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 
 /// Avisos del pedido en las pantallas del cliente (RF-46, RF-47):
@@ -91,16 +92,18 @@ class _PushNotificationsListenerState extends State<PushNotificationsListener> {
 /// el permiso, no se insiste (se activa desde Perfil).
 Future<void> maybeAskForPushPermission(
   BuildContext context,
-  PushNotifications push,
-) async {
+  PushPrompt push, {
+  String? title,
+  String? message,
+}) async {
   if (!await push.shouldAsk() || !context.mounted) return;
   final l10n = context.l10n;
   final accepted = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       icon: const Icon(Icons.notifications_active_outlined),
-      title: Text(l10n.pushAskTitle),
-      content: Text(l10n.pushAskMessage),
+      title: Text(title ?? l10n.pushAskTitle),
+      content: Text(message ?? l10n.pushAskMessage),
       actions: [
         TextButton(
           key: const Key('push_ask_decline'),

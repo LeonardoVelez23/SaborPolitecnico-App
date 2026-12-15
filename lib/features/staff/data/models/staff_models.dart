@@ -26,7 +26,7 @@ int? _int(Object? value) => switch (value) {
 /// Pedido de `GET /pedidos` para el personal: `{id, fecha, hora, modalidad,
 /// estado, valor_total, empleado_id, empleado_preparacion_id, cliente:
 /// {nombres, apellidos, es_consumidor_final}, mesa: {id, nombre}, detalles:
-/// [{cantidad, nota?, producto: {nombre}}], hora_retiro?}`.
+/// [{cantidad, nota?, producto: {nombre}}], hora_retiro?, aviso_demora_en?}`.
 abstract final class StaffOrderModel {
   static List<StaffOrder> listFromJson(Object? json) =>
       _list(json).map(fromJson).toList();
@@ -71,6 +71,10 @@ abstract final class StaffOrderModel {
           ? json['requiere_codigo'] as bool
           : null,
       codigoBloqueado: json['codigo_bloqueado'] == true,
+      avisoDemoraEn: switch (json['aviso_demora_en']) {
+        final String iso => DateTime.tryParse(iso)?.toLocal(),
+        _ => null,
+      },
       horaRetiro: switch (json['hora_retiro']) {
         final String iso => DateTime.tryParse(iso)?.toLocal(),
         _ => null,

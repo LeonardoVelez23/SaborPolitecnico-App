@@ -21,6 +21,7 @@ abstract final class RestaurantModel {
       suspendidoEn: since is String
           ? DateTime.tryParse(since)?.toLocal()
           : null,
+      suspensionOrigin: SuspensionOrigin.fromApi(json['suspension_origen']),
       membership: MembershipStatus.fromApi(json['membresia_estado']),
       venceEn: parseDate(json['membresia_vence_en']),
       diasRestantes: switch (json['membresia_dias_restantes']) {

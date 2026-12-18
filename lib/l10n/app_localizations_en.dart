@@ -1732,6 +1732,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get platformReactivateConfirm => 'Reactivate';
 
   @override
+  String get platformSuspendedByMembership =>
+      'Automatically suspended: membership expired';
+
+  @override
+  String get platformRenewedReactivated =>
+      'Membership renewed and restaurant reactivated';
+
+  @override
+  String platformRenewedStillSuspended(String reason) {
+    return 'Membership renewed. Still suspended for: $reason';
+  }
+
+  @override
+  String get platformRenewedStillSuspendedNoReason =>
+      'Membership renewed. Still suspended.';
+
+  @override
+  String get platformRenewWillReactivate =>
+      'Renewing will reactivate it automatically.';
+
+  @override
+  String get platformRenewNoReactivate =>
+      'It is suspended for another reason: renewing does not reactivate it.';
+
+  @override
   String get msgEnterRestaurantName => 'Enter the restaurant name.';
 
   @override
@@ -2214,4 +2239,185 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get locationsFavoritesEmptyMessage =>
       'Tap the heart on a location to save it here.';
+
+  @override
+  String get orderPickupCodeTitle => 'Your pickup code';
+
+  @override
+  String get orderPickupCodeHint => 'Say it at the counter when you pick up';
+
+  @override
+  String orderPickupCodeSemantics(String digits) {
+    return 'Your pickup code: $digits. Say it at the counter when you pick up.';
+  }
+
+  @override
+  String orderPickupCodeShort(String code) {
+    return 'Pickup code: $code';
+  }
+
+  @override
+  String get staffPickupCodeTitle => 'Pickup code';
+
+  @override
+  String staffPickupCodeMessage(int id) {
+    return 'Ask the customer for the 4-digit code of order #$id.';
+  }
+
+  @override
+  String get staffPickupCodeLabel => '4-digit code';
+
+  @override
+  String get staffPickupCodeConfirm => 'Hand over';
+
+  @override
+  String get staffPickupCodeFormat => 'Enter the 4 digits.';
+
+  @override
+  String get staffPickupCodeCancel => 'Cancel';
+
+  @override
+  String get msgPickupCodeRequired => 'Ask the customer for their pickup code.';
+
+  @override
+  String get staffNavProducts => 'Products';
+
+  @override
+  String get staffProductsTitle => 'Products';
+
+  @override
+  String get staffProductsSearch => 'Search product';
+
+  @override
+  String get staffProductsEmpty => 'This branch has no products.';
+
+  @override
+  String staffProductsNoMatch(String query) {
+    return 'No product matches “$query”.';
+  }
+
+  @override
+  String get staffProductsHint =>
+      'Turn a product off when it runs out: customers stop seeing it on the menu.';
+
+  @override
+  String get staffProductAvailable => 'Available';
+
+  @override
+  String get staffProductUnavailable => 'Sold out';
+
+  @override
+  String get staffPauseAction => 'Pause orders';
+
+  @override
+  String get staffPauseSheetTitle => 'Pause orders';
+
+  @override
+  String get staffPauseSheetMessage =>
+      'Customers won\'t be able to order online during this time.';
+
+  @override
+  String staffPauseMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get staffPauseReasonLabel => 'Reason (optional)';
+
+  @override
+  String get staffPauseConfirm => 'Pause';
+
+  @override
+  String staffPausedBanner(String time) {
+    return 'Orders paused until $time';
+  }
+
+  @override
+  String get staffPauseResume => 'Resume';
+
+  @override
+  String get staffPauseResumed => 'Orders resumed.';
+
+  @override
+  String branchPausedUntil(String time) {
+    return 'Not taking orders until $time';
+  }
+
+  @override
+  String cartPickupPausedNow(String time) {
+    return 'This place isn\'t taking orders until $time. Schedule your pickup after the pause.';
+  }
+
+  @override
+  String get msgPickupBranchPaused =>
+      'The place paused orders for now. Schedule a pickup time after the pause.';
+
+  @override
+  String get msgPickupBeforePauseEnds => 'Choose a time after the pause ends.';
+
+  @override
+  String get staffNewOrderSoundTitle => 'New order sound';
+
+  @override
+  String get staffNewOrderSoundSubtitle =>
+      'Plays a sound and vibrates when a new order reaches your queue.';
+
+  @override
+  String get newOrderChannelName => 'New orders';
+
+  @override
+  String get newOrderChannelDescription =>
+      'Sound alert when a new order reaches the restaurant.';
+
+  @override
+  String newOrderNotificationTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new orders',
+      one: 'New order',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newOrderNotificationBody => 'Check the order queue.';
+
+  @override
+  String get staffPickupCodeSkip => 'Hand over without code';
+
+  @override
+  String get staffPickupCodeSkipConfirm =>
+      'Confirm that you checked the order with the customer';
+
+  @override
+  String get staffPickupCodeBlocked =>
+      'Ask an administrator to hand over this order';
+
+  @override
+  String get staffPickupCodeSkipAccept => 'Confirm';
+
+  @override
+  String get staffDelayNoticeTag => 'Not confirmed';
+
+  @override
+  String get staffDelayNoticeSemantics => 'Delayed order: still unconfirmed';
+
+  @override
+  String get staffDelayAlertsTitle => 'Delayed order alerts';
+
+  @override
+  String get staffDelayAlertsSubtitle =>
+      'We\'ll let you know when an order has gone several minutes without confirmation, even if the app is closed.';
+
+  @override
+  String get staffDelayAskTitle => 'Want alerts for delayed orders?';
+
+  @override
+  String get staffDelayAskMessage =>
+      'Get a notification when an order at your branch has gone several minutes without confirmation, even with the app closed. You can turn it off in Profile.';
+
+  @override
+  String get staffDelayPushFallback =>
+      'An order is delayed and still unconfirmed.';
 }

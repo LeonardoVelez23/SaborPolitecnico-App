@@ -36,6 +36,9 @@ enum MessageCode {
   pickupTooFar,
   pickupOutsideHours,
   pickupClosedNow,
+  pickupBranchPaused,
+  pickupBeforePauseEnds,
+  pickupCodeRequired,
   reorderNothing,
 
   // Reglas de la app

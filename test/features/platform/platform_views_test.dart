@@ -225,9 +225,14 @@ void main() {
     late RestaurantDetailViewModel vm;
     var changes = 0;
 
-    Future<void> pump(WidgetTester tester, int id) async {
+    Future<void> pump(
+      WidgetTester tester,
+      int id, {
+      List<Restaurant>? restaurants,
+    }) async {
       _bigScreen(tester);
       repo = _repo();
+      if (restaurants != null) repo.restaurants = restaurants;
       changes = 0;
       vm = RestaurantDetailViewModel(
         GetRestaurantUseCase(repo),
@@ -287,6 +292,72 @@ void main() {
       expect(repo.calls, contains('renew1:6'));
       expect(changes, 1);
       expect(find.text('Cambios guardados'), findsOneWidget);
+      await vm.close();
+    });
+
+    testWidgets('suspendido por membresía: texto y renovar reactiva', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        2,
+        restaurants: [
+          restaurant(
+            2,
+            nombre: 'Café Central',
+            suspendido: true,
+            motivo: 'Membresía vencida',
+            origen: SuspensionOrigin.membership,
+          ),
+        ],
+      );
+      expect(
+        find.text('Suspendido automáticamente: membresía vencida'),
+        findsOneWidget,
+      );
+      repo.afterMembershipChange = restaurant(2, nombre: 'Café Central');
+      await tester.tap(find.byKey(const Key('action_renew')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Al renovar se reactivará automáticamente.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('renew_confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Membresía renovada y restaurante reactivado'),
+        findsOneWidget,
+      );
+      await vm.close();
+    });
+
+    testWidgets('suspendido manual: renovar avisa y ofrece reactivar', (
+      tester,
+    ) async {
+      final manual = restaurant(
+        2,
+        nombre: 'Café Central',
+        suspendido: true,
+        motivo: 'Pago pendiente',
+        origen: SuspensionOrigin.manual,
+      );
+      await pump(tester, 2, restaurants: [manual]);
+      repo.afterMembershipChange = manual;
+      await tester.tap(find.byKey(const Key('action_renew')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Está suspendido por otro motivo: renovar no lo reactiva.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('renew_confirm')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Membresía renovada. Sigue suspendido por: Pago pendiente'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Reactivar').last);
+      await tester.pumpAndSettle();
+      expect(find.text('¿Reactivar Café Central?'), findsOneWidget);
       await vm.close();
     });
 

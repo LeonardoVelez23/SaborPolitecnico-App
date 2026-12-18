@@ -49,16 +49,19 @@ void main() {
       expect(await repository.getFavoriteProducts(), {3, 7});
     });
 
-    test('setProductFavorite restaura un estado explícito (Deshacer)', () async {
-      await viewModel.load();
+    test(
+      'setProductFavorite restaura un estado explícito (Deshacer)',
+      () async {
+        await viewModel.load();
 
-      await viewModel.setProductFavorite(3, favorite: false);
-      expect(viewModel.state.isProductFavorite(3), isFalse);
+        await viewModel.setProductFavorite(3, favorite: false);
+        expect(viewModel.state.isProductFavorite(3), isFalse);
 
-      await viewModel.setProductFavorite(3, favorite: true);
-      expect(viewModel.state.isProductFavorite(3), isTrue);
-      expect(await repository.getFavoriteProducts(), {1, 3});
-    });
+        await viewModel.setProductFavorite(3, favorite: true);
+        expect(viewModel.state.isProductFavorite(3), isTrue);
+        expect(await repository.getFavoriteProducts(), {1, 3});
+      },
+    );
 
     test('toggleBranch y setBranchFavorite persisten sucursales', () async {
       await viewModel.load();
@@ -96,7 +99,11 @@ void main() {
       const a = FavoritesState(productIds: {1}, branchIds: {2}, loaded: true);
       const b = FavoritesState(productIds: {1}, branchIds: {2}, loaded: true);
       const c = FavoritesState(productIds: {1}, branchIds: {2}, loaded: false);
-      const d = FavoritesState(productIds: {1, 3}, branchIds: {2}, loaded: true);
+      const d = FavoritesState(
+        productIds: {1, 3},
+        branchIds: {2},
+        loaded: true,
+      );
 
       expect(a, equals(b));
       expect(a, isNot(equals(c)));

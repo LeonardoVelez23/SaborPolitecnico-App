@@ -154,6 +154,7 @@ class Order extends Equatable {
     this.calificacion,
     this.horaRetiro,
     this.listoEstimadoEn,
+    this.codigoRetiro,
   });
 
   final int id;
@@ -178,6 +179,14 @@ class Order extends Equatable {
   /// Cuándo se estima que estará listo (`listo_estimado_en`); `null` si ya
   /// está listo, terminó o el servidor no lo calcula.
   final DateTime? listoEstimadoEn;
+
+  /// Código de 4 dígitos que el cliente dice en caja al retirar
+  /// (`codigo_retiro`, RF-98); `null` en pedidos presenciales.
+  final String? codigoRetiro;
+
+  /// Se muestra el código: pedido en línea que aún no se entregó ni canceló.
+  bool get showsPickupCode =>
+      codigoRetiro != null && modalidad == OrderModality.enLinea && isActive;
 
   /// Se muestra la hora estimada: solo pedidos que aún no están listos.
   bool get showsReadyEstimate =>
@@ -215,5 +224,6 @@ class Order extends Equatable {
     calificacion,
     horaRetiro,
     listoEstimadoEn,
+    codigoRetiro,
   ];
 }

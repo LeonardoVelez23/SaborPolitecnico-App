@@ -16,6 +16,8 @@ StaffOrder staffOrder({
   int? preparacionId,
   StaffPayment? payment,
   double total = 5,
+  bool? requiereCodigo,
+  bool codigoBloqueado = false,
 }) => StaffOrder(
   id: id,
   createdAt: staffBase.subtract(Duration(minutes: minutesAgo)),
@@ -27,6 +29,8 @@ StaffOrder staffOrder({
   empleadoId: empleadoId,
   preparacionId: preparacionId,
   payment: payment,
+  requiereCodigo: requiereCodigo,
+  codigoBloqueado: codigoBloqueado,
 );
 
 const mesa4 = TableRef(id: 4, nombre: 'Mesa 4');

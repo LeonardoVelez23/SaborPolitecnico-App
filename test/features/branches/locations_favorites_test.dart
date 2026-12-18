@@ -94,12 +94,7 @@ void main() {
 
   group('filterAndSortLocations — favoritos', () {
     const all = [_openNear, _openFar, _closedNear, _closedFar];
-    const distances = <int, double>{
-      10: 100,
-      11: 900,
-      12: 150,
-      13: 1500,
-    };
+    const distances = <int, double>{10: 100, 11: 900, 12: 150, 13: 1500};
 
     test(
       'ordena favoritos primero dentro de abiertos y dentro de cerrados sin romper el orden por distancia',
@@ -116,25 +111,28 @@ void main() {
       },
     );
 
-    test('con varios favoritos respeta la distancia entre favoritos y entre no favoritos', () {
-      const openMid = Branch(
-        id: 14,
-        nombre: 'Media',
-        direccion: 'Calle 5',
-        restauranteId: 3,
-        restauranteNombre: 'Café',
-        abierta: true,
-      );
-      final sorted = filterAndSortLocations(
-        [_openFar, _openNear, openMid],
-        distances: const {10: 100, 11: 900, 14: 400},
-        favoriteIds: const {11, 14},
-      );
+    test(
+      'con varios favoritos respeta la distancia entre favoritos y entre no favoritos',
+      () {
+        const openMid = Branch(
+          id: 14,
+          nombre: 'Media',
+          direccion: 'Calle 5',
+          restauranteId: 3,
+          restauranteNombre: 'Café',
+          abierta: true,
+        );
+        final sorted = filterAndSortLocations(
+          [_openFar, _openNear, openMid],
+          distances: const {10: 100, 11: 900, 14: 400},
+          favoriteIds: const {11, 14},
+        );
 
-      // Favoritos abiertos por distancia: 14 (400m) antes de 11 (900m);
-      // luego no favorito 10 (100m).
-      expect(sorted.map((b) => b.id).toList(), [14, 11, 10]);
-    });
+        // Favoritos abiertos por distancia: 14 (400m) antes de 11 (900m);
+        // luego no favorito 10 (100m).
+        expect(sorted.map((b) => b.id).toList(), [14, 11, 10]);
+      },
+    );
 
     test('onlyFavorites muestra solo locales favoritos', () {
       final filtered = filterAndSortLocations(

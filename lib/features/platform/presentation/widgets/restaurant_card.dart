@@ -34,7 +34,9 @@ class RestaurantStateLabel extends StatelessWidget {
             const SizedBox(width: 6),
             Flexible(
               child: Text(
-                suspended
+                restaurant.suspendidoPorMembresia
+                    ? l10n.platformSuspendedByMembership
+                    : suspended
                     ? l10n.platformStatusSuspended
                     : l10n.platformStatusActive,
                 style: text?.copyWith(
@@ -45,7 +47,9 @@ class RestaurantStateLabel extends StatelessWidget {
             ),
           ],
         ),
-        if (suspended && restaurant.motivo != null)
+        if (suspended &&
+            !restaurant.suspendidoPorMembresia &&
+            restaurant.motivo != null)
           Text(
             l10n.platformReason(restaurant.motivo!),
             style: text?.copyWith(color: colors.textSecondary),

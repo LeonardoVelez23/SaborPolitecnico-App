@@ -56,6 +56,57 @@ void main() {
     });
   });
 
+  group('membershipChangeOutcome', () {
+    final active = restaurant(1);
+    final byMembership = restaurant(
+      1,
+      suspendido: true,
+      origen: SuspensionOrigin.membership,
+    );
+    final manual = restaurant(
+      1,
+      suspendido: true,
+      motivo: 'Pago',
+      origen: SuspensionOrigin.manual,
+    );
+
+    test('suspendido que queda activo: reactivado', () {
+      expect(
+        membershipChangeOutcome(byMembership, active),
+        MembershipChangeOutcome.reactivated,
+      );
+    });
+
+    test('suspendido que sigue suspendido', () {
+      expect(
+        membershipChangeOutcome(manual, manual),
+        MembershipChangeOutcome.stillSuspended,
+      );
+    });
+
+    test('activo: sin cambio', () {
+      expect(
+        membershipChangeOutcome(active, active),
+        MembershipChangeOutcome.unchanged,
+      );
+    });
+  });
+
+  test('suspendidoPorMembresia solo con origen membresía', () {
+    expect(
+      restaurant(
+        1,
+        suspendido: true,
+        origen: SuspensionOrigin.membership,
+      ).suspendidoPorMembresia,
+      isTrue,
+    );
+    expect(restaurant(1, suspendido: true).suspendidoPorMembresia, isFalse);
+    expect(SuspensionOrigin.fromApi('membresia'), SuspensionOrigin.membership);
+    expect(SuspensionOrigin.fromApi('manual'), SuspensionOrigin.manual);
+    expect(SuspensionOrigin.fromApi(null), isNull);
+  });
+
   test('apiDate da YYYY-MM-DD', () {
     expect(apiDate(DateTime(2027, 3, 5)), '2027-03-05');
   });

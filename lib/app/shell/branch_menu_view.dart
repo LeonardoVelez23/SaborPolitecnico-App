@@ -13,6 +13,7 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart'
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_pause_notice.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/presentation/widgets/add_to_cart_button.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
@@ -81,9 +82,8 @@ class _BranchMenuViewState extends State<BranchMenuView> {
             title: BranchTitle(branch: branch, onTap: widget.onOpenBranches),
             notice: !branch.abierta
                 ? context.l10n.branchClosedNotice
-                : offline
-                ? context.l10n.menuOfflineNotice
-                : null,
+                : branchPauseText(context, branch, DateTime.now()) ??
+                      (offline ? context.l10n.menuOfflineNotice : null),
             header: BlocProvider(
               create: (_) => widget.createUpdateNotice()..load(),
               child: RemoteNotices(

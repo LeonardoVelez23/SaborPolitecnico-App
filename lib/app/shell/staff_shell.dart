@@ -70,6 +70,11 @@ class StaffShell extends StatelessWidget {
         Icons.storefront,
         l10n.staffNavRestaurants,
       ),
+      StaffTab.productos => (
+        Icons.inventory_2_outlined,
+        Icons.inventory_2,
+        l10n.staffNavProducts,
+      ),
     };
     return NavigationDestination(
       key: Key('staff_tab_${tab.name}'),

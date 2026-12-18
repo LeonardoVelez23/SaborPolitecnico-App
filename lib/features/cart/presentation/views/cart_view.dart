@@ -157,7 +157,11 @@ class _CartContent extends StatelessWidget {
     final viewModel = context.read<CartViewModel>();
     final now = clock();
     Future<void> schedule() async {
-      final picked = await pickPickup(context, now, state.pickupAt);
+      final picked = await pickPickup(
+        context,
+        now,
+        state.pickupAt ?? pickupInfo.suggestedPickup(now),
+      );
       if (picked != null) viewModel.selectPickup(picked);
     }
 

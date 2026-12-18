@@ -51,6 +51,8 @@ class StaffRemoteDataSourceImpl implements StaffRemoteDataSource {
       'estado': update.estado.apiValue,
       'empleado_id': ?update.empleadoId,
       'empleado_preparacion_id': ?update.preparacionId,
+      'codigo_retiro': ?update.codigoRetiro,
+      if (update.entregaSinCodigo) 'entrega_sin_codigo': true,
     },
   );
 

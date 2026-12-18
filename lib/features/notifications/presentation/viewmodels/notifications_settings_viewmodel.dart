@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/platform/app_settings_opener.dart';
 import 'package:sabor_politecnico/core/push/push_messaging.dart';
-import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 
 class NotificationsSettingsState extends Equatable {
   const NotificationsSettingsState({
@@ -44,12 +44,12 @@ class NotificationsSettingsState extends Equatable {
   List<Object?> get props => [loaded, enabled, permission, busy];
 }
 
-/// Interruptor "Avisos de mis pedidos" de Perfil (RF-47).
+/// Interruptor de avisos de Perfil (RF-47; en el personal, RF-102).
 class NotificationsSettingsViewModel extends Cubit<NotificationsSettingsState> {
   NotificationsSettingsViewModel(this._push, this._settingsOpener)
     : super(const NotificationsSettingsState());
 
-  final PushNotifications _push;
+  final PushSettings _push;
   final AppSettingsOpener _settingsOpener;
 
   /// Lee la preferencia y el permiso (también al volver de los ajustes).

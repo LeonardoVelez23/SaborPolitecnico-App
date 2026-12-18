@@ -118,12 +118,55 @@ class _Body extends StatelessWidget {
 
   Future<void> _renew(BuildContext context) async {
     final viewModel = context.read<RestaurantDetailViewModel>();
+    final l10n = context.l10n;
+    final note = !restaurant.suspendido
+        ? null
+        : restaurant.suspendidoPorMembresia
+        ? l10n.platformRenewWillReactivate
+        : l10n.platformRenewNoReactivate;
     final months = await showRenewSheet(
       context,
       preview: viewModel.previewRenewal,
+      note: note,
     );
     if (months == null || !context.mounted) return;
-    await _saved(context, viewModel.renew(months));
+    await _membershipChanged(context, viewModel.renew(months));
+  }
+
+  /// Avisa el resultado de renovar o cambiar el vencimiento según lo que pasó
+  /// con la suspensión.
+  Future<void> _membershipChanged(
+    BuildContext context,
+    Future<MembershipChangeOutcome?> action,
+  ) async {
+    final viewModel = context.read<RestaurantDetailViewModel>();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final outcome = await action;
+    if (outcome == null) return;
+    switch (outcome) {
+      case MembershipChangeOutcome.unchanged:
+        messenger.showAppSnackBar(content: Text(l10n.platformSaved));
+      case MembershipChangeOutcome.reactivated:
+        messenger.showAppSnackBar(
+          content: Text(l10n.platformRenewedReactivated),
+        );
+      case MembershipChangeOutcome.stillSuspended:
+        final reason = viewModel.state.restaurant?.motivo;
+        messenger.showAppSnackBar(
+          content: Text(
+            reason == null
+                ? l10n.platformRenewedStillSuspendedNoReason
+                : l10n.platformRenewedStillSuspended(reason),
+          ),
+          action: SnackBarAction(
+            label: l10n.platformActionReactivate,
+            onPressed: () {
+              if (context.mounted) _reactivate(context);
+            },
+          ),
+        );
+    }
   }
 
   Future<void> _changeExpiry(BuildContext context) async {
@@ -134,7 +177,7 @@ class _Body extends StatelessWidget {
       today: ecuadorToday(DateTime.now()),
     );
     if (choice == null || !context.mounted) return;
-    await _saved(context, viewModel.changeExpiry(choice.date));
+    await _membershipChanged(context, viewModel.changeExpiry(choice.date));
   }
 
   Future<void> _suspend(BuildContext context) async {

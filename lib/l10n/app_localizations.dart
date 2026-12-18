@@ -3026,6 +3026,42 @@ abstract class AppLocalizations {
   /// **'Reactivar'**
   String get platformReactivateConfirm;
 
+  /// No description provided for @platformSuspendedByMembership.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido automáticamente: membresía vencida'**
+  String get platformSuspendedByMembership;
+
+  /// No description provided for @platformRenewedReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada y restaurante reactivado'**
+  String get platformRenewedReactivated;
+
+  /// No description provided for @platformRenewedStillSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada. Sigue suspendido por: {reason}'**
+  String platformRenewedStillSuspended(String reason);
+
+  /// No description provided for @platformRenewedStillSuspendedNoReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada. Sigue suspendido.'**
+  String get platformRenewedStillSuspendedNoReason;
+
+  /// No description provided for @platformRenewWillReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al renovar se reactivará automáticamente.'**
+  String get platformRenewWillReactivate;
+
+  /// No description provided for @platformRenewNoReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Está suspendido por otro motivo: renovar no lo reactiva.'**
+  String get platformRenewNoReactivate;
+
   /// No description provided for @msgEnterRestaurantName.
   ///
   /// In es, this message translates to:
@@ -3811,6 +3847,300 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Toca el corazón de un local para guardarlo aquí.'**
   String get locationsFavoritesEmptyMessage;
+
+  /// No description provided for @orderPickupCodeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código de retiro'**
+  String get orderPickupCodeTitle;
+
+  /// No description provided for @orderPickupCodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Dilo en caja al retirar'**
+  String get orderPickupCodeHint;
+
+  /// No description provided for @orderPickupCodeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código de retiro: {digits}. Dilo en caja al retirar.'**
+  String orderPickupCodeSemantics(String digits);
+
+  /// No description provided for @orderPickupCodeShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de retiro: {code}'**
+  String orderPickupCodeShort(String code);
+
+  /// No description provided for @staffPickupCodeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de retiro'**
+  String get staffPickupCodeTitle;
+
+  /// No description provided for @staffPickupCodeMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide al cliente el código de 4 dígitos del pedido n.º {id}.'**
+  String staffPickupCodeMessage(int id);
+
+  /// No description provided for @staffPickupCodeLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Código de 4 dígitos'**
+  String get staffPickupCodeLabel;
+
+  /// No description provided for @staffPickupCodeConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar'**
+  String get staffPickupCodeConfirm;
+
+  /// No description provided for @staffPickupCodeFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe los 4 dígitos.'**
+  String get staffPickupCodeFormat;
+
+  /// No description provided for @staffPickupCodeCancel.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get staffPickupCodeCancel;
+
+  /// No description provided for @msgPickupCodeRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide al cliente su código de retiro.'**
+  String get msgPickupCodeRequired;
+
+  /// No description provided for @staffNavProducts.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get staffNavProducts;
+
+  /// No description provided for @staffProductsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Productos'**
+  String get staffProductsTitle;
+
+  /// No description provided for @staffProductsSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar producto'**
+  String get staffProductsSearch;
+
+  /// No description provided for @staffProductsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal no tiene productos.'**
+  String get staffProductsEmpty;
+
+  /// No description provided for @staffProductsNoMatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún producto coincide con «{query}».'**
+  String staffProductsNoMatch(String query);
+
+  /// No description provided for @staffProductsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apaga un producto cuando se acabe: los clientes dejan de verlo en el menú.'**
+  String get staffProductsHint;
+
+  /// No description provided for @staffProductAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponible'**
+  String get staffProductAvailable;
+
+  /// No description provided for @staffProductUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotado'**
+  String get staffProductUnavailable;
+
+  /// No description provided for @staffPauseAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar pedidos'**
+  String get staffPauseAction;
+
+  /// No description provided for @staffPauseSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar pedidos'**
+  String get staffPauseSheetTitle;
+
+  /// No description provided for @staffPauseSheetMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Los clientes no podrán pedir en línea durante este tiempo.'**
+  String get staffPauseSheetMessage;
+
+  /// No description provided for @staffPauseMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min'**
+  String staffPauseMinutes(int minutes);
+
+  /// No description provided for @staffPauseReasonLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Motivo (opcional)'**
+  String get staffPauseReasonLabel;
+
+  /// No description provided for @staffPauseConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausar'**
+  String get staffPauseConfirm;
+
+  /// No description provided for @staffPausedBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos pausados hasta {time}'**
+  String staffPausedBanner(String time);
+
+  /// No description provided for @staffPauseResume.
+  ///
+  /// In es, this message translates to:
+  /// **'Reanudar'**
+  String get staffPauseResume;
+
+  /// No description provided for @staffPauseResumed.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos reanudados.'**
+  String get staffPauseResumed;
+
+  /// No description provided for @branchPausedUntil.
+  ///
+  /// In es, this message translates to:
+  /// **'No recibe pedidos hasta las {time}'**
+  String branchPausedUntil(String time);
+
+  /// No description provided for @cartPickupPausedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Este local no recibe pedidos hasta las {time}. Programa tu retiro después de la pausa.'**
+  String cartPickupPausedNow(String time);
+
+  /// No description provided for @msgPickupBranchPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'El local pausó los pedidos por ahora. Programa una hora de retiro después de la pausa.'**
+  String get msgPickupBranchPaused;
+
+  /// No description provided for @msgPickupBeforePauseEnds.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una hora posterior al fin de la pausa.'**
+  String get msgPickupBeforePauseEnds;
+
+  /// No description provided for @staffNewOrderSoundTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonido de pedidos nuevos'**
+  String get staffNewOrderSoundTitle;
+
+  /// No description provided for @staffNewOrderSoundSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Suena y vibra cuando llega un pedido nuevo a tu cola.'**
+  String get staffNewOrderSoundSubtitle;
+
+  /// No description provided for @newOrderChannelName.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedidos nuevos'**
+  String get newOrderChannelName;
+
+  /// No description provided for @newOrderChannelDescription.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso con sonido cuando llega un pedido nuevo al local.'**
+  String get newOrderChannelDescription;
+
+  /// No description provided for @newOrderNotificationTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Pedido nuevo} other{{count} pedidos nuevos}}'**
+  String newOrderNotificationTitle(int count);
+
+  /// No description provided for @newOrderNotificationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa la cola de pedidos.'**
+  String get newOrderNotificationBody;
+
+  /// No description provided for @staffPickupCodeSkip.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar sin código'**
+  String get staffPickupCodeSkip;
+
+  /// No description provided for @staffPickupCodeSkipConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma que verificaste el pedido con el cliente'**
+  String get staffPickupCodeSkipConfirm;
+
+  /// No description provided for @staffPickupCodeBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide a un administrador que entregue este pedido'**
+  String get staffPickupCodeBlocked;
+
+  /// No description provided for @staffPickupCodeSkipAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirmar'**
+  String get staffPickupCodeSkipAccept;
+
+  /// No description provided for @staffDelayNoticeTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin confirmar'**
+  String get staffDelayNoticeTag;
+
+  /// No description provided for @staffDelayNoticeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido demorado: aún sin confirmar'**
+  String get staffDelayNoticeSemantics;
+
+  /// No description provided for @staffDelayAlertsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de pedidos demorados'**
+  String get staffDelayAlertsTitle;
+
+  /// No description provided for @staffDelayAlertsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos cuando un pedido lleve varios minutos sin confirmar, aunque la app esté cerrada.'**
+  String get staffDelayAlertsSubtitle;
+
+  /// No description provided for @staffDelayAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Te avisamos de pedidos demorados?'**
+  String get staffDelayAskTitle;
+
+  /// No description provided for @staffDelayAskMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe un aviso cuando un pedido de tu sucursal lleve varios minutos sin confirmar, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.'**
+  String get staffDelayAskMessage;
+
+  /// No description provided for @staffDelayPushFallback.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay un pedido demorado sin confirmar.'**
+  String get staffDelayPushFallback;
 }
 
 class _AppLocalizationsDelegate

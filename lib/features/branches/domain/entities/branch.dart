@@ -20,6 +20,8 @@ class Branch extends Equatable {
     this.ratingAverage,
     this.ratingCount = 0,
     this.estimatedMinutes,
+    this.pausadaHasta,
+    this.motivoPausa,
   });
 
   final int id;
@@ -55,6 +57,17 @@ class Branch extends Equatable {
   /// local no lo informa.
   final int? estimatedMinutes;
 
+  /// Hasta cuándo el local no recibe pedidos en línea (RF-100); `null` si no
+  /// está en pausa.
+  final DateTime? pausadaHasta;
+
+  /// Motivo que dejó el personal al pausar; `null` si no dio uno.
+  final String? motivoPausa;
+
+  /// En pausa en el instante [now]: una pausa que ya pasó no cuenta.
+  bool isPausedAt(DateTime now) =>
+      pausadaHasta != null && now.isBefore(pausadaHasta!);
+
   /// Hay nota que mostrar.
   bool get hasRating => ratingCount > 0 && ratingAverage != null;
 
@@ -81,5 +94,7 @@ class Branch extends Equatable {
     ratingAverage,
     ratingCount,
     estimatedMinutes,
+    pausadaHasta,
+    motivoPausa,
   ];
 }

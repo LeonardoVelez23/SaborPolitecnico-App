@@ -6,7 +6,8 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch_sched
 /// Sucursal de `GET /sucursales`: `{id, nombre, direccion, telefono,
 /// horario, abierta, latitud, longitud, restaurante: {id, nombre}}`.
 /// `latitud`, `longitud` y `horario` pueden faltar o ser `null`; también
-/// `etiquetas_cocina`, `calificacion_promedio` y `calificaciones_total`.
+/// `etiquetas_cocina`, `calificacion_promedio`, `calificaciones_total`,
+/// `pausada_hasta` y `motivo_pausa` (RF-100).
 abstract final class BranchModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -43,6 +44,8 @@ abstract final class BranchModel {
         ratingAverage: _rating(json['calificacion_promedio']),
         ratingCount: _count(json['calificaciones_total']),
         estimatedMinutes: _minutes(json['tiempo_estimado_min']),
+        pausadaHasta: _instant(json['pausada_hasta']),
+        motivoPausa: _text(json['motivo_pausa']),
       );
     }
     throw _invalid;
@@ -87,6 +90,10 @@ abstract final class BranchModel {
     };
     return number == null || number <= 0 ? null : number;
   }
+
+  /// Instante ISO 8601 en hora local; `null` si falta o no se lee.
+  static DateTime? _instant(Object? value) =>
+      value is String ? DateTime.tryParse(value)?.toLocal() : null;
 
   static String? _text(Object? value) {
     if (value is! String) return null;

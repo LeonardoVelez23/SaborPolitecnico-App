@@ -158,9 +158,7 @@ void main() {
           _menuApp(menuViewModel: menuVm, favoritesViewModel: favoritesVm),
         );
 
-        await tester.tap(
-          find.byKey(Key('menu_chip_category_${almuerzos.id}')),
-        );
+        await tester.tap(find.byKey(Key('menu_chip_category_${almuerzos.id}')));
         await tester.pump();
 
         await tester.enterText(

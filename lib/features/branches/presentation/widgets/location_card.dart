@@ -5,6 +5,7 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/domain/usecases/branch_schedule_status.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_pause_notice.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
@@ -98,6 +99,7 @@ class LocationCard extends StatelessWidget {
                   ?favoriteButton,
                 ],
               ),
+              BranchPauseNotice(branch: branch, now: now),
               const SizedBox(height: 8),
               Text(
                 branch.restauranteNombre,

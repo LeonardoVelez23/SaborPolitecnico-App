@@ -7,7 +7,6 @@ import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart
 import 'package:sabor_politecnico/features/staff/domain/staff_rules.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_order_card.dart';
 
-import '../../helpers/staff_fixtures.dart';
 
 StaffOrder _order(
   int id, {
@@ -140,7 +139,7 @@ void main() {
   });
 
   group('tarjeta del pedido', () {
-    final now = staffBase;
+    final now = DateTime.utc(2026, 11, 24, 17);
 
     Future<void> pump(WidgetTester tester, StaffOrder order) =>
         tester.pumpWidget(
@@ -195,7 +194,11 @@ void main() {
     testWidgets('muestra «Retira a las 13:30»', (tester) async {
       await pump(
         tester,
-        _order(1, createdAt: now, horaRetiro: DateTime(2026, 11, 24, 13, 30)),
+        _order(
+          1,
+          createdAt: now,
+          horaRetiro: DateTime.utc(2026, 11, 24, 18, 30),
+        ),
       );
 
       expect(find.text('Retira a las 13:30'), findsOneWidget);
@@ -204,7 +207,7 @@ void main() {
     testWidgets('si el retiro es otro día, dice cuál', (tester) async {
       await pump(
         tester,
-        _order(1, createdAt: now, horaRetiro: DateTime(2026, 11, 25, 8)),
+        _order(1, createdAt: now, horaRetiro: DateTime.utc(2026, 11, 25, 13)),
       );
 
       expect(find.text('Retira 25 nov 2026 a las 8:00'), findsOneWidget);

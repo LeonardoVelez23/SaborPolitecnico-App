@@ -3,25 +3,32 @@ import 'package:sabor_politecnico/features/notifications/domain/repositories/pus
 
 /// [PushPreferences] sobre [KeyValueStore].
 class PushPreferencesImpl implements PushPreferences {
-  const PushPreferencesImpl(this._store);
+  const PushPreferencesImpl(
+    this._store, {
+    this.enabledKey = 'pref_push_enabled',
+    this.promptedKey = 'pref_push_prompted',
+  });
 
-  static const _pushEnabledKey = 'pref_push_enabled';
-  static const _pushPromptedKey = 'pref_push_prompted';
+  /// Claves del personal: su preferencia es independiente de la del cliente.
+  const PushPreferencesImpl.staff(this._store)
+    : enabledKey = 'pref_staff_push_enabled',
+      promptedKey = 'pref_staff_push_prompted';
+
+  final String enabledKey;
+  final String promptedKey;
 
   final KeyValueStore _store;
 
   @override
-  Future<bool> readEnabled() async =>
-      await _store.read(_pushEnabledKey) != 'false';
+  Future<bool> readEnabled() async => await _store.read(enabledKey) != 'false';
 
   @override
   Future<void> saveEnabled({required bool enabled}) =>
-      _store.write(_pushEnabledKey, '$enabled');
+      _store.write(enabledKey, '$enabled');
 
   @override
-  Future<bool> readPrompted() async =>
-      await _store.read(_pushPromptedKey) == 'true';
+  Future<bool> readPrompted() async => await _store.read(promptedKey) == 'true';
 
   @override
-  Future<void> savePrompted() => _store.write(_pushPromptedKey, 'true');
+  Future<void> savePrompted() => _store.write(promptedKey, 'true');
 }

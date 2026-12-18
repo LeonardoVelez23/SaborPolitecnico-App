@@ -32,6 +32,23 @@ import 'package:sabor_politecnico/features/platform/presentation/viewmodels/bran
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_form_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurant_detail_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
+import 'package:sabor_politecnico/core/alerts/local_new_order_alert.dart';
+import 'package:sabor_politecnico/core/alerts/new_order_alert.dart';
+import 'package:sabor_politecnico/features/staff/data/datasources/branch_pause_remote_datasource.dart';
+import 'package:sabor_politecnico/features/staff/data/datasources/staff_catalog_remote_datasource.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/branch_pause_repository_impl.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/staff_catalog_repository_impl.dart';
+import 'package:sabor_politecnico/features/staff/data/repositories/store_new_order_sound_preferences.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/branch_pause_repository.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/new_order_sound_preferences.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/staff_catalog_repository.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/staff_catalog_source.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/branch_pause_usecases.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/new_order_alerts.dart';
+import 'package:sabor_politecnico/features/staff/domain/usecases/staff_catalog_usecases.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/new_order_sound_viewmodel.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_products_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/restaurant_status_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/restaurant_status_repository_impl.dart';
@@ -80,6 +97,7 @@ import 'package:sabor_politecnico/features/notifications/data/repositories/push_
 import 'package:sabor_politecnico/features/notifications/domain/repositories/devices_repository.dart';
 import 'package:sabor_politecnico/features/notifications/domain/repositories/push_preferences.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
+import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/app_update/data/repositories/update_preferences_impl.dart';
 import 'package:sabor_politecnico/features/app_update/domain/repositories/update_preferences.dart';
@@ -197,12 +215,16 @@ void configureProductionDependencies() {
   // Notificaciones push (RF-46): canal "pedidos" y avisos tocados.
   final pushMessaging = FirebasePushMessaging();
   unawaited(pushMessaging.init());
+  // Aviso con sonido de pedidos nuevos para cocina y caja (RF-101).
+  final newOrderAlert = LocalNewOrderAlert();
+  unawaited(newOrderAlert.init());
 
   configureDependencies(
     httpCacheStore: FileHttpCacheStore(getApplicationCacheDirectory),
     appConfig: appConfig,
     crashReporter: crashReporter,
     pushMessaging: pushMessaging,
+    newOrderAlert: newOrderAlert,
     // Ingreso con Google (RF-49) por Firebase Authentication.
     socialSignIn: FirebaseSocialSignIn(),
   );
@@ -232,6 +254,7 @@ void configureDependencies({
   TileProvider Function()? mapTileProvider,
   RemoteImageProvider? remoteImageProvider,
   SocialSignIn? socialSignIn,
+  NewOrderAlert? newOrderAlert,
 }) {
   _registerCore(
     tokenStorage: tokenStorage,
@@ -264,7 +287,7 @@ void configureDependencies({
   _registerProfile();
   _registerCart();
   _registerOrders();
-  _registerStaff();
+  _registerStaff(newOrderAlert: newOrderAlert);
   _registerPlatform();
   _registerRouter();
 }
@@ -490,9 +513,20 @@ void _registerNotifications({
       () => StoreCatalogTopicPreferences(sl()),
     )
     ..registerLazySingleton(() => PushNotifications(sl(), sl(), sl()))
+    // Avisos de pedidos demorados del personal (RF-102): su propio registro
+    // del token y su propia preferencia, independientes de los del cliente.
+    ..registerLazySingleton<PushRegistrar>(
+      () => PushRegistrar(sl(), sl(), PushPreferencesImpl.staff(sl())),
+      instanceName: _staffPushName,
+    )
     ..registerLazySingleton(() => CatalogSync(sl(), sl()))
-    ..registerFactory(() => NotificationsSettingsViewModel(sl(), sl()));
+    ..registerFactory(
+      () => NotificationsSettingsViewModel(sl<PushNotifications>(), sl()),
+    );
 }
+
+/// Nombre del registro de avisos del personal en `get_it`.
+const _staffPushName = 'staff_push';
 
 void _registerProfile() {
   sl
@@ -591,8 +625,41 @@ void _registerPlatform() {
 }
 
 /// Personal en la app (M9): pedidos, cocina, mesas y cobro.
-void _registerStaff() {
+void _registerStaff({NewOrderAlert? newOrderAlert}) {
   sl
+    ..registerLazySingleton<NewOrderAlert>(
+      () => newOrderAlert ?? const NoopNewOrderAlert(),
+    )
+    ..registerLazySingleton<NewOrderSoundPreferences>(
+      () => StoreNewOrderSoundPreferences(sl()),
+    )
+    ..registerLazySingleton<StaffCatalogSource>(() => CatalogForStaff(sl()))
+    ..registerLazySingleton<StaffCatalogRemoteDataSource>(
+      () => StaffCatalogRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<StaffCatalogRepository>(
+      () => StaffCatalogRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetStaffProductsUseCase(sl()))
+    ..registerLazySingleton(() => SetProductAvailabilityUseCase(sl()))
+    ..registerLazySingleton<BranchPauseRemoteDataSource>(
+      () => BranchPauseRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<BranchPauseRepository>(
+      () => BranchPauseRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetBranchPauseUseCase(sl()))
+    ..registerLazySingleton(() => PauseBranchUseCase(sl()))
+    ..registerLazySingleton(() => ResumeBranchUseCase(sl()))
+    ..registerFactoryParam<StaffProductsViewModel, int, void>(
+      (sucursalId, _) =>
+          StaffProductsViewModel(sl(), sl(), sucursalId: sucursalId),
+    )
+    ..registerFactoryParam<BranchPauseViewModel, int, void>(
+      (sucursalId, _) =>
+          BranchPauseViewModel(sl(), sl(), sl(), sucursalId: sucursalId),
+    )
+    ..registerFactory(() => NewOrderSoundViewModel(sl()))
     ..registerLazySingleton<StaffRemoteDataSource>(
       () => StaffRemoteDataSourceImpl(sl()),
     )
@@ -613,7 +680,13 @@ void _registerStaff() {
     ..registerLazySingleton(() => GetTakeOrderMenuUseCase(sl()))
     ..registerLazySingleton(() => PlaceTableOrderUseCase(sl()))
     ..registerFactoryParam<StaffOrdersViewModel, StaffActor, void>(
-      (actor, _) => StaffOrdersViewModel(sl(), sl(), sl(), actor),
+      (actor, _) => StaffOrdersViewModel(
+        sl(),
+        sl(),
+        sl(),
+        actor,
+        alerts: NewOrderAlerts(sl(), sl()),
+      ),
     )
     ..registerFactoryParam<TablesViewModel, int, void>(
       (sucursalId, _) => TablesViewModel(sl(), sucursalId),
@@ -685,6 +758,17 @@ void _registerRouter() {
         createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
         createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
         createRestaurantStatus: () => sl<RestaurantStatusViewModel>(),
+        createBranchPause: (branchId) =>
+            sl<BranchPauseViewModel>(param1: branchId),
+        createProducts: (branchId) =>
+            sl<StaffProductsViewModel>(param1: branchId),
+        createNewOrderSound: () => sl<NewOrderSoundViewModel>(),
+        push: sl<PushNotifications>(),
+        delayAlertsRegistrar: sl<PushRegistrar>(instanceName: _staffPushName),
+        createDelayAlertsSettings: () => NotificationsSettingsViewModel(
+          sl<PushRegistrar>(instanceName: _staffPushName),
+          sl(),
+        ),
         createRestaurants: () => sl<RestaurantsViewModel>(),
         createRestaurantDetail: (id, onChanged) => RestaurantDetailViewModel(
           sl(),

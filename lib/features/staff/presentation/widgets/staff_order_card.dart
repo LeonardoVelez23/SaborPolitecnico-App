@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/utils/ecuador_time.dart';
 import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/domain/staff_rules.dart';
 import 'package:sabor_politecnico/features/staff/presentation/widgets/staff_labels.dart';
+import 'package:sabor_politecnico/shared/widgets/clock_time.dart';
 
 /// Pedido con sus productos, el tiempo de espera y las acciones que el rol
 /// puede hacer (avanzar, cobrar, cancelar).
@@ -101,6 +103,10 @@ class StaffOrderCard extends StatelessWidget {
                 ),
               ],
             ),
+            if (order.hasDelayNotice) ...[
+              const SizedBox(height: 8),
+              DelayNoticeTag(key: Key('staff_delay_${order.id}')),
+            ],
             const SizedBox(height: 8),
             if (order.horaRetiro case final pickup?) ...[
               _PickupLine(pickup: pickup, now: now),
@@ -196,17 +202,17 @@ class _PickupLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final material = MaterialLocalizations.of(context);
-    final time = material.formatTimeOfDay(
-      TimeOfDay.fromDateTime(pickup),
-      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-    );
+    // Hora y día de Ecuador, no los del teléfono.
+    final time = clockTime(context, pickup);
+    final local = inEcuador(pickup);
+    final today = inEcuador(now);
     final sameDay =
-        pickup.year == now.year &&
-        pickup.month == now.month &&
-        pickup.day == now.day;
+        local.year == today.year &&
+        local.month == today.month &&
+        local.day == today.day;
     final text = sameDay
         ? l10n.staffPickupAt(time)
-        : l10n.staffPickupAtDay(material.formatShortDate(pickup), time);
+        : l10n.staffPickupAtDay(material.formatShortDate(local), time);
     return Row(
       key: const Key('staff_pickup'),
       mainAxisSize: MainAxisSize.min,
@@ -294,6 +300,45 @@ class _Elapsed extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(child: Text('$label · $text', style: style)),
       ],
+    );
+  }
+}
+
+/// «Demorado»: el pedido sigue sin confirmar tras el aviso al local (RF-102).
+/// Texto e ícono, no solo color, con semántica para el lector de pantalla.
+class DelayNoticeTag extends StatelessWidget {
+  const DelayNoticeTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    return Semantics(
+      label: l10n.staffDelayNoticeSemantics,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: colors.warningMuted,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.hourglass_top, size: 16, color: colors.warning),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                l10n.staffDelayNoticeTag,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: colors.warning,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

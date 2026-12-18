@@ -150,11 +150,39 @@ void main() {
       final vm = build();
       await vm.load();
       repo.calls.clear();
-      expect(await vm.renew(3), isTrue);
+      expect(await vm.renew(3), MembershipChangeOutcome.unchanged);
       expect(repo.calls.first, 'renew2:3');
       expect(repo.calls, containsAll(['get2', 'branches2']));
       expect(changes, 1);
       expect(vm.state.busy, isFalse);
+      await vm.close();
+    });
+
+    test('renovar informa si reactivó o sigue suspendido', () async {
+      repo.restaurants = [
+        restaurant(
+          2,
+          suspendido: true,
+          motivo: 'Membresía vencida',
+          origen: SuspensionOrigin.membership,
+        ),
+      ];
+      final vm = build();
+      await vm.load();
+      repo.afterMembershipChange = restaurant(2);
+      expect(await vm.renew(1), MembershipChangeOutcome.reactivated);
+      repo.afterMembershipChange = restaurant(
+        2,
+        suspendido: true,
+        motivo: 'Pago',
+        origen: SuspensionOrigin.manual,
+      );
+      repo.restaurants = [repo.afterMembershipChange!];
+      await vm.load();
+      expect(
+        await vm.changeExpiry(DateTime(2027, 1, 5)),
+        MembershipChangeOutcome.stillSuspended,
+      );
       await vm.close();
     });
 
@@ -195,7 +223,7 @@ void main() {
       final vm = build();
       await vm.load();
       repo.failure = const ServerFailure('Solo el superadmin', statusCode: 403);
-      expect(await vm.renew(1), isFalse);
+      expect(await vm.renew(1), isNull);
       expect(vm.state.actionFailure?.message, 'Solo el superadmin');
       expect(vm.state.busy, isFalse);
       expect(changes, 0);

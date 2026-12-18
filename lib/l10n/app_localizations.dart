@@ -3026,6 +3026,42 @@ abstract class AppLocalizations {
   /// **'Reactivar'**
   String get platformReactivateConfirm;
 
+  /// No description provided for @platformSuspendedByMembership.
+  ///
+  /// In es, this message translates to:
+  /// **'Suspendido automáticamente: membresía vencida'**
+  String get platformSuspendedByMembership;
+
+  /// No description provided for @platformRenewedReactivated.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada y restaurante reactivado'**
+  String get platformRenewedReactivated;
+
+  /// No description provided for @platformRenewedStillSuspended.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada. Sigue suspendido por: {reason}'**
+  String platformRenewedStillSuspended(String reason);
+
+  /// No description provided for @platformRenewedStillSuspendedNoReason.
+  ///
+  /// In es, this message translates to:
+  /// **'Membresía renovada. Sigue suspendido.'**
+  String get platformRenewedStillSuspendedNoReason;
+
+  /// No description provided for @platformRenewWillReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Al renovar se reactivará automáticamente.'**
+  String get platformRenewWillReactivate;
+
+  /// No description provided for @platformRenewNoReactivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Está suspendido por otro motivo: renovar no lo reactiva.'**
+  String get platformRenewNoReactivate;
+
   /// No description provided for @msgEnterRestaurantName.
   ///
   /// In es, this message translates to:

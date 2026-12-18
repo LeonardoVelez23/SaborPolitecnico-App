@@ -940,6 +940,19 @@
   },
   "platformReactivateMessage": "Volverá a recibir pedidos de clientes.",
   "platformReactivateConfirm": "Reactivar",
+  "platformSuspendedByMembership": "Suspendido automáticamente: membresía vencida",
+  "platformRenewedReactivated": "Membresía renovada y restaurante reactivado",
+  "platformRenewedStillSuspended": "Membresía renovada. Sigue suspendido por: {reason}",
+  "@platformRenewedStillSuspended": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRenewedStillSuspendedNoReason": "Membresía renovada. Sigue suspendido.",
+  "platformRenewWillReactivate": "Al renovar se reactivará automáticamente.",
+  "platformRenewNoReactivate": "Está suspendido por otro motivo: renovar no lo reactiva.",
   "msgEnterRestaurantName": "Ingresa el nombre del restaurante.",
   "msgEnterBranchName": "Ingresa el nombre de la sucursal.",
   "msgEnterAddress": "Ingresa la dirección.",

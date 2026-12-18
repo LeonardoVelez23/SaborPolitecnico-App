@@ -1741,6 +1741,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get platformReactivateConfirm => 'Reactivar';
 
   @override
+  String get platformSuspendedByMembership =>
+      'Suspendido automáticamente: membresía vencida';
+
+  @override
+  String get platformRenewedReactivated =>
+      'Membresía renovada y restaurante reactivado';
+
+  @override
+  String platformRenewedStillSuspended(String reason) {
+    return 'Membresía renovada. Sigue suspendido por: $reason';
+  }
+
+  @override
+  String get platformRenewedStillSuspendedNoReason =>
+      'Membresía renovada. Sigue suspendido.';
+
+  @override
+  String get platformRenewWillReactivate =>
+      'Al renovar se reactivará automáticamente.';
+
+  @override
+  String get platformRenewNoReactivate =>
+      'Está suspendido por otro motivo: renovar no lo reactiva.';
+
+  @override
   String get msgEnterRestaurantName => 'Ingresa el nombre del restaurante.';
 
   @override

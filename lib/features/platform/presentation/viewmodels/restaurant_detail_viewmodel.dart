@@ -105,32 +105,43 @@ class RestaurantDetailViewModel extends Cubit<RestaurantDetailState> {
     return load();
   }
 
-  Future<bool> renew(int months) => _run(() => _renew(restaurantId, months));
+  /// Devuelve qué pasó con el estado (reactivado, sigue suspendido o sin
+  /// cambio) o `null` si falló.
+  Future<MembershipChangeOutcome?> renew(int months) =>
+      _runMembership(() => _renew(restaurantId, months));
 
-  /// `null` quita la fecha de vencimiento.
-  Future<bool> changeExpiry(DateTime? date) =>
-      _run(() => _setExpiry(restaurantId, date));
+  /// `null` quita la fecha de vencimiento. Mismo resultado que [renew].
+  Future<MembershipChangeOutcome?> changeExpiry(DateTime? date) =>
+      _runMembership(() => _setExpiry(restaurantId, date));
 
   Future<bool> suspend({String? reason}) =>
       _run(() => _suspend(restaurantId, reason: reason));
 
   Future<bool> reactivate() => _run(() => _reactivate(restaurantId));
 
-  Future<bool> _run(Future<Result<Restaurant>> Function() action) async {
-    if (state.busy) return false;
+  Future<bool> _run(Future<Result<Restaurant>> Function() action) async =>
+      await _runMembership(action) != null;
+
+  Future<MembershipChangeOutcome?> _runMembership(
+    Future<Result<Restaurant>> Function() action,
+  ) async {
+    if (state.busy) return null;
+    final before = state.restaurant;
     emit(state.copyWith(busy: true));
     final result = await action();
-    if (isClosed) return false;
+    if (isClosed) return null;
     switch (result) {
-      case Success():
+      case Success(:final value):
         onChanged?.call();
         emit(state.copyWith(busy: false));
         // Recarga completa tras cada acción (datos y sucursales al día).
         await load();
-        return true;
+        return before == null
+            ? MembershipChangeOutcome.unchanged
+            : membershipChangeOutcome(before, value);
       case Failed(:final failure):
         emit(state.copyWith(busy: false, actionFailure: failure));
-        return false;
+        return null;
     }
   }
 }

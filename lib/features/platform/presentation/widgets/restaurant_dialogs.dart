@@ -9,20 +9,24 @@ const renewalMonths = [1, 3, 6, 12];
 
 /// Elige cuántos meses renovar mostrando la fecha resultante. `null` si se
 /// cancela.
+///
+/// [note] explica qué pasa con la suspensión al renovar (solo si lo está).
 Future<int?> showRenewSheet(
   BuildContext context, {
   required DateTime? Function(int months) preview,
+  String? note,
 }) => showModalBottomSheet<int>(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => _RenewSheet(preview: preview),
+  builder: (_) => _RenewSheet(preview: preview, note: note),
 );
 
 class _RenewSheet extends StatefulWidget {
-  const _RenewSheet({required this.preview});
+  const _RenewSheet({required this.preview, this.note});
 
   final DateTime? Function(int months) preview;
+  final String? note;
 
   @override
   State<_RenewSheet> createState() => _RenewSheetState();
@@ -74,6 +78,16 @@ class _RenewSheetState extends State<_RenewSheet> {
                   context,
                 ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
               ),
+            if (widget.note case final note?) ...[
+              const SizedBox(height: 8),
+              Text(
+                note,
+                key: const Key('renew_note'),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Wrap(
               alignment: WrapAlignment.end,

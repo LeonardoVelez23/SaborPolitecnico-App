@@ -635,6 +635,19 @@
   },
   "platformReactivateMessage": "It will receive customer orders again.",
   "platformReactivateConfirm": "Reactivate",
+  "platformSuspendedByMembership": "Automatically suspended: membership expired",
+  "platformRenewedReactivated": "Membership renewed and restaurant reactivated",
+  "platformRenewedStillSuspended": "Membership renewed. Still suspended for: {reason}",
+  "@platformRenewedStillSuspended": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "platformRenewedStillSuspendedNoReason": "Membership renewed. Still suspended.",
+  "platformRenewWillReactivate": "Renewing will reactivate it automatically.",
+  "platformRenewNoReactivate": "It is suspended for another reason: renewing does not reactivate it.",
   "msgEnterRestaurantName": "Enter the restaurant name.",
   "msgEnterBranchName": "Enter the branch name.",
   "msgEnterAddress": "Enter the address.",

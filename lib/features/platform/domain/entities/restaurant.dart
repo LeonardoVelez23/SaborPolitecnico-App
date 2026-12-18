@@ -15,6 +15,19 @@ enum MembershipStatus {
   };
 }
 
+/// Quién suspendió al restaurante (`suspension_origen`).
+enum SuspensionOrigin {
+  manual,
+  membership;
+
+  /// `null` si falta o no se reconoce (respuestas viejas).
+  static SuspensionOrigin? fromApi(Object? value) => switch (value) {
+    'manual' => manual,
+    'membresia' => membership,
+    _ => null,
+  };
+}
+
 /// Restaurante de la plataforma visto por el superadmin (`GET /restaurantes`).
 class Restaurant extends Equatable {
   const Restaurant({
@@ -24,6 +37,7 @@ class Restaurant extends Equatable {
     required this.membership,
     this.motivo,
     this.suspendidoEn,
+    this.suspensionOrigin,
     this.venceEn,
     this.diasRestantes,
     this.sucursalesTotal = 0,
@@ -39,6 +53,13 @@ class Restaurant extends Equatable {
   /// Por qué se suspendió.
   final String? motivo;
   final DateTime? suspendidoEn;
+
+  /// Manual o por membresía vencida; `null` si no está suspendido o no se sabe.
+  final SuspensionOrigin? suspensionOrigin;
+
+  /// Suspendido solo por la membresía vencida (lo hace el servidor).
+  bool get suspendidoPorMembresia =>
+      suspendido && suspensionOrigin == SuspensionOrigin.membership;
 
   final MembershipStatus membership;
 
@@ -59,6 +80,7 @@ class Restaurant extends Equatable {
     suspendido,
     motivo,
     suspendidoEn,
+    suspensionOrigin,
     membership,
     venceEn,
     diasRestantes,

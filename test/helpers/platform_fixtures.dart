@@ -12,12 +12,14 @@ Restaurant restaurant(
   int? dias,
   bool suspendido = false,
   String? motivo,
+  SuspensionOrigin? origen,
   int sucursales = 1,
 }) => Restaurant(
   id: id,
   nombre: nombre,
   suspendido: suspendido,
   motivo: motivo,
+  suspensionOrigin: origen,
   membership: membership,
   venceEn: venceEn,
   diasRestantes: dias,
@@ -33,6 +35,9 @@ class FakePlatformRepository implements PlatformRepository {
   /// Cuando es no nulo, solo `getAdmins` falla con este error.
   Failure? adminsFailure;
   Failure? failure;
+
+  /// Si no es nulo, lo que devuelven `renew` y `setExpiry` (estado nuevo).
+  Restaurant? afterMembershipChange;
   final inputs = <Object>[];
   final calls = <String>[];
 
@@ -62,13 +67,13 @@ class FakePlatformRepository implements PlatformRepository {
   @override
   Future<Result<Restaurant>> renew(int id, int months) async {
     calls.add('renew$id:$months');
-    return _r(_find(id));
+    return _r(afterMembershipChange ?? _find(id));
   }
 
   @override
   Future<Result<Restaurant>> setExpiry(int id, DateTime? date) async {
     calls.add('expiry$id:$date');
-    return _r(_find(id));
+    return _r(afterMembershipChange ?? _find(id));
   }
 
   @override

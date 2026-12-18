@@ -16,6 +16,21 @@ class MembershipSummary {
   final int suspendidos;
 }
 
+/// Qué pasó con el estado del restaurante tras renovar o cambiar el
+/// vencimiento.
+enum MembershipChangeOutcome { reactivated, stillSuspended, unchanged }
+
+/// Compara el restaurante [before] y el [after] que devolvió el servidor.
+MembershipChangeOutcome membershipChangeOutcome(
+  Restaurant before,
+  Restaurant after,
+) {
+  if (!before.suspendido) return MembershipChangeOutcome.unchanged;
+  return after.suspendido
+      ? MembershipChangeOutcome.stillSuspended
+      : MembershipChangeOutcome.reactivated;
+}
+
 /// Hoy en America/Guayaquil (UTC-5 todo el año, sin horario de verano),
 /// solo fecha.
 DateTime ecuadorToday(DateTime now) {

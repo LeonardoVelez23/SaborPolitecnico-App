@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/delivery_quote.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
@@ -84,7 +85,8 @@ class CartViewModel extends Cubit<CartState> {
   void setNote(int productId, String? nota) =>
       _edit(state.cart.setNote(productId, nota));
 
-  void selectMode(OrderMode mode) => emit(state.copyWith(mode: mode));
+  void selectMode(OrderMode mode) =>
+      emit(state.copyWith(mode: mode, error: () => null));
 
   /// Hora de retiro programada; `null` vuelve a «lo antes posible».
   void selectPickup(DateTime? pickupAt) =>
@@ -112,8 +114,13 @@ class CartViewModel extends Cubit<CartState> {
   void dismissReorderNotice() =>
       emit(state.copyWith(reorderNotice: () => null));
 
-  /// [pickup] trae lo que se sabe de la sucursal para validar la hora.
-  Future<void> placeOrder({PickupInfo pickup = const PickupInfo()}) async {
+  /// [pickup] trae lo que se sabe de la sucursal para validar la hora o la
+  /// pausa; [direccionId] y [quote] aplican cuando la modalidad es domicilio.
+  Future<void> placeOrder({
+    PickupInfo pickup = const PickupInfo(),
+    int? direccionId,
+    DeliveryQuote? quote,
+  }) async {
     if (state.isSubmitting) return;
     emit(
       state.copyWith(
@@ -131,6 +138,8 @@ class CartViewModel extends Cubit<CartState> {
       state.mode,
       pickupAt: state.pickupAt,
       pickup: pickup,
+      direccionId: direccionId,
+      quote: quote,
       now: _clock(),
     );
     if (isClosed) return;

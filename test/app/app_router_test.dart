@@ -90,6 +90,8 @@ void main() {
         AppRoutes.cart,
         AppRoutes.orders,
         AppRoutes.profile,
+        AppRoutes.addresses,
+        AppRoutes.addressNew,
         AppRoutes.privacy,
       ]) {
         expect(
@@ -251,6 +253,82 @@ void main() {
           user: user('mesero'),
         ),
         isNull,
+      );
+    });
+
+    test('el repartidor solo entra a Entregas y Perfil; los demás no entran '
+        'a Entregas (M14)', () {
+      final entregas = AppRoutes.staffTab(StaffTab.entregas);
+      final perfil = AppRoutes.staffTab(StaffTab.perfil);
+      final repartidor = user('repartidor');
+      const repartidorPorCargo = SessionUser(
+        id: 2,
+        rol: 'empleado',
+        cargo: 'repartidor',
+        nombre: 'Carlos',
+        sucursalId: 1,
+      );
+
+      expect(redirectFor(auth, AppRoutes.login, user: repartidor), entregas);
+      expect(redirectFor(auth, AppRoutes.splash, user: repartidor), entregas);
+      expect(
+        redirectFor(auth, AppRoutes.login, user: repartidorPorCargo),
+        entregas,
+      );
+      expect(redirectFor(auth, entregas, user: repartidor), isNull);
+      expect(redirectFor(auth, perfil, user: repartidor), isNull);
+      expect(
+        redirectFor(
+          auth,
+          AppRoutes.legalDocument('terminos'),
+          user: repartidor,
+        ),
+        isNull,
+      );
+
+      for (final forbidden in [
+        pedidos,
+        cocina,
+        mesas,
+        AppRoutes.staffTab(StaffTab.listos),
+        AppRoutes.staffTab(StaffTab.productos),
+        AppRoutes.staffTab(StaffTab.restaurantes),
+        AppRoutes.locations,
+        AppRoutes.menu,
+        AppRoutes.cart,
+        AppRoutes.orders,
+        AppRoutes.profile,
+      ]) {
+        expect(
+          redirectFor(auth, forbidden, user: repartidor),
+          entregas,
+          reason: forbidden,
+        );
+      }
+
+      for (final rol in ['admin', 'cajero', 'mesero', 'cocinero', 'empleado']) {
+        expect(
+          redirectFor(auth, entregas, user: user(rol)),
+          AppRoutes.staffTab(StaffRole.fromApi(rol)!.home),
+          reason: rol,
+        );
+      }
+      expect(
+        redirectFor(
+          auth,
+          entregas,
+          user: const SessionUser(
+            id: 1,
+            rol: 'admin',
+            nombre: 'Dueña',
+            cargo: 'superadmin',
+          ),
+        ),
+        AppRoutes.staffTab(StaffTab.restaurantes),
+      );
+      expect(
+        redirectFor(auth, entregas, user: user('cliente')),
+        AppRoutes.locations,
       );
     });
   });

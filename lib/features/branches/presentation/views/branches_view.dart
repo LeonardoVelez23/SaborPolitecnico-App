@@ -7,6 +7,7 @@ import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart'
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_distance.dart';
+import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_rating_text.dart';
 import 'package:sabor_politecnico/shared/widgets/responsive.dart';
 import 'package:sabor_politecnico/shared/widgets/status_views.dart';
 import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
@@ -193,6 +194,10 @@ class _BranchCard extends StatelessWidget {
                           color: colors.textMuted,
                         ),
                       ),
+                    if (branch.hasDelivery) ...[
+                      const SizedBox(height: 4),
+                      BranchDeliveryText(branch: branch),
+                    ],
                   ],
                 ),
               ),

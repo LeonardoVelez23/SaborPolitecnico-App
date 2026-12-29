@@ -8,6 +8,7 @@ class PickupInfo {
     this.isOpenNow = true,
     this.isOpenAt,
     this.pausedUntil,
+    this.hasDelivery = false,
   });
 
   /// Minutos aproximados para tener el pedido listo; `null` si no se informa.
@@ -22,6 +23,9 @@ class PickupInfo {
   /// Hasta cuándo el local no recibe pedidos (RF-100); `null` si no está en
   /// pausa.
   final DateTime? pausedUntil;
+
+  /// La sucursal tiene envíos a domicilio activos (`envio != null`).
+  final bool hasDelivery;
 
   /// En pausa en el instante [now].
   bool isPausedAt(DateTime now) =>

@@ -136,11 +136,13 @@ void main() {
       expect(order.lines[1].imageUrl, isNull);
     });
 
-    test('un estado desconocido es una respuesta inválida', () {
-      expect(
-        () => OrderModel.fromJson(pedidoJson(estado: 'otro')),
-        throwsA(isA<ServerException>()),
-      );
+    test('un estado o modalidad desconocidos no rompen la lectura', () {
+      final json = pedidoJson(estado: 'otro')..['modalidad'] = 'dron';
+      final order = OrderModel.fromJson(json);
+      expect(order.estado, OrderStatus.desconocido);
+      expect(order.estadoRaw, 'otro');
+      expect(order.modalidad, OrderModality.desconocida);
+      expect(order.modalidadRaw, 'dron');
     });
 
     test('consulta GET pedidos/mios', () async {

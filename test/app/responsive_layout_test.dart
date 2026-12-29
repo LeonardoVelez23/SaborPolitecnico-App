@@ -7,7 +7,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
+import 'package:sabor_politecnico/core/domain/delivery_address.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/addresses/domain/repositories/addresses_repository.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/create_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/update_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/address_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_state.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/views/address_form_view.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/views/addresses_view.dart';
 import 'package:sabor_politecnico/features/auth/domain/entities/social_login.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_login_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/social_signup_viewmodels.dart';
@@ -26,6 +35,7 @@ import 'package:sabor_politecnico/features/auth/presentation/views/recover_passw
 import 'package:sabor_politecnico/features/auth/presentation/views/register_view.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_delivery.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch_recommendation.dart';
@@ -36,11 +46,19 @@ import 'package:sabor_politecnico/features/branches/presentation/views/locations
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_title.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/delivery_quote.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/pickup.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/reorder.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_state.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/entities/delivery_order.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_state.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/views/deliveries_view.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
@@ -160,6 +178,33 @@ class _Cart extends MockCubit<CartState> implements CartViewModel {
     whenListen(this, const Stream<CartState>.empty(), initialState: state);
   }
 }
+
+class _DeliveryQuote extends MockCubit<DeliveryQuoteState>
+    implements DeliveryQuoteViewModel {
+  _DeliveryQuote(DeliveryQuoteState state) {
+    whenListen(
+      this,
+      const Stream<DeliveryQuoteState>.empty(),
+      initialState: state,
+    );
+  }
+
+  @override
+  void sync({
+    required int? sucursalId,
+    required int? addressId,
+    required double subtotal,
+  }) {}
+}
+
+class _Addresses extends MockCubit<AddressesState>
+    implements AddressesViewModel {
+  _Addresses(AddressesState state) {
+    whenListen(this, const Stream<AddressesState>.empty(), initialState: state);
+  }
+}
+
+class _MockAddressesRepo extends Mock implements AddressesRepository {}
 
 class _Orders extends MockCubit<OrdersState> implements OrdersViewModel {
   _Orders(OrdersState state) {
@@ -371,6 +416,7 @@ const _branches = [
     telefono: '0999999999',
     latitud: -0.8462,
     longitud: -80.1652,
+    envio: BranchDelivery(radioKm: 5, costo: 1.5, minimo: 6, minutosExtra: 20),
   ),
   Branch(
     id: 2,
@@ -487,6 +533,17 @@ final _legalState = LegalState(
     ],
   ),
 );
+
+class _Deliveries extends MockCubit<DeliveriesState>
+    implements DeliveriesViewModel {
+  _Deliveries(DeliveriesState state) {
+    whenListen(
+      this,
+      const Stream<DeliveriesState>.empty(),
+      initialState: state,
+    );
+  }
+}
 
 class _StaffOrders extends MockCubit<StaffOrdersState>
     implements StaffOrdersViewModel {
@@ -624,6 +681,105 @@ final _staffOrdersState = StaffOrdersState(
     _staffOrder(2, StaffOrderStatus.confirmado),
     _staffOrder(3, StaffOrderStatus.enPreparacion, mesa: _mesa),
     _staffOrder(9, StaffOrderStatus.listo, mesa: _mesa),
+    StaffOrder(
+      id: 10,
+      createdAt: _staffNow.subtract(const Duration(minutes: 15)),
+      estado: StaffOrderStatus.listo,
+      enLinea: false,
+      modalidad: StaffOrderModality.domicilio,
+      total: 18.75,
+      clienteNombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+      lines: const [
+        StaffOrderLine(
+          nombre: 'Canastitas de Verde con Camarón',
+          cantidad: 2,
+          nota: _notaLarga,
+        ),
+      ],
+    ),
+    StaffOrder(
+      id: 11,
+      createdAt: _staffNow.subtract(const Duration(minutes: 25)),
+      estado: StaffOrderStatus.enCamino,
+      enLinea: false,
+      modalidad: StaffOrderModality.domicilio,
+      repartidorId: 8,
+      repartidorNombre: 'Carlos Alejandro Mendoza Zambrano',
+      codigoBloqueado: true,
+      payment: const StaffPayment(
+        id: 77,
+        orderId: 11,
+        estado: StaffPaymentStatus.aprobado,
+        metodo: StaffPaymentMethod.tarjeta,
+      ),
+      total: 24.5,
+      clienteNombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+      lines: const [
+        StaffOrderLine(nombre: 'Encebollado Mixto Grande', cantidad: 3),
+      ],
+    ),
+  ],
+);
+
+final _deliveriesState = DeliveriesState(
+  status: DeliveriesStatus.ready,
+  offline: true,
+  updatedAt: _staffNow,
+  mias: [
+    DeliveryOrder(
+      id: 21,
+      estado: DeliveryStatus.enCamino,
+      total: 1234.5,
+      costoEnvio: 2.5,
+      distanciaKm: 3.4,
+      pagado: false,
+      isMine: true,
+      readySince: _staffNow.subtract(const Duration(minutes: 18)),
+      cliente: const DeliveryCustomer(
+        nombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+        telefono: '0987654321',
+      ),
+      direccion: const DeliveryDestination(
+        alias: 'Casa del campus norte',
+        calle:
+            'Av. 10 de Agosto y calle Granda Centeno, junto a los laboratorios',
+        referencia: 'Edificio esquinero color crema, timbre del segundo piso',
+        latitud: -0.8462,
+        longitud: -80.1652,
+      ),
+      lines: const [
+        DeliveryLine(nombre: _largo, cantidad: 4, nota: _notaLarga),
+      ],
+    ),
+    DeliveryOrder(
+      id: 22,
+      estado: DeliveryStatus.listo,
+      total: 14.0,
+      costoEnvio: 1.5,
+      distanciaKm: 0.65,
+      pagado: true,
+      isMine: true,
+      readySince: _staffNow.subtract(const Duration(minutes: 4)),
+      cliente: const DeliveryCustomer(nombre: 'Ana Mera'),
+      direccion: const DeliveryDestination(
+        alias: 'Oficina',
+        calle: 'Calle Bolívar 123',
+      ),
+      lines: const [DeliveryLine(nombre: 'Limonada', cantidad: 2)],
+    ),
+  ],
+  disponibles: [
+    DeliveryOrder(
+      id: 23,
+      estado: DeliveryStatus.listo,
+      total: 29.9,
+      costoEnvio: 2.0,
+      distanciaKm: 2.7,
+      pagado: false,
+      isMine: false,
+      readySince: _staffNow.subtract(const Duration(minutes: 9)),
+      lines: const [DeliveryLine(nombre: _largo, cantidad: 2)],
+    ),
   ],
 );
 
@@ -805,6 +961,177 @@ final _screens = <String, Widget Function()>{
     value: _Cart(_cartState),
     child: CartView(pickupInfoOf: (_) => const PickupInfo(isOpenNow: false)),
   ),
+  'Carrito (a domicilio)': () {
+    const address = DeliveryAddress(
+      id: 1,
+      alias: 'Casa de la Familia Zambrano Vélez',
+      calle:
+          'Av. 10 de Agosto y calle Granda Centeno, edificio esquinero piso 3',
+      referencia: 'Portón metálico color azul junto a la farmacia',
+      latitud: -0.8462,
+      longitud: -80.1652,
+    );
+    const cart = Cart([
+      CartItem(
+        product: CartProduct(
+          id: 1,
+          nombre: _largo,
+          precio: 14.9,
+          stock: 50,
+          sucursalId: 1,
+        ),
+        cantidad: 2,
+      ),
+    ]);
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<CartViewModel>.value(
+          value: _Cart(const CartState(cart: cart, mode: OrderMode.domicilio)),
+        ),
+        BlocProvider<DeliveryQuoteViewModel>.value(
+          value: _DeliveryQuote(
+            const DeliveryQuoteState(
+              status: DeliveryQuoteStatus.ready,
+              addressId: 1,
+              sucursalId: 1,
+              subtotal: 29.8,
+              quote: DeliveryQuote(
+                disponible: true,
+                costoEnvio: 1.5,
+                minimo: 6,
+                minutosExtra: 20,
+                sucursalId: 1,
+                direccionId: 1,
+                subtotal: 29.8,
+              ),
+            ),
+          ),
+        ),
+      ],
+      child: CartView(
+        pickupInfoOf: (_) => const PickupInfo(hasDelivery: true),
+        addresses: const [address],
+        onAddAddress: () async => null,
+      ),
+    );
+  },
+  'Carrito (a domicilio fuera de cobertura)': () {
+    const address = DeliveryAddress(
+      id: 1,
+      alias: 'Casa',
+      calle: 'Av. 10 de Agosto',
+      latitud: -0.8462,
+      longitud: -80.1652,
+    );
+    const cart = Cart([
+      CartItem(
+        product: CartProduct(
+          id: 1,
+          nombre: _largo,
+          precio: 5,
+          stock: 10,
+          sucursalId: 1,
+        ),
+        cantidad: 1,
+      ),
+    ]);
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<CartViewModel>.value(
+          value: _Cart(const CartState(cart: cart, mode: OrderMode.domicilio)),
+        ),
+        BlocProvider<DeliveryQuoteViewModel>.value(
+          value: _DeliveryQuote(
+            const DeliveryQuoteState(
+              status: DeliveryQuoteStatus.ready,
+              addressId: 1,
+              sucursalId: 1,
+              subtotal: 5,
+              quote: DeliveryQuote(
+                disponible: false,
+                motivo: DeliveryUnavailableReason.fueraDeCobertura,
+                distanciaKm: 12.4,
+                costoEnvio: 1.5,
+                minimo: 6,
+                minutosExtra: 20,
+                sucursalId: 1,
+                direccionId: 1,
+                subtotal: 5,
+              ),
+            ),
+          ),
+        ),
+      ],
+      child: CartView(
+        pickupInfoOf: (_) => const PickupInfo(hasDelivery: true),
+        addresses: const [address],
+        onAddAddress: () async => null,
+      ),
+    );
+  },
+  'Mis direcciones': () => BlocProvider<AddressesViewModel>.value(
+    value: _Addresses(
+      AddressesState(
+        status: AddressesStatus.ready,
+        addresses: [
+          for (var i = 1; i <= 5; i++)
+            DeliveryAddress(
+              id: i,
+              alias: 'Casa de la Familia Zambrano $i',
+              calle:
+                  'Av. 10 de Agosto y calle Granda Centeno, bloque norte #$i',
+              referencia: 'Portón azul frente al parque central de Calceta',
+              latitud: -0.8462,
+              longitud: -80.1652,
+            ),
+        ],
+      ),
+    ),
+    child: AddressesView(onAdd: () {}, onEdit: (_) {}),
+  ),
+  'Nueva dirección (formulario con mapa)': () {
+    final repo = _MockAddressesRepo();
+    final vm = AddressFormViewModel(
+      CreateAddressUseCase(repo),
+      UpdateAddressUseCase(repo),
+    )..submit(alias: '', street: '', point: const GeoPoint(-0.8462, -80.1652));
+    return BlocProvider.value(
+      value: vm,
+      child: AddressFormView(
+        onSaved: (_) {},
+        locationProvider: FakeLocationProvider(),
+        tileProvider: FakeTileProvider(),
+        openUrl: (_) async => true,
+      ),
+    );
+  },
+  'Detalle del pedido (a domicilio en camino)': () =>
+      BlocProvider<OrdersViewModel>.value(
+        value: _Orders(
+          OrdersState(
+            status: OrdersStatus.ready,
+            orders: [
+              OrderModel.fromJson({
+                ..._pedidoJson(99, 'en camino'),
+                'modalidad': 'domicilio',
+                'costo_envio': 1.5,
+                'valor_total': 1236.0,
+                'en_camino_en': '2026-11-13T18:20:00.000Z',
+                'llegada_estimada_en': '2026-11-13T18:55:00.000Z',
+                'direccion_entrega': const {
+                  'alias': 'Casa de la Familia Zambrano Vélez',
+                  'calle':
+                      'Av. 10 de Agosto y calle Granda Centeno, edificio esquinero',
+                  'referencia': 'Portón metálico azul junto a la farmacia',
+                  'latitud': -0.8462,
+                  'longitud': -80.1652,
+                },
+              }),
+            ],
+          ),
+        ),
+        child: const OrderDetailView(orderId: 99),
+      ),
   'Mis pedidos': () => BlocProvider<OrdersViewModel>.value(
     value: _Orders(_ordersState),
     child: const OrdersView(),
@@ -1181,6 +1508,14 @@ final _screens = <String, Widget Function()>{
       ),
     ),
     child: TakeOrderView(tableName: _mesa.nombre, onPlaced: () {}),
+  ),
+  'Entregas (repartidor)': () => BlocProvider<DeliveriesViewModel>.value(
+    value: _Deliveries(_deliveriesState),
+    child: const DeliveriesView(),
+  ),
+  'Entregas (vacío)': () => BlocProvider<DeliveriesViewModel>.value(
+    value: _Deliveries(const DeliveriesState(status: DeliveriesStatus.ready)),
+    child: const DeliveriesView(),
   ),
 };
 

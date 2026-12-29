@@ -46,6 +46,11 @@ abstract final class AppRoutes {
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/contrasenia';
 
+  /// Dentro de Perfil: direcciones guardadas para envíos a domicilio (M14).
+  static const String addresses = '/perfil/direcciones';
+  static const String addressNew = '/perfil/direcciones/nueva';
+  static String addressEdit(int id) => '$addresses/$id/editar';
+
   /// Términos (`terminos`) o política de datos (`privacidad`).
   static const String legal = '/legal/:tipo';
   static String legalDocument(String tipo) => '/legal/$tipo';

@@ -6,19 +6,37 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 
 /// Textos y colores de los estados de pedidos y pagos.
 extension OrderLabels on BuildContext {
-  String orderStatusLabel(OrderStatus status) => switch (status) {
+  String orderStatusLabel(
+    OrderStatus status, {
+    OrderModality? modality,
+    String? fallback,
+  }) => switch (status) {
     OrderStatus.solicitado => l10n.orderStatusSolicitado,
     OrderStatus.confirmado => l10n.orderStatusConfirmado,
     OrderStatus.enPreparacion => l10n.orderStatusEnPreparacion,
-    OrderStatus.listo => l10n.orderStatusListo,
+    OrderStatus.listo =>
+      modality == OrderModality.domicilio
+          ? l10n.orderStatusListoDelivery
+          : l10n.orderStatusListo,
+    OrderStatus.enCamino => l10n.orderStatusEnCamino,
     OrderStatus.entregado => l10n.orderStatusEntregado,
     OrderStatus.cancelado => l10n.orderStatusCancelado,
+    OrderStatus.desconocido =>
+      fallback != null && fallback.isNotEmpty
+          ? fallback
+          : l10n.orderStatusUnknown,
   };
 
-  String orderModalityLabel(OrderModality modality) => switch (modality) {
-    OrderModality.enLinea => l10n.cartModeOnline,
-    OrderModality.presencial => l10n.cartModeInPerson,
-  };
+  String orderModalityLabel(OrderModality modality, {String? fallback}) =>
+      switch (modality) {
+        OrderModality.enLinea => l10n.cartModeOnline,
+        OrderModality.presencial => l10n.cartModeInPerson,
+        OrderModality.domicilio => l10n.cartModeDelivery,
+        OrderModality.desconocida =>
+          fallback != null && fallback.isNotEmpty
+              ? fallback
+              : l10n.orderModalityUnknown,
+      };
 
   String paymentStatusLabel(PaymentStatus status) => switch (status) {
     PaymentStatus.pendiente => l10n.paymentPendiente,
@@ -51,18 +69,27 @@ extension OrderLabels on BuildContext {
   /// (texto, fondo) del estado.
   (Color, Color) orderStatusColors(OrderStatus status) => switch (status) {
     OrderStatus.solicitado ||
-    OrderStatus.confirmado => (colors.info, colors.infoMuted),
+    OrderStatus.confirmado ||
+    OrderStatus.enCamino => (colors.info, colors.infoMuted),
     OrderStatus.enPreparacion => (colors.textPrimary, colors.warningMuted),
     OrderStatus.listo ||
     OrderStatus.entregado => (colors.success, colors.successMuted),
     OrderStatus.cancelado => (colors.danger, colors.dangerMuted),
+    OrderStatus.desconocido => (colors.textSecondary, colors.bgTertiary),
   };
 }
 
 class OrderStatusChip extends StatelessWidget {
-  const OrderStatusChip({required this.status, super.key});
+  const OrderStatusChip({
+    required this.status,
+    this.modality,
+    this.fallbackLabel,
+    super.key,
+  });
 
   final OrderStatus status;
+  final OrderModality? modality;
+  final String? fallbackLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +102,11 @@ class OrderStatusChip extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Text(
-          context.orderStatusLabel(status),
+          context.orderStatusLabel(
+            status,
+            modality: modality,
+            fallback: fallbackLabel,
+          ),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: foreground,
             fontWeight: FontWeight.w600,

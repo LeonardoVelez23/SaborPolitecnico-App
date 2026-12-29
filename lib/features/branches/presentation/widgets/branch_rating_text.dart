@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/theme/app_palette.dart';
+import 'package:sabor_politecnico/core/utils/money.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/location_labels.dart';
 
@@ -87,3 +88,39 @@ class BranchEstimateText extends StatelessWidget {
 /// Hay tiempo estimado que mostrar ([isOpen] = el local atiende ahora).
 bool showsEstimate(Branch branch, {required bool isOpen}) =>
     isOpen && branch.estimatedMinutes != null;
+
+/// Costo del envío a domicilio («Envío a domicilio: $1.50») cuando la sucursal
+/// tiene entregas activas.
+class BranchDeliveryText extends StatelessWidget {
+  const BranchDeliveryText({required this.branch, super.key});
+
+  final Branch branch;
+
+  @override
+  Widget build(BuildContext context) {
+    final envio = branch.envio;
+    if (envio == null) return const SizedBox.shrink();
+    final colors = context.colors;
+    return Row(
+      key: Key('branch_delivery_${branch.id}'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(
+          Icons.delivery_dining_outlined,
+          size: 16,
+          color: colors.textSecondary,
+        ),
+        const SizedBox(width: 4),
+        Flexible(
+          child: Text(
+            context.l10n.branchDeliveryCost(formatMoney(envio.costo)),
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

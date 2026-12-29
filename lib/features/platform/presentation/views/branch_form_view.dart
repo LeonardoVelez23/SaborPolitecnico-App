@@ -10,7 +10,7 @@ import 'package:sabor_politecnico/features/platform/domain/entities/restaurant.d
 import 'package:sabor_politecnico/features/platform/domain/platform_form_rules.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/branch_form_viewmodel.dart';
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/platform_form_viewmodel.dart';
-import 'package:sabor_politecnico/features/platform/presentation/widgets/location_picker.dart';
+import 'package:sabor_politecnico/shared/widgets/location_picker.dart';
 import 'package:sabor_politecnico/features/platform/presentation/widgets/platform_form_page.dart';
 import 'package:sabor_politecnico/features/platform/presentation/widgets/platform_text_field.dart';
 

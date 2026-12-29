@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_delivery.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
 
 /// Sucursal de un restaurante que el cliente puede elegir (DERCAS 12, RF-37).
@@ -22,6 +23,7 @@ class Branch extends Equatable {
     this.estimatedMinutes,
     this.pausadaHasta,
     this.motivoPausa,
+    this.envio,
   });
 
   final int id;
@@ -64,6 +66,12 @@ class Branch extends Equatable {
   /// Motivo que dejó el personal al pausar; `null` si no dio uno.
   final String? motivoPausa;
 
+  /// Datos de envío a domicilio (`envio`); `null` si el local no ofrece envíos.
+  final BranchDelivery? envio;
+
+  /// Ofrece envío a domicilio.
+  bool get hasDelivery => envio != null;
+
   /// En pausa en el instante [now]: una pausa que ya pasó no cuenta.
   bool isPausedAt(DateTime now) =>
       pausadaHasta != null && now.isBefore(pausadaHasta!);
@@ -96,5 +104,6 @@ class Branch extends Equatable {
     estimatedMinutes,
     pausadaHasta,
     motivoPausa,
+    envio,
   ];
 }

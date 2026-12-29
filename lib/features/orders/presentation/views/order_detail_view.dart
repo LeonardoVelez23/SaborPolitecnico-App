@@ -178,25 +178,45 @@ class _Detail extends StatelessWidget {
             Expanded(
               child: Text(
                 '${context.orderDateTime(order.createdAt)} · '
-                '${context.orderModalityLabel(order.modalidad)}',
+                '${context.orderModalityLabel(order.modalidad, fallback: order.modalidadRaw)}',
                 style: textTheme.bodyMedium?.copyWith(
                   color: context.colors.textSecondary,
                 ),
               ),
             ),
-            OrderStatusChip(status: order.estado),
+            OrderStatusChip(
+              status: order.estado,
+              modality: order.modalidad,
+              fallbackLabel: order.estadoRaw,
+            ),
           ],
         ),
         if (order.place case final place?) ...[
           const SizedBox(height: 8),
           _PlaceLine(place: place),
         ],
+        if (order.direccionEntrega case final address?) ...[
+          const SizedBox(height: 8),
+          _DeliveryAddressLine(address: address),
+        ],
         if (order.horaRetiro case final pickup? when order.isActive) ...[
           const SizedBox(height: 8),
           _InfoLine(
             key: const Key('order_pickup'),
             icon: Icons.schedule,
-            text: context.l10n.orderPickupAt(pickupLabel(context, pickup, now, ecuador: true)),
+            text: context.l10n.orderPickupAt(
+              pickupLabel(context, pickup, now, ecuador: true),
+            ),
+          ),
+        ],
+        if (order.showsArrivalEstimate) ...[
+          const SizedBox(height: 8),
+          _InfoLine(
+            key: const Key('order_arrival_estimate'),
+            icon: Icons.delivery_dining_outlined,
+            text: context.l10n.orderArrivalEstimate(
+              clockTime(context, order.llegadaEstimadaEn!),
+            ),
           ),
         ],
         if (order.showsReadyEstimate) ...[
@@ -205,19 +225,19 @@ class _Detail extends StatelessWidget {
             key: const Key('order_ready_estimate'),
             icon: Icons.timer_outlined,
             text: context.l10n.orderReadyEstimate(
-              clockTime(context, order.listoEstimadoEn!)
+              clockTime(context, order.listoEstimadoEn!),
             ),
           ),
         ],
         if (order.codigoRetiro case final code? when order.showsPickupCode) ...[
           const SizedBox(height: 16),
-          PickupCodeCard(code: code),
+          PickupCodeCard(code: code, isDelivery: order.isDelivery),
         ],
         const SizedBox(height: 16),
         if (order.estado == OrderStatus.cancelado)
           InfoBanner(message: l10n.orderCancelledInfo)
-        else
-          _StatusSteps(current: order.estado),
+        else if (order.estado != OrderStatus.desconocido)
+          _StatusSteps(current: order.estado, modality: order.modalidad),
         if (order.isActive) ...[
           const SizedBox(height: 12),
           Text(
@@ -257,6 +277,37 @@ class _Detail extends StatelessWidget {
                   ),
                 ),
               const Divider(height: 1),
+              if (order.isDelivery || order.costoEnvio > 0) ...[
+                ListTile(
+                  dense: true,
+                  title: Text(
+                    l10n.cartSubtotal,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                  trailing: Text(
+                    formatMoney(order.subtotalProductos),
+                    key: const Key('order_subtotal'),
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
+                ListTile(
+                  dense: true,
+                  title: Text(
+                    l10n.cartDeliveryFee,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                  trailing: Text(
+                    formatMoney(order.costoEnvio),
+                    key: const Key('order_delivery_cost'),
+                    style: textTheme.bodyMedium,
+                  ),
+                ),
+                const Divider(height: 1),
+              ],
               ListTile(
                 title: Text(
                   l10n.cartTotal,
@@ -322,7 +373,11 @@ class _Detail extends StatelessWidget {
                 Padding(
                   key: const Key('order_pay_cash_only'),
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: InfoBanner(message: l10n.orderPayCashOnly),
+                  child: InfoBanner(
+                    message: order.isDelivery
+                        ? l10n.orderPayCashDeliveryOnly
+                        : l10n.orderPayCashOnly,
+                  ),
                 ),
               if (order.canPayByCard && cardPaymentEnabled)
                 Padding(
@@ -331,7 +386,9 @@ class _Detail extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        l10n.orderPayCardHint,
+                        order.isDelivery
+                            ? l10n.orderPayCardDeliveryHint
+                            : l10n.orderPayCardHint,
                         style: textTheme.bodySmall?.copyWith(
                           color: context.colors.textMuted,
                         ),
@@ -501,22 +558,24 @@ class _ReviewInvite extends StatelessWidget {
   }
 }
 
-/// Solicitado → Confirmado → En preparación → Listo → Entregado.
+/// Pasos del pedido según la modalidad (domicilio incluye «En camino»).
 class _StatusSteps extends StatelessWidget {
-  const _StatusSteps({required this.current});
+  const _StatusSteps({required this.current, required this.modality});
 
   final OrderStatus current;
+  final OrderModality modality;
 
   @override
   Widget build(BuildContext context) {
-    final reached = OrderStatus.flow.indexOf(current);
+    final steps = OrderStatus.flowFor(modality);
+    final reached = steps.indexOf(current);
     final textTheme = Theme.of(context).textTheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Column(
           children: [
-            for (final (i, step) in OrderStatus.flow.indexed)
+            for (final (i, step) in steps.indexed)
               // El lector de pantalla oye el paso y si está hecho, es el
               // actual o falta; el ícono solo lo decía con color y forma.
               MergeSemantics(
@@ -524,14 +583,14 @@ class _StatusSteps extends StatelessWidget {
                   key: Key('order_step_semantics_${step.name}'),
                   label: i < reached
                       ? context.l10n.orderStepDone(
-                          context.orderStatusLabel(step),
+                          context.orderStatusLabel(step, modality: modality),
                         )
                       : i == reached
                       ? context.l10n.orderStepCurrent(
-                          context.orderStatusLabel(step),
+                          context.orderStatusLabel(step, modality: modality),
                         )
                       : context.l10n.orderStepPending(
-                          context.orderStatusLabel(step),
+                          context.orderStatusLabel(step, modality: modality),
                         ),
                   selected: i == reached ? true : null,
                   excludeSemantics: true,
@@ -549,7 +608,7 @@ class _StatusSteps extends StatelessWidget {
                           : context.colors.border,
                     ),
                     title: Text(
-                      context.orderStatusLabel(step),
+                      context.orderStatusLabel(step, modality: modality),
                       style: textTheme.bodyLarge?.copyWith(
                         color: i <= reached
                             ? context.colors.textPrimary
@@ -565,6 +624,61 @@ class _StatusSteps extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Dirección de entrega de un pedido a domicilio.
+class _DeliveryAddressLine extends StatelessWidget {
+  const _DeliveryAddressLine({required this.address});
+
+  final OrderDeliveryAddress address;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = context.colors;
+    return Row(
+      key: const Key('order_delivery_address'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(
+            Icons.location_on_outlined,
+            size: 18,
+            color: colors.textMuted,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (address.alias.isNotEmpty)
+                Text(
+                  address.alias,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              if (address.calle.isNotEmpty)
+                Text(
+                  address.calle,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              if (address.referencia case final ref?)
+                Text(
+                  ref,
+                  style: textTheme.bodySmall?.copyWith(color: colors.textMuted),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

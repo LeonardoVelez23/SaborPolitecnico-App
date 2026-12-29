@@ -87,6 +87,7 @@ class ClientCoordinator {
     return PickupInfo(
       pausedUntil: branch.isPausedAt(now) ? branch.pausadaHasta : null,
       estimatedMinutes: branch.estimatedMinutes,
+      hasDelivery: branch.hasDelivery,
       isOpenNow: branchScheduleStatus(branch).isOpen,
       isOpenAt: schedule == null
           ? null

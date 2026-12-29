@@ -1,6 +1,7 @@
 import 'package:sabor_politecnico/core/errors/exceptions.dart';
 import 'package:sabor_politecnico/core/errors/message_code.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/domain/entities/branch_delivery.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch_schedule.dart';
 
 /// Sucursal de `GET /sucursales`: `{id, nombre, direccion, telefono,
@@ -46,6 +47,7 @@ abstract final class BranchModel {
         estimatedMinutes: _minutes(json['tiempo_estimado_min']),
         pausadaHasta: _instant(json['pausada_hasta']),
         motivoPausa: _text(json['motivo_pausa']),
+        envio: _delivery(json['envio']),
       );
     }
     throw _invalid;
@@ -113,5 +115,46 @@ abstract final class BranchModel {
       return null;
     }
     return number;
+  }
+
+  /// Configuración de envío `{radio_km, costo, minimo, minutos_extra}` o `null`.
+  static BranchDelivery? _delivery(Object? value) {
+    if (value is! Map) return null;
+    final radioKm = _nonNegativeDouble(value['radio_km']);
+    final costo = _nonNegativeDouble(value['costo']);
+    final minimo = _nonNegativeDouble(value['minimo']);
+    final minutosExtra = _nonNegativeInt(value['minutos_extra']);
+    if (radioKm == null ||
+        radioKm <= 0 ||
+        costo == null ||
+        minimo == null ||
+        minutosExtra == null) {
+      return null;
+    }
+    return BranchDelivery(
+      radioKm: radioKm,
+      costo: costo,
+      minimo: minimo,
+      minutosExtra: minutosExtra,
+    );
+  }
+
+  static double? _nonNegativeDouble(Object? value) {
+    final number = switch (value) {
+      final num n => n.toDouble(),
+      final String s => double.tryParse(s.trim()),
+      _ => null,
+    };
+    if (number == null || !number.isFinite || number < 0) return null;
+    return number;
+  }
+
+  static int? _nonNegativeInt(Object? value) {
+    final number = switch (value) {
+      final num n when n.isFinite => n.round(),
+      final String s => int.tryParse(s.trim()),
+      _ => null,
+    };
+    return number == null || number < 0 ? null : number;
   }
 }

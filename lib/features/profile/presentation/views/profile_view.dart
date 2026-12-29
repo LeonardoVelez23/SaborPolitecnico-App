@@ -131,6 +131,14 @@ class ProfileView extends StatelessWidget {
             ?biometricTile,
             ?notificationsTile,
             ListTile(
+              key: const Key('profile_addresses'),
+              leading: const Icon(Icons.location_on_outlined),
+              title: Text(context.l10n.profileAddresses),
+              subtitle: Text(context.l10n.profileAddressesSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push(AppRoutes.addresses),
+            ),
+            ListTile(
               key: const Key('profile_payments'),
               leading: const Icon(Icons.receipt_outlined),
               title: Text(context.l10n.paymentsTitle),

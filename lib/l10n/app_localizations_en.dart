@@ -2420,4 +2420,367 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get staffDelayPushFallback =>
       'An order is delayed and still unconfirmed.';
+
+  @override
+  String get msgEnterAddressAlias =>
+      'Enter a name for the address, such as Home.';
+
+  @override
+  String get msgEnterAddressStreet => 'Enter the street or address.';
+
+  @override
+  String get msgAddressAliasTooLong => 'The name cannot exceed 40 characters.';
+
+  @override
+  String get msgAddressStreetTooLong =>
+      'The street cannot exceed 200 characters.';
+
+  @override
+  String get msgAddressReferenceTooLong =>
+      'The reference cannot exceed 200 characters.';
+
+  @override
+  String get msgAddressLocationRequired => 'Choose a point on the map.';
+
+  @override
+  String get msgDeliveryAddressRequired => 'Choose a delivery address.';
+
+  @override
+  String get msgDeliveryQuoteRequired =>
+      'Wait for the delivery quote before placing your order.';
+
+  @override
+  String get msgDeliveryUnavailable =>
+      'Home delivery isn\'t available for this order.';
+
+  @override
+  String get msgDeliveryBranchClosed => 'This place is closed right now.';
+
+  @override
+  String get msgDeliveryBranchPaused =>
+      'The place paused orders for now. Try again when it resumes.';
+
+  @override
+  String get profileAddresses => 'My addresses';
+
+  @override
+  String get profileAddressesSubtitle => 'Saved addresses for home delivery';
+
+  @override
+  String get addressesTitle => 'My addresses';
+
+  @override
+  String get addressesEmptyTitle => 'No saved addresses yet';
+
+  @override
+  String get addressesEmptyMessage =>
+      'Save your address to order for delivery.';
+
+  @override
+  String get addressesAdd => 'Add address';
+
+  @override
+  String addressesLimitReached(int max) {
+    return 'You reached the maximum of $max addresses. Delete one to add another.';
+  }
+
+  @override
+  String get addressesEdit => 'Edit address';
+
+  @override
+  String get addressesDelete => 'Delete address';
+
+  @override
+  String get addressesDeleteConfirmTitle => 'Delete this address?';
+
+  @override
+  String addressesDeleteConfirmMessage(String alias) {
+    return '“$alias” will be deleted. Past orders will keep their address.';
+  }
+
+  @override
+  String get addressesDeleted => 'Address deleted';
+
+  @override
+  String get addressesSaved => 'Address saved';
+
+  @override
+  String get addressFormNewTitle => 'New address';
+
+  @override
+  String get addressFormEditTitle => 'Edit address';
+
+  @override
+  String get addressFormAlias => 'Name (e.g. Home, Work)';
+
+  @override
+  String get addressFormStreet => 'Street and number';
+
+  @override
+  String get addressFormReference => 'Reference (optional)';
+
+  @override
+  String get addressFormReferenceHint => 'Building, floor, landmark...';
+
+  @override
+  String get addressFormMapTitle => 'Location on the map';
+
+  @override
+  String get addressFormMapHint =>
+      'Move the map to place the pin at your delivery spot.';
+
+  @override
+  String get addressFormMapSemantics => 'Map to choose your delivery spot';
+
+  @override
+  String get addressFormPrivacyNotice =>
+      'Your location is only sent if you save this address.';
+
+  @override
+  String get addressFormSave => 'Save address';
+
+  @override
+  String get addressFormSaveChanges => 'Save changes';
+
+  @override
+  String branchDeliveryCost(String cost) {
+    return 'Delivery: $cost';
+  }
+
+  @override
+  String get cartModeDelivery => 'Delivery';
+
+  @override
+  String get cartDeliveryAddressTitle => 'Delivery address';
+
+  @override
+  String get cartDeliveryAddressEmpty =>
+      'Add an address to receive your order.';
+
+  @override
+  String get cartDeliveryAddressSelect => 'Choose address';
+
+  @override
+  String get cartDeliveryAddressChange => 'Change';
+
+  @override
+  String get cartDeliveryAddressSheetTitle => 'Choose an address';
+
+  @override
+  String get cartDeliveryQuoting => 'Calculating delivery...';
+
+  @override
+  String get cartDeliveryNoService =>
+      'This branch doesn\'t have delivery available right now.';
+
+  @override
+  String cartDeliveryOutOfRange(String distance) {
+    return 'Out of delivery range ($distance km from the branch).';
+  }
+
+  @override
+  String get cartDeliveryOutOfRangePlain =>
+      'Your address is outside the delivery area.';
+
+  @override
+  String cartDeliveryBelowMinimum(String missing, String minimum) {
+    return 'Add $missing more to reach the $minimum minimum.';
+  }
+
+  @override
+  String get cartDeliveryUnavailable =>
+      'Delivery isn\'t available for this address.';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartDeliveryFee => 'Delivery';
+
+  @override
+  String get cartDeliveryPaymentNote =>
+      'Pay by card before your order heads out, or in cash upon delivery.';
+
+  @override
+  String get cartDeliveryPaymentNoteCashOnly => 'Pay in cash upon delivery.';
+
+  @override
+  String cartDeliveryPausedNow(String time) {
+    return 'This place isn\'t taking orders until $time.';
+  }
+
+  @override
+  String get cartDeliveryClosedNow => 'This place is closed right now.';
+
+  @override
+  String get orderStatusEnCamino => 'On the way';
+
+  @override
+  String get orderStatusListoDelivery => 'Ready for delivery';
+
+  @override
+  String get orderStatusUnknown => 'In progress';
+
+  @override
+  String get orderModalityUnknown => 'Order';
+
+  @override
+  String get orderDeliveryAddressTitle => 'Delivery address';
+
+  @override
+  String orderArrivalEstimate(String time) {
+    return 'Estimated arrival around $time';
+  }
+
+  @override
+  String get orderDeliveryCodeHint =>
+      'Give this code to the driver when you receive your order';
+
+  @override
+  String orderDeliveryCodeSemantics(String digits) {
+    return 'Your pickup code: $digits. Give this code to the driver when you receive your order.';
+  }
+
+  @override
+  String get orderPayCardDeliveryHint =>
+      'You can pay by card before your order heads out, or in cash upon delivery.';
+
+  @override
+  String get orderPayCashDeliveryOnly =>
+      'Card payment isn\'t available right now. Pay in cash upon delivery.';
+
+  @override
+  String get staffNavDeliveries => 'Deliveries';
+
+  @override
+  String get staffRoleRepartidor => 'Delivery driver';
+
+  @override
+  String get staffDelivery => 'Delivery';
+
+  @override
+  String get staffWaitingDriver => 'Waiting for driver';
+
+  @override
+  String staffDriverAssigned(String name) {
+    return 'Driver: $name';
+  }
+
+  @override
+  String get staffDriverAssignedGeneric => 'Driver assigned';
+
+  @override
+  String get deliveriesTitle => 'Deliveries';
+
+  @override
+  String get deliveriesMineSection => 'My deliveries';
+
+  @override
+  String get deliveriesAvailableSection => 'Available';
+
+  @override
+  String get deliveriesMineEmpty =>
+      'You don\'t have any assigned deliveries yet.';
+
+  @override
+  String get deliveriesAvailableEmpty => 'No deliveries available right now.';
+
+  @override
+  String get deliveriesEmptyTitle => 'No deliveries right now';
+
+  @override
+  String get deliveriesEmptyMessage =>
+      'Ready delivery orders will appear here.';
+
+  @override
+  String get deliveriesOfflineBanner =>
+      'You\'re offline. Showing the last available list.';
+
+  @override
+  String deliveryDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String deliveryDistanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String get deliveryReadyNow => 'Ready just now';
+
+  @override
+  String deliveryReadyMinutes(int minutes) {
+    return 'Ready $minutes min ago';
+  }
+
+  @override
+  String deliveryReadyHours(int hours, int minutes) {
+    return 'Ready $hours h $minutes min ago';
+  }
+
+  @override
+  String get deliveryPaidBadge => 'Already paid';
+
+  @override
+  String deliveryCollectCash(String amount) {
+    return 'Collect cash: $amount';
+  }
+
+  @override
+  String get deliveryAddressHiddenHint =>
+      'You\'ll see the address once you take it';
+
+  @override
+  String get deliveryActionTake => 'Take';
+
+  @override
+  String get deliveryActionDirections => 'Directions';
+
+  @override
+  String get deliveryActionCall => 'Call';
+
+  @override
+  String get deliveryActionStartRoute => 'Head out to deliver';
+
+  @override
+  String get deliveryActionComplete => 'Deliver';
+
+  @override
+  String deliveryStartConfirmTitle(int id) {
+    return 'Head out to deliver order #$id?';
+  }
+
+  @override
+  String get deliveryStartConfirmMessage =>
+      'We\'ll notify the customer that their order is on the way.';
+
+  @override
+  String get deliveryStartConfirmAccept => 'Head out';
+
+  @override
+  String deliveryCashCheckbox(String amount) {
+    return 'I received $amount in cash';
+  }
+
+  @override
+  String get deliveryCodeBlocked =>
+      'Ask an administrator to close this delivery';
+
+  @override
+  String get deliveryAlreadyPaidNotice =>
+      'This order is already paid. Confirm again without collecting cash.';
+
+  @override
+  String get deliveryCashRequiredNotice =>
+      'This order requires cash collection. Check the box and confirm.';
+
+  @override
+  String get deliveryDirectionsError => 'Could not open maps.';
+
+  @override
+  String get deliveryCallError => 'Could not open the phone dialer.';
+
+  @override
+  String get deliveryCompleted => 'Delivery completed';
 }

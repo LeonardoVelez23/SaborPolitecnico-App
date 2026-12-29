@@ -6,22 +6,30 @@ import 'package:sabor_politecnico/app/theme/app_theme.dart';
 /// Dígitos de [code] separados para el lector de pantalla: «4, 8, 2, 1».
 String pickupCodeSpoken(String code) => code.split('').join(', ');
 
-/// Tarjeta grande con el código de retiro (RF-98): el cliente lo dice en caja
-/// y el personal lo escribe para entregar el pedido. Los dígitos se leen uno
-/// por uno.
+/// Tarjeta grande con el código de retiro (RF-98, M14): el cliente lo dice en
+/// caja al retirar o se lo da al repartidor cuando recibe un pedido a
+/// domicilio. Los dígitos se leen uno por uno.
 class PickupCodeCard extends StatelessWidget {
-  const PickupCodeCard({required this.code, super.key});
+  const PickupCodeCard({
+    required this.code,
+    this.isDelivery = false,
+    super.key,
+  });
 
   final String code;
+  final bool isDelivery;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
+    final spoken = pickupCodeSpoken(code);
     return Semantics(
       container: true,
-      label: l10n.orderPickupCodeSemantics(pickupCodeSpoken(code)),
+      label: isDelivery
+          ? l10n.orderDeliveryCodeSemantics(spoken)
+          : l10n.orderPickupCodeSemantics(spoken),
       excludeSemantics: true,
       child: Container(
         key: const Key('order_pickup_code'),
@@ -58,7 +66,9 @@ class PickupCodeCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.orderPickupCodeHint,
+              isDelivery
+                  ? l10n.orderDeliveryCodeHint
+                  : l10n.orderPickupCodeHint,
               textAlign: TextAlign.center,
               style: textTheme.bodyMedium?.copyWith(
                 color: colors.textSecondary,
@@ -73,16 +83,24 @@ class PickupCodeCard extends StatelessWidget {
 
 /// Línea compacta con el código para la tarjeta del pedido en curso.
 class PickupCodeLine extends StatelessWidget {
-  const PickupCodeLine({required this.code, super.key});
+  const PickupCodeLine({
+    required this.code,
+    this.isDelivery = false,
+    super.key,
+  });
 
   final String code;
+  final bool isDelivery;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
+    final spoken = pickupCodeSpoken(code);
     return Semantics(
-      label: l10n.orderPickupCodeSemantics(pickupCodeSpoken(code)),
+      label: isDelivery
+          ? l10n.orderDeliveryCodeSemantics(spoken)
+          : l10n.orderPickupCodeSemantics(spoken),
       excludeSemantics: true,
       child: Row(
         key: const Key('order_card_pickup_code'),

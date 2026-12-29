@@ -34,6 +34,14 @@ import 'package:sabor_politecnico/features/platform/presentation/viewmodels/rest
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/core/alerts/local_new_order_alert.dart';
 import 'package:sabor_politecnico/core/alerts/new_order_alert.dart';
+import 'package:sabor_politecnico/features/deliveries/data/datasources/deliveries_remote_datasource.dart';
+import 'package:sabor_politecnico/features/deliveries/data/repositories/deliveries_repository_impl.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/repositories/deliveries_repository.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/complete_delivery_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/get_deliveries_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/mark_delivery_on_the_way_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/take_delivery_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/branch_pause_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_catalog_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/branch_pause_repository_impl.dart';
@@ -143,12 +151,23 @@ import 'package:sabor_politecnico/features/branches/domain/usecases/recommend_br
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/data/datasources/addresses_remote_datasource.dart';
+import 'package:sabor_politecnico/features/addresses/data/repositories/addresses_repository_impl.dart';
+import 'package:sabor_politecnico/features/addresses/domain/repositories/addresses_repository.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/create_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/delete_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/get_addresses_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/update_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/address_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
+import 'package:sabor_politecnico/features/cart/domain/usecases/quote_delivery_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_viewmodel.dart';
 import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_datasource.dart';
 import 'package:sabor_politecnico/features/legal/data/repositories/legal_repository_impl.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
@@ -293,9 +312,11 @@ void configureDependencies({
   );
   _registerMenu();
   _registerProfile();
+  _registerAddresses();
   _registerCart();
   _registerOrders();
   _registerStaff(newOrderAlert: newOrderAlert);
+  _registerDeliveries();
   _registerPlatform();
   _registerRouter();
 }
@@ -574,6 +595,24 @@ void _registerProfile() {
     ..registerFactory(() => ChangePasswordViewModel(sl(), sl()));
 }
 
+void _registerAddresses() {
+  sl
+    ..registerLazySingleton<AddressesRemoteDataSource>(
+      () => AddressesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<AddressesRepository>(
+      () => AddressesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetAddressesUseCase(sl()))
+    ..registerLazySingleton(() => CreateAddressUseCase(sl()))
+    ..registerLazySingleton(() => UpdateAddressUseCase(sl()))
+    ..registerLazySingleton(() => DeleteAddressUseCase(sl()))
+    ..registerFactory(() => AddressesViewModel(sl(), sl()))
+    ..registerFactoryParam<AddressFormViewModel, int?, void>(
+      (editingId, _) => AddressFormViewModel(sl(), sl(), editingId: editingId),
+    );
+}
+
 void _registerCart() {
   sl
     ..registerLazySingleton<CartRemoteDataSource>(
@@ -581,9 +620,11 @@ void _registerCart() {
     )
     ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
     ..registerLazySingleton(() => PlaceOrderUseCase(sl()))
+    ..registerLazySingleton(() => QuoteDeliveryUseCase(sl()))
     ..registerLazySingleton(() => LoadCartUseCase(sl()))
     ..registerLazySingleton(() => SaveCartUseCase(sl()))
-    ..registerFactory(() => CartViewModel(sl(), sl(), sl()));
+    ..registerFactory(() => CartViewModel(sl(), sl(), sl()))
+    ..registerFactory(() => DeliveryQuoteViewModel(sl()));
 }
 
 void _registerOrders() {
@@ -632,6 +673,22 @@ void _registerPlatform() {
     ..registerLazySingleton(() => CreateRestaurantAdminUseCase(sl()))
     ..registerLazySingleton(() => GetRestaurantAdminsUseCase(sl()))
     ..registerFactory(() => RestaurantsViewModel(sl()));
+}
+
+/// Entregas a domicilio del repartidor (M14, fase 1).
+void _registerDeliveries() {
+  sl
+    ..registerLazySingleton<DeliveriesRemoteDataSource>(
+      () => DeliveriesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<DeliveriesRepository>(
+      () => DeliveriesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetDeliveriesUseCase(sl()))
+    ..registerLazySingleton(() => TakeDeliveryUseCase(sl()))
+    ..registerLazySingleton(() => MarkDeliveryOnTheWayUseCase(sl()))
+    ..registerLazySingleton(() => CompleteDeliveryUseCase(sl()))
+    ..registerFactory(() => DeliveriesViewModel(sl(), sl(), sl(), sl()));
 }
 
 /// Personal en la app (M9): pedidos, cocina, mesas y cobro.
@@ -743,6 +800,11 @@ void _registerRouter() {
         createLocations: () => sl<LocationsViewModel>(),
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
+        createDeliveryQuote: () => sl<DeliveryQuoteViewModel>(),
+        createAddresses: () => sl<AddressesViewModel>(),
+        createAddressForm: (editingId) =>
+            sl<AddressFormViewModel>(param1: editingId),
+        locationProvider: () => sl<LocationProvider>(),
         createFavorites: () => sl<FavoritesViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
         createOrderRating: (orderId) =>
@@ -766,6 +828,7 @@ void _registerRouter() {
     ..registerFactory(
       () => StaffRouteFactories(
         createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
+        createDeliveries: () => sl<DeliveriesViewModel>(),
         createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
         createRestaurantStatus: () => sl<RestaurantStatusViewModel>(),
         createBranchPause: (branchId) =>

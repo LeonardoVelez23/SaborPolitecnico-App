@@ -3,13 +3,21 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sabor_politecnico/app/coordinators/client_coordinator.dart';
+import 'package:sabor_politecnico/app/l10n/l10n.dart';
 import 'package:sabor_politecnico/app/router/app_routes.dart';
 import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/app/shell/branch_menu_view.dart';
 import 'package:sabor_politecnico/app/shell/favorite_actions.dart';
 import 'package:sabor_politecnico/core/config/remote_settings.dart';
+import 'package:sabor_politecnico/core/domain/delivery_address.dart';
 import 'package:sabor_politecnico/core/favorites/favorites_viewmodel.dart';
+import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/platform/url_launcher.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/address_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_state.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/views/address_form_view.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/views/addresses_view.dart';
 import 'package:sabor_politecnico/features/app_update/presentation/viewmodels/update_notice_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_offer_viewmodel.dart';
 import 'package:sabor_politecnico/features/auth/presentation/viewmodels/biometric_settings_viewmodel.dart';
@@ -17,13 +25,16 @@ import 'package:sabor_politecnico/features/auth/presentation/viewmodels/linked_p
 import 'package:sabor_politecnico/features/auth/presentation/widgets/biometric_reset_tile.dart';
 import 'package:sabor_politecnico/features/auth/presentation/widgets/linked_providers_tile.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
+import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_state.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/branches_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/views/locations_view.dart';
 import 'package:sabor_politecnico/features/branches/presentation/widgets/branch_switch_dialog.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/shared/widgets/app_snack_bar.dart';
 import 'package:sabor_politecnico/features/menu/presentation/viewmodels/menu_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/widgets/notifications_switch.dart';
@@ -55,6 +66,10 @@ class ClientRouteFactories {
     required this.createLocations,
     required this.createMenu,
     required this.createCart,
+    required this.createDeliveryQuote,
+    required this.createAddresses,
+    required this.createAddressForm,
+    required this.locationProvider,
     required this.createFavorites,
     required this.createOrders,
     required this.createOrderRating,
@@ -78,6 +93,10 @@ class ClientRouteFactories {
   final LocationsViewModel Function() createLocations;
   final MenuViewModel Function() createMenu;
   final CartViewModel Function() createCart;
+  final DeliveryQuoteViewModel Function() createDeliveryQuote;
+  final AddressesViewModel Function() createAddresses;
+  final AddressFormViewModel Function(int? editingId) createAddressForm;
+  final LocationProvider Function() locationProvider;
   final FavoritesViewModel Function() createFavorites;
   final OrdersViewModel Function() createOrders;
   final OrderRatingViewModel Function(int orderId) createOrderRating;
@@ -180,16 +199,29 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
     routes: [
       GoRoute(
         path: AppRoutes.cart,
-        builder: (context, state) => CartView(
-          cardPaymentEnabled: factories.settings().cardPaymentEnabled,
-          branchNameOf: (id) => factories.coordinator.branchDisplayName(
-            context.read<BranchViewModel>(),
-            id,
-          ),
-          pickupInfoOf: (id) => factories.coordinator.pickupInfo(
-            context.read<BranchViewModel>(),
-            id,
-          ),
+        builder: (context, state) => BlocBuilder<BranchViewModel, BranchState>(
+          builder: (context, _) =>
+              BlocBuilder<AddressesViewModel, AddressesState>(
+                builder: (context, addressesState) => CartView(
+                  cardPaymentEnabled: factories.settings().cardPaymentEnabled,
+                  branchNameOf: (id) => factories.coordinator.branchDisplayName(
+                    context.read<BranchViewModel>(),
+                    id,
+                  ),
+                  pickupInfoOf: (id) => factories.coordinator.pickupInfo(
+                    context.read<BranchViewModel>(),
+                    id,
+                  ),
+                  addresses: addressesState.addresses,
+                  addressesLoading:
+                      addressesState.status == AddressesStatus.loading,
+                  addressesError: addressesState.error,
+                  onReloadAddresses: context.read<AddressesViewModel>().load,
+                  canAddAddress: addressesState.canAdd,
+                  onAddAddress: () =>
+                      context.push<DeliveryAddress>(AppRoutes.addressNew),
+                ),
+              ),
         ),
       ),
     ],
@@ -285,6 +317,68 @@ List<StatefulShellBranch> clientBranches(ClientRouteFactories factories) => [
                 ),
               ),
             ),
+          ),
+          GoRoute(
+            path: 'direcciones',
+            builder: (context, state) => AddressesView(
+              onAdd: () => context.push<DeliveryAddress>(AppRoutes.addressNew),
+              onEdit: (address) => context.push<DeliveryAddress>(
+                AppRoutes.addressEdit(address.id),
+                extra: address,
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: 'nueva',
+                builder: (context, state) => BlocProvider(
+                  create: (_) => factories.createAddressForm(null),
+                  child: AddressFormView(
+                    locationProvider: factories.locationProvider(),
+                    tileProvider: factories.createTileProvider(),
+                    openUrl: factories.urlLauncher.openExternal,
+                    onSaved: (address) {
+                      context.read<AddressesViewModel>().upsert(address);
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showAppSnackBar(
+                          content: Text(context.l10n.addressesSaved),
+                        );
+                      context.pop(address);
+                    },
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: ':id/editar',
+                builder: (context, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '');
+                  if (id == null) return const NotFoundView();
+                  final extra = state.extra;
+                  final initial = extra is DeliveryAddress
+                      ? extra
+                      : context.read<AddressesViewModel>().state.byId(id);
+                  if (initial == null) return const NotFoundView();
+                  return BlocProvider(
+                    create: (_) => factories.createAddressForm(id),
+                    child: AddressFormView(
+                      initial: initial,
+                      locationProvider: factories.locationProvider(),
+                      tileProvider: factories.createTileProvider(),
+                      openUrl: factories.urlLauncher.openExternal,
+                      onSaved: (address) {
+                        context.read<AddressesViewModel>().upsert(address);
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showAppSnackBar(
+                            content: Text(context.l10n.addressesSaved),
+                          );
+                        context.pop(address);
+                      },
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
           GoRoute(
             path: 'pagos',

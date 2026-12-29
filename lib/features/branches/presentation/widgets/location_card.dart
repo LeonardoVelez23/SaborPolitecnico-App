@@ -127,6 +127,10 @@ class LocationCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 BranchEstimateText(branch: branch, isOpen: true),
               ],
+              if (branch.hasDelivery) ...[
+                const SizedBox(height: 4),
+                BranchDeliveryText(branch: branch),
+              ],
               const SizedBox(height: 4),
               Text(
                 branch.direccion,

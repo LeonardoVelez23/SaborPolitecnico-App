@@ -47,6 +47,7 @@ class FakeStaffRepository implements StaffRepository {
 
   int getOrdersCalls = 0;
   int getPaymentsCalls = 0;
+  int getTablesCalls = 0;
   final updates = <(int, StaffOrderUpdate)>[];
   final registered = <(int, StaffPaymentMethod, String?)>[];
   final approved = <(int, StaffPaymentMethod, String?)>[];
@@ -92,7 +93,10 @@ class FakeStaffRepository implements StaffRepository {
   }
 
   @override
-  Future<Result<List<DiningTable>>> getTables(int sucursalId) async => tables;
+  Future<Result<List<DiningTable>>> getTables(int sucursalId) async {
+    getTablesCalls++;
+    return tables;
+  }
 
   @override
   Future<Result<void>> placeTableOrder({

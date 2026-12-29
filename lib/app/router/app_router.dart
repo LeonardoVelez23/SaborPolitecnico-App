@@ -22,6 +22,7 @@ import 'package:sabor_politecnico/features/notifications/presentation/widgets/pu
 import 'package:sabor_politecnico/features/orders/presentation/viewmodels/orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/orders_auto_refresh.dart';
 import 'package:sabor_politecnico/features/orders/presentation/widgets/payment_page.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/branch_pause_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
@@ -75,6 +76,8 @@ StatefulShellRoute _clientShell(ClientRouteFactories factories) {
         BlocProvider(create: (_) => factories.createBranch()..load()),
         BlocProvider(create: (_) => factories.createMenu()),
         BlocProvider(create: (_) => factories.createCart()..load()),
+        BlocProvider(create: (_) => factories.createDeliveryQuote()),
+        BlocProvider(create: (_) => factories.createAddresses()..load()),
         BlocProvider(create: (_) => factories.createFavorites()..load()),
         BlocProvider(create: (_) => factories.createOrders()..load()),
         BlocProvider(create: (_) => factories.createProfile()..load()),
@@ -189,11 +192,14 @@ StatefulShellRoute _staffShell(
     final branchId = user.sucursalId;
     final withTables = role.tabs.contains(StaffTab.mesas) && branchId != null;
     final withPause = role.canManageAvailability && branchId != null;
+    final withDeliveries = role == StaffRole.repartidor && branchId != null;
     final withDelayAlerts = receivesDelayAlerts(user);
     return MultiBlocProvider(
       providers: [
         if (role.usesOrders)
           BlocProvider(create: (_) => factories.createOrders(actor)..start()),
+        if (withDeliveries)
+          BlocProvider(create: (_) => factories.createDeliveries()..start()),
         BlocProvider(
           create: (_) => factories.createRestaurantStatus()..start(),
         ),
@@ -212,12 +218,14 @@ StatefulShellRoute _staffShell(
         builder: (context) => StaffAutoRefresh(
           onPause: () {
             if (role.usesOrders) context.read<StaffOrdersViewModel>().pause();
+            if (withDeliveries) context.read<DeliveriesViewModel>().pause();
             context.read<RestaurantStatusViewModel>().pause();
             if (withTables) context.read<TablesViewModel>().pause();
             if (withPause) context.read<BranchPauseViewModel>().pause();
           },
           onResume: () {
             if (role.usesOrders) context.read<StaffOrdersViewModel>().resume();
+            if (withDeliveries) context.read<DeliveriesViewModel>().resume();
             context.read<RestaurantStatusViewModel>().resume();
             if (withTables) context.read<TablesViewModel>().resume();
             if (withPause) context.read<BranchPauseViewModel>().resume();

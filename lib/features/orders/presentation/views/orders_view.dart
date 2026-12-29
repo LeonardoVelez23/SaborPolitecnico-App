@@ -160,13 +160,17 @@ class _OrderCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    OrderStatusChip(status: order.estado),
+                    OrderStatusChip(
+                      status: order.estado,
+                      modality: order.modalidad,
+                      fallbackLabel: order.estadoRaw,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
                   '${context.orderDateTime(order.createdAt)} · '
-                  '${context.orderModalityLabel(order.modalidad)}',
+                  '${context.orderModalityLabel(order.modalidad, fallback: order.modalidadRaw)}',
                   style: textTheme.bodySmall?.copyWith(
                     color: context.colors.textSecondary,
                   ),
@@ -181,7 +185,7 @@ class _OrderCard extends StatelessWidget {
                 if (order.codigoRetiro case final code?
                     when order.showsPickupCode) ...[
                   const SizedBox(height: 8),
-                  PickupCodeLine(code: code),
+                  PickupCodeLine(code: code, isDelivery: order.isDelivery),
                 ],
                 const SizedBox(height: 8),
                 Row(

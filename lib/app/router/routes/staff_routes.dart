@@ -8,6 +8,8 @@ import 'package:sabor_politecnico/app/router/routes/route_helpers.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/views/deliveries_view.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_notifications.dart';
 import 'package:sabor_politecnico/features/notifications/domain/services/push_registrar.dart';
 import 'package:sabor_politecnico/features/notifications/presentation/viewmodels/notifications_settings_viewmodel.dart';
@@ -43,6 +45,7 @@ import 'package:sabor_politecnico/features/staff/presentation/views/take_order_v
 class StaffRouteFactories {
   const StaffRouteFactories({
     required this.createOrders,
+    required this.createDeliveries,
     required this.createTables,
     required this.createTakeOrder,
     required this.createRestaurantStatus,
@@ -63,6 +66,7 @@ class StaffRouteFactories {
   });
 
   final StaffOrdersViewModel Function(StaffActor actor) createOrders;
+  final DeliveriesViewModel Function() createDeliveries;
   final TablesViewModel Function(int sucursalId) createTables;
   final TakeOrderViewModel Function(int sucursalId, int tableId)
   createTakeOrder;
@@ -137,6 +141,9 @@ List<StatefulShellBranch> staffBranches({
               onOpen: (id) => context.push(AppRoutes.staffRestaurant(id)),
               onCreate: () => context.push(AppRoutes.staffRestaurantNew),
             ),
+            StaffTab.entregas when session.user?.sucursalId == null =>
+              NoBranchView(title: context.l10n.deliveriesTitle),
+            StaffTab.entregas => DeliveriesView(openUrl: factories.openUrl),
           },
           routes: [
             if (tab == StaffTab.restaurantes) ...[
@@ -291,8 +298,11 @@ Widget _profile(
   SessionCubit session,
   StaffRouteFactories factories,
 ) {
+  final role = _roleOf(session);
   final withSound = _hearsNewOrders(session);
   final withDelayAlerts = receivesDelayAlerts(session.user);
+  final clearsDeliveries =
+      role == StaffRole.repartidor && session.user?.sucursalId != null;
   final profile = StaffProfileView(
     showSoundSwitch: withSound,
     delayAlertsTile: withDelayAlerts
@@ -307,9 +317,12 @@ Widget _profile(
             ),
           )
         : null,
-    // Con el JWT aún válido: el servidor deja de avisar a este teléfono.
+    // Con el JWT aún válido: el servidor deja de avisar a este teléfono, o el
+    // repartidor limpia de memoria direcciones y teléfonos (RN-93).
     beforeLogout: withDelayAlerts
         ? factories.delayAlertsRegistrar.signOut
+        : clearsDeliveries
+        ? () async => context.read<DeliveriesViewModel>().clear()
         : null,
   );
   if (!withSound) return profile;

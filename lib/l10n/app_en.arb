@@ -1056,5 +1056,225 @@
   "staffDelayAlertsSubtitle": "We'll let you know when an order has gone several minutes without confirmation, even if the app is closed.",
   "staffDelayAskTitle": "Want alerts for delayed orders?",
   "staffDelayAskMessage": "Get a notification when an order at your branch has gone several minutes without confirmation, even with the app closed. You can turn it off in Profile.",
-  "staffDelayPushFallback": "An order is delayed and still unconfirmed."
+  "staffDelayPushFallback": "An order is delayed and still unconfirmed.",
+  "msgEnterAddressAlias": "Enter a name for the address, such as Home.",
+  "msgEnterAddressStreet": "Enter the street or address.",
+  "msgAddressAliasTooLong": "The name cannot exceed 40 characters.",
+  "msgAddressStreetTooLong": "The street cannot exceed 200 characters.",
+  "msgAddressReferenceTooLong": "The reference cannot exceed 200 characters.",
+  "msgAddressLocationRequired": "Choose a point on the map.",
+  "msgDeliveryAddressRequired": "Choose a delivery address.",
+  "msgDeliveryQuoteRequired": "Wait for the delivery quote before placing your order.",
+  "msgDeliveryUnavailable": "Home delivery isn't available for this order.",
+  "msgDeliveryBranchClosed": "This place is closed right now.",
+  "msgDeliveryBranchPaused": "The place paused orders for now. Try again when it resumes.",
+  "profileAddresses": "My addresses",
+  "profileAddressesSubtitle": "Saved addresses for home delivery",
+  "addressesTitle": "My addresses",
+  "addressesEmptyTitle": "No saved addresses yet",
+  "addressesEmptyMessage": "Save your address to order for delivery.",
+  "addressesAdd": "Add address",
+  "addressesLimitReached": "You reached the maximum of {max} addresses. Delete one to add another.",
+  "@addressesLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "addressesEdit": "Edit address",
+  "addressesDelete": "Delete address",
+  "addressesDeleteConfirmTitle": "Delete this address?",
+  "addressesDeleteConfirmMessage": "“{alias}” will be deleted. Past orders will keep their address.",
+  "@addressesDeleteConfirmMessage": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "addressesDeleted": "Address deleted",
+  "addressesSaved": "Address saved",
+  "addressFormNewTitle": "New address",
+  "addressFormEditTitle": "Edit address",
+  "addressFormAlias": "Name (e.g. Home, Work)",
+  "addressFormStreet": "Street and number",
+  "addressFormReference": "Reference (optional)",
+  "addressFormReferenceHint": "Building, floor, landmark...",
+  "addressFormMapTitle": "Location on the map",
+  "addressFormMapHint": "Move the map to place the pin at your delivery spot.",
+  "addressFormMapSemantics": "Map to choose your delivery spot",
+  "addressFormPrivacyNotice": "Your location is only sent if you save this address.",
+  "addressFormSave": "Save address",
+  "addressFormSaveChanges": "Save changes",
+  "branchDeliveryCost": "Delivery: {cost}",
+  "@branchDeliveryCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "cartModeDelivery": "Delivery",
+  "cartDeliveryAddressTitle": "Delivery address",
+  "cartDeliveryAddressEmpty": "Add an address to receive your order.",
+  "cartDeliveryAddressSelect": "Choose address",
+  "cartDeliveryAddressChange": "Change",
+  "cartDeliveryAddressSheetTitle": "Choose an address",
+  "cartDeliveryQuoting": "Calculating delivery...",
+  "cartDeliveryNoService": "This branch doesn't have delivery available right now.",
+  "cartDeliveryOutOfRange": "Out of delivery range ({distance} km from the branch).",
+  "@cartDeliveryOutOfRange": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryOutOfRangePlain": "Your address is outside the delivery area.",
+  "cartDeliveryBelowMinimum": "Add {missing} more to reach the {minimum} minimum.",
+  "@cartDeliveryBelowMinimum": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryUnavailable": "Delivery isn't available for this address.",
+  "cartSubtotal": "Subtotal",
+  "cartDeliveryFee": "Delivery",
+  "cartDeliveryPaymentNote": "Pay by card before your order heads out, or in cash upon delivery.",
+  "cartDeliveryPaymentNoteCashOnly": "Pay in cash upon delivery.",
+  "cartDeliveryPausedNow": "This place isn't taking orders until {time}.",
+  "@cartDeliveryPausedNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryClosedNow": "This place is closed right now.",
+  "orderStatusEnCamino": "On the way",
+  "orderStatusListoDelivery": "Ready for delivery",
+  "orderStatusUnknown": "In progress",
+  "orderModalityUnknown": "Order",
+  "orderDeliveryAddressTitle": "Delivery address",
+  "orderArrivalEstimate": "Estimated arrival around {time}",
+  "@orderArrivalEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDeliveryCodeHint": "Give this code to the driver when you receive your order",
+  "orderDeliveryCodeSemantics": "Your pickup code: {digits}. Give this code to the driver when you receive your order.",
+  "@orderDeliveryCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPayCardDeliveryHint": "You can pay by card before your order heads out, or in cash upon delivery.",
+  "orderPayCashDeliveryOnly": "Card payment isn't available right now. Pay in cash upon delivery.",
+  "staffNavDeliveries": "Deliveries",
+  "staffRoleRepartidor": "Delivery driver",
+  "staffDelivery": "Delivery",
+  "staffWaitingDriver": "Waiting for driver",
+  "staffDriverAssigned": "Driver: {name}",
+  "@staffDriverAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDriverAssignedGeneric": "Driver assigned",
+  "deliveriesTitle": "Deliveries",
+  "deliveriesMineSection": "My deliveries",
+  "deliveriesAvailableSection": "Available",
+  "deliveriesMineEmpty": "You don't have any assigned deliveries yet.",
+  "deliveriesAvailableEmpty": "No deliveries available right now.",
+  "deliveriesEmptyTitle": "No deliveries right now",
+  "deliveriesEmptyMessage": "Ready delivery orders will appear here.",
+  "deliveriesOfflineBanner": "You're offline. Showing the last available list.",
+  "deliveryDistanceKm": "{km} km",
+  "@deliveryDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryDistanceMeters": "{meters} m",
+  "@deliveryDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyNow": "Ready just now",
+  "deliveryReadyMinutes": "Ready {minutes} min ago",
+  "@deliveryReadyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyHours": "Ready {hours} h {minutes} min ago",
+  "@deliveryReadyHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryPaidBadge": "Already paid",
+  "deliveryCollectCash": "Collect cash: {amount}",
+  "@deliveryCollectCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryAddressHiddenHint": "You'll see the address once you take it",
+  "deliveryActionTake": "Take",
+  "deliveryActionDirections": "Directions",
+  "deliveryActionCall": "Call",
+  "deliveryActionStartRoute": "Head out to deliver",
+  "deliveryActionComplete": "Deliver",
+  "deliveryStartConfirmTitle": "Head out to deliver order #{id}?",
+  "@deliveryStartConfirmTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryStartConfirmMessage": "We'll notify the customer that their order is on the way.",
+  "deliveryStartConfirmAccept": "Head out",
+  "deliveryCashCheckbox": "I received {amount} in cash",
+  "@deliveryCashCheckbox": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryCodeBlocked": "Ask an administrator to close this delivery",
+  "deliveryAlreadyPaidNotice": "This order is already paid. Confirm again without collecting cash.",
+  "deliveryCashRequiredNotice": "This order requires cash collection. Check the box and confirm.",
+  "deliveryDirectionsError": "Could not open maps.",
+  "deliveryCallError": "Could not open the phone dialer.",
+  "deliveryCompleted": "Delivery completed"
 }

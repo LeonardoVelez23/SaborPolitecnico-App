@@ -4528,6 +4528,228 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido.'**
   String get orderPayCashDeliveryOnly;
+
+  /// No description provided for @staffNavDeliveries.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregas'**
+  String get staffNavDeliveries;
+
+  /// No description provided for @staffRoleRepartidor.
+  ///
+  /// In es, this message translates to:
+  /// **'Repartidor'**
+  String get staffRoleRepartidor;
+
+  /// No description provided for @staffDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Domicilio'**
+  String get staffDelivery;
+
+  /// No description provided for @staffWaitingDriver.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando repartidor'**
+  String get staffWaitingDriver;
+
+  /// No description provided for @staffDriverAssigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Repartidor: {name}'**
+  String staffDriverAssigned(String name);
+
+  /// No description provided for @staffDriverAssignedGeneric.
+  ///
+  /// In es, this message translates to:
+  /// **'Repartidor asignado'**
+  String get staffDriverAssignedGeneric;
+
+  /// No description provided for @deliveriesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregas'**
+  String get deliveriesTitle;
+
+  /// No description provided for @deliveriesMineSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis entregas'**
+  String get deliveriesMineSection;
+
+  /// No description provided for @deliveriesAvailableSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Disponibles'**
+  String get deliveriesAvailableSection;
+
+  /// No description provided for @deliveriesMineEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes entregas asignadas.'**
+  String get deliveriesMineEmpty;
+
+  /// No description provided for @deliveriesAvailableEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay entregas disponibles por ahora.'**
+  String get deliveriesAvailableEmpty;
+
+  /// No description provided for @deliveriesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin entregas por ahora'**
+  String get deliveriesEmptyTitle;
+
+  /// No description provided for @deliveriesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás los pedidos a domicilio listos para repartir.'**
+  String get deliveriesEmptyMessage;
+
+  /// No description provided for @deliveriesOfflineBanner.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Mostrando la última lista disponible.'**
+  String get deliveriesOfflineBanner;
+
+  /// No description provided for @deliveryDistanceKm.
+  ///
+  /// In es, this message translates to:
+  /// **'{km} km'**
+  String deliveryDistanceKm(String km);
+
+  /// No description provided for @deliveryDistanceMeters.
+  ///
+  /// In es, this message translates to:
+  /// **'{meters} m'**
+  String deliveryDistanceMeters(int meters);
+
+  /// No description provided for @deliveryReadyNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo hace un momento'**
+  String get deliveryReadyNow;
+
+  /// No description provided for @deliveryReadyMinutes.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo hace {minutes} min'**
+  String deliveryReadyMinutes(int minutes);
+
+  /// No description provided for @deliveryReadyHours.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo hace {hours} h {minutes} min'**
+  String deliveryReadyHours(int hours, int minutes);
+
+  /// No description provided for @deliveryPaidBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya pagado'**
+  String get deliveryPaidBadge;
+
+  /// No description provided for @deliveryCollectCash.
+  ///
+  /// In es, this message translates to:
+  /// **'Cobrar en efectivo: {amount}'**
+  String deliveryCollectCash(String amount);
+
+  /// No description provided for @deliveryAddressHiddenHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Verás la dirección al tomarlo'**
+  String get deliveryAddressHiddenHint;
+
+  /// No description provided for @deliveryActionTake.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar'**
+  String get deliveryActionTake;
+
+  /// No description provided for @deliveryActionDirections.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo llegar'**
+  String get deliveryActionDirections;
+
+  /// No description provided for @deliveryActionCall.
+  ///
+  /// In es, this message translates to:
+  /// **'Llamar'**
+  String get deliveryActionCall;
+
+  /// No description provided for @deliveryActionStartRoute.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir a entregar'**
+  String get deliveryActionStartRoute;
+
+  /// No description provided for @deliveryActionComplete.
+  ///
+  /// In es, this message translates to:
+  /// **'Entregar'**
+  String get deliveryActionComplete;
+
+  /// No description provided for @deliveryStartConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Salir a entregar el pedido #{id}?'**
+  String deliveryStartConfirmTitle(int id);
+
+  /// No description provided for @deliveryStartConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisaremos al cliente que su pedido va en camino.'**
+  String get deliveryStartConfirmMessage;
+
+  /// No description provided for @deliveryStartConfirmAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir a entregar'**
+  String get deliveryStartConfirmAccept;
+
+  /// No description provided for @deliveryCashCheckbox.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibí {amount} en efectivo'**
+  String deliveryCashCheckbox(String amount);
+
+  /// No description provided for @deliveryCodeBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide a un administrador que cierre esta entrega'**
+  String get deliveryCodeBlocked;
+
+  /// No description provided for @deliveryAlreadyPaidNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este pedido ya está pagado. Confirma de nuevo sin cobrar.'**
+  String get deliveryAlreadyPaidNotice;
+
+  /// No description provided for @deliveryCashRequiredNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este pedido requiere cobro en efectivo. Marca la casilla y confirma.'**
+  String get deliveryCashRequiredNotice;
+
+  /// No description provided for @deliveryDirectionsError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el mapa.'**
+  String get deliveryDirectionsError;
+
+  /// No description provided for @deliveryCallError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el marcador telefónico.'**
+  String get deliveryCallError;
+
+  /// No description provided for @deliveryCompleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrega registrada'**
+  String get deliveryCompleted;
 }
 
 class _AppLocalizationsDelegate

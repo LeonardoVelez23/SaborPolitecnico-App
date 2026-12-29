@@ -1,13 +1,17 @@
 import 'package:equatable/equatable.dart';
 
-/// Estados del pedido (DERCAS 5.1). [apiValue] es el valor del backend.
+/// Estados del pedido (DERCAS 5.1, M14). [apiValue] es el valor del backend.
 enum StaffOrderStatus {
   solicitado('solicitado'),
   confirmado('confirmado'),
   enPreparacion('en preparación'),
   listo('listo'),
+  enCamino('en camino'),
   entregado('entregado'),
-  cancelado('cancelado');
+  cancelado('cancelado'),
+
+  /// Estado futuro o no reconocido: nunca debe romper la lista del personal.
+  desconocido('');
 
   const StaffOrderStatus(this.apiValue);
 
@@ -15,8 +19,41 @@ enum StaffOrderStatus {
 
   bool get isFinal => this == entregado || this == cancelado;
 
-  static StaffOrderStatus? tryParse(Object? value) =>
-      values.where((s) => s.apiValue == value).firstOrNull;
+  static StaffOrderStatus? tryParse(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    return values
+        .where((s) => s != desconocido && s.apiValue == value)
+        .firstOrNull;
+  }
+
+  /// Nunca falla: un valor desconocido se representa con [desconocido].
+  static StaffOrderStatus fromApi(Object? value) =>
+      tryParse(value) ?? desconocido;
+}
+
+/// Modalidad del pedido (DERCAS 5.1, M14).
+enum StaffOrderModality {
+  enLinea('en línea'),
+  presencial('presencial'),
+  domicilio('domicilio'),
+
+  /// Modalidad futura o no reconocida: nunca debe romper la lista.
+  desconocida('');
+
+  const StaffOrderModality(this.apiValue);
+
+  final String apiValue;
+
+  static StaffOrderModality? tryParse(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    return values
+        .where((m) => m != desconocida && m.apiValue == value)
+        .firstOrNull;
+  }
+
+  /// Nunca falla: un valor desconocido se representa con [desconocida].
+  static StaffOrderModality fromApi(Object? value) =>
+      tryParse(value) ?? desconocida;
 }
 
 enum StaffPaymentMethod {
@@ -93,16 +130,28 @@ class StaffOrder extends Equatable {
     required this.enLinea,
     required this.total,
     required this.lines,
+    StaffOrderModality? modalidad,
     this.mesa,
     this.clienteNombre,
     this.empleadoId,
     this.preparacionId,
+    this.repartidorId,
+    this.repartidorNombre,
+    this.costoEnvio = 0,
+    this.distanciaKm,
+    this.enCaminoEn,
+    this.estadoRaw,
+    this.modalidadRaw,
     this.payment,
     this.horaRetiro,
     this.requiereCodigo,
     this.codigoBloqueado = false,
     this.avisoDemoraEn,
-  });
+  }) : modalidad =
+           modalidad ??
+           (enLinea
+               ? StaffOrderModality.enLinea
+               : StaffOrderModality.presencial);
 
   final int id;
 
@@ -110,8 +159,11 @@ class StaffOrder extends Equatable {
   final DateTime createdAt;
   final StaffOrderStatus estado;
 
-  /// Modalidad `en línea` (lo pidió el cliente en la app).
+  /// Modalidad `en línea` (lo pidió el cliente para retirar en el local).
   final bool enLinea;
+
+  /// Modalidad completa (`en línea`, `presencial`, `domicilio`, `desconocida`).
+  final StaffOrderModality modalidad;
   final double total;
   final List<StaffOrderLine> lines;
   final TableRef? mesa;
@@ -123,6 +175,29 @@ class StaffOrder extends Equatable {
   final int? empleadoId;
   final int? preparacionId;
 
+  /// Repartidor asignado a un pedido a domicilio (`repartidor_id`), si ya lo
+  /// tomó alguien.
+  final int? repartidorId;
+
+  /// Nombre del repartidor asignado; `null` si aún espera repartidor o el
+  /// servidor no lo incluyó.
+  final String? repartidorNombre;
+
+  /// Costo de envío congelado en el pedido (`costo_envio`, RN-90).
+  final double costoEnvio;
+
+  /// Distancia en km de la sucursal a la dirección (`distancia_km`).
+  final double? distanciaKm;
+
+  /// Instante en que el repartidor salió con el pedido (`en_camino_en`).
+  final DateTime? enCaminoEn;
+
+  /// Texto crudo recibido del servidor cuando [estado] es [StaffOrderStatus.desconocido].
+  final String? estadoRaw;
+
+  /// Texto crudo recibido del servidor cuando [modalidad] es [StaffOrderModality.desconocida].
+  final String? modalidadRaw;
+
   /// Solo se conoce para caja (los demás roles no leen pagos).
   final StaffPayment? payment;
 
@@ -130,7 +205,7 @@ class StaffOrder extends Equatable {
   final DateTime? horaRetiro;
 
   /// El servidor pide el código de retiro al entregarlo (`requiere_codigo`);
-  /// `null` si no lo informó (entonces vale ser en línea).
+  /// `null` si no lo informó (entonces vale ser en línea o domicilio).
   final bool? requiereCodigo;
 
   /// Ya se agotaron los intentos del código (`codigo_bloqueado`).
@@ -140,12 +215,14 @@ class StaffOrder extends Equatable {
   /// `null` si no hubo aviso.
   final DateTime? avisoDemoraEn;
 
+  bool get isDelivery => modalidad == StaffOrderModality.domicilio;
+
   /// Se avisó la demora y aún no se confirma (RF-102).
   bool get hasDelayNotice =>
       avisoDemoraEn != null && estado == StaffOrderStatus.solicitado;
 
   /// Entregarlo exige el código de retiro del cliente.
-  bool get needsPickupCode => requiereCodigo ?? enLinea;
+  bool get needsPickupCode => requiereCodigo ?? (enLinea || isDelivery);
 
   /// Cuándo debe estar listo: la hora de retiro o, si no hay, la de creación.
   /// Ordena la cola de cocina.
@@ -160,12 +237,20 @@ class StaffOrder extends Equatable {
     createdAt: createdAt,
     estado: estado,
     enLinea: enLinea,
+    modalidad: modalidad,
     total: total,
     lines: lines,
     mesa: mesa,
     clienteNombre: clienteNombre,
     empleadoId: empleadoId,
     preparacionId: preparacionId,
+    repartidorId: repartidorId,
+    repartidorNombre: repartidorNombre,
+    costoEnvio: costoEnvio,
+    distanciaKm: distanciaKm,
+    enCaminoEn: enCaminoEn,
+    estadoRaw: estadoRaw,
+    modalidadRaw: modalidadRaw,
     payment: payment,
     horaRetiro: horaRetiro,
     requiereCodigo: requiereCodigo,
@@ -179,12 +264,20 @@ class StaffOrder extends Equatable {
     createdAt,
     estado,
     enLinea,
+    modalidad,
     total,
     lines,
     mesa,
     clienteNombre,
     empleadoId,
     preparacionId,
+    repartidorId,
+    repartidorNombre,
+    costoEnvio,
+    distanciaKm,
+    enCaminoEn,
+    estadoRaw,
+    modalidadRaw,
     payment,
     horaRetiro,
     requiereCodigo,

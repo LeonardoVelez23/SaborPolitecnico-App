@@ -1180,5 +1180,101 @@
     }
   },
   "orderPayCardDeliveryHint": "You can pay by card before your order heads out, or in cash upon delivery.",
-  "orderPayCashDeliveryOnly": "Card payment isn't available right now. Pay in cash upon delivery."
+  "orderPayCashDeliveryOnly": "Card payment isn't available right now. Pay in cash upon delivery.",
+  "staffNavDeliveries": "Deliveries",
+  "staffRoleRepartidor": "Delivery driver",
+  "staffDelivery": "Delivery",
+  "staffWaitingDriver": "Waiting for driver",
+  "staffDriverAssigned": "Driver: {name}",
+  "@staffDriverAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDriverAssignedGeneric": "Driver assigned",
+  "deliveriesTitle": "Deliveries",
+  "deliveriesMineSection": "My deliveries",
+  "deliveriesAvailableSection": "Available",
+  "deliveriesMineEmpty": "You don't have any assigned deliveries yet.",
+  "deliveriesAvailableEmpty": "No deliveries available right now.",
+  "deliveriesEmptyTitle": "No deliveries right now",
+  "deliveriesEmptyMessage": "Ready delivery orders will appear here.",
+  "deliveriesOfflineBanner": "You're offline. Showing the last available list.",
+  "deliveryDistanceKm": "{km} km",
+  "@deliveryDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryDistanceMeters": "{meters} m",
+  "@deliveryDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyNow": "Ready just now",
+  "deliveryReadyMinutes": "Ready {minutes} min ago",
+  "@deliveryReadyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyHours": "Ready {hours} h {minutes} min ago",
+  "@deliveryReadyHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryPaidBadge": "Already paid",
+  "deliveryCollectCash": "Collect cash: {amount}",
+  "@deliveryCollectCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryAddressHiddenHint": "You'll see the address once you take it",
+  "deliveryActionTake": "Take",
+  "deliveryActionDirections": "Directions",
+  "deliveryActionCall": "Call",
+  "deliveryActionStartRoute": "Head out to deliver",
+  "deliveryActionComplete": "Deliver",
+  "deliveryStartConfirmTitle": "Head out to deliver order #{id}?",
+  "@deliveryStartConfirmTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryStartConfirmMessage": "We'll notify the customer that their order is on the way.",
+  "deliveryStartConfirmAccept": "Head out",
+  "deliveryCashCheckbox": "I received {amount} in cash",
+  "@deliveryCashCheckbox": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryCodeBlocked": "Ask an administrator to close this delivery",
+  "deliveryAlreadyPaidNotice": "This order is already paid. Confirm again without collecting cash.",
+  "deliveryCashRequiredNotice": "This order requires cash collection. Check the box and confirm.",
+  "deliveryDirectionsError": "Could not open maps.",
+  "deliveryCallError": "Could not open the phone dialer.",
+  "deliveryCompleted": "Delivery completed"
 }

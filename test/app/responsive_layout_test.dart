@@ -55,6 +55,10 @@ import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_vie
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_state.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/presentation/views/cart_view.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/entities/delivery_order.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_state.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/views/deliveries_view.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_state.dart';
 import 'package:sabor_politecnico/features/legal/presentation/viewmodels/legal_viewmodel.dart';
@@ -530,6 +534,17 @@ final _legalState = LegalState(
   ),
 );
 
+class _Deliveries extends MockCubit<DeliveriesState>
+    implements DeliveriesViewModel {
+  _Deliveries(DeliveriesState state) {
+    whenListen(
+      this,
+      const Stream<DeliveriesState>.empty(),
+      initialState: state,
+    );
+  }
+}
+
 class _StaffOrders extends MockCubit<StaffOrdersState>
     implements StaffOrdersViewModel {
   _StaffOrders(StaffOrdersState state, this.actor) {
@@ -666,6 +681,105 @@ final _staffOrdersState = StaffOrdersState(
     _staffOrder(2, StaffOrderStatus.confirmado),
     _staffOrder(3, StaffOrderStatus.enPreparacion, mesa: _mesa),
     _staffOrder(9, StaffOrderStatus.listo, mesa: _mesa),
+    StaffOrder(
+      id: 10,
+      createdAt: _staffNow.subtract(const Duration(minutes: 15)),
+      estado: StaffOrderStatus.listo,
+      enLinea: false,
+      modalidad: StaffOrderModality.domicilio,
+      total: 18.75,
+      clienteNombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+      lines: const [
+        StaffOrderLine(
+          nombre: 'Canastitas de Verde con Camarón',
+          cantidad: 2,
+          nota: _notaLarga,
+        ),
+      ],
+    ),
+    StaffOrder(
+      id: 11,
+      createdAt: _staffNow.subtract(const Duration(minutes: 25)),
+      estado: StaffOrderStatus.enCamino,
+      enLinea: false,
+      modalidad: StaffOrderModality.domicilio,
+      repartidorId: 8,
+      repartidorNombre: 'Carlos Alejandro Mendoza Zambrano',
+      codigoBloqueado: true,
+      payment: const StaffPayment(
+        id: 77,
+        orderId: 11,
+        estado: StaffPaymentStatus.aprobado,
+        metodo: StaffPaymentMethod.tarjeta,
+      ),
+      total: 24.5,
+      clienteNombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+      lines: const [
+        StaffOrderLine(nombre: 'Encebollado Mixto Grande', cantidad: 3),
+      ],
+    ),
+  ],
+);
+
+final _deliveriesState = DeliveriesState(
+  status: DeliveriesStatus.ready,
+  offline: true,
+  updatedAt: _staffNow,
+  mias: [
+    DeliveryOrder(
+      id: 21,
+      estado: DeliveryStatus.enCamino,
+      total: 1234.5,
+      costoEnvio: 2.5,
+      distanciaKm: 3.4,
+      pagado: false,
+      isMine: true,
+      readySince: _staffNow.subtract(const Duration(minutes: 18)),
+      cliente: const DeliveryCustomer(
+        nombre: 'María de los Ángeles Guadalupe Zambrano Vélez',
+        telefono: '0987654321',
+      ),
+      direccion: const DeliveryDestination(
+        alias: 'Casa del campus norte',
+        calle:
+            'Av. 10 de Agosto y calle Granda Centeno, junto a los laboratorios',
+        referencia: 'Edificio esquinero color crema, timbre del segundo piso',
+        latitud: -0.8462,
+        longitud: -80.1652,
+      ),
+      lines: const [
+        DeliveryLine(nombre: _largo, cantidad: 4, nota: _notaLarga),
+      ],
+    ),
+    DeliveryOrder(
+      id: 22,
+      estado: DeliveryStatus.listo,
+      total: 14.0,
+      costoEnvio: 1.5,
+      distanciaKm: 0.65,
+      pagado: true,
+      isMine: true,
+      readySince: _staffNow.subtract(const Duration(minutes: 4)),
+      cliente: const DeliveryCustomer(nombre: 'Ana Mera'),
+      direccion: const DeliveryDestination(
+        alias: 'Oficina',
+        calle: 'Calle Bolívar 123',
+      ),
+      lines: const [DeliveryLine(nombre: 'Limonada', cantidad: 2)],
+    ),
+  ],
+  disponibles: [
+    DeliveryOrder(
+      id: 23,
+      estado: DeliveryStatus.listo,
+      total: 29.9,
+      costoEnvio: 2.0,
+      distanciaKm: 2.7,
+      pagado: false,
+      isMine: false,
+      readySince: _staffNow.subtract(const Duration(minutes: 9)),
+      lines: const [DeliveryLine(nombre: _largo, cantidad: 2)],
+    ),
   ],
 );
 
@@ -1394,6 +1508,14 @@ final _screens = <String, Widget Function()>{
       ),
     ),
     child: TakeOrderView(tableName: _mesa.nombre, onPlaced: () {}),
+  ),
+  'Entregas (repartidor)': () => BlocProvider<DeliveriesViewModel>.value(
+    value: _Deliveries(_deliveriesState),
+    child: const DeliveriesView(),
+  ),
+  'Entregas (vacío)': () => BlocProvider<DeliveriesViewModel>.value(
+    value: _Deliveries(const DeliveriesState(status: DeliveriesStatus.ready)),
+    child: const DeliveriesView(),
   ),
 };
 

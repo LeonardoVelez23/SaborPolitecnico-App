@@ -17,31 +17,58 @@ double _decimal(Object? value) => switch (value) {
   _ => 0,
 };
 
+double? _nonNegativeDouble(Object? value) {
+  final number = switch (value) {
+    final num n => n.toDouble(),
+    final String s => double.tryParse(s.trim()),
+    _ => null,
+  };
+  if (number == null || !number.isFinite || number < 0) return null;
+  return number;
+}
+
 int? _int(Object? value) => switch (value) {
   final int n => n,
   final String s => int.tryParse(s),
   _ => null,
 };
 
+String? _text(Object? value) {
+  if (value is! String) return null;
+  final trimmed = value.trim();
+  return trimmed.isEmpty ? null : trimmed;
+}
+
+DateTime? _instant(Object? value) =>
+    value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
 /// Pedido de `GET /pedidos` para el personal: `{id, fecha, hora, modalidad,
-/// estado, valor_total, empleado_id, empleado_preparacion_id, cliente:
-/// {nombres, apellidos, es_consumidor_final}, mesa: {id, nombre}, detalles:
-/// [{cantidad, nota?, producto: {nombre}}], hora_retiro?, aviso_demora_en?}`.
+/// estado, valor_total, empleado_id, empleado_preparacion_id, repartidor_id?,
+/// repartidor?: {nombres, apellidos}, costo_envio?, distancia_km?,
+/// en_camino_en?, cliente: {nombres, apellidos, es_consumidor_final},
+/// mesa: {id, nombre}, detalles: [{cantidad, nota?, producto: {nombre}}],
+/// hora_retiro?, aviso_demora_en?}`.
+///
+/// Un estado o modalidad desconocidos nunca rompen la lista.
 abstract final class StaffOrderModel {
   static List<StaffOrder> listFromJson(Object? json) =>
       _list(json).map(fromJson).toList();
 
   static StaffOrder fromJson(Map<String, dynamic> json) {
     final id = _int(json['id']);
-    final estado = StaffOrderStatus.tryParse(json['estado']);
+    final rawEstado = _text(json['estado']);
+    final rawModalidad = _text(json['modalidad']);
     final createdAt = DateTime.tryParse('${json['fecha']}T${json['hora']}');
-    if (id == null || estado == null || createdAt == null) throw _invalid;
+    if (id == null || rawEstado == null || createdAt == null) throw _invalid;
+    final estado = StaffOrderStatus.fromApi(rawEstado);
+    final modalidad = StaffOrderModality.fromApi(rawModalidad);
     final detalles = json['detalles'];
     return StaffOrder(
       id: id,
       createdAt: createdAt,
       estado: estado,
-      enLinea: json['modalidad'] == 'en línea',
+      enLinea: modalidad == StaffOrderModality.enLinea,
+      modalidad: modalidad,
       total: _decimal(json['valor_total']),
       lines: [
         if (detalles is List)
@@ -67,18 +94,21 @@ abstract final class StaffOrderModel {
       clienteNombre: _clientName(json['cliente']),
       empleadoId: _int(json['empleado_id']),
       preparacionId: _int(json['empleado_preparacion_id']),
+      repartidorId: _int(json['repartidor_id']),
+      repartidorNombre: _driverName(json),
+      costoEnvio: _nonNegativeDouble(json['costo_envio']) ?? 0,
+      distanciaKm: _nonNegativeDouble(json['distancia_km']),
+      enCaminoEn: _instant(json['en_camino_en']),
+      estadoRaw: estado == StaffOrderStatus.desconocido ? rawEstado : null,
+      modalidadRaw: modalidad == StaffOrderModality.desconocida
+          ? rawModalidad
+          : null,
       requiereCodigo: json['requiere_codigo'] is bool
           ? json['requiere_codigo'] as bool
           : null,
       codigoBloqueado: json['codigo_bloqueado'] == true,
-      avisoDemoraEn: switch (json['aviso_demora_en']) {
-        final String iso => DateTime.tryParse(iso)?.toLocal(),
-        _ => null,
-      },
-      horaRetiro: switch (json['hora_retiro']) {
-        final String iso => DateTime.tryParse(iso)?.toLocal(),
-        _ => null,
-      },
+      avisoDemoraEn: _instant(json['aviso_demora_en']),
+      horaRetiro: _instant(json['hora_retiro']),
     );
   }
 
@@ -91,6 +121,19 @@ abstract final class StaffOrderModel {
     }
     final name = '${json['nombres'] ?? ''} ${json['apellidos'] ?? ''}'.trim();
     return name.isEmpty ? null : name;
+  }
+
+  /// Nombre del repartidor asignado (`repartidor: {nombres, apellidos}` o
+  /// `repartidor_nombre`); nunca incluye datos de contacto.
+  static String? _driverName(Map<String, dynamic> json) {
+    final rep = json['repartidor'];
+    if (rep is Map) {
+      final full = '${rep['nombres'] ?? ''} ${rep['apellidos'] ?? ''}'.trim();
+      if (full.isNotEmpty) return full;
+      final nombre = _text(rep['nombre']);
+      if (nombre != null) return nombre;
+    }
+    return _text(json['repartidor_nombre']);
   }
 }
 

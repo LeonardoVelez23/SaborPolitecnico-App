@@ -72,7 +72,10 @@ class StaffOrderCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(
-                    context.staffStatusLabel(order.estado),
+                    context.staffStatusLabel(
+                      order.estado,
+                      fallback: order.estadoRaw,
+                    ),
                     style: textTheme.labelMedium?.copyWith(
                       color: statusText,
                       fontWeight: FontWeight.w600,
@@ -153,6 +156,15 @@ class StaffOrderCard extends StatelessWidget {
                 ],
               ],
             ),
+            if (order.isDelivery &&
+                (order.estado == StaffOrderStatus.listo ||
+                    order.estado == StaffOrderStatus.enCamino)) ...[
+              const SizedBox(height: 8),
+              _DeliveryDriverLine(
+                key: Key('staff_delivery_driver_${order.id}'),
+                order: order,
+              ),
+            ],
             if (next.isNotEmpty || canCharge || canCancel) ...[
               const SizedBox(height: 12),
               Wrap(
@@ -187,6 +199,46 @@ class StaffOrderCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Estado del repartidor para pedidos a domicilio listos o en camino (M14).
+class _DeliveryDriverLine extends StatelessWidget {
+  const _DeliveryDriverLine({required this.order, super.key});
+
+  final StaffOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colors = context.colors;
+    final String label;
+    if (order.repartidorNombre case final name?) {
+      label = l10n.staffDriverAssigned(name);
+    } else if (order.repartidorId != null) {
+      label = l10n.staffDriverAssignedGeneric;
+    } else {
+      label = l10n.staffWaitingDriver;
+    }
+    return Row(
+      children: [
+        Icon(
+          Icons.delivery_dining_outlined,
+          size: 18,
+          color: colors.textSecondary,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

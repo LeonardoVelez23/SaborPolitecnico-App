@@ -6,14 +6,20 @@ import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart
 
 /// Textos y colores de las pantallas del personal.
 extension StaffLabels on BuildContext {
-  String staffStatusLabel(StaffOrderStatus status) => switch (status) {
-    StaffOrderStatus.solicitado => l10n.orderStatusSolicitado,
-    StaffOrderStatus.confirmado => l10n.orderStatusConfirmado,
-    StaffOrderStatus.enPreparacion => l10n.orderStatusEnPreparacion,
-    StaffOrderStatus.listo => l10n.staffStatusReady,
-    StaffOrderStatus.entregado => l10n.orderStatusEntregado,
-    StaffOrderStatus.cancelado => l10n.orderStatusCancelado,
-  };
+  String staffStatusLabel(StaffOrderStatus status, {String? fallback}) =>
+      switch (status) {
+        StaffOrderStatus.solicitado => l10n.orderStatusSolicitado,
+        StaffOrderStatus.confirmado => l10n.orderStatusConfirmado,
+        StaffOrderStatus.enPreparacion => l10n.orderStatusEnPreparacion,
+        StaffOrderStatus.listo => l10n.staffStatusReady,
+        StaffOrderStatus.enCamino => l10n.orderStatusEnCamino,
+        StaffOrderStatus.entregado => l10n.orderStatusEntregado,
+        StaffOrderStatus.cancelado => l10n.orderStatusCancelado,
+        StaffOrderStatus.desconocido =>
+          fallback != null && fallback.isNotEmpty
+              ? fallback
+              : l10n.orderStatusUnknown,
+      };
 
   /// Texto del botón que lleva un pedido a [to].
   String staffActionLabel(StaffOrderStatus to) => switch (to) {
@@ -38,12 +44,22 @@ extension StaffLabels on BuildContext {
     StaffRole.empleado => l10n.staffRoleEmpleado,
     StaffRole.cocinero => l10n.staffRoleCocinero,
     StaffRole.mesero => l10n.staffRoleMesero,
+    StaffRole.repartidor => l10n.staffRoleRepartidor,
   };
 
-  /// Dónde se atiende: la mesa, "En línea" o "En caja".
-  String staffPlaceLabel(StaffOrder order) =>
-      order.mesa?.nombre ??
-      (order.enLinea ? l10n.staffOnline : l10n.staffCounter);
+  /// Dónde se atiende: la mesa, "Domicilio", "En línea" o "En caja".
+  String staffPlaceLabel(StaffOrder order) {
+    if (order.mesa case final mesa?) return mesa.nombre;
+    return switch (order.modalidad) {
+      StaffOrderModality.domicilio => l10n.staffDelivery,
+      StaffOrderModality.enLinea => l10n.staffOnline,
+      StaffOrderModality.presencial => l10n.staffCounter,
+      StaffOrderModality.desconocida =>
+        order.modalidadRaw != null && order.modalidadRaw!.isNotEmpty
+            ? order.modalidadRaw!
+            : l10n.orderModalityUnknown,
+    };
+  }
 
   String staffElapsedLabel(int minutes) {
     if (minutes < 1) return l10n.staffElapsedNow;
@@ -54,11 +70,13 @@ extension StaffLabels on BuildContext {
   /// (texto, fondo) del estado.
   (Color, Color) staffStatusColors(StaffOrderStatus status) => switch (status) {
     StaffOrderStatus.solicitado ||
-    StaffOrderStatus.confirmado => (colors.info, colors.infoMuted),
+    StaffOrderStatus.confirmado ||
+    StaffOrderStatus.enCamino => (colors.info, colors.infoMuted),
     StaffOrderStatus.enPreparacion => (colors.textPrimary, colors.warningMuted),
     StaffOrderStatus.listo ||
     StaffOrderStatus.entregado => (colors.success, colors.successMuted),
     StaffOrderStatus.cancelado => (colors.danger, colors.dangerMuted),
+    StaffOrderStatus.desconocido => (colors.textSecondary, colors.bgTertiary),
   };
 
   /// Ícono y texto de la demora (20 y 40 min), para no depender solo del

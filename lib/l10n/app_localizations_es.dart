@@ -2661,4 +2661,138 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get orderPayCashDeliveryOnly =>
       'El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido.';
+
+  @override
+  String get staffNavDeliveries => 'Entregas';
+
+  @override
+  String get staffRoleRepartidor => 'Repartidor';
+
+  @override
+  String get staffDelivery => 'Domicilio';
+
+  @override
+  String get staffWaitingDriver => 'Esperando repartidor';
+
+  @override
+  String staffDriverAssigned(String name) {
+    return 'Repartidor: $name';
+  }
+
+  @override
+  String get staffDriverAssignedGeneric => 'Repartidor asignado';
+
+  @override
+  String get deliveriesTitle => 'Entregas';
+
+  @override
+  String get deliveriesMineSection => 'Mis entregas';
+
+  @override
+  String get deliveriesAvailableSection => 'Disponibles';
+
+  @override
+  String get deliveriesMineEmpty => 'Aún no tienes entregas asignadas.';
+
+  @override
+  String get deliveriesAvailableEmpty =>
+      'No hay entregas disponibles por ahora.';
+
+  @override
+  String get deliveriesEmptyTitle => 'Sin entregas por ahora';
+
+  @override
+  String get deliveriesEmptyMessage =>
+      'Aquí verás los pedidos a domicilio listos para repartir.';
+
+  @override
+  String get deliveriesOfflineBanner =>
+      'Sin conexión. Mostrando la última lista disponible.';
+
+  @override
+  String deliveryDistanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String deliveryDistanceMeters(int meters) {
+    return '$meters m';
+  }
+
+  @override
+  String get deliveryReadyNow => 'Listo hace un momento';
+
+  @override
+  String deliveryReadyMinutes(int minutes) {
+    return 'Listo hace $minutes min';
+  }
+
+  @override
+  String deliveryReadyHours(int hours, int minutes) {
+    return 'Listo hace $hours h $minutes min';
+  }
+
+  @override
+  String get deliveryPaidBadge => 'Ya pagado';
+
+  @override
+  String deliveryCollectCash(String amount) {
+    return 'Cobrar en efectivo: $amount';
+  }
+
+  @override
+  String get deliveryAddressHiddenHint => 'Verás la dirección al tomarlo';
+
+  @override
+  String get deliveryActionTake => 'Tomar';
+
+  @override
+  String get deliveryActionDirections => 'Cómo llegar';
+
+  @override
+  String get deliveryActionCall => 'Llamar';
+
+  @override
+  String get deliveryActionStartRoute => 'Salir a entregar';
+
+  @override
+  String get deliveryActionComplete => 'Entregar';
+
+  @override
+  String deliveryStartConfirmTitle(int id) {
+    return '¿Salir a entregar el pedido #$id?';
+  }
+
+  @override
+  String get deliveryStartConfirmMessage =>
+      'Avisaremos al cliente que su pedido va en camino.';
+
+  @override
+  String get deliveryStartConfirmAccept => 'Salir a entregar';
+
+  @override
+  String deliveryCashCheckbox(String amount) {
+    return 'Recibí $amount en efectivo';
+  }
+
+  @override
+  String get deliveryCodeBlocked =>
+      'Pide a un administrador que cierre esta entrega';
+
+  @override
+  String get deliveryAlreadyPaidNotice =>
+      'Este pedido ya está pagado. Confirma de nuevo sin cobrar.';
+
+  @override
+  String get deliveryCashRequiredNotice =>
+      'Este pedido requiere cobro en efectivo. Marca la casilla y confirma.';
+
+  @override
+  String get deliveryDirectionsError => 'No se pudo abrir el mapa.';
+
+  @override
+  String get deliveryCallError => 'No se pudo abrir el marcador telefónico.';
+
+  @override
+  String get deliveryCompleted => 'Entrega registrada';
 }

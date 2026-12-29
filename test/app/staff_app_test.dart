@@ -5,10 +5,16 @@ import 'package:sabor_politecnico/app/di/injection.dart';
 import 'package:sabor_politecnico/core/session/session_cubit.dart';
 import 'package:sabor_politecnico/core/session/session_user.dart';
 import 'package:sabor_politecnico/core/utils/result.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/entities/delivery_order.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/repositories/deliveries_repository.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/dining_table.dart';
+import 'package:sabor_politecnico/features/staff/domain/entities/restaurant_status.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dart';
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
+import 'package:sabor_politecnico/features/staff/domain/repositories/restaurant_status_repository.dart';
 import 'package:sabor_politecnico/features/staff/domain/repositories/staff_repository.dart';
+import 'package:sabor_politecnico/features/staff/presentation/viewmodels/restaurant_status_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/staff_orders_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/presentation/viewmodels/tables_viewmodel.dart';
 
@@ -20,6 +26,40 @@ import '../helpers/fake_token_storage.dart';
 import '../helpers/platform_fixtures.dart';
 import '../helpers/staff_fixtures.dart';
 
+class _FakeDeliveriesRepository implements DeliveriesRepository {
+  Result<DeliveriesBoard> board = const Success(DeliveriesBoard());
+  int getCalls = 0;
+
+  @override
+  Future<Result<DeliveriesBoard>> getDeliveries() async {
+    getCalls++;
+    return board;
+  }
+
+  @override
+  Future<Result<void>> takeDelivery(int orderId) async => const Success(null);
+
+  @override
+  Future<Result<void>> markOnTheWay(int orderId) async => const Success(null);
+
+  @override
+  Future<Result<void>> completeDelivery(
+    int orderId, {
+    required String pickupCode,
+    required bool cashCollected,
+  }) async => const Success(null);
+}
+
+class _FakeRestaurantStatusRepository implements RestaurantStatusRepository {
+  int getCalls = 0;
+
+  @override
+  Future<Result<RestaurantStatus?>> getStatus() async {
+    getCalls++;
+    return const Success(null);
+  }
+}
+
 /// Abre la app con la sesión de un empleado de [rol] (RF-54, CA-55).
 Future<FakeStaffRepository> startAsStaff(
   WidgetTester tester,
@@ -28,6 +68,8 @@ Future<FakeStaffRepository> startAsStaff(
   List<StaffOrder> orders = const [],
   String? cargo,
   PlatformRepository? platform,
+  DeliveriesRepository? deliveries,
+  RestaurantStatusRepository? restaurantStatus,
 }) async {
   configureDependencies(
     tokenStorage: FakeTokenStorage(),
@@ -62,7 +104,31 @@ Future<FakeStaffRepository> startAsStaff(
     ..unregister<TablesViewModel>()
     ..registerFactoryParam<TablesViewModel, int, void>(
       (id, _) => TablesViewModel(sl(), id, refreshInterval: Duration.zero),
+    )
+    ..unregister<DeliveriesViewModel>()
+    ..registerFactory(
+      () => DeliveriesViewModel(
+        sl(),
+        sl(),
+        sl(),
+        sl(),
+        refreshInterval: Duration.zero,
+      ),
+    )
+    ..unregister<RestaurantStatusViewModel>()
+    ..registerFactory(
+      () => RestaurantStatusViewModel(sl(), refreshInterval: Duration.zero),
     );
+  if (deliveries != null) {
+    sl
+      ..unregister<DeliveriesRepository>()
+      ..registerSingleton<DeliveriesRepository>(deliveries);
+  }
+  if (restaurantStatus != null) {
+    sl
+      ..unregister<RestaurantStatusRepository>()
+      ..registerSingleton<RestaurantStatusRepository>(restaurantStatus);
+  }
   if (platform != null) {
     sl
       ..unregister<PlatformRepository>()
@@ -260,6 +326,85 @@ void main() {
       expect(find.text('Toda la plataforma'), findsOneWidget);
       expect(find.textContaining('gestión completa'), findsOneWidget);
       expect(find.text('Sin sucursal asignada'), findsNothing);
+    });
+
+    staffTest(
+      'repartidor: solo Entregas y Perfil, sin /pedidos /pagos /mesas y con '
+      'estado del restaurante',
+      (tester) async {
+        final deliveries = _FakeDeliveriesRepository()
+          ..board = const Success(
+            DeliveriesBoard(
+              disponibles: [
+                DeliveryOrder(
+                  id: 31,
+                  estado: DeliveryStatus.listo,
+                  total: 9.5,
+                  lines: [DeliveryLine(nombre: 'Encebollado', cantidad: 2)],
+                  isMine: false,
+                  distanciaKm: 1.4,
+                ),
+              ],
+            ),
+          );
+        final restaurantStatus = _FakeRestaurantStatusRepository();
+        final staffRepo = await startAsStaff(
+          tester,
+          'repartidor',
+          cargo: 'repartidor',
+          deliveries: deliveries,
+          restaurantStatus: restaurantStatus,
+        );
+
+        expect(tab(StaffTab.entregas), findsOneWidget);
+        expect(tab(StaffTab.perfil), findsOneWidget);
+        expect(tab(StaffTab.pedidos), findsNothing);
+        expect(tab(StaffTab.mesas), findsNothing);
+        expect(tab(StaffTab.cocina), findsNothing);
+        expect(tab(StaffTab.listos), findsNothing);
+        expect(tab(StaffTab.productos), findsNothing);
+
+        // El repartidor nunca llama GET /pedidos, /pagos ni /mesas.
+        expect(staffRepo.getOrdersCalls, 0);
+        expect(staffRepo.getPaymentsCalls, 0);
+        expect(staffRepo.getTablesCalls, 0);
+        expect(deliveries.getCalls, 1);
+        expect(restaurantStatus.getCalls, 1);
+        expect(find.byKey(const Key('delivery_available_31')), findsOneWidget);
+
+        // Perfil: sin sonido ni avisos de demora.
+        await tester.tap(tab(StaffTab.perfil));
+        await tester.pumpAndSettle();
+        expect(find.text('Repartidor'), findsOneWidget);
+        expect(find.text('Sucursal #1'), findsOneWidget);
+        expect(find.byKey(const Key('staff_sound_switch')), findsNothing);
+        expect(find.byKey(const Key('delay_alerts_switch')), findsNothing);
+
+        // Cerrar sesión vuelve al login sin errores.
+        await tester.tap(find.byKey(const Key('staff_logout')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('staff_logout_confirm')));
+        await tester.pumpAndSettle();
+        expect(sl<SessionCubit>().state, SessionStatus.unauthenticated);
+      },
+    );
+
+    staffTest('repartidor sin sucursal ve NoBranchView y no llama /entregas', (
+      tester,
+    ) async {
+      final deliveries = _FakeDeliveriesRepository();
+      final staffRepo = await startAsStaff(
+        tester,
+        'repartidor',
+        sucursalId: null,
+        deliveries: deliveries,
+      );
+
+      expect(find.text('Sin sucursal asignada'), findsOneWidget);
+      expect(deliveries.getCalls, 0);
+      expect(staffRepo.getOrdersCalls, 0);
+      expect(staffRepo.getPaymentsCalls, 0);
+      expect(staffRepo.getTablesCalls, 0);
     });
   });
 }

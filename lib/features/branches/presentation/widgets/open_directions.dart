@@ -1,41 +1,30 @@
 import 'package:flutter/foundation.dart';
-import 'package:sabor_politecnico/core/platform/url_launcher.dart';
+import 'package:sabor_politecnico/core/platform/open_directions.dart';
 import 'package:sabor_politecnico/features/branches/domain/entities/branch.dart';
 
-/// Abre un enlace externo; inyectable en pruebas.
-typedef ExternalUriLauncher = Future<bool> Function(Uri url);
-
-const UrlLauncher _defaultUrlLauncher = DeviceUrlLauncher();
-
-Future<bool> defaultExternalLauncher(Uri url) =>
-    _defaultUrlLauncher.openExternal(url);
+export 'package:sabor_politecnico/core/platform/open_directions.dart'
+    show ExternalUriLauncher, defaultExternalLauncher;
 
 /// URI de Google Maps web para indicaciones hacia [branch] (sin clave API).
 Uri directionsFallbackUri(Branch branch) {
-  if (branch.location case final point?) {
-    return Uri.https('www.google.com', '/maps/dir/', {
-      'api': '1',
-      'destination': '${point.latitude},${point.longitude}',
-    });
-  }
-  final query =
-      '${branch.restauranteNombre} ${branch.nombre}, ${branch.direccion}';
-  return Uri.https('www.google.com', '/maps/search/', {
-    'api': '1',
-    'query': query,
-  });
+  final point = branch.location;
+  return directionsFallbackUriFor(
+    latitude: point?.latitude,
+    longitude: point?.longitude,
+    query: '${branch.restauranteNombre} ${branch.nombre}, ${branch.direccion}',
+  );
 }
 
 /// URI nativa `geo:` en Android para indicaciones hacia [branch].
 Uri directionsAndroidGeoUri(Branch branch) {
   final label = '${branch.restauranteNombre} - ${branch.nombre}';
-  if (branch.location case final point?) {
-    final coords = '${point.latitude},${point.longitude}';
-    final encodedLabel = Uri.encodeComponent(label);
-    return Uri.parse('geo:$coords?q=$coords($encodedLabel)');
-  }
-  final query = Uri.encodeComponent('$label, ${branch.direccion}');
-  return Uri.parse('geo:0,0?q=$query');
+  final point = branch.location;
+  return directionsAndroidGeoUriFor(
+    latitude: point?.latitude,
+    longitude: point?.longitude,
+    label: label,
+    query: '$label, ${branch.direccion}',
+  );
 }
 
 /// Abre la aplicación de mapas del teléfono hacia [branch].
@@ -45,11 +34,15 @@ Future<bool> openBranchDirections(
   Branch branch, {
   ExternalUriLauncher launch = defaultExternalLauncher,
   TargetPlatform? platform,
-}) async {
-  final effectivePlatform = platform ?? defaultTargetPlatform;
-  if (effectivePlatform == TargetPlatform.android) {
-    final geoUri = directionsAndroidGeoUri(branch);
-    if (await launch(geoUri)) return true;
-  }
-  return launch(directionsFallbackUri(branch));
+}) {
+  final label = '${branch.restauranteNombre} - ${branch.nombre}';
+  final point = branch.location;
+  return openDirections(
+    latitude: point?.latitude,
+    longitude: point?.longitude,
+    label: label,
+    query: '$label, ${branch.direccion}',
+    launch: launch,
+    platform: platform,
+  );
 }

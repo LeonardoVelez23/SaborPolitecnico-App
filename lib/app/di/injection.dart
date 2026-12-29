@@ -34,6 +34,14 @@ import 'package:sabor_politecnico/features/platform/presentation/viewmodels/rest
 import 'package:sabor_politecnico/features/platform/presentation/viewmodels/restaurants_viewmodel.dart';
 import 'package:sabor_politecnico/core/alerts/local_new_order_alert.dart';
 import 'package:sabor_politecnico/core/alerts/new_order_alert.dart';
+import 'package:sabor_politecnico/features/deliveries/data/datasources/deliveries_remote_datasource.dart';
+import 'package:sabor_politecnico/features/deliveries/data/repositories/deliveries_repository_impl.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/repositories/deliveries_repository.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/complete_delivery_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/get_deliveries_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/mark_delivery_on_the_way_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/domain/usecases/take_delivery_usecase.dart';
+import 'package:sabor_politecnico/features/deliveries/presentation/viewmodels/deliveries_viewmodel.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/branch_pause_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/datasources/staff_catalog_remote_datasource.dart';
 import 'package:sabor_politecnico/features/staff/data/repositories/branch_pause_repository_impl.dart';
@@ -300,6 +308,7 @@ void configureDependencies({
   _registerCart();
   _registerOrders();
   _registerStaff(newOrderAlert: newOrderAlert);
+  _registerDeliveries();
   _registerPlatform();
   _registerRouter();
 }
@@ -656,6 +665,22 @@ void _registerPlatform() {
     ..registerFactory(() => RestaurantsViewModel(sl()));
 }
 
+/// Entregas a domicilio del repartidor (M14, fase 1).
+void _registerDeliveries() {
+  sl
+    ..registerLazySingleton<DeliveriesRemoteDataSource>(
+      () => DeliveriesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<DeliveriesRepository>(
+      () => DeliveriesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetDeliveriesUseCase(sl()))
+    ..registerLazySingleton(() => TakeDeliveryUseCase(sl()))
+    ..registerLazySingleton(() => MarkDeliveryOnTheWayUseCase(sl()))
+    ..registerLazySingleton(() => CompleteDeliveryUseCase(sl()))
+    ..registerFactory(() => DeliveriesViewModel(sl(), sl(), sl(), sl()));
+}
+
 /// Personal en la app (M9): pedidos, cocina, mesas y cobro.
 void _registerStaff({NewOrderAlert? newOrderAlert}) {
   sl
@@ -793,6 +818,7 @@ void _registerRouter() {
     ..registerFactory(
       () => StaffRouteFactories(
         createOrders: (actor) => sl<StaffOrdersViewModel>(param1: actor),
+        createDeliveries: () => sl<DeliveriesViewModel>(),
         createTables: (branchId) => sl<TablesViewModel>(param1: branchId),
         createRestaurantStatus: () => sl<RestaurantStatusViewModel>(),
         createBranchPause: (branchId) =>

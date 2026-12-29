@@ -5,7 +5,8 @@ enum UserRole {
   cajero,
   cocinero,
   mesero,
-  empleado;
+  empleado,
+  repartidor;
 
   /// Convierte el valor `rol` del backend. Un valor desconocido se trata
   /// como `empleado`, igual que hace el backend con cargos no reconocidos.

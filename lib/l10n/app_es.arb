@@ -1485,5 +1485,101 @@
     }
   },
   "orderPayCardDeliveryHint": "Puedes pagar con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.",
-  "orderPayCashDeliveryOnly": "El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido."
+  "orderPayCashDeliveryOnly": "El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido.",
+  "staffNavDeliveries": "Entregas",
+  "staffRoleRepartidor": "Repartidor",
+  "staffDelivery": "Domicilio",
+  "staffWaitingDriver": "Esperando repartidor",
+  "staffDriverAssigned": "Repartidor: {name}",
+  "@staffDriverAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffDriverAssignedGeneric": "Repartidor asignado",
+  "deliveriesTitle": "Entregas",
+  "deliveriesMineSection": "Mis entregas",
+  "deliveriesAvailableSection": "Disponibles",
+  "deliveriesMineEmpty": "Aún no tienes entregas asignadas.",
+  "deliveriesAvailableEmpty": "No hay entregas disponibles por ahora.",
+  "deliveriesEmptyTitle": "Sin entregas por ahora",
+  "deliveriesEmptyMessage": "Aquí verás los pedidos a domicilio listos para repartir.",
+  "deliveriesOfflineBanner": "Sin conexión. Mostrando la última lista disponible.",
+  "deliveryDistanceKm": "{km} km",
+  "@deliveryDistanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryDistanceMeters": "{meters} m",
+  "@deliveryDistanceMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyNow": "Listo hace un momento",
+  "deliveryReadyMinutes": "Listo hace {minutes} min",
+  "@deliveryReadyMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryReadyHours": "Listo hace {hours} h {minutes} min",
+  "@deliveryReadyHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryPaidBadge": "Ya pagado",
+  "deliveryCollectCash": "Cobrar en efectivo: {amount}",
+  "@deliveryCollectCash": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryAddressHiddenHint": "Verás la dirección al tomarlo",
+  "deliveryActionTake": "Tomar",
+  "deliveryActionDirections": "Cómo llegar",
+  "deliveryActionCall": "Llamar",
+  "deliveryActionStartRoute": "Salir a entregar",
+  "deliveryActionComplete": "Entregar",
+  "deliveryStartConfirmTitle": "¿Salir a entregar el pedido #{id}?",
+  "@deliveryStartConfirmTitle": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryStartConfirmMessage": "Avisaremos al cliente que su pedido va en camino.",
+  "deliveryStartConfirmAccept": "Salir a entregar",
+  "deliveryCashCheckbox": "Recibí {amount} en efectivo",
+  "@deliveryCashCheckbox": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deliveryCodeBlocked": "Pide a un administrador que cierre esta entrega",
+  "deliveryAlreadyPaidNotice": "Este pedido ya está pagado. Confirma de nuevo sin cobrar.",
+  "deliveryCashRequiredNotice": "Este pedido requiere cobro en efectivo. Marca la casilla y confirma.",
+  "deliveryDirectionsError": "No se pudo abrir el mapa.",
+  "deliveryCallError": "No se pudo abrir el marcador telefónico.",
+  "deliveryCompleted": "Entrega registrada"
 }

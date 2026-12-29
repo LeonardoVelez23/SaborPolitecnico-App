@@ -25,6 +25,13 @@ class ChangeOrderStatusUseCase {
     if (!allowed) {
       return Failed(ForbiddenFailure(MessageCode.orderChangeNotAllowed));
     }
+    // En domicilio, PUT /pedidos/:id solo permite entrega sin código del admin.
+    if (order.isDelivery &&
+        to == StaffOrderStatus.entregado &&
+        (!withoutCode ||
+            !StaffRules.canDeliverDeliveryWithoutCode(order, actor.role))) {
+      return Failed(ForbiddenFailure(MessageCode.orderChangeNotAllowed));
+    }
     // Un pedido en línea no se entrega sin el código del cliente (RF-98).
     final needsCode = StaffRules.requiresPickupCode(order, to);
     if (needsCode && withoutCode && !actor.role.canDeliverWithoutCode) {

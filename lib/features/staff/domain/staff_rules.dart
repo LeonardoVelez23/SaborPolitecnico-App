@@ -2,8 +2,8 @@ import 'package:sabor_politecnico/features/staff/domain/entities/staff_order.dar
 import 'package:sabor_politecnico/features/staff/domain/entities/staff_role.dart';
 
 /// Reglas de los pedidos para el personal, puras. Reflejan las del backend
-/// (RN-01 a RN-04, RN-10, RN-14, RN-40): la app solo ofrece lo que la API va
-/// a aceptar.
+/// (RN-01 a RN-04, RN-10, RN-14, RN-40, M14): la app solo ofrece lo que la
+/// API va a aceptar.
 abstract final class StaffRules {
   static const _kitchen = {
     StaffOrderStatus.solicitado,
@@ -36,11 +36,17 @@ abstract final class StaffRules {
         .toList();
   }
 
-  /// Listos para servir (RF-57), del más antiguo al más nuevo.
+  /// Listos para servir (RF-57), del más antiguo al más nuevo. Los pedidos a
+  /// domicilio los retira el repartidor, así que no salen aquí.
   static List<StaffOrder> readyQueue(Iterable<StaffOrder> orders) =>
-      _oldestFirst(orders.where((o) => o.estado == StaffOrderStatus.listo));
+      _oldestFirst(
+        orders.where(
+          (o) => o.estado == StaffOrderStatus.listo && !o.isDelivery,
+        ),
+      );
 
-  /// Tablero de caja (RF-59): en curso y entregados sin cobrar.
+  /// Tablero de caja (RF-59): en curso (incluye `en camino`) y entregados sin
+  /// cobrar.
   static List<StaffOrder> cashierBoard(Iterable<StaffOrder> orders) =>
       _oldestFirst(orders.where(isOpen));
 
@@ -63,11 +69,23 @@ abstract final class StaffRules {
       order.estado != StaffOrderStatus.cancelado &&
       (order.estado != StaffOrderStatus.entregado || !order.isPaid);
 
+  /// El admin de sucursal cierra una entrega a domicilio sin código solo si
+  /// el código está bloqueado, el pedido va `en camino` y el pago ya está
+  /// aprobado (M14).
+  static bool canDeliverDeliveryWithoutCode(StaffOrder order, StaffRole role) =>
+      order.isDelivery &&
+      role.canDeliverWithoutCode &&
+      order.estado == StaffOrderStatus.enCamino &&
+      order.codigoBloqueado &&
+      order.isPaid;
+
   /// Siguientes estados que [role] puede dar a [order] (sin cancelar).
   static List<StaffOrderStatus> nextStatuses(StaffOrder order, StaffRole role) {
+    if (!role.usesOrders) return const [];
     final estado = order.estado;
+    if (estado == StaffOrderStatus.desconocido) return const [];
     if (role == StaffRole.mesero) {
-      return estado == StaffOrderStatus.listo
+      return estado == StaffOrderStatus.listo && !order.isDelivery
           ? const [StaffOrderStatus.entregado]
           : const [];
     }
@@ -79,7 +97,13 @@ abstract final class StaffRules {
       StaffOrderStatus.confirmado => const [StaffOrderStatus.enPreparacion],
       StaffOrderStatus.enPreparacion => const [StaffOrderStatus.listo],
       StaffOrderStatus.listo =>
-        role.isCashier ? const [StaffOrderStatus.entregado] : const [],
+        !order.isDelivery && role.isCashier
+            ? const [StaffOrderStatus.entregado]
+            : const [],
+      StaffOrderStatus.enCamino =>
+        canDeliverDeliveryWithoutCode(order, role)
+            ? const [StaffOrderStatus.entregado]
+            : const [],
       _ => const [],
     };
   }
@@ -120,26 +144,44 @@ abstract final class StaffRules {
     );
   }
 
-  /// Entregar un pedido en línea exige el código de retiro del cliente
-  /// (RF-98); los presenciales y los que el servidor marca sin código
-  /// (`requiere_codigo` falso) se entregan directo.
+  /// Entregar un pedido en línea o a domicilio exige el código de retiro del
+  /// cliente (RF-98, M14); los presenciales y los que el servidor marca sin
+  /// código (`requiere_codigo` falso) se entregan directo.
   static bool requiresPickupCode(StaffOrder order, StaffOrderStatus to) =>
-      to == StaffOrderStatus.entregado && order.needsPickupCode;
+      to == StaffOrderStatus.entregado &&
+      (order.isDelivery || order.needsPickupCode);
 
   /// Código de retiro bien formado: exactamente 4 dígitos.
   static bool isPickupCode(String? code) =>
       code != null && RegExp(r'^\d{4}$').hasMatch(code);
 
-  /// Solo caja cancela, y solo pedidos no finalizados (RN-03).
-  static bool canCancel(StaffOrder order, StaffRole role) =>
-      role.isCashier && !order.estado.isFinal;
+  /// Solo caja cancela pedidos no finalizados (RN-03); un pedido `en camino`
+  /// solo lo cancela un administrador (M14).
+  static bool canCancel(StaffOrder order, StaffRole role) {
+    if (!role.isCashier ||
+        order.estado.isFinal ||
+        order.estado == StaffOrderStatus.desconocido) {
+      return false;
+    }
+    if (order.estado == StaffOrderStatus.enCamino) {
+      return role.isRestaurantAdmin;
+    }
+    return true;
+  }
 
-  /// Se cobra en caja desde confirmado, nunca cancelado, si no hay pago
-  /// aprobado o reembolsado (RN-10).
+  /// Se cobra en caja desde confirmado, nunca cancelado ni desconocido, si no
+  /// hay pago aprobado o reembolsado (RN-10). Un pedido a domicilio `en camino`
+  /// o `entregado` ya no se cobra en caja (lo gestiona el repartidor, M14).
   static bool canCharge(StaffOrder order, StaffRole role) {
     if (!role.isCashier) return false;
     if (order.estado == StaffOrderStatus.solicitado ||
-        order.estado == StaffOrderStatus.cancelado) {
+        order.estado == StaffOrderStatus.cancelado ||
+        order.estado == StaffOrderStatus.desconocido) {
+      return false;
+    }
+    if (order.isDelivery &&
+        (order.estado == StaffOrderStatus.enCamino ||
+            order.estado == StaffOrderStatus.entregado)) {
       return false;
     }
     final estado = order.payment?.estado;

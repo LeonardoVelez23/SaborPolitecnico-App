@@ -113,9 +113,11 @@ class StaffOrdersList extends StatelessWidget {
       onSubmit: (code) async {
         final ok = await viewModel.changeStatus(order, to, pickupCode: code);
         if (ok) return const PickupAttempt();
+        final failure = viewModel.state.actionFailure;
         final tooMany =
-            viewModel.state.actionFailure is ServerFailure &&
-            (viewModel.state.actionFailure! as ServerFailure).statusCode == 429;
+            failure is ServerFailure &&
+            (failure.statusCode == 429 ||
+                failure.apiCode == 'codigo_bloqueado');
         return PickupAttempt(error: errorOf(), blocked: tooMany);
       },
       onBypass: () async {

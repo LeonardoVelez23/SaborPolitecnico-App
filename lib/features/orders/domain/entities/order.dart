@@ -1,13 +1,17 @@
 import 'package:equatable/equatable.dart';
 
-/// Estados del pedido (DERCAS 5.1). [apiValue] es el valor del backend.
+/// Estados del pedido (DERCAS 5.1, M14). [apiValue] es el valor del backend.
 enum OrderStatus {
   solicitado('solicitado'),
   confirmado('confirmado'),
   enPreparacion('en preparación'),
   listo('listo'),
+  enCamino('en camino'),
   entregado('entregado'),
-  cancelado('cancelado');
+  cancelado('cancelado'),
+
+  /// Estado futuro o no reconocido: nunca debe romper la app.
+  desconocido('');
 
   const OrderStatus(this.apiValue);
 
@@ -16,23 +20,61 @@ enum OrderStatus {
   /// Entregado o cancelado: ya no cambia.
   bool get isFinal => this == entregado || this == cancelado;
 
-  /// Pasos del flujo normal, en orden (sin cancelado).
-  static const flow = [solicitado, confirmado, enPreparacion, listo, entregado];
+  /// Pasos del avance según la modalidad (sin cancelado ni desconocido).
+  /// Solo `domicilio` pasa por `en camino`.
+  static List<OrderStatus> flowFor(OrderModality modalidad) =>
+      switch (modalidad) {
+        OrderModality.domicilio => const [
+          solicitado,
+          confirmado,
+          enPreparacion,
+          listo,
+          enCamino,
+          entregado,
+        ],
+        OrderModality.enLinea ||
+        OrderModality.presencial ||
+        OrderModality.desconocida => const [
+          solicitado,
+          confirmado,
+          enPreparacion,
+          listo,
+          entregado,
+        ],
+      };
 
-  static OrderStatus? tryParse(Object? value) =>
-      values.where((s) => s.apiValue == value).firstOrNull;
+  static OrderStatus? tryParse(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    return values
+        .where((s) => s != desconocido && s.apiValue == value)
+        .firstOrNull;
+  }
+
+  /// Nunca falla: un valor desconocido se representa con [desconocido].
+  static OrderStatus fromApi(Object? value) => tryParse(value) ?? desconocido;
 }
 
 enum OrderModality {
   enLinea('en línea'),
-  presencial('presencial');
+  presencial('presencial'),
+  domicilio('domicilio'),
+
+  /// Modalidad futura o no reconocida: nunca debe romper la app.
+  desconocida('');
 
   const OrderModality(this.apiValue);
 
   final String apiValue;
 
-  static OrderModality? tryParse(Object? value) =>
-      values.where((m) => m.apiValue == value).firstOrNull;
+  static OrderModality? tryParse(Object? value) {
+    if (value is! String || value.isEmpty) return null;
+    return values
+        .where((m) => m != desconocida && m.apiValue == value)
+        .firstOrNull;
+  }
+
+  /// Nunca falla: un valor desconocido se representa con [desconocida].
+  static OrderModality fromApi(Object? value) => tryParse(value) ?? desconocida;
 }
 
 enum PaymentStatus {
@@ -52,6 +94,26 @@ enum PaymentMethod {
 
   static PaymentMethod? tryParse(Object? value) =>
       values.where((m) => m.name == value).firstOrNull;
+}
+
+/// Copia congelada de la dirección de entrega de un pedido (`direccion_entrega`).
+class OrderDeliveryAddress extends Equatable {
+  const OrderDeliveryAddress({
+    required this.alias,
+    required this.calle,
+    this.referencia,
+    this.latitud,
+    this.longitud,
+  });
+
+  final String alias;
+  final String calle;
+  final String? referencia;
+  final double? latitud;
+  final double? longitud;
+
+  @override
+  List<Object?> get props => [alias, calle, referencia, latitud, longitud];
 }
 
 /// Línea del pedido con el precio que se cobró (RN-07).
@@ -140,7 +202,7 @@ class OrderPlace extends Equatable {
   List<Object?> get props => [restaurante, sucursal, sucursalId];
 }
 
-/// Pedido del cliente (RF-26, RF-28).
+/// Pedido del cliente (RF-26, RF-28, M14).
 class Order extends Equatable {
   const Order({
     required this.id,
@@ -155,6 +217,12 @@ class Order extends Equatable {
     this.horaRetiro,
     this.listoEstimadoEn,
     this.codigoRetiro,
+    this.costoEnvio = 0,
+    this.direccionEntrega,
+    this.enCaminoEn,
+    this.llegadaEstimadaEn,
+    this.estadoRaw,
+    this.modalidadRaw,
   });
 
   final int id;
@@ -180,16 +248,48 @@ class Order extends Equatable {
   /// está listo, terminó o el servidor no lo calcula.
   final DateTime? listoEstimadoEn;
 
-  /// Código de 4 dígitos que el cliente dice en caja al retirar
-  /// (`codigo_retiro`, RF-98); `null` en pedidos presenciales.
+  /// Código de 4 dígitos que el cliente dice en caja o al repartidor
+  /// (`codigo_retiro`, RF-98, M14); `null` en pedidos presenciales.
   final String? codigoRetiro;
 
-  /// Se muestra el código: pedido en línea que aún no se entregó ni canceló.
-  bool get showsPickupCode =>
-      codigoRetiro != null && modalidad == OrderModality.enLinea && isActive;
+  /// Costo de envío congelado en el pedido (`costo_envio`, RN-90).
+  final double costoEnvio;
 
-  /// Se muestra la hora estimada: solo pedidos que aún no están listos.
+  /// Copia de la dirección de entrega (`direccion_entrega`); `null` si no es
+  /// a domicilio o el cliente borró su cuenta.
+  final OrderDeliveryAddress? direccionEntrega;
+
+  /// Instante en que el repartidor marcó el pedido `en camino` (`en_camino_en`).
+  final DateTime? enCaminoEn;
+
+  /// Hora estimada de llegada para domicilio (`llegada_estimada_en`).
+  final DateTime? llegadaEstimadaEn;
+
+  /// Texto crudo recibido del servidor cuando [estado] es [OrderStatus.desconocido].
+  final String? estadoRaw;
+
+  /// Texto crudo recibido del servidor cuando [modalidad] es [OrderModality.desconocida].
+  final String? modalidadRaw;
+
+  bool get isDelivery => modalidad == OrderModality.domicilio;
+
+  /// Suma de los productos sin el costo de envío.
+  double get subtotalProductos => lines.fold(0, (sum, l) => sum + l.subtotal);
+
+  /// Se muestra el código: pedido en línea o a domicilio que aún no terminó.
+  bool get showsPickupCode =>
+      codigoRetiro != null &&
+      (modalidad == OrderModality.enLinea || isDelivery) &&
+      isActive;
+
+  /// Se muestra la llegada estimada: domicilio activo con hora informada.
+  bool get showsArrivalEstimate =>
+      isDelivery && llegadaEstimadaEn != null && isActive;
+
+  /// Se muestra la hora estimada de preparación: pedidos no listos que no
+  /// muestran llegada estimada de domicilio.
   bool get showsReadyEstimate =>
+      !showsArrivalEstimate &&
       listoEstimadoEn != null &&
       (estado == OrderStatus.solicitado ||
           estado == OrderStatus.confirmado ||
@@ -203,10 +303,14 @@ class Order extends Equatable {
 
   bool get isActive => !estado.isFinal;
 
-  /// Se puede pagar con tarjeta (RF-22) desde que se hace el pedido, si no
-  /// está cancelado y no tiene un pago cerrado.
+  /// Se puede pagar con tarjeta (RF-22, M14): desde que se hace el pedido, si
+  /// no está cancelado, no tiene un pago cerrado, y en domicilio solo antes de
+  /// `en camino`.
   bool get canPayByCard =>
       estado != OrderStatus.cancelado &&
+      !(isDelivery &&
+          (estado == OrderStatus.enCamino ||
+              estado == OrderStatus.entregado)) &&
       (payment == null || payment!.estado == PaymentStatus.pendiente);
 
   int get unidades => lines.fold(0, (sum, l) => sum + l.cantidad);
@@ -225,5 +329,11 @@ class Order extends Equatable {
     horaRetiro,
     listoEstimadoEn,
     codigoRetiro,
+    costoEnvio,
+    direccionEntrega,
+    enCaminoEn,
+    llegadaEstimadaEn,
+    estadoRaw,
+    modalidadRaw,
   ];
 }

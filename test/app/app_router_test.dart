@@ -90,6 +90,8 @@ void main() {
         AppRoutes.cart,
         AppRoutes.orders,
         AppRoutes.profile,
+        AppRoutes.addresses,
+        AppRoutes.addressNew,
         AppRoutes.privacy,
       ]) {
         expect(

@@ -143,12 +143,23 @@ import 'package:sabor_politecnico/features/branches/domain/usecases/recommend_br
 import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branch_usecase.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/locations_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/data/datasources/addresses_remote_datasource.dart';
+import 'package:sabor_politecnico/features/addresses/data/repositories/addresses_repository_impl.dart';
+import 'package:sabor_politecnico/features/addresses/domain/repositories/addresses_repository.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/create_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/delete_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/get_addresses_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/domain/usecases/update_address_usecase.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/address_form_viewmodel.dart';
+import 'package:sabor_politecnico/features/addresses/presentation/viewmodels/addresses_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/data/datasources/cart_remote_datasource.dart';
 import 'package:sabor_politecnico/features/cart/data/repositories/cart_repository_impl.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/cart_sync_usecases.dart';
 import 'package:sabor_politecnico/features/cart/domain/usecases/place_order_usecase.dart';
+import 'package:sabor_politecnico/features/cart/domain/usecases/quote_delivery_usecase.dart';
 import 'package:sabor_politecnico/features/cart/presentation/viewmodels/cart_viewmodel.dart';
+import 'package:sabor_politecnico/features/cart/presentation/viewmodels/delivery_quote_viewmodel.dart';
 import 'package:sabor_politecnico/features/legal/data/datasources/legal_remote_datasource.dart';
 import 'package:sabor_politecnico/features/legal/data/repositories/legal_repository_impl.dart';
 import 'package:sabor_politecnico/features/legal/domain/entities/legal_document.dart';
@@ -285,6 +296,7 @@ void configureDependencies({
   );
   _registerMenu();
   _registerProfile();
+  _registerAddresses();
   _registerCart();
   _registerOrders();
   _registerStaff(newOrderAlert: newOrderAlert);
@@ -564,6 +576,24 @@ void _registerProfile() {
     ..registerFactory(() => ChangePasswordViewModel(sl(), sl()));
 }
 
+void _registerAddresses() {
+  sl
+    ..registerLazySingleton<AddressesRemoteDataSource>(
+      () => AddressesRemoteDataSourceImpl(sl()),
+    )
+    ..registerLazySingleton<AddressesRepository>(
+      () => AddressesRepositoryImpl(sl()),
+    )
+    ..registerLazySingleton(() => GetAddressesUseCase(sl()))
+    ..registerLazySingleton(() => CreateAddressUseCase(sl()))
+    ..registerLazySingleton(() => UpdateAddressUseCase(sl()))
+    ..registerLazySingleton(() => DeleteAddressUseCase(sl()))
+    ..registerFactory(() => AddressesViewModel(sl(), sl()))
+    ..registerFactoryParam<AddressFormViewModel, int?, void>(
+      (editingId, _) => AddressFormViewModel(sl(), sl(), editingId: editingId),
+    );
+}
+
 void _registerCart() {
   sl
     ..registerLazySingleton<CartRemoteDataSource>(
@@ -571,9 +601,11 @@ void _registerCart() {
     )
     ..registerLazySingleton<CartRepository>(() => CartRepositoryImpl(sl()))
     ..registerLazySingleton(() => PlaceOrderUseCase(sl()))
+    ..registerLazySingleton(() => QuoteDeliveryUseCase(sl()))
     ..registerLazySingleton(() => LoadCartUseCase(sl()))
     ..registerLazySingleton(() => SaveCartUseCase(sl()))
-    ..registerFactory(() => CartViewModel(sl(), sl(), sl()));
+    ..registerFactory(() => CartViewModel(sl(), sl(), sl()))
+    ..registerFactory(() => DeliveryQuoteViewModel(sl()));
 }
 
 void _registerOrders() {
@@ -733,6 +765,11 @@ void _registerRouter() {
         createLocations: () => sl<LocationsViewModel>(),
         createMenu: () => sl<MenuViewModel>(),
         createCart: () => sl<CartViewModel>(),
+        createDeliveryQuote: () => sl<DeliveryQuoteViewModel>(),
+        createAddresses: () => sl<AddressesViewModel>(),
+        createAddressForm: (editingId) =>
+            sl<AddressFormViewModel>(param1: editingId),
+        locationProvider: () => sl<LocationProvider>(),
         createFavorites: () => sl<FavoritesViewModel>(),
         createOrders: () => sl<OrdersViewModel>(),
         createOrderRating: (orderId) =>

@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -4141,6 +4138,396 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Hay un pedido demorado sin confirmar.'**
   String get staffDelayPushFallback;
+
+  /// No description provided for @msgEnterAddressAlias.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa un nombre para la dirección, por ejemplo Casa.'**
+  String get msgEnterAddressAlias;
+
+  /// No description provided for @msgEnterAddressStreet.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresa la calle o dirección.'**
+  String get msgEnterAddressStreet;
+
+  /// No description provided for @msgAddressAliasTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'El nombre no puede superar 40 caracteres.'**
+  String get msgAddressAliasTooLong;
+
+  /// No description provided for @msgAddressStreetTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La calle no puede superar 200 caracteres.'**
+  String get msgAddressStreetTooLong;
+
+  /// No description provided for @msgAddressReferenceTooLong.
+  ///
+  /// In es, this message translates to:
+  /// **'La referencia no puede superar 200 caracteres.'**
+  String get msgAddressReferenceTooLong;
+
+  /// No description provided for @msgAddressLocationRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un punto en el mapa.'**
+  String get msgAddressLocationRequired;
+
+  /// No description provided for @msgDeliveryAddressRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una dirección de entrega.'**
+  String get msgDeliveryAddressRequired;
+
+  /// No description provided for @msgDeliveryQuoteRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Espera la cotización del envío antes de pedir.'**
+  String get msgDeliveryQuoteRequired;
+
+  /// No description provided for @msgDeliveryUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El envío a domicilio no está disponible para este pedido.'**
+  String get msgDeliveryUnavailable;
+
+  /// No description provided for @msgDeliveryBranchClosed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este local está cerrado ahora.'**
+  String get msgDeliveryBranchClosed;
+
+  /// No description provided for @msgDeliveryBranchPaused.
+  ///
+  /// In es, this message translates to:
+  /// **'El local pausó los pedidos por ahora. Intenta cuando reanude.'**
+  String get msgDeliveryBranchPaused;
+
+  /// No description provided for @profileAddresses.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis direcciones'**
+  String get profileAddresses;
+
+  /// No description provided for @profileAddressesSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Direcciones guardadas para envíos a domicilio'**
+  String get profileAddressesSubtitle;
+
+  /// No description provided for @addressesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis direcciones'**
+  String get addressesTitle;
+
+  /// No description provided for @addressesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes direcciones'**
+  String get addressesEmptyTitle;
+
+  /// No description provided for @addressesEmptyMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Guarda tu dirección para pedir a domicilio.'**
+  String get addressesEmptyMessage;
+
+  /// No description provided for @addressesAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar dirección'**
+  String get addressesAdd;
+
+  /// No description provided for @addressesLimitReached.
+  ///
+  /// In es, this message translates to:
+  /// **'Alcanzaste el máximo de {max} direcciones. Elimina una para agregar otra.'**
+  String addressesLimitReached(int max);
+
+  /// No description provided for @addressesEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar dirección'**
+  String get addressesEdit;
+
+  /// No description provided for @addressesDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar dirección'**
+  String get addressesDelete;
+
+  /// No description provided for @addressesDeleteConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar esta dirección?'**
+  String get addressesDeleteConfirmTitle;
+
+  /// No description provided for @addressesDeleteConfirmMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminará «{alias}». Tus pedidos anteriores conservarán su dirección.'**
+  String addressesDeleteConfirmMessage(String alias);
+
+  /// No description provided for @addressesDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección eliminada'**
+  String get addressesDeleted;
+
+  /// No description provided for @addressesSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección guardada'**
+  String get addressesSaved;
+
+  /// No description provided for @addressFormNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva dirección'**
+  String get addressFormNewTitle;
+
+  /// No description provided for @addressFormEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar dirección'**
+  String get addressFormEditTitle;
+
+  /// No description provided for @addressFormAlias.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre (ej. Casa, Trabajo)'**
+  String get addressFormAlias;
+
+  /// No description provided for @addressFormStreet.
+  ///
+  /// In es, this message translates to:
+  /// **'Calle y número'**
+  String get addressFormStreet;
+
+  /// No description provided for @addressFormReference.
+  ///
+  /// In es, this message translates to:
+  /// **'Referencia (opcional)'**
+  String get addressFormReference;
+
+  /// No description provided for @addressFormReferenceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Edificio, piso, color de casa...'**
+  String get addressFormReferenceHint;
+
+  /// No description provided for @addressFormMapTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación en el mapa'**
+  String get addressFormMapTitle;
+
+  /// No description provided for @addressFormMapHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Mueve el mapa para ubicar el pin en tu punto de entrega.'**
+  String get addressFormMapHint;
+
+  /// No description provided for @addressFormMapSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Mapa para elegir tu punto de entrega'**
+  String get addressFormMapSemantics;
+
+  /// No description provided for @addressFormPrivacyNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu ubicación solo se envía si guardas esta dirección.'**
+  String get addressFormPrivacyNotice;
+
+  /// No description provided for @addressFormSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar dirección'**
+  String get addressFormSave;
+
+  /// No description provided for @addressFormSaveChanges.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar cambios'**
+  String get addressFormSaveChanges;
+
+  /// No description provided for @branchDeliveryCost.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío a domicilio: {cost}'**
+  String branchDeliveryCost(String cost);
+
+  /// No description provided for @cartModeDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'A domicilio'**
+  String get cartModeDelivery;
+
+  /// No description provided for @cartDeliveryAddressTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección de entrega'**
+  String get cartDeliveryAddressTitle;
+
+  /// No description provided for @cartDeliveryAddressEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega una dirección para recibir tu pedido.'**
+  String get cartDeliveryAddressEmpty;
+
+  /// No description provided for @cartDeliveryAddressSelect.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir dirección'**
+  String get cartDeliveryAddressSelect;
+
+  /// No description provided for @cartDeliveryAddressChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get cartDeliveryAddressChange;
+
+  /// No description provided for @cartDeliveryAddressSheetTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una dirección'**
+  String get cartDeliveryAddressSheetTitle;
+
+  /// No description provided for @cartDeliveryQuoting.
+  ///
+  /// In es, this message translates to:
+  /// **'Calculando envío...'**
+  String get cartDeliveryQuoting;
+
+  /// No description provided for @cartDeliveryNoService.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta sucursal no tiene envío a domicilio disponible por ahora.'**
+  String get cartDeliveryNoService;
+
+  /// No description provided for @cartDeliveryOutOfRange.
+  ///
+  /// In es, this message translates to:
+  /// **'Fuera de cobertura (a {distance} km de la sucursal).'**
+  String cartDeliveryOutOfRange(String distance);
+
+  /// No description provided for @cartDeliveryOutOfRangePlain.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu dirección está fuera de la zona de cobertura.'**
+  String get cartDeliveryOutOfRangePlain;
+
+  /// No description provided for @cartDeliveryBelowMinimum.
+  ///
+  /// In es, this message translates to:
+  /// **'Te faltan {missing} para el mínimo de {minimum}.'**
+  String cartDeliveryBelowMinimum(String missing, String minimum);
+
+  /// No description provided for @cartDeliveryUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El envío no está disponible para esta dirección.'**
+  String get cartDeliveryUnavailable;
+
+  /// No description provided for @cartSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get cartSubtotal;
+
+  /// No description provided for @cartDeliveryFee.
+  ///
+  /// In es, this message translates to:
+  /// **'Envío'**
+  String get cartDeliveryFee;
+
+  /// No description provided for @cartDeliveryPaymentNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.'**
+  String get cartDeliveryPaymentNote;
+
+  /// No description provided for @cartDeliveryPaymentNoteCashOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Paga en efectivo al recibir tu pedido.'**
+  String get cartDeliveryPaymentNoteCashOnly;
+
+  /// No description provided for @cartDeliveryPausedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Este local no recibe pedidos hasta las {time}.'**
+  String cartDeliveryPausedNow(String time);
+
+  /// No description provided for @cartDeliveryClosedNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Este local está cerrado ahora.'**
+  String get cartDeliveryClosedNow;
+
+  /// No description provided for @orderStatusEnCamino.
+  ///
+  /// In es, this message translates to:
+  /// **'En camino'**
+  String get orderStatusEnCamino;
+
+  /// No description provided for @orderStatusListoDelivery.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo para envío'**
+  String get orderStatusListoDelivery;
+
+  /// No description provided for @orderStatusUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'En proceso'**
+  String get orderStatusUnknown;
+
+  /// No description provided for @orderModalityUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedido'**
+  String get orderModalityUnknown;
+
+  /// No description provided for @orderDeliveryAddressTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Dirección de entrega'**
+  String get orderDeliveryAddressTitle;
+
+  /// No description provided for @orderArrivalEstimate.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegada aprox. a las {time}'**
+  String orderArrivalEstimate(String time);
+
+  /// No description provided for @orderDeliveryCodeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Dale este código al repartidor cuando recibas tu pedido'**
+  String get orderDeliveryCodeHint;
+
+  /// No description provided for @orderDeliveryCodeSemantics.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu código de retiro: {digits}. Dale este código al repartidor cuando recibas tu pedido.'**
+  String orderDeliveryCodeSemantics(String digits);
+
+  /// No description provided for @orderPayCardDeliveryHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes pagar con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.'**
+  String get orderPayCardDeliveryHint;
+
+  /// No description provided for @orderPayCashDeliveryOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido.'**
+  String get orderPayCashDeliveryOnly;
 }
 
 class _AppLocalizationsDelegate

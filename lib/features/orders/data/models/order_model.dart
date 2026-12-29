@@ -8,7 +8,10 @@ import 'package:sabor_politecnico/features/orders/domain/entities/order.dart';
 /// 'HH:mm:ss', modalidad, estado, valor_total, detalles: [...], pago:
 /// {fecha, valor, metodo_pago, numero_referencia, estado}, sucursal: {nombre,
 /// restaurante: {nombre}}, calificacion: 1..5 | null, hora_retiro?,
-/// listo_estimado_en?, codigo_retiro?}`; cada detalle puede traer `producto_id` y `nota`.
+/// listo_estimado_en?, codigo_retiro?, costo_envio?, direccion_entrega?,
+/// en_camino_en?, llegada_estimada_en?}`.
+///
+/// Un estado o modalidad desconocidos nunca rompen la app.
 abstract final class OrderModel {
   static const _invalid = ServerException.of(MessageCode.unexpectedResponse);
 
@@ -22,21 +25,23 @@ abstract final class OrderModel {
       'id': final int id,
       'fecha': final String fecha,
       'hora': final String hora,
-      'valor_total': final num total,
       'detalles': final List<dynamic> detalles,
     }) {
-      final estado = OrderStatus.tryParse(json['estado']);
-      final modalidad = OrderModality.tryParse(json['modalidad']);
+      final total = _double(json['valor_total']);
       final createdAt = DateTime.tryParse('${fecha}T$hora');
-      if (estado == null || modalidad == null || createdAt == null) {
+      if (total == null || createdAt == null) {
         throw _invalid;
       }
+      final rawEstado = json['estado'];
+      final rawModalidad = json['modalidad'];
+      final estado = OrderStatus.fromApi(rawEstado);
+      final modalidad = OrderModality.fromApi(rawModalidad);
       return Order(
         id: id,
         createdAt: createdAt,
         modalidad: modalidad,
         estado: estado,
-        total: total.toDouble(),
+        total: total,
         lines: [for (final d in detalles) _line(d)],
         payment: _payment(json['pago']),
         place: OrderPlaceModel.fromJson(json['sucursal']),
@@ -44,9 +49,51 @@ abstract final class OrderModel {
         horaRetiro: _instant(json['hora_retiro']),
         listoEstimadoEn: _instant(json['listo_estimado_en']),
         codigoRetiro: _pickupCode(json['codigo_retiro']),
+        costoEnvio: _nonNegativeDouble(json['costo_envio']) ?? 0,
+        direccionEntrega: _deliveryAddress(json['direccion_entrega']),
+        enCaminoEn: _instant(json['en_camino_en']),
+        llegadaEstimadaEn: _instant(json['llegada_estimada_en']),
+        estadoRaw: estado == OrderStatus.desconocido ? _text(rawEstado) : null,
+        modalidadRaw: modalidad == OrderModality.desconocida
+            ? _text(rawModalidad)
+            : null,
       );
     }
     throw _invalid;
+  }
+
+  static OrderDeliveryAddress? _deliveryAddress(Object? json) {
+    if (json is! Map) return null;
+    final alias = _text(json['alias']);
+    final calle = _text(json['calle']);
+    if (alias == null && calle == null) return null;
+    return OrderDeliveryAddress(
+      alias: alias ?? '',
+      calle: calle ?? '',
+      referencia: _text(json['referencia']),
+      latitud: _double(json['latitud']),
+      longitud: _double(json['longitud']),
+    );
+  }
+
+  static double? _double(Object? value) {
+    final number = switch (value) {
+      final num n => n.toDouble(),
+      final String s => double.tryParse(s.trim()),
+      _ => null,
+    };
+    return number != null && number.isFinite ? number : null;
+  }
+
+  static double? _nonNegativeDouble(Object? value) {
+    final number = _double(value);
+    return number == null || number < 0 ? null : number;
+  }
+
+  static String? _text(Object? value) {
+    if (value is! String) return null;
+    final text = value.trim();
+    return text.isEmpty ? null : text;
   }
 
   /// Instante ISO 8601 (con zona) en hora local; `null` si falta o no se lee.

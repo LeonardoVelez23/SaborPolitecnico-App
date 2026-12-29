@@ -1361,5 +1361,129 @@
   "staffDelayAlertsSubtitle": "Te avisamos cuando un pedido lleve varios minutos sin confirmar, aunque la app esté cerrada.",
   "staffDelayAskTitle": "¿Te avisamos de pedidos demorados?",
   "staffDelayAskMessage": "Recibe un aviso cuando un pedido de tu sucursal lleve varios minutos sin confirmar, aunque tengas la app cerrada. Puedes desactivarlo en Perfil.",
-  "staffDelayPushFallback": "Hay un pedido demorado sin confirmar."
+  "staffDelayPushFallback": "Hay un pedido demorado sin confirmar.",
+  "msgEnterAddressAlias": "Ingresa un nombre para la dirección, por ejemplo Casa.",
+  "msgEnterAddressStreet": "Ingresa la calle o dirección.",
+  "msgAddressAliasTooLong": "El nombre no puede superar 40 caracteres.",
+  "msgAddressStreetTooLong": "La calle no puede superar 200 caracteres.",
+  "msgAddressReferenceTooLong": "La referencia no puede superar 200 caracteres.",
+  "msgAddressLocationRequired": "Elige un punto en el mapa.",
+  "msgDeliveryAddressRequired": "Elige una dirección de entrega.",
+  "msgDeliveryQuoteRequired": "Espera la cotización del envío antes de pedir.",
+  "msgDeliveryUnavailable": "El envío a domicilio no está disponible para este pedido.",
+  "msgDeliveryBranchClosed": "Este local está cerrado ahora.",
+  "msgDeliveryBranchPaused": "El local pausó los pedidos por ahora. Intenta cuando reanude.",
+  "profileAddresses": "Mis direcciones",
+  "profileAddressesSubtitle": "Direcciones guardadas para envíos a domicilio",
+  "addressesTitle": "Mis direcciones",
+  "addressesEmptyTitle": "Aún no tienes direcciones",
+  "addressesEmptyMessage": "Guarda tu dirección para pedir a domicilio.",
+  "addressesAdd": "Agregar dirección",
+  "addressesLimitReached": "Alcanzaste el máximo de {max} direcciones. Elimina una para agregar otra.",
+  "@addressesLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "addressesEdit": "Editar dirección",
+  "addressesDelete": "Eliminar dirección",
+  "addressesDeleteConfirmTitle": "¿Eliminar esta dirección?",
+  "addressesDeleteConfirmMessage": "Se eliminará «{alias}». Tus pedidos anteriores conservarán su dirección.",
+  "@addressesDeleteConfirmMessage": {
+    "placeholders": {
+      "alias": {
+        "type": "String"
+      }
+    }
+  },
+  "addressesDeleted": "Dirección eliminada",
+  "addressesSaved": "Dirección guardada",
+  "addressFormNewTitle": "Nueva dirección",
+  "addressFormEditTitle": "Editar dirección",
+  "addressFormAlias": "Nombre (ej. Casa, Trabajo)",
+  "addressFormStreet": "Calle y número",
+  "addressFormReference": "Referencia (opcional)",
+  "addressFormReferenceHint": "Edificio, piso, color de casa...",
+  "addressFormMapTitle": "Ubicación en el mapa",
+  "addressFormMapHint": "Mueve el mapa para ubicar el pin en tu punto de entrega.",
+  "addressFormMapSemantics": "Mapa para elegir tu punto de entrega",
+  "addressFormPrivacyNotice": "Tu ubicación solo se envía si guardas esta dirección.",
+  "addressFormSave": "Guardar dirección",
+  "addressFormSaveChanges": "Guardar cambios",
+  "branchDeliveryCost": "Envío a domicilio: {cost}",
+  "@branchDeliveryCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "cartModeDelivery": "A domicilio",
+  "cartDeliveryAddressTitle": "Dirección de entrega",
+  "cartDeliveryAddressEmpty": "Agrega una dirección para recibir tu pedido.",
+  "cartDeliveryAddressSelect": "Elegir dirección",
+  "cartDeliveryAddressChange": "Cambiar",
+  "cartDeliveryAddressSheetTitle": "Elige una dirección",
+  "cartDeliveryQuoting": "Calculando envío...",
+  "cartDeliveryNoService": "Esta sucursal no tiene envío a domicilio disponible por ahora.",
+  "cartDeliveryOutOfRange": "Fuera de cobertura (a {distance} km de la sucursal).",
+  "@cartDeliveryOutOfRange": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryOutOfRangePlain": "Tu dirección está fuera de la zona de cobertura.",
+  "cartDeliveryBelowMinimum": "Te faltan {missing} para el mínimo de {minimum}.",
+  "@cartDeliveryBelowMinimum": {
+    "placeholders": {
+      "missing": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryUnavailable": "El envío no está disponible para esta dirección.",
+  "cartSubtotal": "Subtotal",
+  "cartDeliveryFee": "Envío",
+  "cartDeliveryPaymentNote": "Paga con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.",
+  "cartDeliveryPaymentNoteCashOnly": "Paga en efectivo al recibir tu pedido.",
+  "cartDeliveryPausedNow": "Este local no recibe pedidos hasta las {time}.",
+  "@cartDeliveryPausedNow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartDeliveryClosedNow": "Este local está cerrado ahora.",
+  "orderStatusEnCamino": "En camino",
+  "orderStatusListoDelivery": "Listo para envío",
+  "orderStatusUnknown": "En proceso",
+  "orderModalityUnknown": "Pedido",
+  "orderDeliveryAddressTitle": "Dirección de entrega",
+  "orderArrivalEstimate": "Llegada aprox. a las {time}",
+  "@orderArrivalEstimate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderDeliveryCodeHint": "Dale este código al repartidor cuando recibas tu pedido",
+  "orderDeliveryCodeSemantics": "Tu código de retiro: {digits}. Dale este código al repartidor cuando recibas tu pedido.",
+  "@orderDeliveryCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPayCardDeliveryHint": "Puedes pagar con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.",
+  "orderPayCashDeliveryOnly": "El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido."
 }

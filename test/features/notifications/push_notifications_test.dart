@@ -237,6 +237,52 @@ void main() {
       expect(find.text('pedido 5'), findsOneWidget);
     });
 
+    testWidgets(
+      'push de en camino (texto del servidor): tocarlo abre el pedido',
+      (tester) async {
+        await push.start();
+        await pumpShell(tester);
+
+        messaging.opened.add(
+          PushMessage.fromData({
+            'tipo': 'pedido',
+            'pedido_id': '42',
+            'estado': 'en camino',
+            'ruta': '/pedidos/42',
+          }, body: 'Tu pedido #42 va en camino'),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('pedido 42'), findsOneWidget);
+        expect(push.pendingOrder, isNull);
+      },
+    );
+
+    testWidgets(
+      'push de en camino con la app abierta muestra el texto del servidor y Ver abre el pedido',
+      (tester) async {
+        var reloads = 0;
+        await pumpShell(tester, onMessage: () => reloads++);
+
+        messaging.foreground.add(
+          PushMessage.fromData({
+            'tipo': 'pedido',
+            'pedido_id': '42',
+            'estado': 'en camino',
+            'ruta': '/pedidos/42',
+          }, body: 'Tu pedido #42 va en camino'),
+        );
+        await tester.pumpAndSettle();
+
+        expect(reloads, 1);
+        expect(find.text('Tu pedido #42 va en camino'), findsOneWidget);
+
+        await tester.tap(find.text('Ver'));
+        await tester.pumpAndSettle();
+        expect(find.text('pedido 42'), findsOneWidget);
+      },
+    );
+
     testWidgets('tras el primer pedido explica y pide el permiso una vez', (
       tester,
     ) async {

@@ -17,6 +17,7 @@ import 'package:sabor_politecnico/features/branches/domain/usecases/switch_branc
 import 'package:sabor_politecnico/features/branches/presentation/viewmodels/branch_viewmodel.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/cart_product.dart';
+import 'package:sabor_politecnico/features/cart/domain/entities/delivery_quote.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/order_mode.dart';
 import 'package:sabor_politecnico/features/cart/domain/entities/placed_order.dart';
 import 'package:sabor_politecnico/features/cart/domain/repositories/cart_repository.dart';
@@ -55,6 +56,14 @@ class _FakeCartRepo implements CartRepository {
     Cart cart,
     OrderMode mode, {
     DateTime? pickupAt,
+    int? direccionId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<Result<DeliveryQuote>> quoteDelivery({
+    required int sucursalId,
+    required int direccionId,
+    required double subtotal,
   }) => throw UnimplementedError();
 }
 

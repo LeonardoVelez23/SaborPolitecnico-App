@@ -40,6 +40,17 @@ enum MessageCode {
   pickupBeforePauseEnds,
   pickupCodeRequired,
   reorderNothing,
+  enterAddressAlias,
+  enterAddressStreet,
+  addressAliasTooLong,
+  addressStreetTooLong,
+  addressReferenceTooLong,
+  addressLocationRequired,
+  deliveryAddressRequired,
+  deliveryQuoteRequired,
+  deliveryUnavailable,
+  deliveryBranchClosed,
+  deliveryBranchPaused,
 
   // Reglas de la app
   staffNotAllowed,

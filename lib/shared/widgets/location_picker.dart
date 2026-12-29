@@ -8,16 +8,33 @@ import 'package:sabor_politecnico/core/constants/map_constants.dart';
 import 'package:sabor_politecnico/core/location/location_provider.dart';
 import 'package:sabor_politecnico/shared/widgets/app_tile_layer.dart';
 
-/// Mapa para elegir una ubicación: un marcador que se mueve al tocar el
-/// mapa. [point] lo manda el formulario (campos de texto o GPS) y [onPick]
-/// avisa del toque. Mismas teselas y atribución que la pantalla Locales.
+/// Forma de elegir el punto en [LocationPicker].
+enum LocationPickerMode {
+  /// Tocar el mapa coloca el marcador en ese lugar (usado al crear sucursales).
+  tap,
+
+  /// Pin fijo al centro: la persona mueve el mapa debajo para ajustar el punto
+  /// (usado al guardar direcciones de entrega).
+  centerPin,
+}
+
+/// Mapa reutilizable para elegir una ubicación.
+///
+/// En [LocationPickerMode.tap], [point] lo manda el formulario (toque, campos
+/// de texto o GPS). En [LocationPickerMode.centerPin], el pin queda fijo en el
+/// centro y mover el mapa avisa con [onPick]; si [point] cambia desde fuera
+/// (p. ej. "Usar mi ubicación"), la cámara se centra en él.
+/// Mismas teselas y atribución que la pantalla Locales.
 class LocationPicker extends StatefulWidget {
   const LocationPicker({
     required this.point,
     required this.onPick,
     required this.openUrl,
+    this.mode = LocationPickerMode.tap,
+    this.semanticLabel,
     this.tileProvider,
     this.height = 280,
+    this.mapController,
     super.key,
   });
 
@@ -26,16 +43,23 @@ class LocationPicker extends StatefulWidget {
 
   /// Abre la página de derechos del mapa (atribución).
   final Future<bool> Function(Uri url) openUrl;
+  final LocationPickerMode mode;
+  final String? semanticLabel;
   final TileProvider? tileProvider;
   final double height;
+
+  /// Controlador opcional (útil en tests para mover la cámara).
+  final MapController? mapController;
 
   @override
   State<LocationPicker> createState() => _LocationPickerState();
 }
 
 class _LocationPickerState extends State<LocationPicker> {
-  final _controller = MapController();
-  GeoPoint? _tapped;
+  late final MapController _controller =
+      widget.mapController ?? MapController();
+  late final bool _ownsController = widget.mapController == null;
+  GeoPoint? _fromMap;
   bool _tilesOffline = false;
 
   @override
@@ -43,9 +67,9 @@ class _LocationPickerState extends State<LocationPicker> {
     super.didUpdateWidget(oldWidget);
     final point = widget.point;
     if (point == null || point == oldWidget.point) return;
-    // El toque ya está donde el dedo lo puso: no se mueve la cámara.
-    if (point == _tapped) {
-      _tapped = null;
+    // El movimiento nació en el propio mapa: no volver a mover la cámara.
+    if (point == _fromMap) {
+      _fromMap = null;
       return;
     }
     final zoom = _controller.camera.zoom;
@@ -57,7 +81,7 @@ class _LocationPickerState extends State<LocationPicker> {
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ownsController) _controller.dispose();
     super.dispose();
   }
 
@@ -68,11 +92,18 @@ class _LocationPickerState extends State<LocationPicker> {
     });
   }
 
+  void _emitFromMap(LatLng latLng) {
+    final picked = GeoPoint(latLng.latitude, latLng.longitude);
+    _fromMap = picked;
+    widget.onPick(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     final point = widget.point;
+    final isCenterPin = widget.mode == LocationPickerMode.centerPin;
     final center = point == null
         ? const LatLng(
             MapConstants.fallbackLatitude,
@@ -80,7 +111,7 @@ class _LocationPickerState extends State<LocationPicker> {
           )
         : LatLng(point.latitude, point.longitude);
     return Semantics(
-      label: l10n.platformLocationMapSemantics,
+      label: widget.semanticLabel ?? l10n.platformLocationMapSemantics,
       container: true,
       child: ExcludeSemantics(
         child: ClipRRect(
@@ -98,21 +129,24 @@ class _LocationPickerState extends State<LocationPicker> {
                     minZoom: MapConstants.minZoom,
                     maxZoom: MapConstants.maxZoom,
                     backgroundColor: colors.bgTertiary,
-                    onTap: (_, latLng) {
-                      final picked = GeoPoint(
-                        latLng.latitude,
-                        latLng.longitude,
-                      );
-                      _tapped = picked;
-                      widget.onPick(picked);
-                    },
+                    onTap: isCenterPin
+                        ? (_, latLng) {
+                            _controller.move(latLng, _controller.camera.zoom);
+                            _emitFromMap(latLng);
+                          }
+                        : (_, latLng) => _emitFromMap(latLng),
+                    onPositionChanged: isCenterPin
+                        ? (camera, hasGesture) {
+                            if (hasGesture) _emitFromMap(camera.center);
+                          }
+                        : null,
                   ),
                   children: [
                     AppTileLayer(
                       tileProvider: widget.tileProvider,
                       onTileError: _onTileError,
                     ),
-                    if (point != null)
+                    if (!isCenterPin && point != null)
                       MarkerLayer(
                         markers: [
                           Marker(
@@ -142,6 +176,21 @@ class _LocationPickerState extends State<LocationPicker> {
                     ),
                   ],
                 ),
+                if (isCenterPin)
+                  IgnorePointer(
+                    child: Center(
+                      key: const Key('picker_center_pin'),
+                      child: Transform.translate(
+                        // La punta del pin coincide con el centro exacto.
+                        offset: const Offset(0, -20),
+                        child: Icon(
+                          Icons.location_on,
+                          size: 48,
+                          color: colors.highlight,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (_tilesOffline)
                   Positioned(
                     top: 8,

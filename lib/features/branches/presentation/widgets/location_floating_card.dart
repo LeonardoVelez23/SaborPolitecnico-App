@@ -131,6 +131,11 @@ class LocationFloatingCard extends StatelessWidget {
                     ],
                   ),
                 ),
+              if (branch.hasDelivery)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8, top: 4),
+                  child: BranchDeliveryText(branch: branch),
+                ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 8),

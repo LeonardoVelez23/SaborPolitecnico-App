@@ -2430,4 +2430,235 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get staffDelayPushFallback => 'Hay un pedido demorado sin confirmar.';
+
+  @override
+  String get msgEnterAddressAlias =>
+      'Ingresa un nombre para la dirección, por ejemplo Casa.';
+
+  @override
+  String get msgEnterAddressStreet => 'Ingresa la calle o dirección.';
+
+  @override
+  String get msgAddressAliasTooLong =>
+      'El nombre no puede superar 40 caracteres.';
+
+  @override
+  String get msgAddressStreetTooLong =>
+      'La calle no puede superar 200 caracteres.';
+
+  @override
+  String get msgAddressReferenceTooLong =>
+      'La referencia no puede superar 200 caracteres.';
+
+  @override
+  String get msgAddressLocationRequired => 'Elige un punto en el mapa.';
+
+  @override
+  String get msgDeliveryAddressRequired => 'Elige una dirección de entrega.';
+
+  @override
+  String get msgDeliveryQuoteRequired =>
+      'Espera la cotización del envío antes de pedir.';
+
+  @override
+  String get msgDeliveryUnavailable =>
+      'El envío a domicilio no está disponible para este pedido.';
+
+  @override
+  String get msgDeliveryBranchClosed => 'Este local está cerrado ahora.';
+
+  @override
+  String get msgDeliveryBranchPaused =>
+      'El local pausó los pedidos por ahora. Intenta cuando reanude.';
+
+  @override
+  String get profileAddresses => 'Mis direcciones';
+
+  @override
+  String get profileAddressesSubtitle =>
+      'Direcciones guardadas para envíos a domicilio';
+
+  @override
+  String get addressesTitle => 'Mis direcciones';
+
+  @override
+  String get addressesEmptyTitle => 'Aún no tienes direcciones';
+
+  @override
+  String get addressesEmptyMessage =>
+      'Guarda tu dirección para pedir a domicilio.';
+
+  @override
+  String get addressesAdd => 'Agregar dirección';
+
+  @override
+  String addressesLimitReached(int max) {
+    return 'Alcanzaste el máximo de $max direcciones. Elimina una para agregar otra.';
+  }
+
+  @override
+  String get addressesEdit => 'Editar dirección';
+
+  @override
+  String get addressesDelete => 'Eliminar dirección';
+
+  @override
+  String get addressesDeleteConfirmTitle => '¿Eliminar esta dirección?';
+
+  @override
+  String addressesDeleteConfirmMessage(String alias) {
+    return 'Se eliminará «$alias». Tus pedidos anteriores conservarán su dirección.';
+  }
+
+  @override
+  String get addressesDeleted => 'Dirección eliminada';
+
+  @override
+  String get addressesSaved => 'Dirección guardada';
+
+  @override
+  String get addressFormNewTitle => 'Nueva dirección';
+
+  @override
+  String get addressFormEditTitle => 'Editar dirección';
+
+  @override
+  String get addressFormAlias => 'Nombre (ej. Casa, Trabajo)';
+
+  @override
+  String get addressFormStreet => 'Calle y número';
+
+  @override
+  String get addressFormReference => 'Referencia (opcional)';
+
+  @override
+  String get addressFormReferenceHint => 'Edificio, piso, color de casa...';
+
+  @override
+  String get addressFormMapTitle => 'Ubicación en el mapa';
+
+  @override
+  String get addressFormMapHint =>
+      'Mueve el mapa para ubicar el pin en tu punto de entrega.';
+
+  @override
+  String get addressFormMapSemantics => 'Mapa para elegir tu punto de entrega';
+
+  @override
+  String get addressFormPrivacyNotice =>
+      'Tu ubicación solo se envía si guardas esta dirección.';
+
+  @override
+  String get addressFormSave => 'Guardar dirección';
+
+  @override
+  String get addressFormSaveChanges => 'Guardar cambios';
+
+  @override
+  String branchDeliveryCost(String cost) {
+    return 'Envío a domicilio: $cost';
+  }
+
+  @override
+  String get cartModeDelivery => 'A domicilio';
+
+  @override
+  String get cartDeliveryAddressTitle => 'Dirección de entrega';
+
+  @override
+  String get cartDeliveryAddressEmpty =>
+      'Agrega una dirección para recibir tu pedido.';
+
+  @override
+  String get cartDeliveryAddressSelect => 'Elegir dirección';
+
+  @override
+  String get cartDeliveryAddressChange => 'Cambiar';
+
+  @override
+  String get cartDeliveryAddressSheetTitle => 'Elige una dirección';
+
+  @override
+  String get cartDeliveryQuoting => 'Calculando envío...';
+
+  @override
+  String get cartDeliveryNoService =>
+      'Esta sucursal no tiene envío a domicilio disponible por ahora.';
+
+  @override
+  String cartDeliveryOutOfRange(String distance) {
+    return 'Fuera de cobertura (a $distance km de la sucursal).';
+  }
+
+  @override
+  String get cartDeliveryOutOfRangePlain =>
+      'Tu dirección está fuera de la zona de cobertura.';
+
+  @override
+  String cartDeliveryBelowMinimum(String missing, String minimum) {
+    return 'Te faltan $missing para el mínimo de $minimum.';
+  }
+
+  @override
+  String get cartDeliveryUnavailable =>
+      'El envío no está disponible para esta dirección.';
+
+  @override
+  String get cartSubtotal => 'Subtotal';
+
+  @override
+  String get cartDeliveryFee => 'Envío';
+
+  @override
+  String get cartDeliveryPaymentNote =>
+      'Paga con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.';
+
+  @override
+  String get cartDeliveryPaymentNoteCashOnly =>
+      'Paga en efectivo al recibir tu pedido.';
+
+  @override
+  String cartDeliveryPausedNow(String time) {
+    return 'Este local no recibe pedidos hasta las $time.';
+  }
+
+  @override
+  String get cartDeliveryClosedNow => 'Este local está cerrado ahora.';
+
+  @override
+  String get orderStatusEnCamino => 'En camino';
+
+  @override
+  String get orderStatusListoDelivery => 'Listo para envío';
+
+  @override
+  String get orderStatusUnknown => 'En proceso';
+
+  @override
+  String get orderModalityUnknown => 'Pedido';
+
+  @override
+  String get orderDeliveryAddressTitle => 'Dirección de entrega';
+
+  @override
+  String orderArrivalEstimate(String time) {
+    return 'Llegada aprox. a las $time';
+  }
+
+  @override
+  String get orderDeliveryCodeHint =>
+      'Dale este código al repartidor cuando recibas tu pedido';
+
+  @override
+  String orderDeliveryCodeSemantics(String digits) {
+    return 'Tu código de retiro: $digits. Dale este código al repartidor cuando recibas tu pedido.';
+  }
+
+  @override
+  String get orderPayCardDeliveryHint =>
+      'Puedes pagar con tarjeta antes de que salga tu pedido, o en efectivo al recibirlo.';
+
+  @override
+  String get orderPayCashDeliveryOnly =>
+      'El pago con tarjeta no está disponible por ahora. Paga en efectivo al recibir tu pedido.';
 }

@@ -17,12 +17,20 @@ sealed class Failure extends Equatable {
 }
 
 final class ServerFailure extends Failure {
-  const ServerFailure(super.message, {this.statusCode, super.code});
+  const ServerFailure(
+    super.message, {
+    this.statusCode,
+    this.apiCode,
+    super.code,
+  });
 
   final int? statusCode;
 
+  /// Código estable del servidor (`codigo`), si llegó en la respuesta.
+  final String? apiCode;
+
   @override
-  List<Object?> get props => [message, code, statusCode];
+  List<Object?> get props => [message, code, statusCode, apiCode];
 }
 
 final class NetworkFailure extends Failure {

@@ -33,15 +33,20 @@ class AuthInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     if (err.response?.statusCode == 401 &&
         _requiresAuth(err.requestOptions) &&
-        !_asksReauthentication(err.response?.data)) {
+        !_keepsSession(err.response?.data)) {
       onUnauthorized();
     }
     handler.next(err);
   }
 
   /// `reautenticacion_requerida` (desvincular Google o eliminar la cuenta
-  /// sin contraseña, RN-33): la sesión sigue vigente, solo falta volver a
-  /// entrar con Google.
-  static bool _asksReauthentication(Object? body) =>
-      body is Map && body['codigo'] == 'reautenticacion_requerida';
+  /// sin contraseña, RN-33) y `app_check` (el servidor no pudo comprobar la
+  /// app, RN-36): la sesión sigue vigente.
+  static const _sessionKeepingCodes = {
+    'reautenticacion_requerida',
+    'app_check',
+  };
+
+  static bool _keepsSession(Object? body) =>
+      body is Map && _sessionKeepingCodes.contains(body['codigo']);
 }

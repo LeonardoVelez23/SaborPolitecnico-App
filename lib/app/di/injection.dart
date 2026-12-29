@@ -183,6 +183,8 @@ import 'package:sabor_politecnico/features/profile/presentation/viewmodels/profi
 import 'package:sabor_politecnico/features/profile/data/datasources/privacy_remote_datasource.dart';
 import 'package:sabor_politecnico/features/profile/data/repositories/privacy_repository_impl.dart';
 import 'package:sabor_politecnico/features/profile/domain/repositories/privacy_repository.dart';
+import 'package:sabor_politecnico/core/app_check/app_check_token_source.dart';
+import 'package:sabor_politecnico/core/app_check/firebase_app_check_token_source.dart';
 import 'package:sabor_politecnico/core/auth/social_sign_in.dart';
 import 'package:sabor_politecnico/features/auth/data/datasources/social_auth_remote_datasource.dart';
 import 'package:sabor_politecnico/features/auth/data/repositories/social_auth_repository_impl.dart';
@@ -212,6 +214,9 @@ void configureProductionDependencies() {
     FirebaseRemoteValues(),
     installedBuild: installedBuildNumber,
   );
+  // App Check (RNF-24): primero, lo usan los demás servicios de Firebase.
+  final appCheck = FirebaseAppCheckTokenSource();
+  unawaited(appCheck.token());
   // Notificaciones push (RF-46): canal "pedidos" y avisos tocados.
   final pushMessaging = FirebasePushMessaging();
   unawaited(pushMessaging.init());
@@ -227,6 +232,7 @@ void configureProductionDependencies() {
     newOrderAlert: newOrderAlert,
     // Ingreso con Google (RF-49) por Firebase Authentication.
     socialSignIn: FirebaseSocialSignIn(),
+    appCheck: appCheck,
   );
 }
 
@@ -255,8 +261,10 @@ void configureDependencies({
   RemoteImageProvider? remoteImageProvider,
   SocialSignIn? socialSignIn,
   NewOrderAlert? newOrderAlert,
+  AppCheckTokenSource? appCheck,
 }) {
   _registerCore(
+    appCheck: appCheck,
     tokenStorage: tokenStorage,
     httpCacheStore: httpCacheStore,
     cachePolicy: cachePolicy,
@@ -424,6 +432,7 @@ void _registerCore({
   CachePolicy? cachePolicy,
   UrlLauncher? urlLauncher,
   RemoteImageProvider? remoteImageProvider,
+  AppCheckTokenSource? appCheck,
 }) {
   sl
     ..registerLazySingleton<TokenStorage>(
@@ -453,6 +462,7 @@ void _registerCore({
         onUnauthorized: () => sl<SessionController>().end(),
         cacheStore: sl(),
         cachePolicy: sl(),
+        appCheck: appCheck ?? const NoopAppCheckTokenSource(),
       ),
     )
     ..registerLazySingleton<ApiClient>(() => ApiClient(sl(), cacheStore: sl()));
